@@ -1,0 +1,17 @@
+Somvar aur Chandra — third-party assets
+
+Voice
+- Hindi voiceover: ElevenLabs, voice "Heena M - Engaging Cinematic Narrator", model eleven_v4 (voice/take1.mp3 used; take2 kept as an alternate).
+
+Music (original score in Raga Bhairav, composed in code in mix.py)
+- Samples (CC0 1.0): VS Chamber Orchestra: Community Edition (Versilian Studios); Versilian Community Sample Library (Versilian Studios).
+- Tanpura drone and all sound effects synthesised in code.
+
+Fonts
+- Cormorant Garamond (Christian Thalmann) — SIL Open Font License 1.1 (fonts/OFL-Cormorant.txt)
+- Tiro Devanagari Hindi (Tiro Typeworks) — SIL Open Font License 1.1 (fonts/OFL-Tiro.txt)
+
+Code
+- Palette-knife renderer (engine/impasto.js, engine/plate.js) from the Lemo-Opuscar library's Impasto style.
+
+All pictures are drawn in code for this film. Scene ideas follow the user's reference reel; no images were copied.
