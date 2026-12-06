@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kanjoos Rashi Storyboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rozha+One&family=Hind:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, playful: a creator's working storyboard for a 9:16 astrology reel
+   IDEA a film storyboard sheet: numbered vertical frames with timing, action and dialogue beneath
+   PICTURE nine hand-drawn 9:16 frames in a night-sky palette, each with its prop (gullak, khata, calculator...)
+   COLOUR night indigo frames, marigold and gold-coin accents, white page; night page in deep indigo
+   TYPE Rozha One (Indian poster lettering) + Hind
+   LAYOUT indigo title band with key facts; grid of frame-plus-notes cards; caption and production notes below; phone stacks */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#110c2e);--ink:light-dark(#1a1438,#f3efff);--mute:light-dark(#5b5578,#b9b2d8);--line:light-dark(#e4e0f2,#2d2560);--card:light-dark(#ffffff,#18123d);--night:#1b1446;--night2:#3a2380;--gold:#ffc83d;--mari:#f49b0b;--saff:#e8590c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Hind,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{background:linear-gradient(160deg,var(--night) 0%,#2a1a66 70%,#4a2585 100%);color:#fff7e6}
+h1,h2,h3{font-family:"Rozha One",Georgia,serif;font-weight:400;line-height:1.05;letter-spacing:-.01em;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,5.4vw,52px)}
+h1 em{font-style:normal;color:var(--gold)}
+h2{font-size:clamp(26px,3.4vw,34px);margin-bottom:14px}
+.lede{max-width:62ch;margin:12px 0 22px;color:#e6defc;font-size:17px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:10px;margin:0;padding:0;list-style:none}
+.facts li{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:10px;padding:10px 12px}
+.facts b{display:block;font-size:22px;font-family:"Rozha One",Georgia,serif;font-weight:400;color:var(--gold);white-space:nowrap}
+.facts span{font-size:14px;color:#d9d0f5}
+.src{margin-top:16px;font-size:14px;color:#cfc5ef}
+.src a{color:var(--gold)}
+.board{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,540px),1fr));gap:18px}
+.shot{display:grid;grid-template-columns:168px minmax(0,1fr);gap:16px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.frame{position:relative;aspect-ratio:9/16;border-radius:10px;overflow:hidden;background:var(--night);box-shadow:0 0 0 3px #0d0a24 inset}
+.frame svg{position:absolute;inset:0;width:100%;height:100%}
+.ost{position:absolute;left:8px;right:8px;top:10px;font-family:"Rozha One",Georgia,serif;font-size:15px;line-height:1.1;color:#fff;text-align:center;text-shadow:0 2px 0 #0d0a24}
+.ost i{font-style:normal;color:var(--gold)}
+.rank{position:absolute;right:6px;bottom:6px;background:var(--saff);color:#fff;font:600 13px Hind,sans-serif;padding:2px 7px;border-radius:6px}
+.meta{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin-bottom:6px}
+.meta h3{font-size:22px}
+.tc{font-size:14px;color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}
+dl{margin:0;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 12px;font-size:15px}
+dt{color:var(--mute);font-size:14px;padding-top:1px}
+dd{margin:0}
+dd.vo{font-style:italic}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:28px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.cap{white-space:pre-wrap;font-size:15px;background:light-dark(#f6f3ff,#1f1848);border-radius:10px;padding:14px;margin:0 0 12px}
+button{font:600 15px Hind,sans-serif;min-height:44px;padding:0 18px;border-radius:10px;border:0;background:var(--saff);color:#fff;cursor:pointer}
+button:hover{background:#c94a06}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+ul.notes{margin:0;padding-left:1.1em}
+ul.notes li{margin-bottom:6px}
+.sw{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.sw span{display:inline-flex;align-items:center;gap:6px;font-size:14px}
+.sw i{width:22px;height:22px;border-radius:6px;display:inline-block;border:1px solid var(--line)}
+.small{font-size:14px;color:var(--mute)}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.bob{animation:bob 2.4s ease-in-out infinite;transform-box:fill-box}
+@media(prefers-reduced-motion:reduce){.bob{animation:none}}
+@media(max-width:600px){.shot{grid-template-columns:118px minmax(0,1fr);gap:12px;padding:12px}.ost{font-size:12px}dl{grid-template-columns:minmax(0,1fr);gap:0}dt{margin-top:6px}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap">
+    <h1>Sabse <em>kanjoos</em> rashi kaun si hai? Reel storyboard</h1>
+    <p class="lede">A 9-shot plan for a short astrology reel: a quick hook, a top-5 countdown of the "stingiest" rashis, a Meen twist, and a call to comment and tag a friend.</p>
+    <ul class="facts" id="facts"></ul>
+    <p class="src">Based on the idea in <a href="https://www.instagram.com/cosmic_kahanikaar/reel/DgkZQbLSeDO/">@cosmic_kahanikaar's reel</a> (5 Dec 2026). The video wasn't viewable without a login, so the shots, ranking and lines here are a fresh take on its caption.</p>
+  </div>
+</header>
+
+<main>
+  <section class="band" id="board-sec">
+    <div class="wrap">
+      <h2>Shot by shot</h2>
+      <div class="board" id="board"></div>
+    </div>
+  </section>
+
+  <section class="band" style="padding-top:0">
+    <div class="wrap cols">
+      <div class="panel">
+        <h2>Caption and hashtags</h2>
+        <p class="cap" id="cap">Sabse kanjoos rashi kaun si hai? 🤑
+Comment your rashi aur apne kanjoos dost ko tag karo 😁
+
+#foryou #viral #astrology #horoscope #kundali #rashifal #vedicastrology #kanjoos #rashi</p>
+        <button type="button" id="copy">Copy caption</button>
+        <span class="small" id="copied" role="status"></span>
+      </div>
+      <div class="panel">
+        <h2>Production notes</h2>
+        <ul class="notes">
+          <li><b>Format:</b> 1080 × 1920, 30 fps. Keep the text in the middle 80% so the Reels buttons don't cover it.</li>
+          <li><b>Audio:</b> the original used "Gullak Theme" (Anurag Saikia). Add it from Instagram's own audio library so it stays licensed, and duck it to about −18 dB under the voiceover.</li>
+          <li><b>Voiceover:</b> warm, teasing Hinglish. Pause half a beat before each rank number.</li>
+          <li><b>Edit rhythm:</b> a hard cut on every beat of the countdown, a drumroll before #1, and a freeze-frame laugh on the Meen twist.</li>
+          <li><b>Props for live action:</b> a clay gullak, a red khata ledger, a calculator, a drawer of polythene bags, an old ice-cream tub, coins.</li>
+          <li><b>Engagement:</b> pin a comment that says "Makar walon, defend yourselves 😂" to get replies going.</li>
+          <li><b>Disclaimer card (last 0.5s):</b> "Just for fun. Astrology is for entertainment."</li>
+        </ul>
+        <div class="sw" aria-label="Palette">
+          <span><i style="background:#1b1446"></i>Night indigo</span>
+          <span><i style="background:#f49b0b"></i>Marigold</span>
+          <span><i style="background:#ffc83d"></i>Coin gold</span>
+          <span><i style="background:#e8590c"></i>Saffron</span>
+        </div>
+        <p class="small">Fonts: Rozha One for titles, Hind for subtitles.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+{
+const shots=[
+ {t:"Hook",d:3,scene:"temple",ost:"Sabse <i>KANJOOS</i> rashi kaun si hai?",vis:"Temple silhouette at dusk. A gold ₹ coin drops into frame and spins.",vo:"Ruko! Pehle apna wallet sambhaal lo…",cam:"Fast push-in on the coin",sfx:"Coin clink, music starts"},
+ {t:"The setup",d:3,scene:"wheel",ost:"Top 5 <i>countdown</i>",vis:"The 12-rashi wheel spins, then a padlock in the centre snaps shut.",vo:"Aaj dekhte hain kaun si rashi paisa sabse kam kharch karti hai.",cam:"Slow spin, snap stop on the lock",sfx:"Whoosh, lock click"},
+ {t:"#5 Kanya",rank:5,d:4,scene:"calc",ost:"#5 <i>Kanya</i><br>har bill teen baar check",vis:"Calculator beside a long receipt curling off the table.",vo:"Kanya wale bill teen baar check karte hain… aur tip? Calculator se nikalti hai.",cam:"Top-down, quick tilt along the receipt",sfx:"Calculator beeps"},
+ {t:"#4 Kark",rank:4,d:4,scene:"bags",ost:"#4 <i>Kark</i><br>polythene ka khazana",vis:"Kitchen drawer bursts open: bags inside bags, and an ice-cream tub.",vo:"Kark ke ghar mein ice-cream ka dabba kholo, toh nikalti hai… dal.",cam:"Drawer pull reveal, zoom on the tub",sfx:"Drawer creak, plastic rustle"},
+ {t:"#3 Vrishchik",rank:3,d:4,scene:"safe",ost:"#3 <i>Vrishchik</i><br>secret savings",vis:"A heavy locker with a dial; two eyes peek over the top.",vo:"Vrishchik ke paas paisa hai. Kitna? Ye sirf unka locker jaanta hai.",cam:"Slow dolly-in, eyes dart left and right",sfx:"Dial ticks"},
+ {t:"#2 Vrishabh",rank:2,d:5,scene:"gullak",ost:"#2 <i>Vrishabh</i><br>gullak ke raja",vis:"A clay gullak so full that coins spill from the slot.",vo:"Vrishabh ka motto: paisa bachao… phir aur bachao.",cam:"Low angle, gullak as the hero",sfx:"Coins tumbling"},
+ {t:"#1 Makar",rank:1,d:5,scene:"khata",ost:"#1 <i>Makar</i><br>ek-ek rupaye ka hisaab",vis:"An open red khata ledger, round spectacles, a coin stack, Shani's ring above.",vo:"Aur number one… Makar! Ek-ek rupaye ka hisaab, Shani dev ki kasam.",cam:"Drumroll zoom, freeze on the ledger",sfx:"Drumroll, gong hit"},
+ {t:"The twist",d:4,scene:"fish",ost:"Aur <i>Meen</i>?<br>sab uda dete hain",vis:"A fish swims through a stream of coins floating away.",vo:"Aur Meen rashi? Unka paisa toh paani ki tarah behta hai!",cam:"Pan with the fish, coins drift up",sfx:"Bubble pops, laugh sting"},
+ {t:"Call to action",d:4,scene:"cta",ost:"Comment your rashi<br><i>tag your kanjoos dost</i>",vis:"Comment bubbles pop up: Makar, Meen, Vrishabh. The handle appears on an end card.",vo:"Comment mein apni rashi likho, aur apne kanjoos dost ko tag karo!",cam:"Bubbles pop in on the beat",sfx:"Pop pop pop, music out"}
+];
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const mmss=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+const total=shots.reduce((a,s)=>a+s.d,0);
+
+document.getElementById("facts").innerHTML=[
+ [total+"s","running time"],["9:16","vertical reel"],[shots.length+" shots","hook, 5 ranks, twist, CTA"],["Hinglish","voiceover and text"]
+].map(([b,s])=>`<li><b>${b}</b><span>${s}</span></li>`).join("");
+
+let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const stars=()=>{let o="";for(let i=0;i<26;i++){o+=`<circle cx="${(rnd()*180).toFixed(1)}" cy="${(rnd()*170).toFixed(1)}" r="${(rnd()*1.1+.3).toFixed(2)}" fill="#fff" opacity="${(rnd()*.6+.25).toFixed(2)}"/>`}return o};
+const coin=(x,y,r,cls="")=>`<g class="${cls}"><circle cx="${x}" cy="${y+r*.18}" r="${r}" fill="#a86a00"/><circle cx="${x}" cy="${y}" r="${r}" fill="#ffc83d"/><circle cx="${x}" cy="${y}" r="${r*.74}" fill="none" stroke="#e09a00" stroke-width="${r*.12}"/><text x="${x}" y="${y+r*.36}" font-size="${r}" text-anchor="middle" fill="#a86a00" font-family="Hind,sans-serif" font-weight="600">₹</text></g>`;
+const floor=`<ellipse cx="90" cy="300" rx="80" ry="10" fill="#0d0a24" opacity=".55"/>`;
+
+const scenes={
+ temple:()=>`<rect y="210" width="180" height="110" fill="#2a1a66"/>
+  <path d="M50 300V215h80v85z" fill="#120d33"/><path d="M60 215 90 120l30 95z" fill="#120d33"/><path d="M90 120 120 215h-12L90 140z" fill="#251a5a"/>
+  <path d="M90 120v-22" stroke="#120d33" stroke-width="2"/><path d="M90 98l16 5-16 5z" fill="#e8590c"/>
+  <rect x="80" y="255" width="20" height="45" rx="10" fill="#f49b0b" opacity=".85"/>
+  <circle cx="140" cy="70" r="16" fill="#ffe7a8" opacity=".9"/>${coin(90,190,16,"bob")}`,
+ wheel:()=>{let o=`<circle cx="90" cy="200" r="66" fill="#2a1a66" stroke="#f49b0b" stroke-width="3"/><circle cx="90" cy="200" r="50" fill="none" stroke="#5a3ea8" stroke-width="1.5"/>`;
+  for(let i=0;i<12;i++){const a=i*Math.PI/6,x1=90+50*Math.cos(a),y1=200+50*Math.sin(a),x2=90+66*Math.cos(a),y2=200+66*Math.sin(a),xm=90+58*Math.cos(a+Math.PI/12),ym=200+58*Math.sin(a+Math.PI/12);o+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#f49b0b" stroke-width="1.5"/><circle cx="${xm}" cy="${ym}" r="3" fill="${i===9?"#e8590c":"#ffc83d"}"/>`}
+  return o+`<path d="M78 196v-12a12 12 0 0 1 24 0v12" fill="none" stroke="#d9d0f5" stroke-width="5"/><rect x="72" y="194" width="36" height="28" rx="5" fill="#ffc83d"/><circle cx="90" cy="206" r="4" fill="#7a4d00"/><rect x="88.5" y="207" width="3" height="8" fill="#7a4d00"/>`},
+ calc:()=>{let o=floor+`<path d="M110 290q30-4 40-40t10-80" fill="none" stroke="#f3efff" stroke-width="22" stroke-linecap="round"/>`;for(let i=0;i<7;i++)o+=`<line x1="${143+i*1.5}" y1="${190+i*12}" x2="${160+i*1}" y2="${188+i*12}" stroke="#b9b2d8" stroke-width="1.5"/>`;
+  o+=`<rect x="34" y="170" width="78" height="122" rx="10" fill="#120d33"/><rect x="30" y="166" width="78" height="122" rx="10" fill="#3a2380"/><rect x="40" y="176" width="58" height="24" rx="4" fill="#bfe8b0"/><text x="94" y="194" font-size="14" text-anchor="end" fill="#1b3a14" font-family="Hind,sans-serif" font-weight="600">0.50</text>`;
+  for(let r=0;r<4;r++)for(let c=0;c<3;c++)o+=`<rect x="${40+c*20}" y="${210+r*18}" width="16" height="13" rx="3" fill="${c===2&&r===3?"#e8590c":"#f3efff"}"/>`;return o},
+ bags:()=>{let o=`<rect x="20" y="170" width="140" height="40" fill="#5a3ea8"/><rect x="20" y="210" width="140" height="85" rx="4" fill="#7a4fc4"/><rect x="26" y="216" width="128" height="73" rx="3" fill="#2a1a66"/><rect x="74" y="250" width="32" height="8" rx="4" fill="#ffc83d"/>`;
+  const cols=["#f3efff","#f49b0b","#e8590c","#bfe8b0","#ffc83d","#d9d0f5","#f3efff"];for(let i=0;i<7;i++){const x=30+i*18,y=158+(i%2)*10;o+=`<path d="M${x} ${y+30}q-4-24 6-28h12q10 4 6 28z" fill="${cols[i]}" opacity=".95"/><path d="M${x+5} ${y+3}q5-10 10 0" fill="none" stroke="${cols[i]}" stroke-width="2"/>`}
+  return o+`<rect x="62" y="110" width="56" height="42" rx="5" fill="#f3efff"/><rect x="58" y="104" width="64" height="12" rx="4" fill="#e8590c"/><text x="90" y="138" font-size="11" text-anchor="middle" fill="#3a2380" font-family="Hind,sans-serif" font-weight="600">ICE CREAM</text>`},
+ safe:()=>floor+`<rect x="34" y="150" width="112" height="146" rx="10" fill="#120d33"/><rect x="30" y="146" width="112" height="146" rx="10" fill="#5a5f7a"/><rect x="40" y="156" width="92" height="126" rx="6" fill="#6e7491"/><circle cx="86" cy="219" r="24" fill="#3c4058"/><circle cx="86" cy="219" r="17" fill="#ffc83d"/><path d="M86 204v8" stroke="#3c4058" stroke-width="3"/><rect x="118" y="206" width="8" height="28" rx="3" fill="#ffc83d"/>
+  <ellipse cx="72" cy="140" rx="10" ry="8" fill="#fff"/><ellipse cx="100" cy="140" rx="10" ry="8" fill="#fff"/><circle cx="76" cy="141" r="4" fill="#1b1446" class="bob"/><circle cx="104" cy="141" r="4" fill="#1b1446" class="bob"/>`,
+ gullak:()=>floor+coin(32,284,10)+coin(148,288,9)+coin(52,296,8)+`<path d="M90 134c40 0 62 40 62 80 0 50-28 82-62 82s-62-32-62-82c0-40 22-80 62-80z" fill="#b4532a"/><path d="M90 134c40 0 62 40 62 80 0 50-28 82-62 82 20-20 30-50 30-82 0-40-12-72-30-80z" fill="#8f3d1c"/><path d="M46 190q10-40 40-48" fill="none" stroke="#e07a4a" stroke-width="4" stroke-linecap="round"/><ellipse cx="90" cy="132" rx="22" ry="7" fill="#8f3d1c"/><rect x="78" y="130" width="24" height="4" rx="2" fill="#2a120a"/>`+coin(84,116,10,"bob")+coin(100,104,9,"bob"),
+ khata:()=>floor+`<circle cx="138" cy="60" r="14" fill="#c9b37a"/><ellipse cx="138" cy="60" rx="26" ry="6" fill="none" stroke="#e8d7a6" stroke-width="2.5"/>
+  <path d="M90 180 20 168v112l70 12z" fill="#f3efff"/><path d="M90 180l70-12v112l-70 12z" fill="#e6defc"/><path d="M14 166 90 178l76-12v120l-76 12-76-12z" fill="none" stroke="#b5152b" stroke-width="5"/>`+
+  [0,1,2,3,4,5,6].map(i=>`<line x1="28" y1="${184+i*13}" x2="82" y2="${194+i*13}" stroke="#b9b2d8" stroke-width="1.2"/><line x1="98" y1="${194+i*13}" x2="152" y2="${184+i*13}" stroke="#b9b2d8" stroke-width="1.2"/>`).join("")+
+  `<text x="120" y="234" font-size="16" text-anchor="middle" fill="#b5152b" font-family="Hind,sans-serif" font-weight="600" transform="rotate(-8 120 234)">₹1.00</text>
+  <circle cx="52" cy="150" r="13" fill="none" stroke="#ffc83d" stroke-width="3"/><circle cx="84" cy="150" r="13" fill="none" stroke="#ffc83d" stroke-width="3"/><path d="M65 150h6" stroke="#ffc83d" stroke-width="3"/>`+coin(150,272,9)+coin(150,262,9)+coin(150,252,9),
+ fish:()=>`<rect y="200" width="180" height="120" fill="#1d3f8a"/><path d="M0 204q22-10 45 0t45 0 45 0 45 0" fill="none" stroke="#6fa8ff" stroke-width="2"/>`+coin(120,190,8,"bob")+coin(140,160,7,"bob")+coin(156,128,6)+coin(100,150,6)+
+  `<g transform="translate(60 250)"><path d="M-36 0q26-26 56 0-30 26-56 0z" fill="#f49b0b"/><path d="M-30 0l-20-16v32z" fill="#e8590c"/><circle cx="8" cy="-4" r="4" fill="#fff"/><circle cx="9" cy="-4" r="2" fill="#1b1446"/><path d="M-12-12q6 12 0 24" fill="none" stroke="#ffc83d" stroke-width="2"/></g>
+  <circle cx="86" cy="228" r="4" fill="none" stroke="#bfdcff" stroke-width="1.5"/><circle cx="94" cy="214" r="3" fill="none" stroke="#bfdcff" stroke-width="1.5"/>`,
+ cta:()=>[["Makar",22,120,"#f3efff"],["Meen",64,170,"#ffc83d"],["Vrishabh",30,220,"#f3efff"]].map(([w,x,y,c])=>`<rect x="${x}" y="${y}" width="${w.length*9+28}" height="32" rx="16" fill="${c}"/><path d="M${x+14} ${y+30}l-6 10 14-8z" fill="${c}"/><text x="${x+14}" y="${y+21}" font-size="14" fill="#1b1446" font-family="Hind,sans-serif" font-weight="600">${w}</text>`).join("")+
+  `<rect x="20" y="270" width="140" height="30" rx="8" fill="#e8590c"/><text x="90" y="290" font-size="12" text-anchor="middle" fill="#fff" font-family="Hind,sans-serif" font-weight="600">@cosmic_kahanikaar</text>`
+};
+
+const sky=`<defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b1446"/><stop offset="1" stop-color="#3a2380"/></linearGradient></defs><rect width="180" height="320" fill="url(#sk)"/>`;
+let t=0;
+document.getElementById("board").innerHTML=shots.map((s,i)=>{
+ const a=t;t+=s.d;
+ return `<article class="shot" id="shot-${i+1}">
+  <div class="frame"><svg viewBox="0 0 180 320" preserveAspectRatio="xMidYMax slice" role="img" aria-label="${esc(s.vis)}">${sky}${stars()}${scenes[s.scene]()}</svg>
+   <div class="ost">${s.ost}</div>${s.rank?`<span class="rank">#${s.rank}</span>`:""}</div>
+  <div><div class="meta"><h3>${i+1}. ${esc(s.t)}</h3><span class="tc">${mmss(a)}–${mmss(t)} · ${s.d}s</span></div>
+   <dl><dt>Visual</dt><dd>${esc(s.vis)}</dd><dt>Voiceover</dt><dd class="vo">“${esc(s.vo)}”</dd><dt>Camera</dt><dd>${esc(s.cam)}</dd><dt>Sound</dt><dd>${esc(s.sfx)}</dd></dl></div>
+ </article>`}).join("");
+
+const btn=document.getElementById("copy"),msg=document.getElementById("copied");
+btn.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(document.getElementById("cap").textContent);msg.textContent=" Copied"}catch(e){msg.textContent=" Couldn't copy here: select the text above instead"}});
+}
+</script>
+</body>
+</html>
