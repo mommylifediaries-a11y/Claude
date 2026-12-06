@@ -52,7 +52,7 @@ export const SHOTS = [
   { id: 16, t0: 73.3, scene: 'temple', clip: 'temple', dy: 230, cam: p => ({ x: CX, y: lerp(980, 990, p), zoom: lerp(1.0, 1.02, p) }),
     texts: [{ at: .2, y: .16, lines: [['lead', 'us bhagwan ke naam,'], ['main', 'jisne diya *doosra mauka*.']] }] },
   { id: 17, t0: 77.8, scene: 'abhishek', clip: 'abhishek', dy: 260, cam: p => ({ x: CX, y: lerp(1000, 1030, p), zoom: lerp(1.0, 1.03, p) }),
-    texts: [{ at: .3, y: .165, lines: [['lead', 'is *Somvar*,'], ['main', 'Shivling par *jal*.']] }, { at: 3.3, y: .165, lines: [['lead', 'un Mahadev ke naam,'], ['main', 'jinhone chaand ko'], ['main', '*mitne* nahi diya.']] }] },
+    texts: [{ at: .3, y: .165, lines: [['lead', 'is *Somvar*,'], ['main', 'Shivling par *jal*.']] }, { at: 3.3, y: .165, x: .40, scale: .9, lines: [['lead', 'un Mahadev ke naam,'], ['main', 'jinhone chaand ko'], ['main', '*mitne* nahi diya.']] }] },
   { id: 18, t0: 84.75, scene: 'rooftop', cam: p => ({ x: CX, y: lerp(1060, 1010, p), zoom: lerp(1.0, 1.05, p) }),
     texts: [{ at: .3, y: .30, lines: [['lead', 'jab andhere din aayein,'], ['main', 'yaad rakhna:']] }, { at: 3.2, y: .30, lines: [['main', 'chaand ka shraap'], ['main', 'kabhi *khatam*'], ['main', 'nahi hua.']] }, { at: 5.8, y: .30, big: true, lines: [['lead', 'chaand bas'], ['main', '*laut* aata hai.']] }] },
   { id: 19, t0: 92.75, scene: 'window', cam: p => ({ x: CX, y: lerp(1130, 1150, p), zoom: lerp(1.0, 1.02, p) }),
@@ -66,7 +66,7 @@ export const DUR = 104.0;
 SHOTS.forEach((s, i) => { s.t1 = i < SHOTS.length - 1 ? SHOTS[i + 1].t0 : DUR; s.i = i; });
 const XF = .55; // cross-dissolve between shots (s)
 const TITLES = { mahadev: 'महादेव', shraap: 'श्राप', somnath: 'सोमनाथ', somvar: 'सोमवार', som: 'सोम' };
-const CLIPS = { temple: 121, abhishek: 192 };   // frames at 24 fps
+const CLIPS = { temple: 121, abhishek: 193 };   // frames at 24 fps
 const SCENES = ['jata', 'shiva', 'sisters', 'starsky', 'couple', 'court', 'curse', 'village', 'prabhas', 'prabhasShiva', 'somnath', 'calendar', 'city', 'temple', 'abhishek', 'rooftop', 'window'];
 
 // nakshatra ring + phase wheel geometry (plate units)
