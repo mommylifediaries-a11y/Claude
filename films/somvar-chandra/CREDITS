@@ -13,6 +13,7 @@ Fonts
 
 Pictures
 - Scene paintings (scenes/*.jpg) and the moon (scenes/moon.png): generated for this film with ElevenLabs image generation (model gpt-image-2.5-sunburst), from scene descriptions written for this reel. Scene ideas follow the user's reference reel; no images were copied from it.
+- Moving clips (scenes/clips/temple.mp4, scenes/clips/abhishek.mp4): made with ElevenLabs video generation (model kling-3-pro), each starting from the film's own painting of that scene.
 
 Code
 - Renderer and grade (engine/impasto.js, engine/plate.js) from the Lemo-Opuscar library's Impasto style. The moon phases, glows, stars, camera moves and text are animated in code (film.js).
