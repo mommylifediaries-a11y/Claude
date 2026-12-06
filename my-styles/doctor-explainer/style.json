@@ -1,0 +1,13 @@
+{
+ "slug": "doctor-explainer",
+ "en": "Doctor Explainer Reel",
+ "cn": "医生讲解短视频",
+ "based_on": "news-package",
+ "borrows": ["caption-news"],
+ "size": "1080x1920",
+ "needs": ["image-generation", "voice"],
+ "library_version": "439b98a",
+ "created": "2026-12-06",
+ "line": "A vertical health-explainer ad: a doctor talks to camera while B-roll, 3D body renders, typed captions, symptom cards and app screens cut in on every phrase.",
+ "line_cn": "竖屏健康讲解广告：医生对镜讲话，每句话都切入素材、3D 人体、打字字幕、症状卡片和 App 界面。"
+}

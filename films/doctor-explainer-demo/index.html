@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Doctor Explainer demo</title>
+<style>
+@font-face{font-family:Anton;src:url(fonts/Anton.woff2)}
+@font-face{font-family:Bebas;src:url(fonts/BebasNeue.woff2)}
+@font-face{font-family:InterW;font-weight:400;src:url(fonts/Inter-400.woff2)}
+@font-face{font-family:InterW;font-weight:600;src:url(fonts/Inter-600.woff2)}
+@font-face{font-family:InterW;font-weight:700;src:url(fonts/Inter-700.woff2)}
+@font-face{font-family:InterW;font-weight:800;src:url(fonts/Inter-800.woff2)}
+html,body{margin:0;background:#000}
+canvas{display:block;width:1080px;height:1920px}
+</style></head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="film.js"></script>
+<script>
+// Preview in a browser: plays the film in real time with the voiceover.
+if (!navigator.webdriver) {
+  ready.then(() => {
+    const a = new Audio('voice/take1.mp3');
+    document.body.onclick = () => { a.currentTime = 0; a.play(); };
+    (function loop(){ drawFrame(a.currentTime || 0); requestAnimationFrame(loop); })();
+  });
+}
+</script>
+</body></html>
