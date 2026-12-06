@@ -10,7 +10,7 @@
 <style>
 /* VOICE everyday creator tool: an editor's storyboard wall for the Astro Avni Kaur reel
    IDEA the reel's own look: purple cosmic night, gold temple arch, cream caption cards with gold keyword marks
-   PICTURE the 30 rendered 9:16 frames themselves, three heroes up top, then every beat with its words
+   PICTURE the 34 rendered 9:16 frames plus the cover, heroes up top, then every beat with its words
    COLOUR purple night #2b0b5a / #5a189a, gold #f2b63f, cream #fff4dc, keyword red #b4321c
    TYPE Rozha One (the reel's title face) + Hind (the caption face)
    LAYOUT header with facts and three hero frames; timeline; card grid frame-over-notes; template rules; phone stacks */
@@ -56,6 +56,13 @@ h2{font-size:clamp(26px,3.2vw,34px);margin-bottom:14px}
 .notes h3{font-size:21px;margin-bottom:6px}
 .notes p{margin:0;color:var(--mute);font-size:15px}
 .small{font-size:14px;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:12.5px;font-weight:700;border-radius:99px;padding:1px 10px;background:light-dark(#f1e6ff,#2f1757);color:light-dark(#5a189a,#d9c2ff)}
+.chip.new{background:#ff4f7b;color:#fff}
+.chip.stk{background:light-dark(#ffe1ea,#4a1530);color:light-dark(#a3123f,#ff9db8)}
+.cover{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:22px;align-items:center;margin-top:8px}
+.cover img{width:100%;height:auto;aspect-ratio:9/16;border-radius:14px;display:block;box-shadow:0 10px 30px #0005}
+@media(max-width:600px){.cover{grid-template-columns:minmax(0,1fr)}.cover img{max-width:240px}}
 @media(max-width:820px){.top{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.tl{height:34px}.tl a{font-size:11px}}
 </style>
@@ -65,13 +72,13 @@ h2{font-size:clamp(26px,3.2vw,34px);margin-bottom:14px}
 <header class="band"><div class="wrap top">
   <div>
     <h1>सबसे वफादार राशि: storyboard</h1>
-    <p class="lede">A 12-to-1 loyalty countdown in the Astro Avni Kaur reel style. The script is split into 30 beats; every beat has its own rendered frame, the words it covers with their timing, and what the characters do.</p>
+    <p class="lede">A 12-to-1 loyalty countdown in the Astro Avni Kaur reel style, version 2. One couple, Riya and Aarav, carries the whole reel: Aarav plays each rashi in turn. The full script is kept, with four lines added to hold viewers to the end. Every beat has its own rendered frame, the words it covers with their timing, the camera move and what the characters do.</p>
     <ul class="facts" id="facts"></ul>
   </div>
   <div class="hero">
-    <img src="frames/01.jpg" alt="Hook: सबसे वफादार कौन सी राशि?">
-    <img src="frames/15.jpg" alt="Singh standing up to the world for his partner">
-    <img src="frames/26.jpg" alt="Number 1 reveal: Vrishchik">
+    <img src="frames/cover.jpg" alt="Cover: सबसे वफादार राशि कौन? #1 देखकर चौंक जाओगे!">
+    <img src="frames/16.jpg" alt="Singh in bodyguard mode for Riya">
+    <img src="frames/29.jpg" alt="Number 1 reveal: Vrishchik">
   </div>
 </div></header>
 
@@ -81,7 +88,7 @@ h2{font-size:clamp(26px,3.2vw,34px);margin-bottom:14px}
   <h2>Timeline</h2>
   <div class="tl" id="tl" aria-label="Beats drawn to their length"></div>
   <div class="tlk" id="tlk"></div>
-  <p class="small">Word times are estimated at a reel narration pace of about 2.6 words a second. Re-time them to the final voiceover in the edit.</p>
+  <p class="small">Word times are estimated at a reel narration pace of about 2.6 words a second. Re-time them to the final voiceover in the edit. Pink "new" tags mark the lines added in version 2; nothing from the original script was cut.</p>
 
   <h2 style="margin-top:28px">Beat by beat, word by word</h2>
   <div class="grid" id="grid"></div>
@@ -93,10 +100,22 @@ h2{font-size:clamp(26px,3.2vw,34px);margin-bottom:14px}
  <div class="notes">
   <div><h3>Frame layout</h3><p>Purple cosmic sky with soft bokeh. "Astro Avni Kaur" pill at the top, then the gold "नंबर X" pill, then the rashi name in big gold Rozha lettering with a dark outline. The gold temple arch sits below with the rashi's symbol in a medallion at its peak and a faint zodiac ring behind it.</p></div>
   <div><h3>Captions</h3><p>Cream card with a gold border at the bottom. Words appear one by one with the voice; not-yet-spoken words stay faded. The main keyword gets a gold box, the second keyword turns red. Spell the rank in words on screen if you prefer ("बारहवें") as the reference does.</p></div>
-  <div><h3>Characters</h3><p>Flat vector people with dark outlines and jointed puppet arms: kurtas and pants for men, blouse and lehenga with a gold hem for women, bindis, jhumkas and bangles. Every rashi gets a couple acting out the line, in one room or setting per rashi.</p></div>
-  <div><h3>Motion and transitions</h3><p>Slow push-in on each beat; arms and props move on the keyword. Between rashis, wipe with the glowing zodiac wheel (as in the reference). The #1 reveal holds a half-second of silence on "…" before the flash.</p></div>
+  <div><h3>Cast: Riya and Aarav</h3><p>One couple for the whole reel so viewers follow a story, not 12 strangers. Riya always wears the maroon blouse and yellow lehenga. Aarav changes kurta colour with each rashi he plays and wears that rashi's symbol as a badge. Mummy, a friend, Riya's little sister and a crowd appear where the line needs them.</p></div>
+  <div><h3>Rank rail and loyalty meter</h3><p>Left edge: 12 medallions, 12 at the top. Each rashi lights up as it is revealed and the current one glows; the top 3 stay as "?" until their turn. Right edge: the वफादारी meter fills from 1/12 to 12/12 as the countdown climbs.</p></div>
+  <div><h3>Twist stickers and freeze-zoom</h3><p>The second line of each rashi is the twist ("लेकिन…"). A pink sticker slaps on with a pop ("Seen, 2 घंटे पहले", "गुस्सा: 100%", "Locked!") and the frame freezes and zooms on the face for half a second on the punchline.</p></div>
+  <div><h3>Retention beats</h3><p>Cold open (frame 1) flashes the #1 scene with "बस… धोखा मत देना" before the title. A follow-and-save stop sits just before the top 3. Number 1 is split: a black screen with a heartbeat on "और नंबर 1 पर…", then the flash on "वृश्चिक!". The reel ends on a comment prompt so the last frame asks for a reply.</p></div>
+  <div><h3>Motion and transitions</h3><p>Camera changes every beat (listed on each card): push-ins, pans, whip-pans, low angles, shakes on anger. Between rashis, the glowing zodiac wheel spins across the frame as a wipe and lands on the next rashi's medallion. Arms and props move on the keyword.</p></div>
   <div><h3>Sound</h3><p>Light sitar-and-tabla bed under the voice, ducked about 18 dB. A soft bell on every "नंबर", one effect per beat (listed on each card), and a gong on वृश्चिक.</p></div>
-  <div><h3>Files</h3><p>Frames: <code>storyboards/wafadar-rashi/frames/01–30.jpg</code> at 1080×1920. To change a scene, edit <code>build/frames.html</code> and run <code>node build/render.js</code>.</p></div>
+  <div><h3>Files</h3><p>Frames: <code>storyboards/wafadar-rashi/frames/01–34.jpg</code> and <code>cover.jpg</code> at 1080×1920. Script and notes live in <code>beats.js</code>; scenes in <code>build/scenes.js</code>, drawing helpers in <code>build/lib.js</code>. Re-render with <code>node build/render.js</code>.</p></div>
+ </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+ <h2>Cover for the profile grid</h2>
+ <div class="cover">
+  <img src="frames/cover.jpg" alt="Cover frame: zodiac wheel with a question mark, Riya and Aarav, title सबसे वफादार राशि कौन?" loading="lazy">
+  <div class="notes"><div><h3>Why a separate cover</h3><p>The first frame of the reel is the cold open, which reads as a spoiler in the grid. Upload this as the reel's cover instead: title, the 12 → 1 promise, the couple, and the "#1 देखकर चौंक जाओगे!" banner. The "?" medallion keeps the answer hidden.</p></div>
+  <div><h3>Pinned comment</h3><p>Pin a comment that starts the thread: "मेरा पार्टनर #12 मिथुन है 😅 आपका?" The comment frame at the end shows the kind of replies to expect.</p></div></div>
  </div>
 </div></section>
 </main>
@@ -106,7 +125,7 @@ h2{font-size:clamp(26px,3.2vw,34px);margin-bottom:14px}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const WPS=2.6;
 // split caption into words, keeping highlight type
-const words=cap=>{const out=[];const re=/\[([^\]]+)\]|\{([^}]+)\}|([^\s\[\{]+)/g;let m;while((m=re.exec(cap))){const t=m[1]||m[2]||m[3];const k=m[1]?"k":m[2]?"e":"";t.split(/\s+/).forEach(w=>{if(w&&w!=="–")out.push({w,k})})}return out};
+const words=cap=>{const out=[];const re=/\[([^\]]+)\]|\{([^}]+)\}|([^\s\[\{]+)/g;let m;while((m=re.exec(cap))){const t=m[1]||m[2]||m[3];const k=m[1]?"k":m[2]?"e":"";t.split(/\s+/).forEach(w=>{if(!w||w==="–")return;if(/^[।,!?…]+$/.test(w)&&out.length)out[out.length-1].w+=w;else out.push({w,k})})}return out};
 let t=0;
 BEATS.forEach(b=>{b.words=words(b.cap);const n=b.words.length;b.a=t;const pause=b.vo.includes("…")?0.7:0;let tt=t;
  const total=b.words.reduce((s,x)=>s+x.w.replace(/[।,!?…]/g,"").length,0);const dur=n/WPS+pause+0.35;
@@ -114,18 +133,21 @@ BEATS.forEach(b=>{b.words=words(b.cap);const n=b.words.length;b.a=t;const pause=
  t+=dur;b.b=t});
 const fmt=x=>{const m=Math.floor(x/60),s=x-m*60;return m+":"+s.toFixed(1).padStart(4,"0")};
 const fmt0=x=>{x=Math.round(x);return Math.floor(x/60)+":"+String(x%60).padStart(2,"0")};
-const label=b=>b.part==="hook"?"Hook":b.part==="cta"?"Call to action":"नंबर "+b.part+" · "+b.rashi;
-const colr=b=>b.part==="hook"?"#ffd77a":b.part==="cta"?"#c9a6f0":`hsl(${30+(12-b.part)*-2},${70+(12-b.part)*2}%,${78-(12-b.part)*2.5}%)`;
+const label=b=>b.part==="open"?"Cold open":b.part==="hook"?"Hook":b.part==="mid"?"Follow & save stop":b.part==="cta"?"Call to action":b.id==="r1pre"?"नंबर 1 · suspense":"नंबर "+b.part+" · "+b.rashi;
+const colr=b=>b.part==="open"?"#ff8fb1":b.part==="hook"?"#ffd77a":b.part==="mid"?"#ff8fb1":b.part==="cta"?"#c9a6f0":b.id==="r1pre"?"#3a2a4a":`hsl(${30+(12-b.part)*-2},${70+(12-b.part)*2}%,${78-(12-b.part)*2.5}%)`;
+const short=b=>typeof b.part==="number"?b.part:b.part==="open"?"!":b.part==="hook"?"H":b.part==="mid"?"★":"C";
 
-document.getElementById("facts").innerHTML=[[fmt0(t),"estimated length"],[BEATS.length+"","frames / beats"],["1080×1920","9:16, 30 fps"],["12 → 1","countdown"]].map(([b,s])=>`<li><b>${b}</b><span>${s}</span></li>`).join("");
-document.getElementById("tl").innerHTML=BEATS.map((b,i)=>`<a href="#beat-${i+1}" style="flex:${(b.b-b.a).toFixed(2)};background:${colr(b)}" title="${esc(label(b))}">${typeof b.part==="number"?b.part:b.part==="hook"?"H":"C"}</a>`).join("");
+document.getElementById("facts").innerHTML=[[fmt0(t),"estimated length"],[BEATS.length+"","frames / beats"],["1080×1920","9:16, 30 fps"],["+4","lines added, none cut"]].map(([b,s])=>`<li><b>${b}</b><span>${s}</span></li>`).join("");
+document.getElementById("tl").innerHTML=BEATS.map((b,i)=>`<a href="#beat-${i+1}" style="flex:${(b.b-b.a).toFixed(2)};background:${colr(b)}${b.id==="r1pre"?";color:#fff":""}" title="${esc(label(b))}">${short(b)}</a>`).join("");
 document.getElementById("tlk").innerHTML=[0,.25,.5,.75,1].map(f=>`<span>${fmt0(t*f)}</span>`).join("");
 document.getElementById("grid").innerHTML=BEATS.map((b,i)=>`<article class="sc" id="beat-${i+1}">
  <img src="frames/${String(i+1).padStart(2,"0")}.jpg" alt="Frame ${i+1}: ${esc(b.vis)}" loading="lazy">
  <div class="tx">
   <div class="hd"><h3>${i+1}. ${esc(label(b))}</h3><span class="t">${fmt(b.a)}–${fmt(b.b)}</span></div>
+  ${b.added||b.stk||b.zoom?`<div class="chips">${b.added?'<span class="chip new">new line</span>':""}${b.stk?`<span class="chip stk">sticker: ${esc(b.stk[0])}</span>`:""}${b.zoom?'<span class="chip">freeze-zoom</span>':""}</div>`:""}
   <div class="words">${b.words.map(x=>`<span class="w ${x.k}"><b>${esc(x.w)}</b><small>${fmt(x.t)}</small></span>`).join("")}</div>
   <div><span class="lb">What happens</span>${esc(b.vis)}</div>
+  <div><span class="lb">Camera</span>${esc(b.cam)}</div>
   <div><span class="lb">Motion</span>${esc(b.mot)}</div>
   <div><span class="lb">Sound</span>${esc(b.sfx)}</div>
  </div></article>`).join("");
