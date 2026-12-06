@@ -56,6 +56,10 @@ h2{font-size:clamp(26px,3.2vw,34px);margin-bottom:14px}
 .notes h3{font-size:21px;margin-bottom:6px}
 .notes p{margin:0;color:var(--mute);font-size:15px}
 .small{font-size:14px;color:var(--mute)}
+.reelrow{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:center}
+.reelrow video{width:100%;height:auto;aspect-ratio:9/16;border-radius:16px;background:#3c096c;box-shadow:0 14px 40px #0006}
+.reelrow p{max-width:60ch}
+@media(max-width:700px){.reelrow{grid-template-columns:minmax(0,1fr)}.reelrow video{max-width:340px}}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{font-size:12.5px;font-weight:700;border-radius:99px;padding:1px 10px;background:light-dark(#f1e6ff,#2f1757);color:light-dark(#5a189a,#d9c2ff)}
 .chip.new{background:#ff4f7b;color:#fff}
@@ -84,11 +88,23 @@ h2{font-size:clamp(26px,3.2vw,34px);margin-bottom:14px}
 
 <main>
 <section class="band">
+ <div class="wrap reelrow">
+  <video src="reel/reel-web.mp4" poster="frames/cover.jpg" controls playsinline preload="metadata"></video>
+  <div>
+   <h2>The reel</h2>
+   <p>1:45, 1080×1920 at 30 fps. Voiceover from ElevenLabs (voice "Neerja M", eleven_v4), force-aligned word by word so captions light up as each word is spoken. The cold open reuses the "बस… धोखा मत देना।" line from the ending, and a 1.1 s silence is added after "और नंबर 1 पर…" for the heartbeat.</p>
+   <p>Sound: a soft tanpura bed that ducks under the voice, a whoosh on every zodiac-wheel wipe, a bell on each new rank, pops on the stickers, a heartbeat and riser before the reveal and a gong on वृश्चिक. Mixed to about −15 LUFS for Instagram.</p>
+   <p class="small">Full-quality file: <code>storyboards/wafadar-rashi/reel/wafadar-rashi-reel.mp4</code>. Rebuild with <code>node reel/render-reel.js</code> then <code>python3 reel/mix.py</code>.</p>
+  </div>
+ </div>
+</section>
+
+<section class="band" style="padding-top:0">
  <div class="wrap">
   <h2>Timeline</h2>
   <div class="tl" id="tl" aria-label="Beats drawn to their length"></div>
   <div class="tlk" id="tlk"></div>
-  <p class="small">Word times are estimated at a reel narration pace of about 2.6 words a second. Re-time them to the final voiceover in the edit. Pink "new" tags mark the lines added in version 2; nothing from the original script was cut.</p>
+  <p class="small">Word times on the cards are estimates at about 2.6 words a second; the rendered reel above uses the exact times from the voiceover. Pink "new" tags mark the lines added in version 2; nothing from the original script was cut.</p>
 
   <h2 style="margin-top:28px">Beat by beat, word by word</h2>
   <div class="grid" id="grid"></div>

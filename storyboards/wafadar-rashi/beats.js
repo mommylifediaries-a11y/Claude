@@ -102,7 +102,7 @@ window.BEATS = [
   mot:"Ticks appear on the list one by one.",sfx:"Tick tick tick, warm pad"},
 
  {id:"mid",part:"mid",kind:"wheel",pill:"✦ रुको! ✦",title:"Top 3 बाकी!",added:true,
-  vo:"Top 3 से पहले follow और save कर लो, कहीं आपकी राशि ना छूट जाए!",cap:"Top 3 से पहले [follow] और [save] कर लो, कहीं {आपकी राशि} ना छूट जाए!",
+  vo:"रुको! Top 3 से पहले follow और save कर लो, कहीं आपकी राशि ना छूट जाए!",cap:"{रुको!} Top 3 से पहले [follow] और [save] कर लो, कहीं {आपकी राशि} ना छूट जाए!",
   cam:"Medium",vis:"Retention break. Riya holds up her phone; big Follow and Save buttons bounce in beside the wheel. The rank rail shows 12 to 4 done, three '?' left.",
   mot:"Buttons pop, a hand taps them, the three '?' medallions pulse.",sfx:"Tap, tap, suspense riser"},
 
