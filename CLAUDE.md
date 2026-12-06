@@ -15,6 +15,10 @@ S=$(find ~/.claude/plugins -path '*lemo-opuscar/scripts/setup.sh' | head -1)
 
 ffmpeg 7: the static build from `https://johnvansickle.com/ffmpeg/releases/ffmpeg-release-amd64-static.tar.xz`, `ffmpeg` and `ffprobe` copied to `/usr/local/bin`. The system ffmpeg is 6.1, too old for lemo-opuscar's `mux.sh`. For Hindi voiceovers use the ElevenLabs connector.
 
+## ElevenLabs: voice only (the user's strict rule)
+
+Use the ElevenLabs connector **only to generate voice** (voiceovers, speech). Never use it for pictures, video clips, music, sound effects, lip-sync or anything else, even if a style note, an older film or a script suggests it. Make pictures, motion, music and effects for free in code instead. Older films in this repo used ElevenLabs for images and video; do not repeat that.
+
 ## Keep every film in the repo
 
 The cloud container is wiped when a session ends; only what is pushed survives.
