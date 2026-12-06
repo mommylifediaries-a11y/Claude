@@ -1,0 +1,594 @@
+// One-theme explainer: maroon night, cream line-art, one gold bindu that carries the story.
+// draw(t) is a pure function of time; data.js supplies T (phrase times), TOTAL and CH (word timings).
+const W = 1080, H = 1920;
+const cv = document.getElementById('c'); cv.width = W; cv.height = H;
+const g = cv.getContext('2d');
+const S = i => T[i][0], E = i => T[i][1];
+const CREAM = '243,230,207', GOLD = '242,172,64', RED = '235,92,58', DIMC = '200,170,140';
+const cl = x => x < 0 ? 0 : x > 1 ? 1 : x;
+const pr = (t, a, b) => cl((t - a) / (b - a));
+const lerp = (a, b, p) => a + (b - a) * p;
+const eo = x => 1 - Math.pow(1 - cl(x), 3);
+const eio = x => { x = cl(x); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+const eback = x => { x = cl(x); const c1 = 1.9, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+const env = (t, a, b, fi = .35, fo = .35) => Math.min(pr(t, a, a + fi), 1 - pr(t, b - fo, b));
+const rnd = i => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+const FD = "'Tiro Devanagari Hindi'", FL = "'Cormorant Garamond'", FS = "'Mukta'";
+const clean = w => w.replace(/[,।!?…“”‘’]/g, '');
+function wt(ph, w, k = 0) {
+  let n = 0;
+  for (const c of CH) if (c.ph === ph) for (let j = 0; j < c.words.length; j++)
+    if (clean(c.words[j]).includes(w)) { if (n++ === k) return c.times[j]; }
+  throw new Error('word ' + ph + ' ' + w);
+}
+// ---------------------------------------------------------------- key times
+const tONE = wt(2, 'एक');                 // swarm collapses to one
+const tBURST = wt(6, '3306');            // bindu bursts into 3,306
+const t33 = wt(8, '33');
+const tSTAGE = [wt(17, '6'), wt(18, '3'), wt(19, '2'), wt(20, 'डेढ़'), wt(21, 'एक')];
+const tPRANA = wt(23, 'प्राण');
+const TS = wt(33, 'गिर');                 // the line snaps
+const tQ = wt(34, 'आखिर');
+const tPART = wt(35, 'Part');
+const PUNCH = [tONE, tBURST, t33, S(10), S(11), S(12), S(13), S(14), ...tSTAGE, tPRANA, wt(26, 'कोटि'), wt(28, 'प्रकार'), TS, tQ + .05, tPART];
+// heartbeats (same schedule as the sound bed)
+const HB = [];
+{ let t = S(16) - .2, gap = .82; while (t < E(21)) { HB.push(t); t += gap; gap = Math.max(.46, gap * .9); }
+  t = S(32); while (t < TS - .3) { HB.push(t); t += .7; } }
+const beat = t => { let v = 0; for (const b of HB) if (t >= b && t < b + 1) v += Math.exp(-(t - b) * 7) + .6 * Math.exp(-Math.max(0, t - b - .16) * 7) * (t > b + .16); return Math.min(1.3, v); };
+// ---------------------------------------------------------------- drawing helpers
+function font(o) { return `${o.it ? 'italic ' : ''}${o.w || 400} ${o.sz || 60}px ${o.f || FD}`; }
+function tw(s, o) { g.save(); g.font = font(o); if (o.ls) g.letterSpacing = o.ls + 'px'; const w = g.measureText(s).width; g.restore(); return w; }
+function txt(s, x, y, o = {}) {
+  const a = o.a ?? 1; if (a <= .003) return;
+  g.save(); g.globalAlpha = a; g.font = font(o); g.textAlign = o.al || 'center'; g.textBaseline = 'middle';
+  if (o.ls) g.letterSpacing = o.ls + 'px';
+  const col = o.c || CREAM;
+  g.translate(x, y); if (o.rot) g.rotate(o.rot); if (o.sc && o.sc !== 1) g.scale(o.sc, o.sc);
+  if (o.glow) { g.shadowColor = `rgba(${col},${o.glow})`; g.shadowBlur = o.gb || 34; }
+  else { g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 14; }
+  g.fillStyle = `rgb(${col})`; g.fillText(s, 0, 0);
+  if (o.glow) { g.shadowBlur = 0; g.fillText(s, 0, 0); }
+  g.restore();
+}
+// centred run of differently coloured pieces: segs = [[text, colour, alpha?], ...]
+function run(segs, x, y, o = {}) {
+  const ws = segs.map(s => tw(s[0], o)); const tot = ws.reduce((a, b) => a + b, 0);
+  let cx = x - tot * (o.sc || 1) / 2;
+  segs.forEach((s, i) => { txt(s[0], cx + ws[i] * (o.sc || 1) / 2, y, { ...o, c: s[1], a: (o.a ?? 1) * (s[2] ?? 1), glow: s[1] === GOLD ? (o.glow ?? .45) : o.glow2 }); cx += ws[i] * (o.sc || 1); });
+}
+function arcPts(cx, cy, r, a0, a1, n = 56) { const P = []; for (let i = 0; i <= n; i++) { const a = lerp(a0, a1, i / n); P.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]); } return P; }
+function ellPts(cx, cy, rx, ry, a0, a1, n = 64) { const P = []; for (let i = 0; i <= n; i++) { const a = lerp(a0, a1, i / n); P.push([cx + rx * Math.cos(a), cy + ry * Math.sin(a)]); } return P; }
+function quadPts(p0, c, p1, n = 24) { const P = []; for (let i = 0; i <= n; i++) { const s = i / n, u = 1 - s; P.push([u * u * p0[0] + 2 * u * s * c[0] + s * s * p1[0], u * u * p0[1] + 2 * u * s * c[1] + s * s * p1[1]]); } return P; }
+function bezPts(p0, p1, p2, p3, n = 28) { const P = []; for (let i = 0; i <= n; i++) { const s = i / n, u = 1 - s; P.push([0, 1].map(k => u * u * u * p0[k] + 3 * u * u * s * p1[k] + 3 * u * s * s * p2[k] + s * s * s * p3[k])); } return P; }
+const xf = (P, ox, oy, s = 1) => P.map(([x, y]) => [ox + x * s, oy + y * s]);
+function plen(P) { let L = 0; for (let i = 1; i < P.length; i++) L += Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]); return L; }
+function pointAt(P, q) {
+  let rem = plen(P) * cl(q);
+  for (let i = 1; i < P.length; i++) { const d = Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]); if (d >= rem) { const k = d ? rem / d : 0; return [lerp(P[i - 1][0], P[i][0], k), lerp(P[i - 1][1], P[i][1], k)]; } rem -= d; }
+  return P[P.length - 1];
+}
+function line(P, p = 1, o = {}) {
+  const a = o.a ?? 1; if (p <= 0 || a <= .003) return;
+  let rem = plen(P) * cl(p);
+  g.save(); g.globalAlpha = a; g.strokeStyle = `rgb(${o.c || CREAM})`; g.lineWidth = o.lw || 3; g.lineCap = 'round'; g.lineJoin = 'round';
+  if (o.glow) { g.shadowColor = `rgba(${o.c || CREAM},${o.glow})`; g.shadowBlur = o.gb || 18; }
+  if (o.dash) g.setLineDash(o.dash);
+  g.beginPath(); g.moveTo(P[0][0], P[0][1]);
+  for (let i = 1; i < P.length && rem > 0; i++) {
+    const d = Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]);
+    if (d <= rem) { g.lineTo(P[i][0], P[i][1]); rem -= d; }
+    else { const k = rem / d; g.lineTo(lerp(P[i - 1][0], P[i][0], k), lerp(P[i - 1][1], P[i][1], k)); rem = 0; }
+  }
+  g.stroke(); g.restore();
+}
+function polys(PS, p, o = {}) { const Ls = PS.map(plen); let rem = Ls.reduce((a, b) => a + b, 0) * cl(p); for (let i = 0; i < PS.length && rem > 0; i++) { line(PS[i], Math.min(1, rem / Ls[i]), o); rem -= Ls[i]; } }
+function dot(x, y, r, o = {}) {
+  const a = o.a ?? 1; if (a <= .003 || r <= .05) return;
+  g.save(); g.globalAlpha = a; const col = o.c || GOLD; g.fillStyle = `rgb(${col})`;
+  if (o.glow !== 0) { g.shadowColor = `rgba(${col},${o.glow ?? .95})`; g.shadowBlur = o.gb || r * 3; }
+  g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.restore();
+}
+function ring(x, y, r, o = {}) { line(arcPts(x, y, r, (o.a0 ?? -Math.PI / 2), (o.a0 ?? -Math.PI / 2) + Math.PI * 2, 90), o.p ?? 1, o); }
+function flashRing(t, t0, x, y, R = 320, col = GOLD) { if (t < t0 || t > t0 + .9) return; const p = pr(t, t0, t0 + .9); ring(x, y, 20 + R * eo(p), { c: col, a: (1 - p) * .9, lw: 4 * (1 - p) + 1, glow: .8 }); }
+// ---------------------------------------------------------------- background, grain
+const GR = [];
+for (let k = 0; k < 4; k++) {
+  const c = document.createElement('canvas'); c.width = 540; c.height = 960; const x = c.getContext('2d'); const id = x.createImageData(540, 960);
+  for (let i = 0; i < id.data.length; i += 4) { const v = rnd(i * .37 + k * 9.1) * 255; id.data[i] = id.data[i + 1] = id.data[i + 2] = v; id.data[i + 3] = 255; }
+  x.putImageData(id, 0, 0); GR.push(c);
+}
+const dark = t => pr(t, S(29) - .2, S(29) + 2.4);
+function bg(t) {
+  const dk = dark(t);
+  const bt = beat(t) * (t > S(31) ? 1 : .35);
+  const cx = 540 + 50 * Math.sin(t * .11), cy = 880 + 70 * Math.sin(t * .083);
+  const mix = (a, b) => a.map((v, i) => Math.round(lerp(v, b[i], dk)));
+  let c0 = mix([118, 34, 20], [84, 14, 9]), c1 = mix([64, 16, 10], [26, 5, 4]), c2 = mix([20, 5, 3], [5, 1, 1]);
+  c0 = c0.map((v, i) => Math.min(255, Math.round(v + bt * [70, 10, 6][i])));
+  const gr = g.createRadialGradient(cx, cy, 0, cx, cy, 1300);
+  gr.addColorStop(0, `rgb(${c0})`); gr.addColorStop(.42, `rgb(${c1})`); gr.addColorStop(1, `rgb(${c2})`);
+  g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  // faint yantra that slowly turns behind everything
+  g.save(); g.translate(540, 880); g.rotate(t * .018); g.strokeStyle = `rgba(${CREAM},${.045 * (1 - .6 * dk)})`; g.lineWidth = 2;
+  for (const r of [250, 370, 520, 700]) { g.beginPath(); g.arc(0, 0, r, 0, 7); g.stroke(); }
+  for (let k = 0; k < 16; k++) { const a = k * Math.PI / 8; g.beginPath(); g.moveTo(250 * Math.cos(a), 250 * Math.sin(a)); g.lineTo(700 * Math.cos(a), 700 * Math.sin(a)); g.stroke(); }
+  for (let k = 0; k < 16; k++) { const a = k * Math.PI / 8 + Math.PI / 16; g.beginPath(); g.ellipse(445 * Math.cos(a), 445 * Math.sin(a), 75, 30, a, 0, 7); g.stroke(); }
+  g.restore();
+}
+function grain(t) { g.save(); g.globalAlpha = .05; g.globalCompositeOperation = 'overlay'; g.drawImage(GR[Math.floor(t * 30) % 4], 0, 0, W, H); g.restore(); }
+// ---------------------------------------------------------------- A: the 33-crore swarm
+const ICN = [];
+for (let r = 0; r < 26; r++) for (let c = 0; c < 13; c++) { const i = r * 13 + c; ICN.push({ x: (c - 6) * 90 + (r % 2) * 45 + (rnd(i) - .5) * 24, y: (r - 12.5) * 86 + (rnd(i + 99) - .5) * 24, k: Math.floor(rnd(i + 7) * 7), s: .85 + rnd(i + 3) * .45, gold: rnd(i + 11) < .1, ph: rnd(i + 5) * 6.28 }); }
+function icon(k, x, y, s, a, col) {
+  if (a <= .01) return;
+  g.save(); g.translate(x, y); g.scale(s, s); g.globalAlpha = a; g.strokeStyle = `rgb(${col})`; g.fillStyle = `rgb(${col})`; g.lineWidth = 2.2; g.lineCap = 'round'; g.beginPath();
+  if (k === 0) { g.moveTo(0, 10); g.quadraticCurveTo(-9, -2, 0, -15); g.quadraticCurveTo(9, -2, 0, 10); g.moveTo(-2, 10); g.quadraticCurveTo(-16, 4, -15, -8); g.moveTo(2, 10); g.quadraticCurveTo(16, 4, 15, -8); g.moveTo(-14, 12); g.lineTo(14, 12); g.stroke(); }
+  else if (k === 1) { g.arc(0, 0, 13, Math.PI * .3, Math.PI * 1.7); g.arc(6, 0, 10.5, Math.PI * 1.6, Math.PI * .4, true); g.closePath(); g.stroke(); }
+  else if (k === 2) { g.moveTo(0, -14); g.lineTo(0, 16); g.moveTo(-10, -13); g.quadraticCurveTo(-10, 0, 0, 0); g.quadraticCurveTo(10, 0, 10, -13); g.stroke(); }
+  else if (k === 3) { g.moveTo(0, -15); g.bezierCurveTo(9, -4, 8, 5, 0, 7); g.bezierCurveTo(-8, 5, -9, -4, 0, -15); g.moveTo(-13, 9); g.quadraticCurveTo(0, 18, 13, 9); g.stroke(); }
+  else if (k === 4) { for (let j = 0; j < 10; j++) { const r = j % 2 ? 6 : 14, an = -Math.PI / 2 + j * Math.PI / 5; j ? g.lineTo(r * Math.cos(an), r * Math.sin(an)) : g.moveTo(r * Math.cos(an), r * Math.sin(an)); } g.closePath(); g.stroke(); }
+  else if (k === 5) { g.arc(0, 0, 12, 0, 7); g.stroke(); g.beginPath(); g.arc(0, 0, 3.5, 0, 7); g.fill(); }
+  else { g.font = `400 34px ${FD}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('ॐ', 0, 3); }
+  g.restore();
+}
+function fmtIN(n) { n = Math.max(0, Math.round(n)); const s = String(n); if (s.length <= 3) return s; const l3 = s.slice(-3), rest = s.slice(0, -3).replace(/\B(?=(\d{2})+(?!\d))/g, ','); return rest + ',' + l3; }
+function swarm(t, a0, cy = 960) {
+  if (a0 <= .01) return;
+  const zf = lerp(1.35, .88, eo(pr(t, 0, 8)));
+  const vort = 1.4 * eio(pr(t, S(1), tONE));
+  const col = pr(t, S(2), tONE);
+  const pc = Math.pow(col, 1.6);
+  for (let i = 0; i < ICN.length; i++) {
+    const it = ICN[i];
+    let x = it.x * zf, y = it.y * zf + 10 * Math.sin(t * .8 + it.ph);
+    const r = Math.hypot(x, y), an = Math.atan2(y, x) + vort * (420 / (r + 260)) + pc * 4;
+    const rr = r * (1 - pc);
+    x = 540 + rr * Math.cos(an); y = cy + rr * Math.sin(an);
+    if (y < -40 || y > H + 40 || x < -40 || x > W + 40) continue;
+    const tw_ = .5 + .5 * Math.sin(t * 2.2 + it.ph * 3);
+    icon(it.k, x, y, it.s * (1 - .7 * pc), a0 * (it.gold ? .55 + .4 * tw_ : .3 + .12 * tw_) * (1 - pc * pc), it.gold ? GOLD : CREAM);
+  }
+}
+function sceneA(t) {
+  if (t > S(3) + .8) return;
+  const fin = pr(t, .05, 1.1), fout = 1 - pr(t, S(3) - .3, S(3) + .3);
+  swarm(t, fin * (t < tONE + .1 ? 1 : 0));
+  // counter: up to 33 crore, struck, then rolls all the way down to 1
+  let v = 33e7 * eo(pr(t, .9, wt(0, 'करोड़') + .1));
+  const pd = eio(pr(t, wt(2, 'जवाब'), tONE));
+  if (pd > 0) v = Math.exp(lerp(Math.log(33e7), 0, pd));
+  const strike = pr(t, S(1) + .15, S(1) + .55) * (1 - pr(t, S(2) - .2, S(2) + .2));
+  const pop = t > tONE ? 1 + .25 * Math.exp(-(t - tONE) * 7) : 1;
+  const ca = fin * fout * (1 - .5 * strike);
+  const s = fmtIN(v);
+  txt(s, 540, 360, { sz: 128, c: GOLD, a: ca, glow: .5, sc: pop });
+  if (strike > 0) { const w = tw(s, { sz: 128 }); line([[540 - w / 2 - 14, 352], [540 + w / 2 + 14, 352]], strike, { c: CREAM, lw: 6, a: fout }); }
+  const l1 = env(t, wt(0, 'देवी-देवताओं'), S(1) + .5, .3, .3), l2 = env(t, S(1) + .45, S(2) + .2, .3, .3), l3 = env(t, tONE, S(3) + .3, .2, .3);
+  txt('देवी-देवता', 540, 480, { sz: 62, a: l1 * fout });
+  run([['असल गिनती ', CREAM], ['?', GOLD]], 540, 480, { sz: 62, a: l2 * fout });
+  txt('सिर्फ़ एक', 540, 480, { sz: 66, c: GOLD, a: l3, glow: .5 });
+  flashRing(t, tONE, 540, 960, 420);
+}
+// ---------------------------------------------------------------- title → header
+const tT0 = S(3) - .1, tH0 = S(4) - .15, tH1 = S(4) + .5;
+function leaf(p, a) {
+  const x0 = 110, x1 = 970, y0 = 880, y1 = 1060, r = 40;
+  const P = [[x0 + r, y0], [x1 - r, y0], ...arcPts(x1 - r, y0 + r, r, -Math.PI / 2, 0, 10), [x1, y1 - r], ...arcPts(x1 - r, y1 - r, r, 0, Math.PI / 2, 10), [x0 + r, y1], ...arcPts(x0 + r, y1 - r, r, Math.PI / 2, Math.PI, 10), [x0, y0 + r], ...arcPts(x0 + r, y0 + r, r, Math.PI, Math.PI * 1.5, 10)];
+  line(P, p, { a, lw: 3, glow: .3 });
+  ring(150, 970, 10, { p: pr(p, .8, 1), a, lw: 2.5 }); ring(930, 970, 10, { p: pr(p, .8, 1), a, lw: 2.5 });
+  line([[150, 905], [930, 905]], pr(p, .6, 1), { a: a * .35, lw: 2 }); line([[150, 1035], [930, 1035]], pr(p, .6, 1), { a: a * .35, lw: 2 });
+}
+function sceneTitle(t) {
+  if (t < tT0 || t > tH1 + .1) return;
+  const la = 1 - pr(t, tH0 - .1, tH0 + .3);
+  leaf(eo(pr(t, tT0 + .1, tT0 + 1.0)), la);
+  txt('अध्याय 3 · ब्राह्मण 9', 540, 815, { sz: 38, f: FS, w: 500, ls: 4, a: .75 * env(t, tT0 + .4, tH0 + .2, .4, .3) });
+  txt('राजा जनक की सभा · लगभग 700 ई.पू.', 540, 1125, { sz: 36, f: FS, w: 500, a: .7 * env(t, tT0 + .9, tH0 + .2, .4, .3) });
+  const m = eio(pr(t, tH0, tH1));
+  const y = lerp(972, 178, m), sc = lerp(1, .39, m);
+  const wp = eo(pr(t, tT0 + .3, tT0 + 1.1));
+  g.save(); g.beginPath(); g.rect(0, 0, 120 + 860 * wp, H); g.clip();
+  txt('बृहदारण्यक उपनिषद', 540, y, { sz: 92, sc, a: 1 - pr(t, tH1 - .1, tH1 + .1), glow: .25 * (1 - m) });
+  g.restore();
+}
+function header(t) {
+  if (t < tH1 - .1) return;
+  const a = pr(t, tH1 - .1, tH1 + .1) * (1 - .45 * dark(t)) * (1 - pr(t, tQ - .4, tQ));
+  const s = 'बृहदारण्यक उपनिषद · 3.9';
+  const w = tw(s, { sz: 36 });
+  txt(s, 540, 178, { sz: 36, a: a * .85 });
+  dot(540 - w / 2 - 26, 180, 5, { a }); dot(540 + w / 2 + 26, 180, 5, { a });
+}
+// ---------------------------------------------------------------- B: the two sages
+function sage(beard, raise) {
+  const P = [];
+  P.push(arcPts(0, -170, 40, Math.PI / 2, Math.PI * 2.5, 40));
+  P.push(arcPts(0, -224, 15, Math.PI / 2, Math.PI * 2.5, 20));
+  if (beard) P.push([...quadPts([-34, -158], [-26, -100], [0, -96], 10), ...quadPts([0, -96], [26, -100], [34, -158], 10)]);
+  P.push(bezPts([-20, -128], [-74, -122], [-108, -66], [-118, 8]));
+  P.push(bezPts([20, -128], [74, -122], [108, -66], [118, 8]));
+  P.push(ellPts(0, 24, 156, 34, Math.PI, Math.PI * 3, 70));
+  P.push(quadPts([-66, -104], [-104, -30], [-62, 14], 16));
+  if (raise) { P.push(quadPts([66, -104], [128, -96], [118, -168], 16)); P.push([[118, -168], [112, -204]]); }
+  else P.push(quadPts([66, -104], [104, -30], [62, 14], 16));
+  return P;
+}
+const SAGE_S = sage(false, false), SAGE_Y = sage(true, true), SAGE_M = sage(false, false);
+const SX = 300, YX = 780, SGY = 1010;
+function sceneSages(t) {
+  const t0 = S(4), t1 = tBURST - .15;
+  if (t < t0 - .1 || t > t1 + .1) return;
+  const fa = 1 - pr(t, t1 - .5, t1);
+  const sp = eo(pr(t, t0 + .1, t0 + 1.3)), yp = eo(pr(t, wt(4, 'याज्ञवल्क्य') - .3, wt(4, 'याज्ञवल्क्य') + .9));
+  const sSpeak = env(t, S(5) - .1, E(5) + .3, .2, .3), ySpeak = env(t, S(6), t1, .2, .3);
+  polys(SAGE_S.map(P => xf(P, SX, SGY, .95)), sp, { a: fa, lw: 3.4, c: sSpeak > .5 ? GOLD : CREAM, glow: .25 + .5 * sSpeak });
+  polys(SAGE_Y.map(P => xf(P, YX, SGY, .95)), yp, { a: fa, lw: 3.4, c: ySpeak > .5 ? GOLD : CREAM, glow: .25 + .5 * ySpeak });
+  txt('शाकल्य', SX, 1120, { sz: 68, a: fa * pr(t, t0 + .6, t0 + 1.0) });
+  txt('Śākalya', SX, 1178, { sz: 34, it: true, a: .6 * fa * pr(t, t0 + .8, t0 + 1.2) });
+  txt('याज्ञवल्क्य', YX, 1120, { sz: 68, a: fa * pr(t, wt(4, 'याज्ञवल्क्य'), wt(4, 'याज्ञवल्क्य') + .4) });
+  txt('Yājñavalkya', YX, 1178, { sz: 34, it: true, a: .6 * fa * pr(t, wt(4, 'याज्ञवल्क्य') + .2, wt(4, 'याज्ञवल्क्य') + .6) });
+  line(quadPts([SX, 740], [540, 540], [YX, 740], 40), eo(pr(t, S(5) - .2, S(5) + .5)), { a: fa * .45, lw: 2.5, dash: [3, 14] });
+  const qp = eback(pr(t, S(5), S(5) + .45));
+  txt('“देवता कितने हैं?”', 540, 470, { sz: 78, sc: .6 + .4 * qp, a: fa * pr(t, S(5), S(5) + .2), glow: .2 });
+}
+// ---------------------------------------------------------------- C: 3,306 → 33
+const N3 = 3306, DCX = 540, DCY = 930, DR = 330;
+const SEL = Array.from({ length: 33 }, (_, k) => Math.round((k + .5) * N3 / 33));
+const RINGS = [[8, 120], [11, 200], [12, 280]];
+function ringPos(k, t, cx = DCX, cy = DCY, s = 1) { // k in 0..32 → group index & xy
+  let base = 0;
+  for (let gi = 0; gi < 3; gi++) { const [n, r] = RINGS[gi]; if (k < base + n) { const a = -Math.PI / 2 + (k - base) * 2 * Math.PI / n + t * [.25, -.18, .12][gi]; return [gi, cx + s * r * Math.cos(a), cy + s * r * Math.sin(a)]; } base += n; }
+  return [k === 31 ? 3 : 4, cx + s * (k === 31 ? -30 : 30), cy];
+}
+const GSTART = [0, 8, 19, 31, 32];
+const SLOTX = [130, 300, 470, 640, 810], BARY = 300;
+function sceneDisc(t) {
+  if (t < tBURST - .05 || t > S(14) + .8) return;
+  const tc = t33 - .4;                       // collapse
+  const cp = eio(pr(t, tc, tc + .6));
+  const rot = .06 * (t - tBURST);
+  // the 3,306 field
+  if (cp < 1) {
+    g.save(); g.fillStyle = `rgb(${CREAM})`; g.globalAlpha = .85 * (1 - cp); g.beginPath();
+    for (let i = 0; i < N3; i++) {
+      const q = Math.sqrt((i + .5) / N3);
+      const gp = eback(pr(t, tBURST + .5 * q, tBURST + .5 * q + .55));
+      const jit = env(t, S(7), tc, .3, .2) * 3;
+      const r = DR * q * gp * (1 - cp), a = i * 2.39996 + rot;
+      const x = DCX + r * Math.cos(a) + jit * (rnd(i + Math.floor(t * 12)) - .5), y = DCY + r * Math.sin(a) + jit * (rnd(i * 3 + Math.floor(t * 12)) - .5);
+      g.moveTo(x + 3.3, y); g.arc(x, y, 3.3, 0, 7);
+    }
+    g.fill(); g.restore();
+  }
+  // the 33 that survive, flying from the field into three rings + two
+  const mini = eio(pr(t, S(10) - .3, S(10) + .15));
+  const mcx = DCX, mcy = lerp(DCY, 1335, mini), ms = lerp(1, .36, mini);
+  if (cp > 0) {
+    for (let k = 0; k < 33; k++) {
+      const i = SEL[k], q = Math.sqrt((i + .5) / N3), a = i * 2.39996 + rot;
+      const x0 = DCX + DR * q * Math.cos(a), y0 = DCY + DR * q * Math.sin(a);
+      const [gi, x1, y1] = ringPos(k, t, mcx, mcy, ms);
+      let x = lerp(x0, x1, cp), y = lerp(y0, y1, cp), r = lerp(3.3, 9, cp) * lerp(1, .8, mini), a_ = 1;
+      // each group leaves for its slot in the equation
+      const tf = S(10 + gi), fp = eio(pr(t, tf - .05, tf + .35));
+      if (fp > 0) { x = lerp(x, SLOTX[gi], fp); y = lerp(y, BARY - 10, fp); a_ = 1 - pr(fp, .7, 1); }
+      const hi = env(t, tf - .25, tf + .1, .15, .1);
+      dot(x, y, r * (1 + .5 * hi), { a: a_, glow: .8 });
+    }
+    const ra = pr(t, t33 + .1, t33 + .5) * (1 - pr(t, S(10) + .4, S(14)));
+    for (let gi = 0; gi < 3; gi++) ring(mcx, mcy, RINGS[gi][1] * ms, { a: ra * .22 * (1 - pr(t, S(10 + gi) - .05, S(10 + gi) + .3)), lw: 2 });
+  }
+  // numerals
+  const fa = 1 - pr(t, tc - .1, tc + .2);
+  txt(fmtIN(3306 * eo(pr(t, tBURST, tBURST + .8))), 540, 470, { sz: 150, c: GOLD, glow: .45, a: pr(t, tBURST, tBURST + .15) * fa * (1 - .45 * pr(t, wt(7, 'नहीं'), wt(7, 'नहीं') + .3)) });
+  const st = pr(t, wt(7, 'नहीं') - .1, wt(7, 'नहीं') + .3);
+  if (st > 0) line([[320, 462], [760, 462]], st, { c: CREAM, lw: 7, a: fa });
+  run([['“नहीं, ', CREAM], ['असल', GOLD], [' में कितने?”', CREAM]], 540, 1330, { sz: 64, a: env(t, wt(7, 'नहीं'), tc + .2, .25, .3) });
+  // 33 → flies into the equation bar
+  const fly = eio(pr(t, S(9) + .05, S(9) + .6));
+  const p33 = pr(t, t33 - .05, t33 + .3);
+  txt('33', lerp(540, 975, fly), lerp(470, BARY - 8, fly), { sz: 240, sc: lerp(1, .3, fly) * (.6 + .4 * eback(p33)), c: GOLD, glow: .5, a: p33 * (1 - pr(t, S(9) + .55, S(9) + .62)) });
+  txt('?', 540, mcy, { sz: 110, a: env(t, S(9) + .3, S(10) - .2, .25, .2), c: CREAM });
+}
+// equation bar
+const NAMES = ['वसु', 'रुद्र', 'आदित्य', 'इंद्र', 'प्रजापति'], NUMS = ['8', '11', '12', '1', '1'];
+function sceneBar(t) {
+  if (t < S(9) || t > tSTAGE[0] + .5) return;
+  const a = 1 - pr(t, tSTAGE[0] - .25, tSTAGE[0] + .2), dy = -40 * pr(t, tSTAGE[0] - .25, tSTAGE[0] + .2);
+  const bp = pr(t, S(9), S(9) + .6);
+  for (let k = 0; k < 5; k++) {
+    line([[SLOTX[k] - 55, BARY + 30 + dy], [SLOTX[k] + 55, BARY + 30 + dy]], pr(bp, k * .12, k * .12 + .4), { a: a * .7, lw: 2.5 });
+    if (k < 4) txt('+', (SLOTX[k] + SLOTX[k + 1]) / 2, BARY - 6 + dy, { sz: 46, a: a * .6 * pr(bp, k * .12 + .2, k * .12 + .5) });
+    const tf = S(10 + k) + .3, fp = pr(t, tf, tf + .25);
+    txt(NUMS[k], SLOTX[k], BARY - 10 + dy, { sz: 66, c: GOLD, glow: .4, a: a * fp, sc: .5 + .5 * eback(fp) });
+    txt(NAMES[k], SLOTX[k], BARY + 62 + dy, { sz: 28, f: FS, w: 600, a: a * .8 * fp });
+  }
+  const done = pr(t, S(14) + .55, S(14) + .8);
+  txt('=', 890, BARY - 6 + dy, { sz: 50, a: a * .6 * pr(bp, .7, 1) });
+  txt('33', 975, BARY - 8 + dy, { sz: 72, c: GOLD, a: a * pr(t, S(9) + .55, S(9) + .62) * (.55 + .45 * done), glow: .3 + .6 * done * Math.exp(-Math.max(0, t - S(14) - .55) * 2) });
+}
+// the five icons (8 vasu, 11 rudra, 12 aditya, indra, prajapati)
+const ICX = 540, ICY = 880;
+const VASU = ['अग्नि', 'पृथ्वी', 'वायु', 'अंतरिक्ष', 'आदित्य', 'द्यौ', 'चंद्रमा', 'नक्षत्र'];
+const DESC = ['प्रकृति के आठ तत्व', 'दस प्राण + एक आत्मा', 'साल के बारह महीने', 'गरजता बादल · वज्र', 'यज्ञ'];
+function iconScene(k, t, p, a) {
+  if (a <= .01) return;
+  const o = { a, lw: 3.2, glow: .3 };
+  if (k === 0) {
+    const PS = [];
+    for (let j = 0; j < 8; j++) { const an = -Math.PI / 2 + j * Math.PI / 4, P = (r, d) => [ICX + r * Math.cos(an + d), ICY + r * Math.sin(an + d)]; PS.push([...quadPts(P(40, 0), P(125, .42), P(205, 0), 14), ...quadPts(P(205, 0), P(125, -.42), P(40, 0), 14)]); }
+    polys(PS, p, o); ring(ICX, ICY, 34, { ...o, p });
+    for (let j = 0; j < 8; j++) { const an = -Math.PI / 2 + j * Math.PI / 4, q = pr(p, .3 + j * .07, .45 + j * .07); dot(ICX + 228 * Math.cos(an), ICY + 228 * Math.sin(an), 7 * q, { a }); txt(VASU[j], ICX + 292 * Math.cos(an), ICY + 255 * Math.sin(an), { sz: 34, f: FS, w: 600, a: a * q }); }
+  } else if (k === 1) {
+    polys(SAGE_M.map(P => xf(P, ICX, ICY + 140, 1.2)), p, o);
+    const pts = [[0, -258], [-34, -204], [34, -204], [-98, -60], [98, -60], [-150, 30], [150, 30], [-60, 0], [60, 0], [0, 66]];
+    pts.forEach(([x, y], j) => dot(ICX + x * 1.2, ICY + 140 + y * 1.2, 7 * pr(p, .35 + j * .05, .5 + j * .05), { a }));
+    dot(ICX, ICY + 10, 13 * pr(p, .85, 1), { a, gb: 40 });
+  } else if (k === 2) {
+    ring(ICX, ICY, 74, { ...o, p: pr(p, 0, .4) });
+    for (let j = 0; j < 12; j++) { const an = -Math.PI / 2 + j * Math.PI / 6, q = pr(p, .2 + j * .05, .4 + j * .05); line([[ICX + 104 * Math.cos(an), ICY + 104 * Math.sin(an)], [ICX + 236 * Math.cos(an), ICY + 236 * Math.sin(an)]], q, o); dot(ICX + 252 * Math.cos(an), ICY + 252 * Math.sin(an), 7 * q, { a }); }
+    dot(ICX, ICY, 16 * pr(p, .3, .6), { a });
+  } else if (k === 3) {
+    const C = [...arcPts(ICX - 120, ICY - 120, 70, Math.PI * .8, Math.PI * 1.75, 20), ...arcPts(ICX, ICY - 160, 95, Math.PI * 1.1, Math.PI * 1.95, 24), ...arcPts(ICX + 125, ICY - 110, 65, Math.PI * 1.25, Math.PI * 2.2, 20)];
+    line(C, pr(p, 0, .5), o);
+    line([[ICX + 20, ICY - 90], [ICX - 60, ICY + 60], [ICX + 30, ICY + 60], [ICX - 50, ICY + 250]], pr(p, .35, 1), { ...o, c: GOLD, lw: 5, glow: .9 });
+  } else {
+    const B = [[ICX - 170, ICY + 60], [ICX + 170, ICY + 60], [ICX + 110, ICY + 230], [ICX - 110, ICY + 230], [ICX - 170, ICY + 60]];
+    line(B, pr(p, 0, .5), o); line([[ICX - 150, ICY + 115], [ICX + 150, ICY + 115]], pr(p, .3, .6), { ...o, a: a * .5 });
+    line([[ICX - 130, ICY + 172], [ICX + 130, ICY + 172]], pr(p, .35, .65), { ...o, a: a * .5 });
+    [[0, 175, 0], [-75, 115, 1.3], [75, 120, 2.6]].forEach(([dx, h, ph]) => {
+      const f = 1 + .07 * Math.sin(t * 13 + ph), x = ICX + dx, y = ICY + 50;
+      const F = [...bezPts([x, y], [x - 48, y - h * .35], [x - 10, y - h * .7 * f], [x + 4 * Math.sin(t * 9 + ph), y - h * f], 16), ...bezPts([x + 4 * Math.sin(t * 9 + ph), y - h * f], [x + 14, y - h * .65 * f], [x + 48, y - h * .35], [x, y], 16)];
+      line(F, pr(p, .45, 1), { ...o, c: GOLD, glow: .9 });
+    });
+  }
+}
+function sceneIcons(t) {
+  if (t < S(10) - .1 || t > S(15) + .5) return;
+  for (let k = 0; k < 5; k++) {
+    const t0 = S(10 + k), t1 = k < 4 ? S(11 + k) : S(15) + .2;
+    if (t < t0 - .05 || t > t1 + .1) continue;
+    const a = env(t, t0 - .05, t1 + .1, .12, .18), p = eo(pr(t, t0, t0 + .5));
+    iconScene(k, t, p, a);
+    const pop = eback(pr(t, t0, t0 + .3));
+    run([[NUMS[k] + ' ', GOLD], [NAMES[k], CREAM]], 540, 500, { sz: 104, a, sc: .7 + .3 * pop });
+    txt(DESC[k], 540, 585, { sz: 42, f: FS, w: 500, a: a * .85 * pr(t, t0 + .12, t0 + .3) });
+  }
+}
+// mid debate: names on a line, the bindu carries the question back and forth
+const LY = 900, LX0 = 170, LX1 = 910;
+function sceneDebateMid(t) {
+  const t0 = S(15) - .1, t1 = tSTAGE[0] + .1;
+  if (t < t0 || t > t1) return;
+  const a = env(t, t0, t1, .3, .3);
+  line([[540, LY], [LX0, LY]], eo(pr(t, t0, t0 + .6)), { a: a * .8, lw: 3 }); line([[540, LY], [LX1, LY]], eo(pr(t, t0, t0 + .6)), { a: a * .8, lw: 3 });
+  txt('शाकल्य', 260, LY - 70, { sz: 62, a: a * pr(t, t0 + .2, t0 + .5), c: env(t, S(15), E(15) + .3) > .5 ? GOLD : CREAM });
+  txt('याज्ञवल्क्य', 820, LY - 70, { sz: 62, a: a * pr(t, t0 + .3, t0 + .6), c: env(t, S(16), E(16) + .2) > .5 ? GOLD : CREAM });
+  txt('?', 260, LY - 170, { sz: 90, c: GOLD, glow: .6, a: a * env(t, wt(15, 'सवाल'), S(16) + .3, .2, .3), sc: .6 + .4 * eback(pr(t, wt(15, 'सवाल'), wt(15, 'सवाल') + .3)) });
+}
+// ---------------------------------------------------------------- D: 6 → 3 → 2 → 1½ → 1
+const CCX = 540, CCY = 875;
+function stagePos(st, j) {
+  if (st === 0) return [CCX, CCY];
+  if (st === 1) { const a = -Math.PI / 2 + j * Math.PI / 3; return [CCX + 215 * Math.cos(a), CCY + 215 * Math.sin(a)]; }
+  if (st === 2) { const a = -Math.PI / 2 + Math.floor(j / 2) * 2 * Math.PI / 3; return [CCX + 235 * Math.cos(a), CCY + 20 + 235 * Math.sin(a)]; }
+  if (st === 3) return [CCX + (j < 3 ? -175 : 175), CCY];
+  if (st === 4) return [CCX + (j < 3 ? -120 : 140), CCY];
+  return [CCX, CCY];
+}
+const LEDGER = [['6', 'छह — अग्नि, पृथ्वी, वायु…'], ['3', 'तीन लोक'], ['2', 'अन्न और प्राण'], ['1½', 'वायु, जो बहता है'], ['1', '?']];
+const BIGN = ['6', '3', '2', 'डेढ़', 'एक'];
+function sceneCount(t) {
+  if (t < tSTAGE[0] - .1 || t > S(25) + .4) return;
+  const fa = 1 - pr(t, S(25) - .3, S(25) + .3);
+  // tracked dots
+  let st = 0; for (let k = 0; k < 5; k++) if (t >= tSTAGE[k] - .05) st = k + 1;
+  if (t < tSTAGE[4] + .05) {
+    const tp = st > 0 ? tSTAGE[st - 1] - .05 : 0, q = eio(pr(t, tp, tp + .38));
+    for (let j = 0; j < 6; j++) {
+      const [x0, y0] = stagePos(st - 1 < 0 ? 0 : st - 1, j), [x1, y1] = stagePos(st, j);
+      dot(lerp(x0, x1, q), lerp(y0, y1, q), 11 * (1 + .25 * beat(t)), { glow: .9 });
+    }
+  }
+  const sa = k => env(t, tSTAGE[k] - .05, k < 4 ? tSTAGE[k + 1] + .05 : tSTAGE[k] + .3, .3, .15);
+  // hexagon
+  { const a = sa(0), p = pr(t, tSTAGE[0], tSTAGE[0] + .45); const P = []; for (let j = 0; j <= 6; j++) P.push(stagePos(1, j % 6)); line(P, p, { a: a * .75, lw: 2.5 });
+    for (let j = 0; j < 6; j++) { const an = -Math.PI / 2 + j * Math.PI / 3; txt(['अग्नि', 'पृथ्वी', 'वायु', 'अंतरिक्ष', 'आदित्य', 'द्यौ'][j], CCX + 300 * Math.cos(an), CCY + 268 * Math.sin(an), { sz: 34, f: FS, w: 600, a: a * pr(t, tSTAGE[0] + .2 + j * .05, tSTAGE[0] + .4 + j * .05) }); } }
+  { const a = sa(1), p = pr(t, tSTAGE[1], tSTAGE[1] + .4); const P = [0, 2, 4, 0].map(j => stagePos(2, j)); line(P, p, { a: a * .75, lw: 2.5 });
+    ['पृथ्वी', 'अंतरिक्ष', 'द्यौ'].forEach((s, v) => { const an = -Math.PI / 2 + v * 2 * Math.PI / 3; txt(s, CCX + 310 * Math.cos(an), CCY + 20 + 300 * Math.sin(an) + (v ? 30 : -10), { sz: 36, f: FS, w: 600, a: a * pr(t, tSTAGE[1] + .2, tSTAGE[1] + .4) }); }); }
+  { const a = sa(2), p = pr(t, tSTAGE[2], tSTAGE[2] + .5); const P = []; for (let i = 0; i <= 120; i++) { const s = i / 120 * Math.PI * 2, d = 1 + Math.sin(s) ** 2; P.push([CCX + 270 * Math.cos(s) / d, CCY + 270 * Math.sin(s) * Math.cos(s) / d]); } line(P, p, { a: a * .8, lw: 2.5 });
+    txt('अन्न', CCX - 175, CCY + 95, { sz: 38, f: FS, w: 600, a: a * pr(t, tSTAGE[2] + .2, tSTAGE[2] + .4) }); txt('प्राण', CCX + 175, CCY + 95, { sz: 38, f: FS, w: 600, a: a * pr(t, tSTAGE[2] + .25, tSTAGE[2] + .45) }); }
+  { const a = sa(3), p = pr(t, tSTAGE[3], tSTAGE[3] + .45); ring(CCX - 120, CCY, 95, { p, a: a * .8, lw: 2.5 }); line([...arcPts(CCX + 140, CCY, 95, -Math.PI / 2, Math.PI / 2, 40), [CCX + 140, CCY - 95]], p, { a: a * .8, lw: 2.5 });
+    txt('वायु · जो बहता है', CCX, CCY + 170, { sz: 38, f: FS, w: 600, a: a * pr(t, tSTAGE[3] + .2, tSTAGE[3] + .4) }); }
+  flashRing(t, tSTAGE[4], CCX, CCY, 380);
+  // big numeral
+  for (let k = 0; k < 5; k++) {
+    const t0 = tSTAGE[k], t1 = k < 4 ? tSTAGE[k + 1] : wt(22, 'कौन') - .2;
+    const a = env(t, t0 - .05, t1, .1, .15), pop = eback(pr(t, t0 - .05, t0 + .25));
+    txt(BIGN[k], 540, 470, { sz: k === 3 ? 170 : k === 4 ? 190 : 220, c: k === 4 ? CREAM : GOLD, glow: .45, a, sc: .6 + .4 * pop });
+  }
+  // ledger
+  const lx = 250, ly = 1195;
+  for (let k = 0; k < 5; k++) {
+    const a = fa * pr(t, tSTAGE[k] + .1, tSTAGE[k] + .35);
+    txt(LEDGER[k][0], lx, ly + k * 56, { sz: 44, c: GOLD, al: 'right', a });
+    const isP = k === 4 && t > tPRANA;
+    txt(isP ? 'प्राण' : LEDGER[k][1], lx + 34, ly + k * 56 + 2, { sz: 38, f: FS, w: isP ? 700 : 500, al: 'left', a: a * (isP ? 1 : .8), c: isP ? GOLD : CREAM });
+  }
+}
+// ---------------------------------------------------------------- E: prana
+function scenePrana(t) {
+  if (t < S(22) || t > S(25) + .4) return;
+  const fa = 1 - pr(t, S(25) - .3, S(25) + .3);
+  const qa = env(t, wt(22, 'कौन') - .25, tPRANA + .05, .25, .12);
+  run([['वो ', CREAM], ['एक', GOLD], [' कौन?', CREAM]], 540, 470, { sz: 96, a: qa });
+  // searching orbit
+  const oa = env(t, wt(22, 'पूछा'), tPRANA + .1, .4, .2);
+  if (oa > 0) { const a0 = t * 2.4; line(arcPts(CCX, CCY, 120, a0, a0 + Math.PI * 1.5, 60), 1, { a: oa * .6, lw: 2.5, dash: [2, 12] }); }
+  const pp = pr(t, tPRANA - .05, tPRANA + .3);
+  txt('प्राण', 540, 450, { sz: 200, c: GOLD, glow: .55, a: pp * fa, sc: .6 + .4 * eback(pp) });
+  txt('श्वास · जीवन का आधार', 540, 585, { sz: 46, f: FS, w: 500, a: fa * .9 * pr(t, wt(24, 'जीवन') - .1, wt(24, 'जीवन') + .3) });
+  const br = 1 + .07 * Math.sin((t - tPRANA) * 2 * Math.PI / 3.2);
+  [95, 175, 260].forEach((r, i) => ring(CCX, CCY, r * br, { p: eo(pr(t, tPRANA + i * .15, tPRANA + .6 + i * .15)), a: fa * [.8, .5, .28][i], lw: 3 - i * .5, glow: .4 }));
+  flashRing(t, tPRANA, CCX, CCY, 460);
+}
+// ---------------------------------------------------------------- F: koti
+const KJ = [540, 735], KL = [285, 880], KR = [795, 880];
+const CLX = [200, 375, 560, 735, 880];
+function clusterPos(k) { let gi = 0; while (gi < 4 && k >= GSTART[gi + 1]) gi++; const j = k - GSTART[gi], cols = [4, 4, 4, 1, 1][gi]; const n = [8, 11, 12, 1, 1][gi]; const rows = Math.ceil(n / cols); const c = j % cols, r = Math.floor(j / cols); return [gi, CLX[gi] + (c - (Math.min(cols, n) - 1) / 2) * 26, 1235 + (r - (rows - 1) / 2) * 26]; }
+function sceneKoti(t) {
+  const t0 = S(25), t1 = S(29) + .3;
+  if (t < t0 || t > t1) return;
+  const fa = 1 - pr(t, S(29) - .35, S(29) + .25);
+  // callback: the faint swarm of "33 crore" returns for the question
+  const sw = env(t, wt(25, 'करोड़') - .6, S(26) + .3, .5, .6) * .5;
+  if (sw > .01) swarm(4.5 + (t - S(25)) * .3, sw);
+  const tK = wt(25, 'कोटि'), mv = eio(pr(t, S(26) - .15, S(26) + .55));
+  const w33 = tw('33 ', { sz: 150 }), wK = tw('कोटि', { sz: 150 }), x0 = 540 - (w33 + wK) / 2;
+  const a33 = pr(t, wt(25, '33') - .05, wt(25, '33') + .2) * (1 - mv);
+  txt('33', x0 + w33 / 2 - 30 - 120 * mv, 580, { sz: 150, c: GOLD, glow: .4, a: a33 });
+  const ka = pr(t, tK - .05, tK + .2) * fa;
+  txt('कोटि', lerp(x0 + w33 + wK / 2, 540, mv), lerp(580, 560, mv), { sz: 150, sc: lerp(1, 1.45, mv) * (.8 + .2 * eback(pr(t, tK - .05, tK + .25))), a: ka, glow: .2 + .3 * mv });
+  const tC = wt(25, 'करोड़');
+  const ca = env(t, tC - .3, S(26) + .1, .2, .3);
+  run([['= ', CREAM], [fmtIN(33e7 * eo(pr(t, tC - .3, tC + .5))), GOLD], [' ?', CREAM]], 540, 760, { sz: 92, a: ca, rot: 0 });
+  // the branch
+  txt('koṭi', 540, 662, { sz: 40, it: true, a: fa * .65 * pr(t, S(26) + .5, S(26) + .9) });
+  line([[540, 690], KJ], pr(t, S(26) + .6, S(26) + .8), { a: fa * .85, lw: 3 });
+  const tL = wt(26, 'करोड़'), tR = wt(27, 'प्रकार');
+  line(bezPts(KJ, [540, 800], [KL[0], 760], KL), eo(pr(t, tL - .4, tL + .1)), { a: fa * .85, lw: 3 });
+  line(bezPts(KJ, [540, 800], [KR[0], 760], KR), eo(pr(t, tR - .4, tR + .1)), { a: fa * .85, lw: 3 });
+  const dimL = 1 - .55 * pr(t, wt(28, 'प्रकार') - .2, wt(28, 'प्रकार') + .3);
+  txt('करोड़', KL[0], 945, { sz: 86, a: fa * dimL * pr(t, tL - .05, tL + .25) });
+  txt('10,00,00,000', KL[0], 1012, { sz: 36, f: FS, w: 500, a: fa * dimL * .7 * pr(t, tL + .2, tL + .5) });
+  txt('प्रकार', KR[0], 945, { sz: 86, c: GOLD, glow: .45, a: fa * pr(t, tR - .05, tR + .25), sc: .7 + .3 * eback(pr(t, tR - .05, tR + .3)) });
+  txt('या श्रेणी', KR[0], 1012, { sz: 40, f: FS, w: 500, a: fa * .85 * pr(t, wt(27, 'श्रेणी') - .1, wt(27, 'श्रेणी') + .2) });
+  // 33 कोटि = 33 प्रकार, and 33 kinds fly out of the node
+  run([['33 कोटि = 33 ', CREAM], ['प्रकार', GOLD]], 540, 1110, { sz: 70, a: fa * pr(t, wt(28, 'कोटि') - .1, wt(28, 'कोटि') + .3) });
+  const tf = wt(28, 'प्रकार');
+  for (let k = 0; k < 33; k++) {
+    const [gi, x1, y1] = clusterPos(k), q = eio(pr(t, tf + k * .02, tf + .5 + k * .02));
+    if (q <= 0) continue;
+    const P = quadPts([KR[0] + 120, 960], [lerp(KR[0] + 120, x1, .6), 1330], [x1, y1], 12);
+    const [x, y] = pointAt(P, q); dot(x, y, 7, { a: fa, glow: .7 });
+  }
+  NAMES.forEach((s, gi) => txt(s, CLX[gi], 1325, { sz: 32, f: FS, w: 600, a: fa * .85 * pr(t, tf + .6 + gi * .08, tf + .9 + gi * .08) }));
+}
+// ---------------------------------------------------------------- G: the warning
+const FY = 960, FX0 = 140, FX1 = 940;
+const QL = []; for (let j = 0; j < 9; j++) QL.push(wt(30, 'लगातार') - .2 + 1.45 * Math.sqrt(j / 8));
+function sceneFinal(t) {
+  if (t < S(29) - .1) return;
+  const endA = 1 - pr(t, tQ - .45, tQ);
+  const lp = eo(pr(t, S(29) + .4, S(29) + 2.2));
+  const vib = pr(t, S(32), TS) * 5;
+  const wav = x => vib * Math.sin(x * .045 + t * 38) * Math.sin((x - FX0) / (FX1 - FX0) * Math.PI);
+  const sn = t >= TS;
+  if (!sn) {
+    const P = []; for (let x = 540; x >= lerp(540, FX0, lp); x -= 10) P.push([x, FY + wav(x)]);
+    const Q = []; for (let x = 540; x <= lerp(540, FX1, lp); x += 10) Q.push([x, FY + wav(x)]);
+    if (P.length > 1) line(P, 1, { lw: 3.2, a: .9, glow: .2 }); if (Q.length > 1) line(Q, 1, { lw: 3.2, a: .9, glow: .2 });
+  } else {
+    // snapped: the left half swings down from its anchor, the right half recoils
+    const th = 1.25 * eback(pr(t, TS, TS + .75)), L = 400;
+    line([[FX0, FY], [FX0 + L * Math.cos(th), FY + L * Math.sin(th)]], 1, { lw: 3.2, a: .9 * endA });
+    const rr = -.1 * Math.sin((t - TS) * 18) * Math.exp(-(t - TS) * 4);
+    line([[FX1, FY], [FX1 - L * Math.cos(rr), FY - L * Math.sin(rr)]], 1, { lw: 3.2, a: .9 * endA });
+    for (let i = 0; i < 26; i++) { const dt = t - TS; if (dt > .9) break; const an = -Math.PI * rnd(i + 3), v = 300 + 600 * rnd(i + 8); dot(540 + Math.cos(an) * v * dt, FY + Math.sin(an) * v * dt + 1500 * dt * dt, 3.5 * (1 - dt / .9), { a: 1 - dt / .9 }); }
+  }
+  txt('अभी बाकी है…', 540, 700, { sz: 64, a: .8 * env(t, wt(29, 'बाकी') - .2, S(30) + .3, .3, .3) });
+  // names, Shakalya's falls with his half of the line
+  const sa = pr(t, S(30), S(30) + .35), ya = pr(t, wt(30, 'याज्ञवल्क्य'), wt(30, 'याज्ञवल्क्य') + .35);
+  const dimS = 1 - .55 * pr(t, wt(31, 'नहीं'), wt(31, 'नहीं') + .4);
+  const fall = sn ? (t - TS) : 0;
+  txt('शाकल्य', 250 + 120 * fall, 890 + 900 * fall * fall, { sz: 64, a: sa * dimS * (1 - pr(fall, .4, .9)), rot: 1.6 * fall * fall });
+  txt('याज्ञवल्क्य', 830, 890, { sz: 64, a: ya * endA, c: env(t, wt(31, 'याज्ञवल्क्य'), wt(31, 'पूछ'), .2, .3) > .5 ? GOLD : CREAM });
+  // the barrage of questions
+  QL.forEach((l, j) => { const q = pr(t, l, l + .55); if (q <= 0 || q >= 1) return; const P = quadPts([300, 860], [540, 700 - 40 * (j % 3)], [780, 860], 20); const [x, y] = pointAt(P, eio(q)); txt('?', x, y, { sz: 54, a: Math.sin(q * Math.PI) * .9 }); });
+  // one question back, slow and gold
+  const tq = wt(31, 'सवाल'), qq = eio(pr(t, tq - .3, tq + 1.1));
+  const qa = env(t, tq - .4, wt(32, 'चेतावनी') - .2, .3, .4);
+  if (qa > 0) { const [x, y] = pointAt(quadPts([830, 790], [540, 560], [250, 790], 30), qq); txt('?', x, y, { sz: 130, c: GOLD, glow: .8, a: qa, rot: (1 - qq) * .5 }); }
+  txt('…', 250, 1040, { sz: 70, a: .7 * env(t, wt(31, 'नहीं') + .2, S(33), .3, .3) });
+  txt('चेतावनी', 540, 690, { sz: 92, c: RED, glow: .6, a: env(t, wt(32, 'चेतावनी') - .1, S(33) - .05, .2, .2) });
+  // the quote
+  const q1 = env(t, S(33) - .05, tQ, .25, .35), q2 = env(t, wt(33, 'तो') - .05, tQ, .2, .35);
+  g.save(); g.beginPath(); g.rect(0, 0, 80 + 960 * eo(pr(t, S(33) - .05, S(33) + .8)), H); g.clip();
+  txt('“अगर इसका जवाब नहीं दिया…', 540, 720, { sz: 66, a: q1 });
+  g.restore();
+  run([['…तो तुम्हारा ', CREAM], ['सिर गिर जाएगा!”', RED]], 540, 1190, { sz: 66, a: q2, glow: .55, glow2: 0 });
+  txt('— बृहदारण्यक उपनिषद 3.9.26', 540, 1268, { sz: 34, f: FS, w: 500, a: .65 * env(t, TS + .4, tQ, .4, .35) });
+  // the question, then Part 2
+  const qp = pr(t, tQ - .05, tQ + .35), up = eio(pr(t, S(35) - .1, S(35) + .6));
+  txt('?', 540, lerp(820, 520, up), { sz: 440, c: GOLD, glow: .7 + .25 * Math.sin(t * 5), a: qp * (1 - pr(t, TOTAL - .5, TOTAL)), sc: (.6 + .4 * eback(qp)) * lerp(1, .55, up) });
+  const pa = pr(t, tPART - .45, tPART - .05);
+  txt('Part 2', 540, 930, { sz: 190, f: FL, w: 600, c: GOLD, glow: .5, a: pa, sc: .75 + .25 * eback(pa) });
+  txt('वो सवाल, जिसकी कीमत एक सिर थी', 540, 1070, { sz: 50, a: .9 * pr(t, tPART + .4, tPART + .8) });
+}
+// ---------------------------------------------------------------- the bindu
+const DK = [ // t, x, y, r, a, [via]
+  [0, 540, 960, 0, 0], [tONE - .02, 540, 960, 0, 0], [tONE + .08, 540, 960, 17, 1],
+  [S(3) - .2, 540, 960, 17, 1], [S(3) + .4, 540, 700, 13, 1],
+  [S(4) - .1, 540, 700, 13, 1], [S(4) + .6, SX, 735, 13, 1],
+  [S(5) + .2, SX, 735, 13, 1], [S(5) + 1.0, YX, 735, 13, 1, [540, 540]],
+  [tBURST - .55, YX, 735, 13, 1], [tBURST - .1, DCX, DCY, 17, 1, [700, 820]], [tBURST + .05, DCX, DCY, 0, 1],
+  [S(15) - .2, LX0 + 60, LY, 0, 0], [S(15) + .2, LX0 + 60, LY, 13, 1],
+  [wt(15, 'सवाल') - .2, LX0 + 60, LY, 13, 1], [wt(15, 'सवाल') + .6, LX1 - 60, LY, 13, 1, [540, 760]],
+  [S(16) + .5, LX1 - 60, LY, 13, 1], [tSTAGE[0] - .1, CCX, CCY, 14, 1, [700, 760]], [tSTAGE[0] - .05, CCX, CCY, 0, 0],
+  [tSTAGE[4], CCX, CCY, 0, 0], [tSTAGE[4] + .05, CCX, CCY, 22, 1],
+  [wt(25, '33') - .5, CCX, CCY, 22, 1], [wt(25, '33') + .1, CCX, 600, 0, 0, [540, 760]],
+  [S(26) + .6, KJ[0], KJ[1], 0, 0], [S(26) + .8, KJ[0], KJ[1], 12, 1],
+  [S(29) - .2, KJ[0], KJ[1], 12, 1], [S(29) + .4, 540, FY, 15, 1],
+];
+function drawDot(t) {
+  let k = 0; while (k < DK.length - 1 && DK[k + 1][0] <= t) k++;
+  let x, y, r, a;
+  if (k === DK.length - 1) [, x, y, r, a] = DK[k];
+  else {
+    const A = DK[k], B = DK[k + 1], q = eio(pr(t, A[0], B[0]));
+    if (B[5]) [x, y] = pointAt(quadPts([A[1], A[2]], B[5], [B[1], B[2]], 30), q); else { x = lerp(A[1], B[1], q); y = lerp(A[2], B[2], q); }
+    r = lerp(A[3], B[3], q); a = lerp(A[4], B[4], q);
+  }
+  if (t >= TS) { const d = t - TS; x += 60 * d; y += 1100 * d * d; a *= 1 - pr(d, .4, .8); }
+  if (t > tPRANA && t < S(25)) r *= 1 + .08 * Math.sin((t - tPRANA) * 2 * Math.PI / 3.2);
+  if (t > S(30) && t < S(31)) { x += 3 * Math.sin(t * 60); }
+  r *= 1 + .3 * beat(t);
+  dot(x, y, r, { a, glow: 1, gb: r * 3.5 });
+  if (a > .5 && r > 8) dot(x, y, r * .45, { c: '255,240,210', a, glow: 0 });
+}
+// ---------------------------------------------------------------- subtitles
+const SUP = new Set([5, 7, 10, 11, 12, 13, 14, 17, 18, 19, 20, 23, 33]);
+function subs(t) {
+  let c = null; for (const x of CH) if (t >= x.times[0] - .04 && t < x.end) c = x;
+  if (!c || SUP.has(c.ph)) return;
+  const a = pr(t, c.times[0] - .04, c.times[0] + .08) * (1 - pr(t, c.end - .06, c.end));
+  let cur = 0; c.words.forEach((w, j) => { if (t >= c.times[j] - .03) cur = j; });
+  const o = { sz: 56, f: FS, w: 700 };
+  const ws = c.words.map(w => tw(w, o)), sp = 16, tot = ws.reduce((x, y) => x + y, 0) + sp * (ws.length - 1);
+  let x = 540 - tot / 2;
+  c.words.forEach((w, j) => { txt(w, x + ws[j] / 2, 1500, { ...o, c: j === cur ? GOLD : CREAM, a: a * (j === cur ? 1 : .85), glow: j === cur ? .35 : 0 }); x += ws[j] + sp; });
+}
+function flashes(t) {
+  for (const [t0, s] of [[TS, .55], [S(13), .25], [tONE, .25]]) { if (t >= t0 && t < t0 + .35) { g.fillStyle = `rgba(255,236,200,${s * (1 - (t - t0) / .35)})`; g.fillRect(0, 0, W, H); } }
+  // edge vignette
+  const v = g.createRadialGradient(540, 900, 600, 540, 900, 1250); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.5)'); g.fillStyle = v; g.fillRect(0, 0, W, H);
+  if (t > TOTAL - .6) { g.fillStyle = `rgba(0,0,0,${pr(t, TOTAL - .6, TOTAL) * .6})`; g.fillRect(0, 0, W, H); }
+}
+function draw(t) {
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.shadowBlur = 0; g.globalCompositeOperation = 'source-over';
+  bg(t);
+  let z = 1 + .012 * Math.sin(t * .35);
+  for (const p of PUNCH) if (t >= p && t < p + 1) z += .03 * Math.exp(-(t - p) * 6);
+  let sx = 0, sy = 0;
+  if (t >= TS && t < TS + .5) { const k = Math.exp(-(t - TS) * 7) * 18; sx = (rnd(Math.floor(t * 60)) - .5) * 2 * k; sy = (rnd(Math.floor(t * 60) + 3) - .5) * 2 * k; }
+  g.save(); g.translate(540 + sx, 900 + sy); g.scale(z, z); g.translate(-540, -900);
+  sceneA(t); sceneTitle(t); header(t); sceneSages(t); sceneDisc(t); sceneBar(t); sceneIcons(t); sceneDebateMid(t); sceneCount(t); scenePrana(t); sceneKoti(t); sceneFinal(t);
+  drawDot(t);
+  g.restore();
+  subs(t);
+  flashes(t);
+  grain(t);
+}
+window.draw = draw;
+window.ready = true;
