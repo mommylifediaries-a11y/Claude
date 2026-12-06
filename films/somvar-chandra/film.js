@@ -20,28 +20,28 @@ export const VO_AT = 0.4;
 export const SHOTS = [
   { id: 1, t0: 0.0, plate: 'jata', cam: p => ({ x: CX + 20, y: lerp(1120, 1060, p), zoom: lerp(1.0, 1.05, p) }),
     texts: [{ at: .4, y: .72, lines: [['lead', 'chaand ko mila'], ['main', 'hamesha ke liye'], ['main', '*mitne* ka shraap.']] }, { at: 4.1, y: .72, lines: [['lead', 'par ek bhagwan ne'], ['main', 'aisa hone'], ['main', '*nahi* diya.']] }] },
-  { id: 2, t0: 6.7, plate: 'shiva', cam: p => ({ x: CX, y: 1070, zoom: lerp(1.12, 1.0, eo(p)) }),
+  { id: 2, t0: 6.7, plate: 'shiva', cam: p => ({ x: CX, y: lerp(1080, 1056, p), zoom: 1.0 }),
     texts: [{ at: .55, y: .03, title: 'mahadev', lines: [] }] },
-  { id: 3, t0: 8.4, plate: 'sisters', cam: p => ({ x: CX, y: lerp(1250, 1056, ss(p)), zoom: lerp(1.1, 1.0, ss(p)) }),
+  { id: 3, t0: 8.4, plate: 'sisters', cam: p => ({ x: CX + lerp(-15, 15, p), y: 1056, zoom: lerp(1.0, 1.04, p) }),
     texts: [{ at: .2, y: .06, lines: [['lead', 'Chandra ki shaadi:'], ['main', 'Daksha ki *27* betiyon se.']] }] },
   { id: 4, t0: 12.3, plate: 'nakshatra', cam: p => ({ x: CX, y: 1060, zoom: lerp(1.0, 1.04, p) }),
     texts: [{ at: .2, y: .08, lines: [['lead', 'aur ye 27 behenein?']] }, { at: 2.35, y: .08, lines: [['lead', 'aasmaan ke'], ['main', '*27 nakshatra*.']] }, { at: 4.6, y: .08, lines: [['lead', 'chaand aaj bhi har raat'], ['main', 'ek naye *nakshatra*'], ['main', 'ke ghar.']] }] },
   { id: 5, t0: 21.1, plate: 'couple', cam: p => ({ x: CX, y: lerp(1080, 1040, p), zoom: lerp(1.0, 1.06, p) }),
     texts: [{ at: .2, y: .09, lines: [['lead', 'par Chandra ka pyaar:'], ['main', 'sirf *Rohini*.']] }] },
   { id: 6, t0: 23.85, plate: 'court', cam: p => ({ x: CX, y: lerp(1080, 1020, p), zoom: lerp(1.0, 1.07, p) }),
-    texts: [{ at: .2, y: .085, lines: [['lead', 'baaki 26 behenein'], ['main', 'pita *Daksha*'], ['main', 'ke paas.']] }] },
+    texts: [{ at: .2, y: .075, lines: [['lead', 'baaki 26 behenein'], ['main', 'pita *Daksha* ke paas.']] }] },
   { id: 7, t0: 27.15, plate: 'curse', cam: p => ({ x: CX + 6 * Math.sin(p * 40) * seg(p, .35, .5) * (1 - seg(p, .5, .7)), y: 1056, zoom: lerp(1.0, 1.05, p) }),
-    texts: [{ at: .3, y: .035, title: 'shraap', lines: [] }, { at: 1.7, y: .34, lines: [['main', '*ghat-ghat* kar'], ['main', 'mit jaao!']] }] },
+    texts: [{ at: .3, y: .035, title: 'shraap', lines: [] }, { at: 1.7, y: .26, lines: [['main', '*ghat-ghat* kar'], ['main', 'mit jaao!']] }] },
   { id: 8, t0: 31.3, plate: 'village', cam: p => ({ x: CX, y: lerp(1000, 1060, p), zoom: 1.02 }),
-    texts: [{ at: .2, y: .77, lines: [['lead', 'raat dar raat,'], ['main', 'chaand *chhota*'], ['main', 'hota gaya.']] }] },
+    texts: [{ at: .2, y: .80, lines: [['lead', 'raat dar raat,'], ['main', 'chaand *chhota*'], ['main', 'hota gaya.']] }] },
   { id: 9, t0: 34.5, plate: 'prabhas', cam: p => ({ x: CX, y: lerp(1100, 1060, p), zoom: lerp(1.0, 1.04, p) }),
     texts: [{ at: .3, y: .08, lines: [['lead', 'Prabhas Kshetra,'], ['main', 'Gujarat']] }, { at: 3.5, y: .08, lines: [['main', '*6 mahine* tapasya,'], ['lead', 'Mahamrityunjaya mantra.']] }] },
   { id: 10, t0: 42.3, plate: 'prabhas', layers: ['shivaFull'], cam: p => ({ x: CX, y: 1060, zoom: 1.04 }),
     texts: [{ at: .2, y: .07, lines: [['lead', 'Shiv Purana:'], ['main', 'shraap mit nahi'], ['main', 'sakta tha...']] }, { at: 3.55, y: .07, lines: [['lead', 'par Mahadev ne'], ['main', 'uska *ant*'], ['main', 'badal diya.']] }] },
   { id: 11, t0: 48.3, plate: 'wheel', cam: p => ({ x: CX, y: 1060, zoom: lerp(1.0, 1.04, p) }),
-    texts: [{ at: .2, y: .085, lines: [['main', '15 din *ghatega*,']] }, { at: 1.7, y: .145, lines: [['main', '15 din *badhega*.']] }, { at: 3.7, y: .80, lines: [['lead', 'chaand mitega zaroor...'], ['main', 'par hamesha'], ['main', '*lautega*.']] }] },
+    texts: [{ at: .2, y: .085, lines: [['main', '15 din *ghatega*,']] }, { at: 1.7, y: .145, lines: [['main', '15 din *badhega*.']] }, { at: 3.7, y: .82, lines: [['lead', 'chaand mitega zaroor...'], ['main', 'par hamesha'], ['main', '*lautega*.']] }] },
   { id: 12, t0: 55.6, plate: 'somnath', cam: p => ({ x: CX, y: lerp(1000, 1080, ss(p)), zoom: lerp(1.08, 1.0, ss(p)) }),
-    texts: [{ at: .3, y: .70, lines: [['lead', 'jahaan Mahadev'], ['main', 'prakat hue:']] }, { at: 3.6, y: .70, title: 'somnath', lines: [['roman', 'Somnath: chaand ke naath']] }] },
+    texts: [{ at: .3, y: .76, lines: [['lead', 'jahaan Mahadev'], ['main', 'prakat hue:']] }, { at: 3.6, y: .76, title: 'somnath', lines: [['roman', 'Somnath: chaand ke naath']] }] },
   { id: 13, t0: 62.1, plate: 'jata', cam: p => ({ x: CX + 20, y: lerp(1060, 1000, p), zoom: lerp(1.0, 1.08, p) }),
     texts: [{ at: .3, y: .72, lines: [['lead', 'aur tab se Mahadev'], ['main', 'chaand ko'], ['main', 'sir par *dhaaran*'], ['main', 'karte hain.']] }] },
   { id: 14, t0: 66.0, plate: 'calendar', cam: p => ({ x: CX, y: lerp(1000, 980, p), zoom: lerp(1.0, 1.04, p) }),
@@ -51,13 +51,13 @@ export const SHOTS = [
   { id: 16, t0: 73.3, plate: 'temple', layers: ['family'], cam: p => ({ x: CX, y: lerp(1080, 1040, p), zoom: lerp(1.0, 1.05, p) }),
     texts: [{ at: .2, y: .075, dark: true, lines: [['lead', 'us bhagwan ke naam,'], ['main', 'jisne diya'], ['main', '*doosra mauka*.']] }] },
   { id: 17, t0: 77.8, plate: 'abhishek', layers: ['lotaHand'], cam: p => ({ x: CX, y: lerp(1100, 1060, p), zoom: lerp(1.0, 1.04, p) }),
-    texts: [{ at: .3, y: .80, lines: [['lead', 'is *Somvar*,'], ['main', 'Shivling par *jal*.']] }, { at: 3.3, y: .80, lines: [['lead', 'un Mahadev ke naam,'], ['main', 'jinhone chaand ko'], ['main', '*mitne* nahi diya.']] }] },
+    texts: [{ at: .3, y: .07, lines: [['lead', 'is *Somvar*,'], ['main', 'Shivling par *jal*.']] }, { at: 3.3, y: .07, lines: [['lead', 'un Mahadev ke naam,'], ['main', 'jinhone chaand ko'], ['main', '*mitne* nahi diya.']] }] },
   { id: 18, t0: 84.75, plate: 'rooftop', cam: p => ({ x: CX, y: lerp(1100, 1040, p), zoom: lerp(1.0, 1.05, p) }),
-    texts: [{ at: .3, y: .36, lines: [['lead', 'jab andhere din aayein,'], ['main', 'yaad rakhna:']] }, { at: 3.2, y: .36, lines: [['main', 'chaand ka shraap'], ['main', 'kabhi *khatam*'], ['main', 'nahi hua.']] }, { at: 5.8, y: .36, big: true, lines: [['lead', 'chaand bas'], ['main', '*laut* aata hai.']] }] },
+    texts: [{ at: .3, y: .30, lines: [['lead', 'jab andhere din aayein,'], ['main', 'yaad rakhna:']] }, { at: 3.2, y: .30, lines: [['main', 'chaand ka shraap'], ['main', 'kabhi *khatam*'], ['main', 'nahi hua.']] }, { at: 5.8, y: .30, big: true, lines: [['lead', 'chaand bas'], ['main', '*laut* aata hai.']] }] },
   { id: 19, t0: 92.75, plate: 'window', cam: p => ({ x: CX, y: lerp(1060, 1030, p), zoom: lerp(1.0, 1.05, p) }),
     texts: [{ at: .3, y: .815, lines: [['lead', 'ye reel use bhejo'], ['main', 'jise yaad dilaana hai:']] }, { at: 2.9, y: .815, lines: [['main', 'andhere din'], ['main', '*hamesha* nahi rehte.']] }] },
-  { id: 20, t0: 98.1, plate: 'shiva', cam: p => ({ x: CX, y: lerp(1000, 900, p), zoom: lerp(1.1, 1.25, p) }),
-    texts: [{ at: .2, y: .84, dark: true, lines: [['big', 'follow karo.']] }] },
+  { id: 20, t0: 98.1, plate: 'shiva', cam: p => ({ x: CX, y: lerp(1080, 1056, p), zoom: 1.0 }),
+    texts: [{ at: .2, y: .075, lines: [['big', '*follow* karo.']] }] },
   { id: 21, t0: 99.3, plate: 'jata', end: true, cam: p => ({ x: CX + 20, y: 1120, zoom: lerp(1.05, 1.0, p) }),
     texts: [{ at: .15, y: .72, lines: [['lead', 'kyunki agle hafte,'], ['main', 'chaand *phir*'], ['main', 'ghatega.']] }] },
 ];
@@ -72,7 +72,7 @@ const NR = { x: CX, y: 1150, r: 470 }, WH = { x: CX, y: 1080, r: 380 };
 // ------------------------------------------------------------------ layer animation
 function layerOpts(name, sh, lt) {
   if (name === 'family') { const k = ss(seg(lt, 0, 4.5)); return { M: trM(0, -90 * k, 1 - .06 * k, CX, 1900) }; }
-  if (name === 'lotaHand') return { M: rotM(-1.0 * ss(seg(lt, .2, 1.3)), 840, 700) };
+  if (name === 'lotaHand') return { M: rotM(-1.0 * ss(seg(lt, .2, 1.3)), 800, 950) };
   return {};
 }
 
@@ -138,11 +138,11 @@ export async function setup(canvas, textCanvas) {
       moon(NR.x + Math.cos(ma) * NR.r, NR.y + Math.sin(ma) * NR.r - 2, 62, .4, { alpha: eo(seg(lt, 2.4, 3.0)) });
     }
     if (id === 5) for (let i = 0; i < 18; i++) { const a = i / 18 * TAU + lt * .3, r = 150 + 20 * Math.sin(lt * 2 + i); dyn.push({ x: 790 + Math.cos(a) * r, y: 1016 + Math.sin(a) * r, len: 26, wid: 14, ang: a + PI / 2, c: [1, .6, .3], type: KNIFE, seed: i, alpha: .45 * ss(seg(lt, .8, 1.8)), hgt: .6 }); }
-    if (id === 7) moon(880, 400, 120, lerp(0, .9, ss(seg(lt, 1.8, 4.0))), { grey: ss(seg(lt, 1.7, 3.2)) });
+    if (id === 7) moon(900, 330, 110, lerp(0, .9, ss(seg(lt, 1.8, 4.0))), { grey: ss(seg(lt, 1.7, 3.2)) });
     if (id === 8) moon(600, 430, 96, lerp(1.0, 2.6, seg(lt, 0, 3.2)));
-    if (id === 9) moon(240, 330, 66, 2.5 + .55 * Math.sin(seg(lt, 3.5, 7.8) * TAU * 3), { waxing: Math.cos(seg(lt, 3.5, 7.8) * TAU * 3) < 0 });
+    if (id === 9) moon(200, 520, 60, 2.5 + .55 * Math.sin(seg(lt, 3.5, 7.8) * TAU * 3), { waxing: Math.cos(seg(lt, 3.5, 7.8) * TAU * 3) < 0 });
     if (id === 10) {
-      moon(240, 330, 66, 2.6);
+      moon(200, 520, 60, 2.6);
       const g = ss(seg(lt, .2, 1.4)), fade = 1 - ss(seg(lt, 2.4, 3.4));
       for (let i = 0; i < 30; i++) { const f = i / 30, y = 1320 - f * 900 * g; dyn.push({ x: 800 + (hash(i) - .5) * 60 * (1 - f), y, ang: PI / 2, len: 90, wid: lerp(60, 14, f) * g, c: [1, .95, .75], c2: [1, .8, .45], type: KNIFE, seed: i, alpha: g * fade * (1 - f * .5), hgt: .8 }); }
       for (let i = 0; i < 14; i++) { const a = i / 14 * TAU, r = 60 + 50 * g; dyn.push({ x: 800 + Math.cos(a) * r, y: 1320 + Math.sin(a) * r * .3, len: 40, wid: 10, ang: a, c: [1, .9, .6], type: KNIFE, seed: i + 40, alpha: g * fade * .8 }); }
@@ -154,8 +154,8 @@ export async function setup(canvas, textCanvas) {
         const on = eo(seg(lt, .15 + i * .09, .45 + i * .09)); if (on > 0) moon(x, y, 64, phi, { waxing, alpha: on }); }
     }
     if (id === 14) moon(CX, 680, 46, 2.3, { col: [.66, .5, .26], dark: false, alpha: eo(seg(lt, .5, 1.0)) });
-    if (id === 17) { const a = seg(lt, 1.15, 1.45); if (a > 0) { stream(lt, 732, 731, 960, a, -60);
-      for (let i = 0; i < 22; i++) { const f = ((i / 22) + lt * .7) % 1, sd = i % 2 ? 1 : -1; dyn.push({ x: CX + sd * (60 + 150 * f) + (hash(i) - .5) * 40, y: 980 + f * 700, ang: PI / 2 - sd * .3 * (1 - f), len: 50, wid: 9, c: [.8, .88, .98], type: KNIFE, seed: i + 90, alpha: a * .7 * (1 - f * .6), hgt: 1.2 }); } } }
+    if (id === 17) { const a = seg(lt, 1.15, 1.45); if (a > 0) { stream(lt, 692, 981, 1075, a, -50);
+      for (let i = 0; i < 22; i++) { const f = ((i / 22) + lt * .7) % 1, sd = i % 2 ? 1 : -1; dyn.push({ x: CX + sd * (50 + 130 * f) + (hash(i) - .5) * 34, y: 1100 + f * 620, ang: PI / 2 - sd * .3 * (1 - f), len: 50, wid: 9, c: [.8, .88, .98], type: KNIFE, seed: i + 90, alpha: a * .7 * (1 - f * .6), hgt: 1.2 }); } } }
     if (id === 18) moon(900, 400, 86, lerp(2.3, 0, ss(seg(lt, 1.0, 6.4))), { waxing: true });
     if (id === 19) { moon(900, 480, 56, 2.2); for (let i = 0; i < 6; i++) { const f = ((i / 6) + lt * .35) % 1; dyn.push({ x: 655 + Math.sin(f * 7 + i) * 14, y: 800 - f * 140, len: 26, wid: 10, ang: PI / 2, c: [.95, .95, .98], type: KNIFE, seed: i, alpha: .35 * (1 - f), hgt: .4 }); } }
   }

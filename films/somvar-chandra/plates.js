@@ -222,12 +222,14 @@ export const PLATES = {
   shiva: {
     draw(R) {
       R.fill(rect(0, 0, PW, PH), lin(0, 0, 0, PH, [[0, '#0a1230'], [1, '#141c40']]), { dir: 0, group: 'bg', maxR: 30 });
+      for (const c of [R.ctx, R.idc]) { c.save(); c.translate(0, 200); }
       R.fill(E(CX, 860, 540, 540), rad(CX, 860, 200, 540, [[0, '#f0e0a8'], [.85, '#d8bc78'], [1, '#b8964e']]), { group: 'halo', maxR: 16, dir: { radial: [CX, 860], off: 90 } });
       R.line(PATH(c => c.arc(CX, 860, 548, 0, TAU)), '#f4d880', 14, { group: 'hrim', maxR: 4 });
       shivaFace(R);
       // the crescent in his locks
       R.fill(PATH(c => { c.arc(470, 400, 78, 0, TAU); c.moveTo(502, 376); c.arc(500, 374, 70, 0, TAU, true); }), rad(450, 420, 10, 90, [[0, '#fffbe8'], [1, '#e8dcb0']]), { group: 'cres', maxR: 4, rule: 'evenodd', dir: { radial: [470, 400], off: 90 } });
       glow(R, 470, 400, 220, 'rgba(255,250,220,.35)');
+      for (const c of [R.ctx, R.idc]) c.restore();
     },
     extra(st) { stars(st, 300, 30, 7); stars(st, 1700, 20, 8, 0, 120, 300); stars(st, 1700, 20, 9, 1068, PW, 300); },
   },
@@ -344,7 +346,7 @@ export const PLATES = {
         R.fill(P([[x - 14, y + 4], [x + w / 2, y - 50], [x + w + 14, y + 4]]), '#7a3a2a', { group: 'rf' + i, maxR: 5 });
         R.fill(rect(x + w / 2 - 14, y + 50, 28, 40), '#f8c060', { group: 'win' + i, maxR: 2 }); }
       R.fill(rect(0, 1480, PW, PH - 1480), lin(0, 1480, 0, PH, [[0, '#18284a'], [1, '#0a1226']]), { group: 'lake', maxR: 20, dir: 0 });
-      for (let i = 0; i < 7; i++) { const x = 80 + i * 170, y = 1780 + (i % 3) * 90; R.fill(E(x, y, 70, 20), '#2a5a3a', { group: 'pad' + i, maxR: 4 }); if (i % 2 == 0) for (let k = 0; k < 5; k++) { const a = -PI / 2 + (k - 2) * .45; R.fill(E(x + Math.cos(a) * 16, y - 22 + Math.sin(a) * 18, 8, 24, a + PI / 2), '#f6b4c0', { group: 'lp' + i + k, maxR: 2 }); } }
+      for (let i = 0; i < 7; i++) { const x = 80 + i * 170, y = 1900 + (i % 3) * 60; R.fill(E(x, y, 70, 20), '#2a5a3a', { group: 'pad' + i, maxR: 4 }); if (i % 2 == 0) for (let k = 0; k < 5; k++) { const a = -PI / 2 + (k - 2) * .45; R.fill(E(x + Math.cos(a) * 16, y - 22 + Math.sin(a) * 18, 8, 24, a + PI / 2), '#f6b4c0', { group: 'lp' + i + k, maxR: 2 }); } }
     },
     extra(st) { stars(st, 1100, 120, 15); },
   },
@@ -456,8 +458,8 @@ export const PLATES = {
   city: {
     draw(R) {
       sky(R, 1500, [[0, '#2a2a6a'], [.45, '#6a4a8a'], [.8, '#c87a8a'], [1, '#f0a888']]);
-      moonDisc(R, 820, 360, 150, { group: 'moon', maxR: 7 });
-      glow(R, 820, 360, 420, 'rgba(255,240,220,.35)');
+      moonDisc(R, 900, 300, 130, { group: 'moon', maxR: 7 });
+      glow(R, 900, 300, 400, 'rgba(255,240,220,.35)');
       [[260, 640, 220, 20], [700, 760, 260, 16], [180, 900, 200, 14]].forEach(([x, y, w, h], i) => R.fill(E(x, y, w, h), '#9a6a9a', { dir: 0, group: 'cl' + i, maxR: 8 }));
       seedRng(51);
       for (let i = 0; i < 10; i++) { const x = i * 125 - 20 + rnd() * 30, w = 70 + rnd() * 50, h = 260 + rnd() * 420, y = 1500 - h; R.fill(rect(x, y, w, h + 40), '#3a3060', { group: 'tw' + i, maxR: 6, dir: 90 }); windows(R, x, y, w, h, '#f8d080', 'tww' + i, i + 51); }
@@ -472,7 +474,8 @@ export const PLATES = {
   // 16: a neighbourhood Shiv temple in the morning; people climbing the steps
   temple: {
     draw(R) {
-      sky(R, 1200, [[0, '#7ab0e0'], [.6, '#b8d4e8'], [1, '#f8e0b0']]);
+      sky(R, 1520, [[0, '#7ab0e0'], [.55, '#b8d4e8'], [1, '#f8e0b0']]);
+      for (const c of [R.ctx, R.idc]) { c.save(); c.translate(0, 240); }
       // trees
       for (const [x, y, r] of [[80, 900, 230], [1120, 820, 260], [1000, 1150, 180]]) R.fill(E(x, y, r, r * .9), '#4a7a3a', { group: 't' + x, maxR: 12 });
       // temple: white walls, orange shikhara, flag
@@ -490,10 +493,13 @@ export const PLATES = {
       // Nandi on a plinth (left)
       R.fill(rect(150, 1240, 260, 120), '#e8dcc8', { group: 'np', maxR: 6 });
       R.fill(PATH(c => { c.moveTo(180, 1240); c.quadraticCurveTo(200, 1140, 300, 1140); c.quadraticCurveTo(360, 1110, 390, 1160); c.lineTo(390, 1240); c.closePath(); }), '#2a2a30', { group: 'nandi', maxR: 4 });
-      // steps
+      for (const c of [R.ctx, R.idc]) c.restore();
+      // steps (moved down with the temple)
+      for (const c of [R.ctx, R.idc]) { c.save(); c.translate(0, 240); }
       for (let i = 0; i < 7; i++) { const y = 1300 + i * 70; R.fill(rect(-10, y, PW + 20, 70), lin(0, y, 0, y + 70, [[0, '#f6ecd8'], [1, '#c8b89c']]), { group: 'st' + i, maxR: 10, dir: 0 }); }
       R.fill(rect(-10, 1790, PW + 20, PH - 1790), lin(0, 1790, 0, PH, [[0, '#d8c8a8'], [1, '#a89070']]), { group: 'yard', maxR: 18, dir: 0 });
       for (const [px, py] of [[60, 1780], [1110, 1760]]) { R.fill(P([[px - 50, py], [px + 50, py], [px + 40, py + 90], [px - 40, py + 90]]), '#c0603a', { group: 'pot' + px, maxR: 4 }); R.fill(E(px, py - 50, 80, 60), '#5a8a3a', { group: 'pl' + px, maxR: 6 }); }
+      for (const c of [R.ctx, R.idc]) c.restore();
     },
   },
   // the family walking up the steps (a layer, so they climb)
@@ -510,16 +516,12 @@ export const PLATES = {
     draw(R) {
       R.fill(rect(0, 0, PW, PH), lin(0, 0, 0, PH, [[0, '#5a2018'], [.6, '#3a1410'], [1, '#1e0c0a']]), { dir: 90, group: 'wall', maxR: 26 });
       // glowing jali window
-      R.fill(PATH(c => { c.moveTo(80, 900); c.lineTo(80, 420); c.quadraticCurveTo(230, 260, 380, 420); c.lineTo(380, 900); c.closePath(); }), rad(230, 600, 40, 360, [[0, '#fff0c0'], [1, '#e8a040']]), { group: 'win', maxR: 10, dir: 90 });
-      for (let i = 0; i < 6; i++) R.line(PATH(c => { c.moveTo(80 + i * 60, 420); c.lineTo(80 + i * 60, 900); }), '#7a3a18', 8, { group: 'jl' + i, maxR: 2 });
-      for (let i = 0; i < 6; i++) R.line(PATH(c => { c.moveTo(80, 480 + i * 80); c.lineTo(380, 480 + i * 80); }), '#7a3a18', 8, { group: 'jh' + i, maxR: 2 });
-      glow(R, 230, 650, 520, 'rgba(255,200,120,.35)');
-      // gold paisley on the wall
-      for (let i = 0; i < 6; i++) R.line(PATH(c => { const px = 640 + (i % 3) * 180, py = 360 + Math.floor(i / 3) * 260; c.moveTo(px, py); c.bezierCurveTo(px + 60, py - 80, px + 120, py + 20, px + 50, py + 80); }), '#a8703a', 7, { group: 'pz' + i, maxR: 2 });
-      // a hanging bell
-      R.line(PATH(c => { c.moveTo(1000, 0); c.lineTo(1000, 260); }), '#8a6030', 6, { group: 'bch', maxR: 2 });
-      R.fill(PATH(c => { c.moveTo(950, 360); c.quadraticCurveTo(950, 260, 1000, 260); c.quadraticCurveTo(1050, 260, 1050, 360); c.closePath(); }), lin(950, 0, 1050, 0, [[0, '#f0c060'], [1, '#a87028']]), { group: 'bell', maxR: 3 });
+      R.fill(PATH(c => { c.moveTo(60, 1500); c.lineTo(60, 1000); c.quadraticCurveTo(200, 860, 340, 1000); c.lineTo(340, 1500); c.closePath(); }), rad(200, 1200, 40, 360, [[0, '#fff0c0'], [1, '#e8a040']]), { group: 'win', maxR: 10, dir: 90 });
+      for (let i = 0; i < 6; i++) R.line(PATH(c => { c.moveTo(60 + i * 56, 1000); c.lineTo(60 + i * 56, 1500); }), '#7a3a18', 8, { group: 'jl' + i, maxR: 2 });
+      for (let i = 0; i < 6; i++) R.line(PATH(c => { c.moveTo(60, 1060 + i * 80); c.lineTo(340, 1060 + i * 80); }), '#7a3a18', 8, { group: 'jh' + i, maxR: 2 });
+      glow(R, 200, 1250, 480, 'rgba(255,200,120,.35)');
       // the Shivling, close and big, on its base; bilva leaves and a white flower on top
+      for (const c of [R.ctx, R.idc]) { c.save(); c.translate(CX, 1900); c.scale(.85, .85); c.translate(-CX, -1900); }
       const x = CX, y = 1720;
       R.fill(E(x, y + 40, 470, 120), lin(0, y - 80, 0, y + 160, [[0, '#2a2a30'], [1, '#0c0c10']]), { group: 'yoni', maxR: 10 });
       R.fill(E(x, y - 10, 440, 90), '#1e1e24', { group: 'yt', maxR: 8 });
@@ -530,8 +532,9 @@ export const PLATES = {
       for (let k = 0; k < 3; k++) { const a = -PI / 2 + (k - 1) * .9; R.fill(E(x + Math.cos(a) * 70, y - 760 + Math.sin(a) * 50, 34, 80, a + PI / 2), '#3a7a3a', { group: 'bv' + k, maxR: 3 }); }
       for (let k = 0; k < 5; k++) { const a = k / 5 * TAU; R.fill(E(x + Math.cos(a) * 30, y - 770 + Math.sin(a) * 30, 18, 34, a + PI / 2), '#fbf8f0', { group: 'fw' + k, maxR: 2 }); }
       R.fill(E(x, y - 770, 14, 14), '#f0c030', { group: 'fc', maxR: 2 });
+      for (const c of [R.ctx, R.idc]) c.restore();
       // marigolds on the base, a diya
-      for (let i = 0; i < 10; i++) R.fill(E(x - 400 + i * 88, y + 70 + (i % 2) * 20, 22, 22), i % 2 ? '#f08a1a' : '#f8c02a', { group: 'mg' + i, maxR: 2 });
+      for (let i = 0; i < 10; i++) R.fill(E(x - 340 + i * 75, 1790 + (i % 2) * 18, 20, 20), i % 2 ? '#f08a1a' : '#f8c02a', { group: 'mg' + i, maxR: 2 });
       R.fill(PATH(c => { c.moveTo(110, 1960); c.quadraticCurveTo(170, 1900, 230, 1960); c.closePath(); }), '#c89040', { group: 'diya', maxR: 3 });
       R.fill(PATH(c => { c.moveTo(170, 1920); c.quadraticCurveTo(158, 1890, 170, 1860); c.quadraticCurveTo(182, 1890, 170, 1920); c.closePath(); }), '#fff0a0', { group: 'flame', maxR: 2 });
       glow(R, 170, 1900, 160, 'rgba(255,220,140,.5)');
@@ -541,6 +544,7 @@ export const PLATES = {
   lotaHand: {
     layer: true,
     draw(R) {
+      for (const c of [R.ctx, R.idc]) { c.save(); c.translate(-40, 250); }
       const x = 840, y = 700, r = 120;
       R.line(PATH(c => { c.moveTo(PW + 80, 520); c.quadraticCurveTo(1060, 560, 960, 640); }), '#c88a5a', 90, { group: 'arm', maxR: 6 });
       R.fill(PATH(c => { c.moveTo(x - r * .45, y + r); c.bezierCurveTo(x - r * 1.25, y + r * .9, x - r * 1.15, y - r * .1, x - r * .38, y - r * .15); c.lineTo(x - r * .34, y - r * .4); c.lineTo(x - r * .7, y - r * .62); c.lineTo(x + r * .7, y - r * .62); c.lineTo(x + r * .34, y - r * .4); c.lineTo(x + r * .38, y - r * .15); c.bezierCurveTo(x + r * 1.15, y - r * .1, x + r * 1.25, y + r * .9, x + r * .45, y + r); c.closePath(); }),
@@ -548,6 +552,7 @@ export const PLATES = {
       R.fill(E(x, y - r * .62, r * .7, r * .1), '#7a5018', { group: 'lrim', maxR: 2, dir: 0 });
       R.fill(E(980, 640, 70, 56, -.4), '#d8986a', { group: 'hand', maxR: 4 });
       for (let i = 0; i < 4; i++) R.line(PATH(c => { c.moveTo(940 - i * 6, 600 + i * 22); c.quadraticCurveTo(900, 640 + i * 20, 930 - i * 4, 690 + i * 14); }), '#c88a5a', 22, { group: 'fg' + i, maxR: 3 });
+      for (const c of [R.ctx, R.idc]) c.restore();
     },
   },
   // 18: rooftop at night — a young man on the parapet looking up at the moon (live)
