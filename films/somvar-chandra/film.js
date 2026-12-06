@@ -20,56 +20,57 @@ export const VO_AT = 0.4;
 const JATA_MOON = P(560, 760), JATA_R = 300 * K;
 export const SHOTS = [
   { id: 1, t0: 0.0, scene: 'jata', cam: p => ({ x: lerp(560, 640, ss(p)), y: lerp(980, 1120, ss(p)), zoom: lerp(1.1, 1.06, p) }),
-    texts: [{ at: .4, y: .64, lines: [['lead', 'chaand ko mila'], ['main', 'hamesha ke liye'], ['main', '*mitne* ka shraap.']] }, { at: 4.1, y: .64, lines: [['lead', 'par ek bhagwan ne'], ['main', 'aisa hone'], ['main', '*nahi* diya.']] }] },
-  { id: 2, t0: 6.7, scene: 'shiva', cam: p => ({ x: CX, y: lerp(1000, 1040, p), zoom: lerp(1.04, 1.0, p) }),
-    texts: [{ at: .55, y: .03, title: 'mahadev', lines: [] }] },
-  { id: 3, t0: 8.4, scene: 'sisters', dy: 150, cam: p => ({ x: CX, y: lerp(960, 1050, ss(p)), zoom: 1.0 }),
-    texts: [{ at: .2, y: .05, lines: [['lead', 'Chandra ki shaadi:'], ['main', 'Daksha ki *27* betiyon se.']] }] },
+    texts: [{ at: .4, y: .60, lines: [['lead', 'chaand ko mila'], ['main', 'hamesha ke liye'], ['main', '*mitne* ka shraap.']] }, { at: 4.1, y: .60, lines: [['lead', 'par ek bhagwan ne'], ['main', 'aisa hone'], ['main', '*nahi* diya.']] }] },
+  { id: 2, t0: 6.7, scene: 'shiva', dy: 130, cam: p => ({ x: CX, y: lerp(1000, 1040, p), zoom: lerp(1.04, 1.0, p) }),
+    texts: [{ at: .55, y: .18, title: 'mahadev', lines: [] }] },
+  { id: 3, t0: 8.4, scene: 'sisters', dy: 230, cam: p => ({ x: CX, y: lerp(980, 1000, ss(p)), zoom: 1.0 }),
+    texts: [{ at: .2, y: .17, lines: [['lead', 'Chandra ki shaadi:'], ['main', 'Daksha ki *27* betiyon se.']] }] },
   { id: 4, t0: 12.3, scene: 'starsky', cam: p => ({ x: CX, y: 1056, zoom: lerp(1.0, 1.04, p) }),
-    texts: [{ at: .2, y: .08, lines: [['lead', 'aur ye 27 behenein?']] }, { at: 2.35, y: .08, lines: [['lead', 'aasmaan ke'], ['main', '*27 nakshatra*.']] }, { at: 4.6, y: .08, lines: [['lead', 'chaand aaj bhi har raat'], ['main', 'ek naye *nakshatra*'], ['main', 'ke ghar.']] }] },
+    texts: [{ at: .2, y: .18, lines: [['lead', 'aur ye 27 behenein?']] }, { at: 2.35, y: .18, lines: [['lead', 'aasmaan ke'], ['main', '*27 nakshatra*.']] }, { at: 4.6, y: .18, lines: [['lead', 'chaand aaj bhi har raat'], ['main', 'ek naye *nakshatra*'], ['main', 'ke ghar.']] }] },
   { id: 5, t0: 21.1, scene: 'couple', cam: p => ({ x: CX, y: lerp(1000, 1080, p), zoom: lerp(1.0, 1.06, p) }),
-    texts: [{ at: .2, y: .06, lines: [['lead', 'par Chandra ka pyaar:'], ['main', 'sirf *Rohini*.']] }] },
-  { id: 6, t0: 23.85, scene: 'court', dy: 110, cam: p => ({ x: CX, y: lerp(980, 1060, p), zoom: lerp(1.0, 1.06, p) }),
-    texts: [{ at: .2, y: .05, lines: [['lead', 'baaki 26 behenein'], ['main', 'pita *Daksha* ke paas.']] }] },
+    texts: [{ at: .2, y: .18, lines: [['lead', 'par Chandra ka pyaar:'], ['main', 'sirf *Rohini*.']] }] },
+  { id: 6, t0: 23.85, scene: 'court', dy: 280, cam: p => ({ x: CX, y: lerp(980, 1000, p), zoom: lerp(1.0, 1.03, p) }),
+    texts: [{ at: .2, y: .175, lines: [['lead', 'baaki 26 behenein'], ['main', 'pita *Daksha* ke paas.']] }] },
   { id: 7, t0: 27.15, scene: 'curse', cam: p => ({ x: CX + 7 * Math.sin(p * 46) * seg(p, .35, .5) * (1 - seg(p, .5, .7)), y: lerp(1020, 1000, p), zoom: lerp(1.0, 1.05, p) }),
-    texts: [{ at: .3, y: .035, title: 'shraap', lines: [] }, { at: 1.7, y: .27, lines: [['main', '*ghat-ghat* kar'], ['main', 'mit jaao!']] }] },
+    texts: [{ at: .3, y: .165, title: 'shraap', lines: [] }, { at: 1.7, y: .31, lines: [['main', '*ghat-ghat* kar'], ['main', 'mit jaao!']] }] },
   { id: 8, t0: 31.3, scene: 'village', cam: p => ({ x: CX, y: lerp(1000, 1080, p), zoom: 1.02 }),
     texts: [{ at: .2, y: .30, lines: [['lead', 'raat dar raat,'], ['main', 'chaand *chhota*'], ['main', 'hota gaya.']] }] },
   { id: 9, t0: 34.5, scene: 'prabhas', dy: 150, cam: p => ({ x: lerp(560, 600, p), y: lerp(1100, 1040, p), zoom: lerp(1.0, 1.05, p) }),
-    texts: [{ at: .3, y: .08, lines: [['lead', 'Prabhas Kshetra,'], ['main', 'Gujarat']] }, { at: 3.5, y: .08, lines: [['main', '*6 mahine* tapasya,'], ['lead', 'Mahamrityunjaya mantra.']] }] },
+    texts: [{ at: .3, y: .18, lines: [['lead', 'Prabhas Kshetra,'], ['main', 'Gujarat']] }, { at: 3.5, y: .18, lines: [['main', '*6 mahine* tapasya,'], ['lead', 'Mahamrityunjaya mantra.']] }] },
   { id: 10, t0: 42.3, scene: 'prabhas', dy: 150, reveal: 'prabhasShiva', cam: p => ({ x: 600, y: 1040, zoom: lerp(1.05, 1.0, ss(p)) }),
-    texts: [{ at: .2, y: .07, x: .27, scale: .84, lines: [['lead', 'Shiv Purana:'], ['main', 'shraap mit nahi'], ['main', 'sakta tha...']] }, { at: 3.55, y: .07, x: .27, scale: .84, lines: [['lead', 'par Mahadev ne'], ['main', 'uska *ant*'], ['main', 'badal diya.']] }] },
+    texts: [{ at: .2, y: .18, x: .27, scale: .84, lines: [['lead', 'Shiv Purana:'], ['main', 'shraap mit nahi'], ['main', 'sakta tha...']] }, { at: 3.55, y: .18, x: .27, scale: .84, lines: [['lead', 'par Mahadev ne'], ['main', 'uska *ant*'], ['main', 'badal diya.']] }] },
   { id: 11, t0: 48.3, scene: 'starsky', cam: p => ({ x: CX, y: 1060, zoom: lerp(1.0, 1.04, p) }),
-    texts: [{ at: .2, y: .085, lines: [['main', '15 din *ghatega*,']] }, { at: 1.7, y: .145, lines: [['main', '15 din *badhega*.']] }, { at: 3.7, y: .80, lines: [['lead', 'chaand mitega zaroor...'], ['main', 'par hamesha'], ['main', '*lautega*.']] }] },
+    texts: [{ at: .2, y: .18, lines: [['main', '15 din *ghatega*,']] }, { at: 1.7, y: .235, lines: [['main', '15 din *badhega*.']] }, { at: 3.7, y: .655, lines: [['lead', 'chaand mitega zaroor...'], ['main', 'par hamesha'], ['main', '*lautega*.']] }] },
   { id: 12, t0: 55.6, scene: 'somnath', cam: p => ({ x: CX, y: lerp(980, 1100, ss(p)), zoom: lerp(1.08, 1.0, ss(p)) }),
-    texts: [{ at: .3, y: .74, lines: [['lead', 'jahaan Mahadev'], ['main', 'prakat hue:']] }, { at: 3.6, y: .74, title: 'somnath', lines: [['roman', 'Somnath: chaand ke naath']] }] },
+    texts: [{ at: .3, y: .64, lines: [['lead', 'jahaan Mahadev'], ['main', 'prakat hue:']] }, { at: 3.6, y: .64, title: 'somnath', lines: [['roman', 'Somnath: chaand ke naath']] }] },
   { id: 13, t0: 62.1, scene: 'jata', cam: p => ({ x: lerp(600, 560, p), y: lerp(1060, 980, p), zoom: lerp(1.04, 1.1, p) }),
-    texts: [{ at: .3, y: .62, lines: [['lead', 'aur tab se Mahadev'], ['main', 'chaand ko'], ['main', 'sir par *dhaaran*'], ['main', 'karte hain.']] }] },
+    texts: [{ at: .3, y: .58, lines: [['lead', 'aur tab se Mahadev'], ['main', 'chaand ko'], ['main', 'sir par *dhaaran*'], ['main', 'karte hain.']] }] },
   { id: 14, t0: 66.0, scene: 'calendar', cam: p => ({ x: 577, y: lerp(990, 975, p), zoom: lerp(1.0, 1.04, p) }),
     texts: [{ at: .3, y: .225, dark: true, lines: [['big', 'MONDAY']] }, { at: 1.3, y: .40, dark: true, title: 'somvar', titleCol: '#a8321a', lines: [['roman', 'Somvaar']] }] },
   { id: 15, t0: 68.7, scene: 'city', cam: p => ({ x: CX + lerp(-20, 20, p), y: lerp(1000, 1060, p), zoom: lerp(1.04, 1.0, p) }),
     texts: [{ at: .7, y: .25, title: 'som', lines: [['main', 'Som = *chaand*']] }, { at: 2.55, y: .25, lines: [['lead', 'Somvaar:'], ['main', 'chaand ka *din*.']] }] },
-  { id: 16, t0: 73.3, scene: 'temple', dy: 120, cam: p => ({ x: CX, y: lerp(980, 1060, p), zoom: lerp(1.0, 1.06, p) }),
-    texts: [{ at: .2, y: .04, dark: true, lines: [['lead', 'us bhagwan ke naam,'], ['main', 'jisne diya *doosra mauka*.']] }] },
-  { id: 17, t0: 77.8, scene: 'abhishek', cam: p => ({ x: CX, y: lerp(1060, 1100, p), zoom: lerp(1.0, 1.05, p) }),
-    texts: [{ at: .3, y: .06, lines: [['lead', 'is *Somvar*,'], ['main', 'Shivling par *jal*.']] }, { at: 3.3, y: .06, lines: [['lead', 'un Mahadev ke naam,'], ['main', 'jinhone chaand ko'], ['main', '*mitne* nahi diya.']] }] },
+  { id: 16, t0: 73.3, scene: 'temple', clip: 'temple', dy: 230, cam: p => ({ x: CX, y: lerp(980, 990, p), zoom: lerp(1.0, 1.02, p) }),
+    texts: [{ at: .2, y: .16, lines: [['lead', 'us bhagwan ke naam,'], ['main', 'jisne diya *doosra mauka*.']] }] },
+  { id: 17, t0: 77.8, scene: 'abhishek', clip: 'abhishek', dy: 260, cam: p => ({ x: CX, y: lerp(1000, 1030, p), zoom: lerp(1.0, 1.03, p) }),
+    texts: [{ at: .3, y: .165, lines: [['lead', 'is *Somvar*,'], ['main', 'Shivling par *jal*.']] }, { at: 3.3, y: .165, lines: [['lead', 'un Mahadev ke naam,'], ['main', 'jinhone chaand ko'], ['main', '*mitne* nahi diya.']] }] },
   { id: 18, t0: 84.75, scene: 'rooftop', cam: p => ({ x: CX, y: lerp(1060, 1010, p), zoom: lerp(1.0, 1.05, p) }),
     texts: [{ at: .3, y: .30, lines: [['lead', 'jab andhere din aayein,'], ['main', 'yaad rakhna:']] }, { at: 3.2, y: .30, lines: [['main', 'chaand ka shraap'], ['main', 'kabhi *khatam*'], ['main', 'nahi hua.']] }, { at: 5.8, y: .30, big: true, lines: [['lead', 'chaand bas'], ['main', '*laut* aata hai.']] }] },
-  { id: 19, t0: 92.75, scene: 'window', cam: p => ({ x: CX, y: lerp(990, 970, p), zoom: lerp(1.0, 1.04, p) }),
-    texts: [{ at: .3, y: .80, lines: [['lead', 'ye reel use bhejo'], ['main', 'jise yaad dilaana hai:']] }, { at: 2.9, y: .80, lines: [['main', 'andhere din'], ['main', '*hamesha* nahi rehte.']] }] },
-  { id: 20, t0: 98.1, scene: 'shiva', cam: p => ({ x: CX, y: lerp(1040, 1000, p), zoom: 1.0 }),
-    texts: [{ at: .2, y: .07, lines: [['big', '*follow* karo.']] }] },
+  { id: 19, t0: 92.75, scene: 'window', cam: p => ({ x: CX, y: lerp(1130, 1150, p), zoom: lerp(1.0, 1.02, p) }),
+    texts: [{ at: .3, y: .70, lines: [['lead', 'ye reel use bhejo'], ['main', 'jise yaad dilaana hai:']] }, { at: 2.9, y: .70, lines: [['main', 'andhere din'], ['main', '*hamesha* nahi rehte.']] }] },
+  { id: 20, t0: 98.1, scene: 'shiva', dy: 130, cam: p => ({ x: CX, y: lerp(1040, 1000, p), zoom: 1.0 }),
+    texts: [{ at: .2, y: .185, lines: [['big', '*follow* karo.']] }] },
   { id: 21, t0: 99.3, scene: 'jata', end: true, cam: p => ({ x: lerp(600, 580, p), y: lerp(1020, 960, p), zoom: lerp(1.04, 1.1, p) }),
-    texts: [{ at: .15, y: .64, lines: [['lead', 'kyunki agle hafte,'], ['main', 'chaand *phir*'], ['main', 'ghatega.']] }] },
+    texts: [{ at: .15, y: .60, lines: [['lead', 'kyunki agle hafte,'], ['main', 'chaand *phir*'], ['main', 'ghatega.']] }] },
 ];
 export const DUR = 104.0;
 SHOTS.forEach((s, i) => { s.t1 = i < SHOTS.length - 1 ? SHOTS[i + 1].t0 : DUR; s.i = i; });
 const XF = .55; // cross-dissolve between shots (s)
 const TITLES = { mahadev: 'महादेव', shraap: 'श्राप', somnath: 'सोमनाथ', somvar: 'सोमवार', som: 'सोम' };
+const CLIPS = { temple: 120, abhishek: 192 };   // frames at 24 fps
 const SCENES = ['jata', 'shiva', 'sisters', 'starsky', 'couple', 'court', 'curse', 'village', 'prabhas', 'prabhasShiva', 'somnath', 'calendar', 'city', 'temple', 'abhishek', 'rooftop', 'window'];
 
 // nakshatra ring + phase wheel geometry (plate units)
-const NR = { x: CX, y: 1120, r: 440 }, WH = { x: CX, y: 1060, r: 380 };
+const NR = { x: CX, y: 1120, r: 440 }, WH = { x: CX, y: 970, r: 300 };
 
 const loadImg = src => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('missing ' + src)); i.src = src; });
 
@@ -165,7 +166,7 @@ export async function setup(canvas, textCanvas) {
       const mk2 = k < 0 ? 0 : k + ss(clamp(fk * 2.2 - 1.2)), ma = -PI / 2 + mk2 * TAU / 27;
       moon(NR.x + Math.cos(ma) * NR.r, NR.y + Math.sin(ma) * NR.r, 58, .35, { alpha: eo(seg(lt, 2.4, 3.0)) });
     }
-    if (id === 6) for (const [px, py] of [[250, 240], [905, 240]]) { const [x, y] = P(px, py); glow(x, y, 70, [1.3, .9, .45], .3 + .08 * Math.sin(lt * 7 + px)); }
+    if (id === 6) for (const [px, py] of [[273, 243], [879, 243]]) { const [x, y0] = P(px, py), y = y0 + sh.dy; glow(x, y, 70, [1.3, .9, .45], .3 + .08 * Math.sin(lt * 7 + px)); }
     if (id === 7) { const [x, y] = P(900, 450); moon(x, y, 95, lerp(0, .85, ss(seg(lt, 1.8, 4.0))), { grey: ss(seg(lt, 1.7, 3.2)), dark: .12 }); }
     if (id === 8) { const [x, y] = P(820, 360); moon(x, y, 90, lerp(.9, 2.6, seg(lt, 0, 3.2)), { dark: .1 }); }
     if (id === 9 || id === 10) {
@@ -183,26 +184,31 @@ export async function setup(canvas, textCanvas) {
     if (id === 12) for (let i = 0; i < 16; i++) { const f = hash(i * 7), [x, y] = P(600 + (hash(i * 3) - .5) * (60 + f * 200), 1150 + f * 520); star(x, y, .25 + .2 * f, Math.max(0, Math.sin(lt * 3 + i * 2.3)) * .8, [1.2, 1.15, 1.05]); }
     if (id === 14) moon(577, 690, 44, 2.25, { flat: '#a8321a', alpha: eo(seg(lt, .5, 1.0)) });
     if (id === 15) { const [x, y] = P(850, 360 - 40 * seg(lt, 0, 4.6)); moon(x, y, 82, 0, { dark: 0 }); }
-    if (id === 17) {
-      // drops sparkling down the stream and over the linga
-      const a = seg(lt, .2, .8);
-      for (let i = 0; i < 12; i++) { const f = ((i / 12) + lt * .9) % 1; const [x, y] = P(650 - 55 * f, 875 + f * 130); star(x, y, .22, a * .8 * Math.sin(f * PI), [1.15, 1.15, 1.2]); }
-      for (let i = 0; i < 10; i++) { const f = ((i / 10) + lt * .5) % 1, sd = i % 2 ? 1 : -1; const [x, y] = P(590 + sd * (30 + 120 * f), 1040 + f * 300); star(x, y, .18, a * .7 * Math.sin(f * PI), [1.15, 1.15, 1.2]); }
-    }
     if (id === 18) { const [x, y] = P(820, 340); moon(x, y, 88, lerp(2.4, 0, ss(seg(lt, 1.0, 6.6))), { waxing: true, dark: .1 }); }
-    if (id === 19) { const [x, y] = P(880, 200); moon(x, y, 58, 2.2, { dark: .1 });
+    if (id === 19) { const [x, y] = P(880, 400); moon(x, y, 58, 2.2, { dark: .1 });
       for (let i = 0; i < 5; i++) { const f = ((i / 5) + lt * .3) % 1; const [sx, sy] = P(530 + Math.sin(f * 6 + i) * 12, 610 - f * 170); glow(sx, sy, 22 + f * 30, [1.1, 1.1, 1.1], .22 * Math.sin(f * PI)); } }
   }
 
-  function scene(name, dy, A) {
-    if (dy) E.under(tex[name], PW, PH, { ...cur.base, M: [1, 0, 0, -1, 0, 2 * dy], grey: 0, alpha: A });   // mirrored sky fills the band above
-    E.under(tex[name], PW, PH, { ...cur.base, M: [1, 0, 0, 1, 0, dy || 0], grey: 0, alpha: A });
+  function scene(name, dy, A, tx = tex[name]) {
+    if (dy) E.under(tx, PW, PH, { ...cur.base, M: [1, 0, 0, -1, 0, dy], grey: 0, alpha: A });   // mirrored sky fills the band above
+    E.under(tx, PW, PH, { ...cur.base, M: [1, 0, 0, 1, 0, dy || 0], grey: 0, alpha: A });
+  }
+  // video clips (frames extracted to out/clips/<name>/f0001.jpg ..), one texture each, loaded as the frame is needed
+  const clipTex = {}, clipAt = {};
+  async function clipFrame(sh, lt) {
+    const n = CLIPS[sh.clip], i = clamp(1 + Math.floor(Math.max(0, lt) * 24), 1, n);
+    if (clipAt[sh.clip] === i) return;
+    const img = await loadImg(`out/clips/${sh.clip}/f${String(i).padStart(4, '0')}.jpg`);
+    let t = clipTex[sh.clip];
+    if (!t) { t = clipTex[sh.clip] = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); }
+    gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+    clipAt[sh.clip] = i;
   }
   function drawShot(sh, lt, t, A) {
     const p = clamp(lt / (sh.t1 - sh.t0)), c = sh.cam(p), z = c.zoom;
     const cam = { x: clamp(c.x, 540 / z, PW - 540 / z), y: clamp(c.y, 960 / z, PH - 960 / z), zoom: z };
     cur.base = { cam, t }; cur.A = A;
-    scene(sh.scene, sh.dy, A);
+    scene(sh.scene, sh.dy, A, sh.clip && clipTex[sh.clip] ? clipTex[sh.clip] : tex[sh.scene]);
     if (sh.reveal) {
       // golden light rises from the sea, then Mahadev is there
       const k = ss(seg(lt, .9, 2.6)), fl = Math.sin(seg(lt, .2, 2.9) * PI);
@@ -225,7 +231,7 @@ export async function setup(canvas, textCanvas) {
       const kind = block.big && kind0 === 'main' ? 'big' : kind0;
       TX.textAlign = 'left'; TX.textBaseline = 'alphabetic';
       let fs = FS[kind] * (block.scale || 1); TX.font = `${FF[kind]} ${fs}px "Cormorant Garamond"`;
-      { const w0 = TX.measureText(str.replace(/\*/g, '')).width; if (w0 > 1000) { fs *= 1000 / w0; TX.font = `${FF[kind]} ${fs}px "Cormorant Garamond"`; } }
+      { const w0 = TX.measureText(str.replace(/\*/g, '')).width; if (w0 > 860) { fs *= 860 / w0; TX.font = `${FF[kind]} ${fs}px "Cormorant Garamond"`; } }
       const words = str.split(' '), plain = words.map(w => w.replace(/\*/g, ''));
       const sp = TX.measureText(' ').width, ws = plain.map(w => TX.measureText(w).width), tw = ws.reduce((a, b) => a + b, 0) + sp * (words.length - 1);
       const cxT = (block.x ?? .5) * W; let x = cxT - tw / 2, gold = false;
@@ -252,8 +258,10 @@ export async function setup(canvas, textCanvas) {
 
   // ------------------------------------------------------------ frame
   let lastBoxes = [];
-  function frame(t) {
+  async function frame(t) {
     const k = SHOTS.findIndex(s => t >= s.t0 && t < s.t1), sh = SHOTS[k < 0 ? SHOTS.length - 1 : k], lt = t - sh.t0;
+    if (sh.clip) await clipFrame(sh, lt);
+    if (k > 0 && lt < XF && SHOTS[k - 1].clip) await clipFrame(SHOTS[k - 1], t - SHOTS[k - 1].t0);
     poolI = 0;
     E.begin([.04, .05, .1]);
     if (k > 0 && lt < XF) { const pv = SHOTS[k - 1]; drawShot(pv, t - pv.t0, t, 1); drawShot(sh, lt, t, ss(lt / XF)); }
