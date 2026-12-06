@@ -2,6 +2,9 @@ Doctor Explainer demo reel (sample ad, fictional brand "Udar Care" and fictional
 
 Editing style taken from a reference reel the user supplied; script rewritten in our own words.
 Pictures: generated with ElevenLabs (gpt-image-2.5-sunburst, gpt-image-2).
+Presenter cut-out: BiRefNet (MIT licence), run locally with tools/cutout.py.
+Stock video clips in clips/: Mixkit (mixkit.co), free under the Mixkit Stock Video Free License.
+  eat 47978, pills 35881, sofa 5403, belly 33775, spin 34235, grab 45697, bact 3955, lying 33383.
 Voice: ElevenLabs eleven_v4, voice "Rajeev - Smooth and Convincing".
 Music and sound effects: synthesised in mix.py.
 Fonts: Anton, Bebas Neue, Inter (SIL Open Font License, see fonts/OFL-*.txt), via Fontsource.
