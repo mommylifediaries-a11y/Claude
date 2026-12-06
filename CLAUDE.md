@@ -1,0 +1,25 @@
+# Working in this repo
+
+This repo holds the user's video work: storyboards and reels (`storyboards/`) and films made with the lemo-opuscar plugin (`films/`). The user is not technical: keep replies short and plain, and never ask them to install or save anything themselves.
+
+## Tools are installed by the cloud environment
+
+The Default environment's setup script installs ffmpeg 7 (`/usr/local/bin`), the `lemo-opuscar@lemolab` plugin, its style library in `~/lemo-opuscar`, and the core and music packages. If any of it is missing, install it yourself without asking:
+
+```sh
+claude plugin marketplace add lemomo-ai/lemo-opuscar
+claude plugin install lemo-opuscar@lemolab
+S=$(find ~/.claude/plugins -path '*lemo-opuscar/scripts/setup.sh' | head -1)
+(cd ~ && sh "$S" && sh "$S" deps music)
+```
+
+ffmpeg 7: the static build from `https://johnvansickle.com/ffmpeg/releases/ffmpeg-release-amd64-static.tar.xz`, `ffmpeg` and `ffprobe` copied to `/usr/local/bin`. The system ffmpeg is 6.1, too old for lemo-opuscar's `mux.sh`. For Hindi voiceovers use the ElevenLabs connector.
+
+## Keep every film in the repo
+
+The cloud container is wiped when a session ends; only what is pushed survives.
+
+- Make each film's project folder `films/<name>/` in this repo (lowercase, digits, hyphens), never elsewhere.
+- The user's own lemo-opuscar styles live in `my-styles/` in this repo. Before using or saving a style, link it once: `[ -L ~/lemo-my-styles ] || { [ -d ~/lemo-my-styles ] && cp -rn ~/lemo-my-styles/. my-styles/ && rm -rf ~/lemo-my-styles; ln -s "$PWD/my-styles" ~/lemo-my-styles; }`
+- Intermediate renders (`out/`, frames, caches, `node_modules/`, `.venv/`) are git-ignored; commit the source, `<name>.mp4`, `poster.jpg`, `.srt` files and voiceover audio. Keep each file under 100 MB.
+- **Commit and push without being asked** whenever a film is delivered, a storyboard or style is saved, or the user approves a change: push the session branch, then fast-forward the repository's default branch (`git remote show origin` names it) to the same commit, so the next session starts with it. The user has given standing permission for both pushes. If the default branch has moved on, merge it into the session branch first, then push both; never force-push.

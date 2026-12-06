@@ -1,0 +1,7 @@
+out/
+node_modules/
+.venv/
+.cache/
+frames/
+__pycache__/
+.DS_Store
