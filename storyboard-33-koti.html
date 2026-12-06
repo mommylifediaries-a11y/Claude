@@ -7,295 +7,334 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Hindi&family=Mukta:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE  occasion: a mythic short told by lamplight; hushed, dramatic, few hues
-   IDEA   a night-time shadow-puppet performance: diyas, a backlit cloth screen, palm-leaf scripts
-   PICTURE fourteen 9:16 frames, each drawn as the shot it describes
-   COLOUR night indigo ground, diya saffron accent, palm-leaf beige for text, ember red for danger
+/* VOICE  occasion: a mythic Short; dramatic, painterly, playful where the viewer joins in
+   IDEA   a folio of Pahari miniature paintings: red borders, gold rules, Basohli yellow courts, lapis skies
+   PICTURE 30 keyframes drawn as painted panels, with faces, camera moves and viewer prompts
+   COLOUR umber page; panels in Basohli yellow, lapis, sindoor red, leaf green, gold
    TYPE   Tiro Devanagari Hindi display + Mukta text
-   LAYOUT header band with concept and palette; storyboard cards in two columns on wide screens, frame above notes on phones */
-:root{color-scheme:dark;--bg:#0e0c16;--panel:#171422;--line:#2c2738;--ink:#efe6d4;--mute:#a99f8e;--flame:#ff9d2e;--leaf:#d9c08a;--ember:#c8402a}
+   LAYOUT hero strip of four key moments; character sheet; shot cards with a keyframe row over notes; one column on phones */
+:root{color-scheme:dark;--bg:#170d0a;--panel:#22140f;--line:#3b241b;--ink:#f4e7c8;--mute:#bca88a;--gold:#e8c15a;--anim:#e2762b;--ill:#7fa05a;--you:#5b86ea}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;background:var(--bg);color:var(--ink)}
 body{font:16px/1.55 Mukta,"Noto Sans Devanagari",system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Tiro Devanagari Hindi",Georgia,serif;font-weight:400;line-height:1.1;letter-spacing:-.01em;margin:0}
+h1,h2,h3{font-family:"Tiro Devanagari Hindi",Georgia,serif;font-weight:400;line-height:1.1;margin:0}
 h1{font-size:clamp(34px,5vw,52px);text-wrap:balance}
 h2{font-size:clamp(26px,3.2vw,34px);margin-bottom:14px}
 h3{font-size:21px}
-p{margin:0 0 10px;max-width:68ch}
+p{margin:0 0 10px;max-width:70ch}
 .band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
 .wrap{max-width:1240px;margin:0 auto}
-.hero{background:radial-gradient(ellipse 60% 90% at 78% 40%,#3a1d0c 0%,var(--bg) 70%)}
-.hero .wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center}
-.lead{font-size:18px;color:var(--ink)}
+.hero{background:radial-gradient(ellipse 70% 80% at 70% 30%,#4a1610 0%,var(--bg) 70%)}
+.lead{font-size:18px}
 .meta{color:var(--mute);font-size:15px}
-.sw{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
-.sw span{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute)}
-.sw i{width:26px;height:26px;border-radius:50%;border:1px solid #ffffff22}
-.trio{display:flex;gap:12px;justify-content:center}
-.trio svg{width:min(31%,170px);height:auto;border-radius:14px;border:1px solid var(--line)}
-.cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
-.box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 20px}
-.box ul{margin:6px 0 0;padding-left:18px}
-.box li{margin-bottom:4px}
-.box.us{border-color:#ff9d2e55}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 20px}
+.ch{font-size:13px;font-weight:600;padding:3px 10px;border-radius:99px;color:#170d0a;white-space:nowrap}
+.ch.a{background:var(--anim)}.ch.i{background:var(--ill)}.ch.y{background:var(--you);color:#fff}
+.strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.strip figure{margin:0}
+.strip svg{width:100%;height:auto;display:block;border-radius:6px}
+figcaption{font-size:13.5px;color:var(--mute);margin-top:6px;line-height:1.35}
+.chg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.box b{color:var(--gold)}
+.cast{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.who{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:start}
+.who .pics{display:flex;gap:8px}
+.who svg{width:110px;height:auto;display:block;border-radius:5px}
+.who ul{margin:6px 0 0;padding-left:18px;font-size:15px}
 .board{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,560px),1fr));gap:18px}
-.card{display:grid;grid-template-columns:180px minmax(0,1fr);gap:18px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
-.card svg{width:180px;height:320px;border-radius:12px;display:block;background:#000}
-.hd{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:8px}
-.tc{font-variant-numeric:tabular-nums;color:var(--flame);font-weight:700;white-space:nowrap}
-.n{color:var(--mute);font-size:14px}
-dl{margin:0;display:grid;gap:7px}
-dt{font-size:13px;color:var(--mute);font-weight:600}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.hd{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.tc{font-variant-numeric:tabular-nums;color:var(--gold);font-weight:700;white-space:nowrap}
+.n{color:var(--mute);font-size:14px;margin-left:auto}
+.kf{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px}
+.kf figure{margin:0;flex:0 0 132px}
+.kf svg{width:132px;height:235px;display:block;border-radius:4px}
+.vo{font-family:"Tiro Devanagari Hindi",serif;font-size:17px;color:#fff3dc;border-left:2px solid var(--gold);padding-left:10px;margin-bottom:12px}
+dl{margin:0;display:grid;gap:8px}
+dt{font-size:13px;font-weight:700}
+dt.a{color:var(--anim)}dt.i{color:var(--ill)}dt.y{color:var(--you)}dt.o,dt.s{color:var(--mute)}
 dd{margin:0;font-size:15.5px}
-dd.vo{font-family:"Tiro Devanagari Hindi",serif;font-size:17px;color:#fff3dc;border-left:2px solid var(--flame);padding-left:10px}
-.kit{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px}
+dd.y{background:#1c2547;border-radius:8px;padding:6px 10px}
+.scroll{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:15px}
 th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
 th{color:var(--mute);font-weight:600;font-size:14px}
-.scroll{overflow-x:auto}
-.alt{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px}
-.alt .box b{color:var(--leaf)}
+td.t{color:var(--gold);font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:18px}
+ol{margin:0;padding-left:20px}ol li{margin-bottom:6px}
 footer{color:var(--mute);font-size:14px}
-@media(max-width:760px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:520px){.card{grid-template-columns:minmax(0,1fr)}.card svg{margin:0 auto}}
-@media(prefers-reduced-motion:no-preference){.fl{animation:fk 1.6s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}}
-@keyframes fk{from{transform:scaleY(1) skewX(0)}to{transform:scaleY(.9) skewX(4deg)}}
+@media(max-width:900px){.cast{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.strip{grid-template-columns:repeat(2,minmax(0,1fr))}.who{grid-template-columns:minmax(0,1fr)}.n{margin-left:0}}
 </style>
 </head>
 <body>
 <header class="band hero"><div class="wrap">
-  <div>
-    <h1>33 कोटि देवता: storyboard for Part 1</h1>
-    <p class="lead">Visual idea: <b>दीप और छाया</b> (lamp and shadow). Every god in the count is a diya. The count is told by putting lamps out until one flame is left: प्राण. The debate between the two sages plays as a shadow-puppet show, and every text card is ink on palm leaf.</p>
-    <p class="meta">9:16 vertical · about 72 s · 14 shots · narration is your original script, word for word</p>
-    <div class="sw">
-      <span><i style="background:#0e0c16"></i>Night indigo #0E0C16</span>
-      <span><i style="background:#ff9d2e"></i>Diya saffron #FF9D2E</span>
-      <span><i style="background:#d9c08a"></i>Palm leaf #D9C08A</span>
-      <span><i style="background:#e8a35c"></i>Lit cloth #E8A35C</span>
-      <span><i style="background:#c8402a"></i>Ember red #C8402A</span>
-    </div>
-  </div>
-  <div class="trio" id="trio"></div>
+  <h1>33 कोटि देवता: storyboard v2</h1>
+  <p class="lead">Painted in the Pahari miniature style, with real faces, a camera that moves through layered paintings, and seven moments where the viewer guesses, counts, breathes or votes. Your narration is unchanged, word for word.</p>
+  <div class="legend"><span class="ch a">Animation</span><span class="ch i">Illustration</span><span class="ch y">Viewer moment</span></div>
+  <div class="strip" id="strip"></div>
 </div></header>
 
 <section class="band"><div class="wrap">
-  <h2>What we take from the reference, and what we don't</h2>
-  <div class="cmp">
-    <div class="box"><h3>Reference video</h3><ul>
-      <li>Flat line-art and geometric diagrams on a maroon gradient</li>
-      <li>Symbol particles that swarm and collapse into a single dot</li>
-      <li>An equation bar (8 + 11 + 12 + 2 = 33) that builds across the top</li>
-      <li>English labels on screen</li></ul></div>
-    <div class="box us"><h3>This storyboard</h3><ul>
-      <li>Real light: thousands of diyas, a brass दीपस्तंभ, one breathing flame</li>
-      <li>Shadow-puppet theatre (छाया नाटक) for the two sages; a puppet grows by moving towards the lamp</li>
-      <li>Palm-leaf manuscript for every text card, with ink-bleed reveals and a leaf that tears in two for कोटि</li>
-      <li>Hindi on screen and a Hindi voice-over, scored with tanpura and percussion</li></ul></div>
-    <div class="box"><h3>Shared only at the level of craft</h3><ul>
-      <li>Vertical 9:16, about 72 s, one unbroken world with no stock-footage cuts</li>
-      <li>A new beat every 3 to 5 s so the eye always has a reason to stay</li>
-      <li>The ending can loop back into the opening</li></ul></div>
+  <h2>What changed from v1</h2>
+  <div class="chg">
+    <div class="box"><b>Faces, not silhouettes.</b> Both sages are painted characters with eyes, brows and expressions, so the viewer reads doubt, calm and threat.</div>
+    <div class="box"><b>The camera moves.</b> Infinite zoom, a vortex, a forest fly-through, shot-reverse-shot, push-ins. No frame is a still picture.</div>
+    <div class="box"><b>Pictures add to the words.</b> The forest explains the Upanishad's name, the 8-11-12 groups show what they are, and the breath connects back to the opening crowd.</div>
+    <div class="box"><b>The viewer has something to do.</b> Guess, find the hidden figure, count, breathe, vote, answer. Each prompt is on-screen text only.</div>
   </div>
 </div></section>
 
 <section class="band" style="padding-top:0"><div class="wrap">
-  <h2>Storyboard</h2>
+  <h2>Character sheet</h2>
+  <div class="cast" id="cast"></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>Storyboard, shot by shot</h2>
   <div class="board" id="board"></div>
 </div></section>
 
 <section class="band" style="padding-top:0"><div class="wrap">
-  <h2>Effects kit</h2>
-  <div class="kit">
-    <div class="box"><h3>Diya field (shots 1, 2, 5)</h3><p>Make one diya as a PNG with a flame loop. Fill the frame with it using a repeater: After Effects <i>CC Particle World</i> or Repeater, or CapCut with the clip duplicated ×40 and scaled down. For the "lamps go out" wave, animate opacity with a radial gradient wipe that moves from the edges to the centre.</p></div>
-    <div class="box"><h3>दीपस्तंभ tiers (shots 6 to 8)</h3><p>Light the tiers in a stagger, 2 frames apart, left to right. Add a tiny ember spark travelling along each tier before it lights. Counting down is the same animation in reverse; the "डेढ़" lamp uses a mask over half the flame.</p></div>
-    <div class="box"><h3>Shadow puppets (shots 4, 12, 13)</h3><p>Use flat black silhouettes with thin rods to keep the puppet look. Put a warm cloth texture behind them and add a 2–3 px blur plus a slight wobble so they feel hand-held. To make Yājñavalkya loom, scale him up while blurring his edge, as if he moved towards the lamp.</p></div>
-    <div class="box"><h3>Palm-leaf ink (shots 3, 11)</h3><p>Use a leaf texture with two string holes. Reveal the text with an ink-bleed matte, or a <i>Turbulent Displace</i> on a linear wipe in AE. For the कोटि split, tear the leaf along a jagged mask with paper-tear SFX and slide the halves apart.</p></div>
-    <div class="box"><h3>Breathing flame (shot 9)</h3><p>Scale the flame and its glow 100% → 112% on the inhale and back on the exhale, synced to a breath sound. Draw thin rings from the flame on each exhale, the visual link to प्राण.</p></div>
-    <div class="box"><h3>Captions</h3><p>Use 2–4 word chunks, Mukta Bold, cream with a thin dark stroke, sitting in the lower third. Key words (प्राण, कोटि, सिर) turn saffron. Keep them clear of the bottom 18% of the frame, where the Shorts interface covers the screen.</p></div>
-  </div>
-</div></section>
-
-<section class="band" style="padding-top:0"><div class="wrap">
-  <h2>Sound map</h2>
+  <h2>Viewer moments</h2>
   <div class="scroll"><table>
-    <thead><tr><th>Time</th><th>Bed</th><th>Hits and effects</th></tr></thead>
+    <thead><tr><th>Time</th><th>On screen</th><th>What the viewer does</th><th>Why it helps</th></tr></thead>
     <tbody>
-      <tr><td class="tc">0:00–0:09</td><td>Low tanpura drone (C)</td><td>Match strike, a rising whoosh of lamps igniting, then a breath that blows them out</td></tr>
-      <tr><td class="tc">0:09–0:38</td><td>Drone + slow mridangam pulse</td><td>Ghatam tick on every number, a soft bell as each tier lights, a conch on "33"</td></tr>
-      <tr><td class="tc">0:38–0:55</td><td>Music drops to the drone only</td><td>Breathing in and out, paper tear on कोटि</td></tr>
-      <tr><td class="tc">0:55–1:12</td><td>Drone with rising strings or a shruti swell</td><td>Wind gust, flame flutter, one heavy drum on "सिर गिर जाएगा", silence, then an ember crackle</td></tr>
+      <tr><td class="t">0:17</td><td>आपका अंदाज़ा? + 1-second timer</td><td>Guesses the number</td><td>They stay to check their guess</td></tr>
+      <tr><td class="t">0:21</td><td>क्या आपको 34वाँ दिखा?</td><td>Hunts for the hidden figure</td><td>Rewatches and comment arguments</td></tr>
+      <tr><td class="t">0:23–0:31</td><td>Tally marks that fill to 33</td><td>Counts along</td><td>Keeps the eye busy through the list</td></tr>
+      <tr><td class="t">0:38</td><td>एक गहरी साँस लीजिए…</td><td>Takes a breath</td><td>Nobody swipes in the middle of a breath</td></tr>
+      <tr><td class="t">0:44–0:55</td><td>[करोड़] [प्रकार] · आप किसे मानते हैं? Comment करें</td><td>Picks a side in the comments</td><td>Comments push the video to more people</td></tr>
+      <tr><td class="t">1:02</td><td>क्या आप जवाब दे पाते? + 3-2-1</td><td>Imagines being Śākalya</td><td>Peak tension right before the cliffhanger</td></tr>
+      <tr><td class="t">1:07</td><td>The question, blurred for half a second</td><td>Tries to read it</td><td>Replays, and a reason to open Part 2</td></tr>
     </tbody></table></div>
 </div></section>
 
-<section class="band" style="padding-top:0"><div class="wrap">
-  <h2>Other directions if you want a different look</h2>
-  <div class="alt">
-    <div class="box"><b>Pattachitra / Madhubani folk art.</b> Flat, bordered panels in a folk-painting style. The 33 gods become 33 small painted figures in a border pattern that fold away one by one. Very shareable, but needs more illustration time.</div>
-    <div class="box"><b>Temple stone relief, 2.5D.</b> A slow camera fly-through across a carved wall of deities with parallax depth. Carvings crumble to dust as the count falls. Moody and premium, and well suited to AI image plus depth-map tools.</div>
-    <div class="box"><b>Ink on rice paper.</b> Everything painted in black sumi-style brush strokes with one saffron accent. The simplest to produce, and the strongest for a series look across Part 1 and Part 2.</div>
-  </div>
+<section class="band" style="padding-top:0"><div class="wrap two">
+  <div class="box"><h3>How to make it</h3><ol>
+    <li><b>Paint the two sages once</b> from the character sheet: profile, front, and the expressions listed. Use an illustrator or AI images, keeping costume colours fixed.</li>
+    <li><b>Split every scene into 3–4 layers</b> (sky, background, characters, foreground) and move the camera through them: After Effects with 3D layers, or CapCut's 3D zoom on separated PNGs.</li>
+    <li><b>Rig the faces</b> with Puppet Pin: blinks, eyebrow raise, eyes turning to the lens. Small moves are enough.</li>
+    <li><b>Crowds:</b> paint one deity figure in five colours and repeat it with a particle or repeater tool.</li>
+    <li><b>Glitch, crack, blur:</b> stock overlays in CapCut or AE, used only on shots 2, 10, 13 and 14 so they keep their punch.</li>
+    <li><b>Captions:</b> 2–4 words at a time, kept out of the bottom 18% of the frame where the Shorts interface sits.</li></ol></div>
+  <div class="box"><h3>Sound map</h3><div class="scroll"><table>
+    <tbody>
+      <tr><td class="t">0:00–0:09</td><td>Rising shimmer under the zoom out, a vortex whoosh, then a sub-bass hit and glitch on "1?!"</td></tr>
+      <tr><td class="t">0:09–0:23</td><td>Forest birds and wind, the court's ambience, a sharp drum on each name-tag slam, a ticking clock on the guess, a stamp thud on 3,306</td></tr>
+      <tr><td class="t">0:23–0:38</td><td>A mridangam groove; a bell per group; the heartbeat speeds up through the countdown; record scratch on "डेढ़"</td></tr>
+      <tr><td class="t">0:38–0:55</td><td>Music drops to breathing only; then a rewind sound, a paper creak and a soft bell on each doorway</td></tr>
+      <tr><td class="t">0:55–1:12</td><td>Arrow whooshes, a time-freeze "whomp", total silence, glass crack, ticking 3-2-1, a final low hit on "Part 2"</td></tr>
+    </tbody></table></div></div>
 </div></section>
 
-<footer class="band" style="padding-top:0"><div class="wrap">
-  <p>Frames are sketches of the composition, not final art. Timings assume calm Hindi narration at about 150 words a minute.</p>
-</div></footer>
+<footer class="band" style="padding-top:0"><div class="wrap"><p>Keyframes are composition sketches for the animator, not final art. Timings assume calm Hindi narration at about 150 words a minute.</p></div></footer>
 
 <script>
 {
-const NS='http://www.w3.org/2000/svg';
-const W=180,H=320;
+const P={yel:'#e3a92b',yelL:'#f0c862',red:'#a8231b',redD:'#5e100b',gold:'#e8c15a',lap:'#1f3f97',lapD:'#0b1640',lapL:'#3a64c9',grn:'#3f6b3a',grnD:'#1f3a1e',grnL:'#8fae66',cream:'#f4e7c8',skin:'#c58556',skinD:'#93582f',ink:'#1f120c',saff:'#e2762b',teal:'#2f6f6a',white:'#f3eee2',blue:'#4a78c9'};
 let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
 const defs=`<defs>
-<radialGradient id="gl"><stop offset="0" stop-color="#ffb347" stop-opacity=".75"/><stop offset="1" stop-color="#ff7a00" stop-opacity="0"/></radialGradient>
-<linearGradient id="fl" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fff1b8"/><stop offset=".45" stop-color="#ffb02e"/><stop offset="1" stop-color="#e2531a"/></linearGradient>
-<radialGradient id="cloth" cx=".5" cy=".62" r=".75"><stop offset="0" stop-color="#f3b866"/><stop offset=".55" stop-color="#b8612a"/><stop offset="1" stop-color="#3a1608"/></radialGradient>
-<radialGradient id="clothR" cx=".5" cy=".75" r=".8"><stop offset="0" stop-color="#d8562e"/><stop offset=".6" stop-color="#6e1b10"/><stop offset="1" stop-color="#1a0605"/></radialGradient>
-<linearGradient id="leaf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6d09b"/><stop offset="1" stop-color="#c2a466"/></linearGradient>
-<radialGradient id="night" cx=".5" cy=".55" r=".8"><stop offset="0" stop-color="#1d1830"/><stop offset="1" stop-color="#07060c"/></radialGradient>
-<linearGradient id="brass" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6b4a1c"/><stop offset=".5" stop-color="#d6a64e"/><stop offset="1" stop-color="#6b4a1c"/></linearGradient>
-<clipPath id="half"><rect x="-20" y="-40" width="20" height="60"/></clipPath>
+<radialGradient id="cos" cx=".5" cy=".45" r=".8"><stop offset="0" stop-color="#2a4fb0"/><stop offset="1" stop-color="#0b1640"/></radialGradient>
+<radialGradient id="dang" cx=".5" cy=".45" r=".8"><stop offset="0" stop-color="#c0301f"/><stop offset="1" stop-color="#3d0906"/></radialGradient>
+<radialGradient id="gw"><stop offset="0" stop-color="#fff4c2"/><stop offset=".35" stop-color="#e8c15a" stop-opacity=".8"/><stop offset="1" stop-color="#e8c15a" stop-opacity="0"/></radialGradient>
+<filter id="bl"><feGaussianBlur stdDeviation="2.4"/></filter>
+<clipPath id="ct"><rect width="180" height="160"/></clipPath>
+<clipPath id="cb"><rect y="160" width="180" height="160"/></clipPath>
+<clipPath id="hh"><rect width="124" height="320"/></clipPath>
 </defs>`;
-const bg=f=>`<rect width="${W}" height="${H}" fill="${f}"/>`;
-const T=(x,y,s,t,o={})=>`<text x="${x}" y="${y}" font-size="${s}" text-anchor="${o.a||'middle'}" fill="${o.c||'#efe6d4'}" font-family="${o.f||'Tiro Devanagari Hindi, serif'}" ${o.w?`font-weight="${o.w}"`:''} opacity="${o.o??1}">${t}</text>`;
-const diya=(x,y,s,lit=true,glow=true,anim=false)=>{
-  const bowl=`<path d="M${x-6*s},${y} Q${x},${y+6*s} ${x+6*s},${y} Q${x},${y+1.6*s} ${x-6*s},${y}Z" fill="${lit?'#b4612b':'#3b2b27'}"/><path d="M${x-6*s},${y} Q${x},${y+1.6*s} ${x+6*s},${y}" fill="none" stroke="${lit?'#e39a55':'#4d3a33'}" stroke-width="${.5*s}"/>`;
-  if(!lit)return bowl;
-  const g=glow?`<circle cx="${x}" cy="${y-4*s}" r="${10*s}" fill="url(#gl)"/>`:'';
-  const f=`<path class="${anim?'fl':''}" d="M${x},${y-9*s} Q${x+2.7*s},${y-3.4*s} ${x},${y-.6*s} Q${x-2.7*s},${y-3.4*s} ${x},${y-9*s}Z" fill="url(#fl)"/>`;
-  return g+bowl+f;
-};
-const sage=(x,y,s,flip=false,fill='#0b0705',big=false)=>{
-  const k=flip?-1:1;
-  return `<g transform="translate(${x},${y}) scale(${k*s},${s})" fill="${fill}">
-  <path d="M-14,0 L-9,-40 Q0,-48 9,-40 L16,0Z"/>
-  <circle cx="0" cy="-52" r="8"/><circle cx="-3" cy="-62" r="4.5"/>
-  <path d="M5,-50 L9,-36 L1,-42Z"/><path d="M7,-55 L11,-52 L7,-50Z"/>
-  <path d="M6,-38 Q20,-34 22,-24" stroke="${fill}" stroke-width="3.2" fill="none" stroke-linecap="round"/>
-  <line x1="22" y1="-24" x2="${big?22:24}" y2="22" stroke="${fill}" stroke-width="${big?.8:.9}"/>
-  <line x1="0" y1="-2" x2="0" y2="22" stroke="${fill}" stroke-width=".9"/></g>`;
-};
-const screen=(id='cloth')=>bg('#120a06')+`<rect x="6" y="40" width="168" height="220" rx="6" fill="url(#${id})"/>
-<path d="M6,40 h168 v18 q-21,-14 -42,0 q-21,-14 -42,0 q-21,-14 -42,0 q-21,-14 -42,0Z" fill="#120a06"/>`;
-const leafCard=(y,h,t1,t2,ts=20)=>`<rect x="12" y="${y}" width="156" height="${h}" rx="${h/2.2}" fill="url(#leaf)"/>
-<circle cx="34" cy="${y+h/2}" r="2.4" fill="#5b4320"/><circle cx="146" cy="${y+h/2}" r="2.4" fill="#5b4320"/>
-<line x1="24" y1="${y+8}" x2="156" y2="${y+8}" stroke="#a8884d" stroke-width=".5"/><line x1="24" y1="${y+h-8}" x2="156" y2="${y+h-8}" stroke="#a8884d" stroke-width=".5"/>
-${T(90,y+h/2+(t2?-3:6),ts,t1,{c:'#2a1708'})}${t2?T(90,y+h/2+ts-1,ts*.62,t2,{c:'#5b3a17'}):''}`;
-const field=(lit,dim=false,cols=10,rows=17,y0=72)=>{let o='';seed=11;for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const x=12+c*17.3+(r%2?8:0),y=y0+r*14;if(x>174)continue;o+=lit?diya(x,y,.52,true,rnd()>.55):diya(x,y,.52,false);}return o;};
-const tiers=[{n:8,y:118,sp:13,l:'8 वसु'},{n:11,y:170,sp:12.6,l:'11 रुद्र'},{n:12,y:222,sp:12.6,l:'12 आदित्य'}];
-const stand=(litTiers=[1,1,1],crown=true,labels=false)=>{
-  let o=`<rect x="87" y="60" width="6" height="210" fill="url(#brass)"/><path d="M68,282 L112,282 L102,268 L78,268Z" fill="url(#brass)"/>`;
-  o+=`<ellipse cx="90" cy="76" rx="14" ry="2.4" fill="url(#brass)"/>`;
-  o+=diya(82,74,.6,crown,true)+diya(98,74,.6,crown,true);
-  if(labels)o+=`<rect x="56" y="84" width="68" height="12" rx="6" fill="#0e0c16" opacity=".9"/>`+T(90,93,8,'इंद्र + प्रजापति',{c:crown?'#ffcf8a':'#6f6458',f:'Mukta, sans-serif',w:600});
-  tiers.forEach((t,i)=>{const w=(t.n-1)*t.sp;o+=`<ellipse cx="90" cy="${t.y+2}" rx="${w/2+7}" ry="3" fill="url(#brass)"/>`;
-    for(let j=0;j<t.n;j++)o+=diya(90-w/2+j*t.sp,t.y,.6,!!litTiers[i],litTiers[i]===1);
-    if(labels)o+=`<rect x="62" y="${t.y+8}" width="56" height="14" rx="7" fill="#0e0c16" opacity=".9"/>`+T(90,t.y+18.5,9.5,t.l,{c:litTiers[i]?'#ffcf8a':'#6f6458',f:'Mukta, sans-serif',w:600});});
-  return o;
-};
+const bg=f=>`<rect width="180" height="320" fill="${f}"/>`;
+const T=(x,y,s,t,o={})=>`<text x="${x}" y="${y}" font-size="${s}" text-anchor="${o.a||'middle'}" fill="${o.c||P.cream}" font-family="${o.f||'Tiro Devanagari Hindi, serif'}" ${o.w?`font-weight="${o.w}"`:''} ${o.st?`stroke="${o.st}" stroke-width="${o.sw||3}" paint-order="stroke" stroke-linejoin="round"`:''} opacity="${o.o??1}" ${o.r?`transform="rotate(${o.r} ${x} ${y})"`:''}>${t}</text>`;
+const M='Mukta, sans-serif';
+const border=()=>{let d='';for(let x=12;x<172;x+=10)d+=`<circle cx="${x}" cy="3" r=".9"/><circle cx="${x}" cy="317" r=".9"/>`;for(let y=14;y<310;y+=10)d+=`<circle cx="3" cy="${y}" r=".9"/><circle cx="177" cy="${y}" r=".9"/>`;
+  return `<rect x="3" y="3" width="174" height="314" fill="none" stroke="${P.red}" stroke-width="6"/><g fill="${P.gold}">${d}</g><rect x="7.5" y="7.5" width="165" height="305" fill="none" stroke="${P.gold}" stroke-width="1"/>`;};
+const chip=(y,t,w=150)=>`<rect x="${90-w/2}" y="${y-13}" width="${w}" height="20" rx="10" fill="#2a55c8" stroke="${P.cream}" stroke-width=".6"/>`+T(90,y+1.5,10.5,t,{f:M,w:700});
+const cosmos=()=>{let o=bg('url(#cos)');seed=5;for(let i=0;i<60;i++)o+=`<circle cx="${rnd()*180}" cy="${rnd()*320}" r="${.4+rnd()*.8}" fill="${P.cream}" opacity="${.3+rnd()*.5}"/>`;return o;};
+const court=()=>bg(P.yel)+`<rect width="180" height="58" fill="${P.red}"/>`+[0,1,2].map(i=>{const x=14+i*52;return `<path d="M${x},74 V42 Q${x+24},12 ${x+48},42 V74Z" fill="${P.yelL}"/>`;}).join('')+[12,64,116,168].map(x=>`<rect x="${x-3}" y="36" width="6" height="214" fill="${P.red}"/>`).join('')+`<rect y="250" width="180" height="70" fill="${P.grn}"/>`+[262,276,292,310].map(y=>`<line x1="0" y1="${y}" x2="180" y2="${y}" stroke="${P.grnD}" stroke-width=".7"/>`).join('');
+const DC=[P.blue,P.red,P.grn,P.saff,P.teal];
+const deity=(x,y,s,c,o=1)=>`<g opacity="${o}"><circle cx="${x}" cy="${y-9*s}" r="${4.3*s}" fill="${P.gold}" opacity=".9"/><path d="M${x-3.2*s},${y-6.5*s} L${x+3.2*s},${y-6.5*s} L${x+4.6*s},${y} L${x-4.6*s},${y}Z" fill="${c}"/><circle cx="${x}" cy="${y-9*s}" r="${2.3*s}" fill="${c===P.blue?P.blue:P.skin}"/><path d="M${x-2*s},${y-10.6*s} L${x},${y-14.2*s} L${x+2*s},${y-10.6*s}Z" fill="${P.gold}"/></g>`;
+const crowd=(n,x0,x1,y0,y1,s,sd=3)=>{seed=sd;let o='';const pts=[];for(let i=0;i<n;i++)pts.push([x0+rnd()*(x1-x0),y0+rnd()*(y1-y0),i]);pts.sort((a,b)=>a[1]-b[1]);pts.forEach(p=>o+=deity(p[0],p[1],s*(.8+rnd()*.4),DC[p[2]%5]));return o;};
+const hairP='M-1,-22 C-9,-22 -14,-17 -15,-8 C-15.5,-2 -14,4 -11,8 C-11,0 -9,-8 -4,-13 C0,-16 5,-19 8,-19 C6,-21.5 2,-22 -1,-22Z';
+const profile=(x,y,s,who,o={})=>{const Y=who==='y',hair=Y?P.white:'#1b120d',cloth=Y?P.saff:P.teal;
+  const br=o.brow==='up'?'M-1,-13.5 Q4,-18 9,-12.5':o.brow==='nar'?'M-1,-10.2 L9,-8.4':'M-1,-10.5 Q4,-13 9,-10';
+  const eye=o.brow==='nar'?'M-1,-6 Q4,-8.2 8,-6 Q4,-4.6 -1,-6Z':'M-1,-6 Q4,-10 8,-6 Q4,-3.4 -1,-6Z';
+  return `<g transform="translate(${x},${y}) scale(${o.flip?-s:s},${s})">
+${o.halo?`<circle cx="-2" cy="-4" r="27" fill="${P.gold}" opacity=".92"/><circle cx="-2" cy="-4" r="24" fill="none" stroke="#fff3c4" stroke-width=".7"/>`:''}
+<path d="M-30,36 C-26,26 -14,22 -6,22 L6,22 C14,24 22,28 24,38 L26,72 L-34,72Z" fill="${cloth}"/>
+<path d="M-26,34 C-14,30 6,30 22,36" fill="none" stroke="${P.gold}" stroke-width="1.2"/>
+<path d="M-8,8 L3,8 L4,24 L-7,24Z" fill="${P.skin}"/>
+<path d="M-1,-22 C8,-22 9,-12 9,-8 L13,-1 L9,1 L10,5 L8,7 L9,10 C6,15 0,16 -6,15 C-14,13 -16,2 -15,-8 C-14,-17 -9,-22 -1,-22Z" fill="${P.skin}"/>
+<path d="${hairP}" fill="${hair}"/><ellipse cx="-7" cy="-27" rx="6.5" ry="5" fill="${hair}"/><line x1="-12.5" y1="-24" x2="-1.5" y2="-24" stroke="${P.gold}" stroke-width="1.1"/>
+<ellipse cx="-6" cy="-3" rx="2.3" ry="3.8" fill="${P.skinD}"/>
+<path d="${eye}" fill="${P.white}" stroke="${P.ink}" stroke-width=".8"/><circle cx="4.6" cy="-6.2" r="1.3" fill="${P.ink}"/><path d="M-1,-6 L-4.5,-4.8" stroke="${P.ink}" stroke-width=".8"/>
+<path d="${br}" fill="none" stroke="${P.ink}" stroke-width="1.1" stroke-linecap="round"/>
+<line x1="6.6" y1="-19" x2="7.4" y2="-13.5" stroke="${P.red}" stroke-width="1.6"/>
+<path d="M-5,6 C-3,14 3,22 10,27 C9,19 10,13 9.5,8 C5,10 0,9 -5,6Z" fill="${hair}"/><path d="M6,3 Q9.5,4 10,6.5 Q7,5.2 5,5.2Z" fill="${hair}"/>
+${Y?`<path d="M-14,36 Q-2,46 14,37" fill="none" stroke="#5a2a10" stroke-width="1.6" stroke-dasharray="1.6 1.2"/>`:''}</g>`;};
+const front=(cx,cy,s,who,o={})=>{const Y=who==='y',hair=Y?P.white:'#1b120d';
+  return `<g transform="translate(${cx},${cy}) scale(${s})">
+${o.halo?`<circle cx="0" cy="-2" r="31" fill="${P.gold}" opacity=".92"/><circle cx="0" cy="-2" r="27.5" fill="none" stroke="#fff3c4" stroke-width=".7"/>`:''}
+<path d="M-31,42 C-25,29 -12,26 0,26 C12,26 25,29 31,42 L33,72 L-33,72Z" fill="${Y?P.saff:P.teal}"/>
+<rect x="-6" y="12" width="12" height="16" fill="${P.skin}"/>
+<ellipse cx="-16" cy="-2" rx="3" ry="5" fill="${P.skinD}"/><ellipse cx="16" cy="-2" rx="3" ry="5" fill="${P.skinD}"/>
+<ellipse cx="0" cy="-2" rx="15.5" ry="20" fill="${P.skin}"/>
+<path d="M-16,-6 C-16,-20 -8,-24 0,-24 C8,-24 16,-20 16,-6 C12,-14 6,-17 0,-17 C-6,-17 -12,-14 -16,-6Z" fill="${hair}"/><ellipse cx="0" cy="-28" rx="8" ry="6" fill="${hair}"/>
+<path d="M-11.5,-3 Q-7,-7 -2.5,-3 Q-7,-.5 -11.5,-3Z M2.5,-3 Q7,-7 11.5,-3 Q7,-.5 2.5,-3Z" fill="${P.white}" stroke="${P.ink}" stroke-width=".8"/>
+<circle cx="-7" cy="-3.3" r="1.6" fill="${P.ink}"/><circle cx="7" cy="-3.3" r="1.6" fill="${P.ink}"/>
+<path d="M-12,-8.5 Q-7,-11 -2.5,-8.5 M2.5,-8.5 Q7,-11 12,-8.5" fill="none" stroke="${P.ink}" stroke-width="1.1"/>
+<line x1="0" y1="-16" x2="0" y2="-10.5" stroke="${P.red}" stroke-width="1.6"/>
+<path d="M0,-2 L-1.6,6 L1.2,6.6" fill="none" stroke="${P.skinD}" stroke-width=".9"/>
+<path d="M-14,4 C-12,20 -4,32 0,35 C4,32 12,20 14,4 C10,11 5,13 0,13 C-5,13 -10,11 -14,4Z" fill="${hair}"/><path d="M-7,9.5 Q0,6 7,9.5 Q0,8.4 -7,9.5Z" fill="${hair}"/></g>`;};
+const eyes=(cy,skin=P.skin)=>`<rect y="${cy-50}" width="180" height="100" fill="${skin}"/><line x1="90" y1="${cy-46}" x2="90" y2="${cy-30}" stroke="${P.red}" stroke-width="5"/>`+[[50,-1],[130,1]].map(([x,d])=>`<path d="M${x-32},${cy} Q${x},${cy-30} ${x+32},${cy} Q${x},${cy+24} ${x-32},${cy}Z" fill="${P.white}" stroke="${P.ink}" stroke-width="2.4"/><path d="M${x+32*d},${cy} L${x+42*d},${cy-7}" stroke="${P.ink}" stroke-width="2.4" stroke-linecap="round"/><circle cx="${x}" cy="${cy-2}" r="11.5" fill="#5b3412"/><circle cx="${x}" cy="${cy-2}" r="5.5" fill="${P.ink}"/><circle cx="${x+3.5}" cy="${cy-5.5}" r="2.4" fill="#fff"/><path d="M${x-34},${cy-26} Q${x},${cy-42} ${x+34},${cy-24}" fill="none" stroke="${P.ink}" stroke-width="5" stroke-linecap="round"/>`).join('');
+const bigEye=(sk=P.blue)=>bg(sk)+`<rect width="180" height="44" fill="${P.gold}"/>`+[20,44,68,92,116,140,164].map(x=>`<circle cx="${x}" cy="30" r="3.2" fill="${P.red}"/>`).join('')+`<path d="M20,120 Q90,74 168,114" fill="none" stroke="${P.ink}" stroke-width="7" stroke-linecap="round"/><path d="M14,168 Q90,104 166,168 Q90,216 14,168Z" fill="${P.white}" stroke="${P.ink}" stroke-width="3.2"/><path d="M166,168 L178,152" stroke="${P.ink}" stroke-width="3.2" stroke-linecap="round"/><circle cx="90" cy="164" r="29" fill="#5b3412" stroke="${P.gold}" stroke-width="2"/><circle cx="90" cy="164" r="13" fill="${P.ink}"/><circle cx="99" cy="155" r="5" fill="#fff"/><line x1="90" y1="58" x2="90" y2="92" stroke="${P.red}" stroke-width="6"/>`;
+const tree=(x,y,s,c,l)=>`<rect x="${x-1.6*s}" y="${y-4*s}" width="${3.2*s}" height="${10*s}" fill="#4b2d17"/><circle cx="${x}" cy="${y-12*s}" r="${10*s}" fill="${c}"/>`+[[-4,-15],[3,-17],[5,-10],[-5,-8],[0,-12]].map(([a,b])=>`<circle cx="${x+a*s}" cy="${y+b*s}" r="${1.4*s}" fill="${l}"/>`).join('');
+const arrowQ=(x1,y1,x2,y2,c=P.ink)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="1.6"/><line x1="${x1}" y1="${y1}" x2="${x1-4}" y2="${y1-3}" stroke="${c}" stroke-width="1.2"/><line x1="${x1}" y1="${y1}" x2="${x1-4}" y2="${y1+3}" stroke="${c}" stroke-width="1.2"/>`+T(x2+5,y2+5,14,'?',{c,f:M,w:700});
+const timer=(x,y,r,frac,n)=>{const a=frac*2*Math.PI-Math.PI/2,ex=x+r*Math.cos(a),ey=y+r*Math.sin(a);return `<circle cx="${x}" cy="${y}" r="${r}" fill="#00000055" stroke="${P.cream}" stroke-opacity=".35" stroke-width="4"/><path d="M${x},${y-r} A${r},${r} 0 ${frac>.5?1:0} 1 ${ex},${ey}" fill="none" stroke="${P.gold}" stroke-width="4" stroke-linecap="round"/>`+T(x,y+r*.38,r*1.05,n,{f:M,w:700});};
+const glitch=(x,y,s,t)=>T(x-2.5,y,s,t,{c:'#e0402a',f:M,w:700,o:.85})+T(x+2.5,y,s,t,{c:'#39c2d0',f:M,w:700,o:.85})+T(x,y,s,t,{f:M,w:700});
+const tally=(x,y,n)=>{let o='';for(let i=0;i<n;i++){const g=Math.floor(i/5),k=i%5;const gx=x+g*19;o+=k<4?`<line x1="${gx+k*3.6}" y1="${y}" x2="${gx+k*3.6}" y2="${y+12}" stroke="${P.ink}" stroke-width="1.3"/>`:`<line x1="${gx-1.5}" y1="${y+10}" x2="${gx+12.5}" y2="${y+2}" stroke="${P.red}" stroke-width="1.3"/>`;}return o;};
+const icon={
+ fire:(x,y)=>`<path d="M${x},${y-11} Q${x+7},${y-3} ${x},${y+5} Q${x-7},${y-3} ${x},${y-11}Z" fill="${P.saff}"/>`,
+ earth:(x,y)=>`<path d="M${x-10},${y+4} L${x-3},${y-8} L${x+2},${y-1} L${x+5},${y-5} L${x+11},${y+4}Z" fill="${P.grn}"/>`,
+ wind:(x,y)=>[-5,0,5].map(d=>`<path d="M${x-10},${y+d} Q${x-3},${y+d-4} ${x+4},${y+d} T${x+11},${y+d}" fill="none" stroke="${P.teal}" stroke-width="1.6"/>`).join(''),
+ space:(x,y)=>`<path d="M${x-10},${y+3} Q${x-10},${y-4} ${x-4},${y-4} Q${x-2},${y-10} ${x+4},${y-6} Q${x+11},${y-6} ${x+10},${y+3}Z" fill="${P.lapL}"/>`,
+ sun:(x,y)=>`<circle cx="${x}" cy="${y-2}" r="5.5" fill="${P.saff}"/>`+[0,1,2,3,4,5,6,7].map(i=>{const a=i*Math.PI/4;return `<line x1="${x+8*Math.cos(a)}" y1="${y-2+8*Math.sin(a)}" x2="${x+11*Math.cos(a)}" y2="${y-2+11*Math.sin(a)}" stroke="${P.saff}" stroke-width="1.4"/>`;}).join(''),
+ heaven:(x,y)=>`<path d="M${x-11},${y+4} A11,11 0 0 1 ${x+11},${y+4}" fill="none" stroke="${P.lap}" stroke-width="2"/><circle cx="${x}" cy="${y-2}" r="1.8" fill="${P.gold}"/>`,
+ moon:(x,y)=>`<path d="M${x+2},${y-9} A8,8 0 1 0 ${x+2},${y+5} A6,6 0 1 1 ${x+2},${y-9}Z" fill="${P.cream}" stroke="${P.ink}" stroke-width=".7"/>`,
+ star:(x,y)=>`<path d="M${x},${y-10} L${x+2.6},${y-3} L${x+9},${y-3} L${x+4},${y+1.5} L${x+6},${y+8} L${x},${y+4} L${x-6},${y+8} L${x-4},${y+1.5} L${x-9},${y-3} L${x-2.6},${y-3}Z" fill="${P.gold}"/>`,
+ bolt:(x,y)=>`<path d="M${x+3},${y-14} L${x-6},${y+1} L${x},${y+1} L${x-3},${y+14} L${x+7},${y-3} L${x+1},${y-3}Z" fill="${P.gold}" stroke="${P.ink}" stroke-width=".8"/>`};
+const vasu=[['fire','अग्नि'],['earth','पृथ्वी'],['wind','वायु'],['space','अंतरिक्ष'],['sun','आदित्य'],['heaven','द्यौ'],['moon','चंद्र'],['star','नक्षत्र']];
+
 const shots=[
-{t:'0:00–0:06',title:'Hook: a sea of lamps',
+{t:'0:00–0:06',title:'Infinite zoom out',
  vo:'क्या आपको पता है, हिंदू धर्म में 33 करोड़ देवी-देवताओं की बात जिस शास्त्र से जोड़कर कही जाती है…',
- ost:'33,00,00,000',
- fx:'Black screen, a match strikes, and one diya lights. A wave of ignition spreads outward until thousands of lamps fill the frame. A brass-plate counter rolls up to 33,00,00,000.',
- sfx:'Match strike, rising whoosh, tanpura drone enters',
- draw:()=>bg('url(#night)')+field(true)+`<rect x="22" y="18" width="136" height="34" rx="5" fill="#2a1d10" stroke="#d6a64e" stroke-width=".8"/>`+T(90,42,19,'33,00,00,000',{c:'#ffcf8a',f:'Mukta, sans-serif',w:700})},
-{t:'0:06–0:09',title:'One breath, one flame',
+ a:'Frame one is an extreme close-up of a single painted deity\'s eye. It blinks once, then the camera rockets backwards: the face, a ring of deities, then a whole sky packed with them. A counter races up to 33,00,00,000.',
+ i:'Blue-skinned deity with a gold crown band, painted in the miniature style. The crowd uses one figure repeated in five colours.',
+ ost:'33,00,00,000 (counter)', s:'Rising shimmer that keeps climbing as the camera pulls back',
+ k:[['Start: one eye blinks',()=>bigEye()],
+    ['Pull back: one face among many',()=>cosmos()+crowd(26,14,166,60,300,1.5,9)+`<circle cx="90" cy="176" r="40" fill="#0b1640" opacity=".7"/>`+deity(90,200,5.2,P.blue)],
+    ['End: a sky of 33 crore',()=>cosmos()+crowd(170,10,170,64,312,.62,4)+`<rect x="22" y="18" width="136" height="32" rx="5" fill="${P.redD}" stroke="${P.gold}"/>`+T(90,40,18,'33,00,00,000',{c:P.gold,f:M,w:700})]]},
+{t:'0:06–0:09',title:'Vortex to one',
  vo:'…उसी उपनिषद में एक ऋषि ने देवताओं की संख्या पूछी थी… और जवाब आखिरकार सिर्फ़ एक पर आकर रुका!',
- ost:'सिर्फ़ एक!',
- fx:'A breath sweeps across the frame and the lamps go out in a radial wave, edges first. Only the centre diya survives; push in on it.',
- sfx:'Long exhale, lamps snuffing, a single bell',
- draw:()=>bg('#07060c')+field(false)+`<circle cx="90" cy="170" r="46" fill="#07060c" opacity=".85"/>`+diya(90,186,2.6,true,true,true)+T(90,262,24,'सिर्फ़ एक!',{c:'#ffcf8a'})},
-{t:'0:09–0:12',title:'Title on palm leaf',
+ a:'The whole sky spirals into a vortex and is sucked into a single point of light. Screen shake, then a giant "1?!" lands with a two-frame glitch.',
+ i:'Same crowd as shot 1, smearing into the spiral; the light point is pure white-gold.',
+ ost:'1?!', s:'Vortex whoosh, sub-bass hit, glitch blip',
+ k:[['Everything spirals in',()=>{let o=cosmos();for(let i=0;i<150;i++){const t=i/150,a=t*15,r=150*(1-t)+3;o+=deity(90+r*Math.cos(a),170+r*.9*Math.sin(a),.25+1.1*(1-t),DC[i%5]);}return o+`<circle cx="90" cy="170" r="28" fill="url(#gw)"/>`;}],
+    ['Collapse: "1?!"',()=>bg(P.lapD)+`<circle cx="90" cy="190" r="80" fill="url(#gw)"/><circle cx="90" cy="190" r="4" fill="#fff"/>`+[[18,120],[26,250],[150,100],[160,240]].map(([x,y])=>`<line x1="${x}" y1="${y}" x2="${x+14}" y2="${y}" stroke="${P.gold}" stroke-width="1.4"/>`).join('')+glitch(90,120,56,'1?!')]]},
+{t:'0:09–0:12',title:'Through the great forest',
  vo:'ये प्रसंग है बृहदारण्यक उपनिषद का।',
- ost:'बृहदारण्यक उपनिषद',
- fx:'A palm-leaf manuscript slides up into the lamplight and the title bleeds in as ink. A light dust drift crosses the frame.',
- sfx:'Dry leaf rustle, soft ink-brush swish',
- draw:()=>bg('url(#night)')+diya(90,250,1.8,true,true,true)+`<circle cx="90" cy="160" r="90" fill="url(#gl)" opacity=".35"/>`+leafCard(128,62,'बृहदारण्यक','उपनिषद',22)},
-{t:'0:12–0:17',title:'Shadow theatre opens',
+ a:'Instead of a title card, the camera flies through layered painted trees towards a glow and bursts out into King Janaka\'s court.',
+ i:'Pahari-style round trees with leaf dots, three depth layers, Basohli-yellow court with red arches.',
+ ost:'बृहद् + आरण्यक = महान वन', s:'Birds, wind through leaves, then court ambience',
+ k:[['Fly through the forest',()=>{let o=bg('#f1d98a')+`<circle cx="90" cy="150" r="60" fill="url(#gw)"/>`;[[30,200],[60,196],[120,196],[150,200],[90,190]].forEach(([x,y])=>o+=tree(x,y,1.3,'#9cb86f','#c8d99a'));[[20,250],[160,250],[50,262],[130,262]].forEach(([x,y])=>o+=tree(x,y,2.4,P.grn,P.grnL));o+=tree(-4,330,5.4,P.grnD,P.grn)+tree(184,330,5.4,P.grnD,P.grn);return o+`<path d="M90,300 Q86,240 90,170" fill="none" stroke="${P.red}" stroke-width="1.6" stroke-dasharray="4 3"/><path d="M85,178 L90,166 L95,178" fill="none" stroke="${P.red}" stroke-width="1.6"/>`;}],
+    ['Land in the court, with the meaning',()=>court()+profile(48,240,.9,'s')+profile(132,240,.9,'y',{flip:1,halo:1})+`<rect x="14" y="258" width="152" height="46" rx="6" fill="${P.cream}" stroke="${P.red}"/>`+T(90,278,13,'बृहद् + आरण्यक',{c:P.ink})+T(90,296,12,'= महान वन',{c:P.red})]]},
+{t:'0:12–0:17',title:'Meet the two sages',
  vo:'एक दिन ऋषि शाकल्य ने महर्षि याज्ञवल्क्य से पूछा, “देवता कितने हैं?”',
- ost:'“देवता कितने हैं?”',
- fx:'A curtain pulls back on a lit cloth screen showing court arches. Two leather-puppet silhouettes face each other with a slight hand-held wobble. The question rises from Śākalya as a strip of palm leaf.',
- sfx:'Cloth whoosh, a single mridangam stroke',
- draw:()=>screen()+sage(52,232,1.05,false)+sage(128,232,1.05,true)+T(52,284,12,'शाकल्य',{c:'#d9c08a'})+T(128,284,12,'याज्ञवल्क्य',{c:'#d9c08a'})+leafCard(70,34,'“देवता कितने हैं?”','',14)},
-{t:'0:17–0:20',title:'3,306 lamps in a mandala',
+ a:'Freeze-frame character introductions: each face fills half the screen and a name tag slams on. Then cut to over Śākalya\'s shoulder as he narrows his eyes and asks.',
+ i:'Śākalya: black beard, teal shawl, sharp eyes. Yājñavalkya: white beard, saffron cloth, gold halo, calm.',
+ ost:'शाकल्य: सवाल पूछने वाले · याज्ञवल्क्य: जवाब देने वाले · “देवता कितने हैं?”', s:'A drum slam per name tag, then court hush',
+ k:[['Name tags slam in',()=>`<rect width="180" height="160" fill="${P.grnL}"/><rect y="160" width="180" height="160" fill="${P.yelL}"/><g clip-path="url(#ct)">${profile(58,108,2.4,'s',{brow:'nar'})}</g><g clip-path="url(#cb)">${profile(122,262,2.4,'y',{flip:1,halo:1})}</g><line x1="0" y1="160" x2="180" y2="160" stroke="${P.red}" stroke-width="3"/>`+`<g transform="rotate(-4 136 136)"><rect x="100" y="120" width="72" height="32" rx="3" fill="${P.ink}"/>${T(136,136,13,'शाकल्य',{})}${T(136,148,7.5,'सवाल पूछने वाले',{f:M,c:P.gold})}</g>`+`<g transform="rotate(3 46 288)"><rect x="8" y="272" width="80" height="32" rx="3" fill="${P.ink}"/>${T(48,288,12,'याज्ञवल्क्य',{})}${T(48,300,7.5,'जवाब देने वाले',{f:M,c:P.gold})}</g>`],
+    ['Over Śākalya\'s shoulder',()=>court()+profile(128,214,1.5,'y',{flip:1,halo:1})+profile(22,338,3.6,'s',{brow:'nar'})+`<rect x="16" y="70" width="148" height="28" rx="12" fill="${P.cream}" stroke="${P.red}"/>`+T(90,89,13,'“देवता कितने हैं?”',{c:P.ink})]]},
+{t:'0:17–0:20',title:'Guess first, then the answer',
  vo:'याज्ञवल्क्य ने कहा – 3,306!',
- ost:'3,306',
- fx:'Lamps light along a golden-angle spiral that grows into a mandala, then the camera rises overhead.',
- sfx:'Shimmer as the lamps catch',
- draw:()=>{let o=bg('url(#night)');for(let i=0;i<260;i++){const a=i*2.39996,r=4.6*Math.sqrt(i);o+=diya(90+r*Math.cos(a),182+r*Math.sin(a),.38,true,i%5==0);}return o+T(90,58,32,'3,306',{c:'#ffcf8a',f:'Mukta, sans-serif',w:700});}},
-{t:'0:20–0:23',title:'The lamps fly into a दीपस्तंभ',
+ a:'Just before the answer, the frame freezes and dims for one second while a timer sweeps. Then "3,306" stamps down and the court\'s arches flood with thousands of tiny figures.',
+ i:'Stamp in sindoor red on cream, slightly rotated, like a seal on a manuscript.',
+ y:'आपका अंदाज़ा? The viewer makes a guess and stays to see if they were right.',
+ ost:'आपका अंदाज़ा? → 3,306', s:'Ticking clock, then a heavy stamp thud',
+ k:[['Freeze: viewer guesses',()=>court()+profile(48,240,.9,'s')+profile(132,240,.9,'y',{flip:1,halo:1})+`<rect width="180" height="320" fill="#1a0f0a" opacity=".55"/>`+timer(90,150,30,.72,'1')+chip(214,'आपका अंदाज़ा?',120)],
+    ['Answer stamps down',()=>court()+crowd(120,14,166,80,246,.5,12)+`<g transform="rotate(-7 90 170)"><rect x="24" y="140" width="132" height="54" rx="4" fill="${P.cream}" stroke="${P.red}" stroke-width="3"/>${T(90,181,36,'3,306',{c:P.red,f:M,w:700})}</g>`]]},
+{t:'0:20–0:23',title:'"Really?" and the lineup of 33',
  vo:'शाकल्य ने फिर पूछा, “नहीं, असल में कितने?” जवाब मिला – 33!',
- ost:'33',
- fx:'Most of the mandala goes dark. The remaining flames fly like fireflies onto a tall brass lamp-pillar and settle as 33 lamps, and the pillar glints.',
- sfx:'Flutter of embers, conch on "33"',
- draw:()=>bg('url(#night)')+stand([1,1,1],true)+T(90,40,30,'33',{c:'#ffcf8a',f:'Mukta, sans-serif',w:700})},
-{t:'0:23–0:31',title:'Tier by tier: who the 33 are',
+ a:'Close-up of Śākalya raising one eyebrow, a small comic beat. Whip-pan to a calm Yājñavalkya. Most figures fly out of the frame and 33 are left standing in a neat lineup.',
+ i:'One extra, 34th figure peeks out from behind a pillar. It\'s small and easy to miss.',
+ y:'क्या आपको 34वाँ दिखा? People rewatch to find it and argue in the comments.',
+ ost:'33 · क्या आपको 34वाँ दिखा?', s:'Comic "boing" on the eyebrow, whip whoosh, conch on 33',
+ k:[['Eyebrow raise',()=>bg(P.grnL)+profile(66,206,4.2,'s',{brow:'up'})+`<path d="M118,104 l8,-10 M128,110 l11,-6" stroke="${P.red}" stroke-width="2.2" stroke-linecap="round"/><rect x="14" y="276" width="152" height="26" rx="5" fill="${P.ink}" opacity=".85"/>`+T(90,294,12,'“नहीं, असल में कितने?”',{})],
+    ['33 remain, one hides',()=>{let o=court()+T(90,118,40,'33',{c:P.red,f:M,w:700,st:P.yelL,sw:4});for(let r=0;r<3;r++)for(let c=0;c<11;c++)o+=deity(22+c*13.6,160+r*36,.95,DC[(r*11+c)%5]);return o+deity(172,240,.7,P.red)+`<circle cx="171" cy="235" r="10" fill="none" stroke="#2a55c8" stroke-width="1.4" stroke-dasharray="2 2"/>`+chip(284,'क्या आपको 34वाँ दिखा?',140);}]]},
+{t:'0:23–0:31',title:'Who the 33 are',
  vo:'ये 33 कौन हैं? 8 वसु, 11 रुद्र, 12 आदित्य, इंद्र और प्रजापति।',
- ost:'8 वसु · 11 रुद्र · 12 आदित्य · इंद्र + प्रजापति',
- fx:'Each tier lights as its name is spoken, with an ember running along the tier first. The labels are written on in palm-leaf ink beside each tier, and the crown pair lights last.',
- sfx:'Bell per tier, ghatam tick per number',
- draw:()=>bg('url(#night)')+stand([1,1,.5],false,true)+T(90,36,13,'ये 33 कौन हैं?',{c:'#efe6d4'})},
-{t:'0:31–0:38',title:'The countdown: lamps go out',
+ a:'Each group gets its own 1.5-second picture. 8 वसु: eight panels flip open. 11 रुद्र: ten breath points and the self light up on a seated figure. 12 आदित्य: a 12-month wheel turns. Then a thunderbolt for इंद्र and a sacrificial fire for प्रजापति.',
+ i:'Panels painted like a manuscript page, labels in Devanagari. Tally marks scratch onto a palm leaf in the corner until they reach 33.',
+ y:'The viewer counts along with the tally. Each number appears a beat after it\'s spoken.',
+ ost:'8 वसु · 11 रुद्र · 12 आदित्य · इंद्र · प्रजापति · tally to 33', s:'Card flips, a bell per group, ghatam ticks with the tally',
+ k:[['8 वसु: panels flip',()=>{let o=bg(P.cream)+T(90,40,20,'8 वसु',{c:P.red});vasu.forEach(([k,l],j)=>{const c=j%2,r=Math.floor(j/2),x=16+c*76,y=54+r*58;const fl=j===7;o+=`<g ${fl?`transform="translate(${x+36},0) scale(.35,1) translate(${-(x+36)},0)"`:''}><rect x="${x}" y="${y}" width="72" height="54" rx="3" fill="${P.yelL}" stroke="${P.red}" stroke-width="1.4"/>${icon[k](x+36,y+22)}${T(x+36,y+48,10,l,{c:P.ink})}</g>`;});return o+`<rect x="122" y="292" width="44" height="18" rx="8" fill="${P.yelL}"/>`+tally(128,295,8);}],
+    ['11 रुद्र: 10 breaths + self',()=>{let o=bg('url(#cos)')+T(90,42,20,'11 रुद्र',{c:P.gold});o+=`<g fill="none" stroke="${P.cream}" stroke-width="1.6"><circle cx="90" cy="108" r="15"/><path d="M70,132 Q90,124 110,132 L118,200 Q90,210 62,200Z"/><path d="M46,216 Q90,240 134,216 Q120,200 90,204 Q60,200 46,216Z"/></g>`;[[84,104],[96,104],[76,108],[104,108],[90,114],[90,123],[64,180],[116,180],[56,220],[124,220]].forEach(([x,y])=>o+=`<circle cx="${x}" cy="${y}" r="5" fill="url(#gw)"/><circle cx="${x}" cy="${y}" r="1.8" fill="#fff"/>`);return o+`<circle cx="90" cy="158" r="16" fill="url(#gw)"/><circle cx="90" cy="158" r="4" fill="#fff"/>`+T(90,272,12,'10 प्राण + आत्मा',{f:M,w:600})+`<rect x="114" y="290" width="54" height="18" rx="8" fill="${P.yelL}"/>`+tally(118,293,19);}],
+    ['12 आदित्य + इंद्र + प्रजापति',()=>{let o=bg(P.yelL)+T(90,40,20,'12 आदित्य',{c:P.red});for(let i=0;i<12;i++){const a=i*Math.PI/6-Math.PI/2,b=a+Math.PI/6;o+=`<path d="M90,132 L${90+54*Math.cos(a)},${132+54*Math.sin(a)} A54,54 0 0 1 ${90+54*Math.cos(b)},${132+54*Math.sin(b)}Z" fill="${i%2?P.saff:P.red}" stroke="${P.yelL}" stroke-width="1.2"/>`;}o+=`<circle cx="90" cy="132" r="16" fill="${P.gold}" stroke="${P.ink}"/>`+icon.sun(90,134)+icon.bolt(58,224)+icon.fire(124,226)+T(58,256,12,'इंद्र',{c:P.ink})+T(124,256,12,'प्रजापति',{c:P.ink});return o+`<rect x="14" y="276" width="152" height="26" rx="10" fill="${P.cream}" stroke="${P.red}"/>`+tally(22,283,33)+T(158,295,11,'33',{c:P.red,f:M,w:700,a:'end'});}]]},
+{t:'0:31–0:38',title:'Rapid-fire countdown',
  vo:'शाकल्य ने फिर सवाल किया। याज्ञवल्क्य ने जवाब दिया – 6, फिर 3, फिर 2, फिर डेढ़ और आखिर में सिर्फ़ एक!',
- ost:'6 → 3 → 2 → डेढ़ → 1',
- fx:'Pillar lamps go out in groups on each number, with a big number slamming in each time. On "डेढ़" freeze: one full flame beside a half flame masked in shadow. Then it cuts to a single lamp.',
- sfx:'Tick-tick-tick, record scratch on "डेढ़", silence, bell on "एक"',
- draw:()=>{let o=bg('url(#night)');const ns=['6','3','2','1½','1'];ns.forEach((n,i)=>o+=T(22+i*34,52,n=='1½'?20:16,n,{c:n=='1½'?'#ffcf8a':'#5e5568',f:'Mukta, sans-serif',w:700}));
-  o+=diya(62,200,2.6,true,true,true)+`<g transform="translate(118,200)">${diya(0,0,2.6,false)}<g clip-path="url(#half)">${diya(0,0,2.6,true,false)}</g></g>`;
-  return o+T(90,262,30,'डेढ़',{c:'#ffcf8a'})+T(90,286,11,'?',{c:'#a99f8e'});}},
-{t:'0:38–0:44',title:'प्राण: the flame breathes',
+ a:'The fastest-cut part of the video: shot-reverse-shot between the sages on every number, with the camera closer each time. Wide on 6, medium on डेढ़, extreme close-up of eyes on 1. Speed ramps between cuts.',
+ i:'6 figures in a hexagon, 3 stacked worlds, 2 figures. डेढ़ is one figure plus a half-faded ghost, and the last frame is Yājñavalkya\'s eyes.',
+ ost:'6 · 3 · 2 · डेढ़?! · 1', s:'Heartbeat that speeds up, a tick per number, record scratch on "डेढ़"',
+ k:[['6: wide',()=>{let o=court()+T(90,120,44,'6',{c:P.red,f:M,w:700,st:P.yelL,sw:4});for(let i=0;i<6;i++){const a=i*Math.PI/3;o+=deity(90+42*Math.cos(a),206+30*Math.sin(a),1.4,DC[i%5]);}return o;}],
+    ['डेढ़: one and a ghost half',()=>bg(P.yelL)+deity(62,250,4.4,P.blue)+`<g clip-path="url(#hh)">${deity(124,250,4.4,P.red,.4)}</g><path d="M124,190 L144,250" stroke="${P.ink}" stroke-dasharray="3 3" fill="none" opacity=".5"/>`+T(90,100,40,'डेढ़?!',{c:P.red})],
+    ['1: extreme close-up',()=>bg(P.ink)+eyes(150)+T(90,262,52,'1',{c:P.gold,f:M,w:700})]]},
+{t:'0:38–0:44',title:'प्राण: breathe with him',
  vo:'और जब पूछा गया कि वो एक कौन है, तो याज्ञवल्क्य ने उत्तर दिया – प्राण! यानी जीवन का आधार।',
- ost:'प्राण = जीवन का आधार',
- fx:'Extreme close-up of the last flame, swelling and settling with an inhale and exhale. A thin ring of light leaves the flame on each exhale.',
- sfx:'Music drops out; amplified breathing, then a heartbeat',
- draw:()=>{let o=bg('#07060c');[44,62,82].forEach((r,i)=>o+=`<circle cx="90" cy="150" r="${r}" fill="none" stroke="#ff9d2e" stroke-opacity="${.5-i*.14}" stroke-width=".8"/>`);
-  return o+diya(90,182,5,true,true,true)+T(90,250,34,'प्राण',{c:'#ffcf8a'})+T(90,274,12,'जीवन का आधार',{c:'#d9c08a',f:'Mukta, sans-serif'});}},
-{t:'0:44–0:47',title:'Back to the big number',
+ a:'Close on Yājñavalkya as golden particles flow in and out of his breath. The camera pulls back to show threads of that breath linking every figure from the opening sky, a callback to shot 1.',
+ i:'Lapis night, gold breath particles, crowd at low opacity so the threads read.',
+ y:'एक गहरी साँस लीजिए… The viewer breathes along, and nobody swipes away mid-breath.',
+ ost:'एक गहरी साँस लीजिए… · प्राण', s:'Music drops away; slow amplified inhale and exhale',
+ k:[['Breath as gold particles',()=>{let o=cosmos()+profile(58,196,3.6,'y',{halo:1});for(let i=0;i<22;i++){const t=i/22;o+=`<circle cx="${106+t*64}" cy="${190-t*70+12*Math.sin(t*9)}" r="${2.6-t*1.8}" fill="${P.gold}" opacity="${1-t*.6}"/>`;}return o+chip(296,'एक गहरी साँस लीजिए…',150);}],
+    ['One breath links all',()=>{let o=cosmos();seed=21;const pts=[];for(let i=0;i<70;i++)pts.push([14+rnd()*152,40+rnd()*220]);pts.forEach(([x,y])=>o+=`<line x1="90" y1="160" x2="${x}" y2="${y-4}" stroke="${P.gold}" stroke-width=".5" opacity=".45"/>`);pts.forEach(([x,y],i)=>o+=deity(x,y,.6,DC[i%5],.8));return o+`<circle cx="90" cy="160" r="34" fill="url(#gw)"/><circle cx="90" cy="160" r="5" fill="#fff"/>`+T(90,292,30,'प्राण',{c:P.gold});}]]},
+{t:'0:44–0:47',title:'The counter rewinds',
  vo:'अब सवाल ये है कि 33 कोटि देवताओं का मतलब क्या वाकई 33 करोड़ है?',
- ost:'33 करोड़?',
- fx:'Pull out from the flame. Ghost lamps flicker back faintly across the frame, and "33 करोड़?" stamps in like a seal on palm leaf.',
- sfx:'Low boom, question-like rising tone',
- draw:()=>bg('url(#night)')+`<g opacity=".28">${field(true)}</g>`+leafCard(132,56,'33 करोड़?','',26)},
-{t:'0:47–0:55',title:'कोटि tears in two',
+ a:'The 33,00,00,000 counter from the opening slams back, glitches and spins backwards. Two poll-style buttons drop in beneath it.',
+ i:'Same counter plate as shot 1, so viewers recognise it straight away.',
+ y:'[करोड़] or [प्रकार]: the viewer picks a side before the answer.',
+ ost:'33 करोड़? · [करोड़] [प्रकार]', s:'Tape-rewind whir, glitch, low boom',
+ k:[['Rewind + poll',()=>bg(P.lapD)+`<rect x="18" y="46" width="144" height="40" rx="5" fill="${P.redD}" stroke="${P.gold}"/>`+glitch(90,74,20,'33,00,00,000')+`<path d="M110,108 A14,14 0 1 1 96,96" fill="none" stroke="${P.gold}" stroke-width="2"/><path d="M92,90 L97,96 L90,100" fill="none" stroke="${P.gold}" stroke-width="2"/>`+T(90,170,30,'33 करोड़?',{})+`<rect x="22" y="196" width="136" height="32" rx="16" fill="none" stroke="${P.saff}" stroke-width="2"/>`+T(90,218,16,'करोड़',{})+`<rect x="22" y="238" width="136" height="32" rx="16" fill="#2a55c8"/>`+T(90,260,16,'प्रकार',{})+`<circle cx="140" cy="254" r="7" fill="${P.cream}" opacity=".6"/>`]]},
+{t:'0:47–0:55',title:'कोटि opens two doors',
  vo:'संस्कृत में ‘कोटि’ शब्द का अर्थ करोड़ भी होता है और एक प्रकार या श्रेणी भी। इसलिए 33 कोटि का अर्थ 33 प्रकार के देवताओं के रूप में भी समझाया जाता है।',
- ost:'कोटि = करोड़ / प्रकार',
- fx:'"कोटि" is inked on a leaf, then the leaf tears down a jagged line. The left half drifts left with "करोड़" and a dense dot texture; the right half drifts right with "प्रकार" and 33 neat lamps in rows. Hold on the right half.',
- sfx:'Paper tear, two soft bells (low, high)',
- draw:()=>{let o=bg('url(#night)')+T(90,70,36,'कोटि',{c:'#ffcf8a'});
-  o+=`<path d="M6,110 H84 L90,128 L82,146 L92,166 L84,186 L90,206 L84,226 H6Z" fill="url(#leaf)" transform="rotate(-4 45 170)"/>`;
-  o+=`<path d="M98,110 H174 V226 H92 L98,206 L92,186 L100,166 L90,146 L98,128Z" fill="url(#leaf)" transform="rotate(4 135 170)"/>`;
-  seed=3;for(let i=0;i<70;i++)o+=`<circle cx="${16+rnd()*60}" cy="${150+rnd()*66}" r=".9" fill="#5b3a17"/>`;
-  for(let r=0;r<4;r++)for(let c=0;c<5;c++)o+=diya(112+c*11,158+r*16,.42,true,false);
-  return o+T(46,138,15,'करोड़',{c:'#2a1708'})+T(134,138,15,'प्रकार',{c:'#2a1708'})+T(46,262,10,'10,000,000',{c:'#a99f8e',f:'Mukta, sans-serif'})+T(134,262,10,'type · श्रेणी',{c:'#a99f8e',f:'Mukta, sans-serif'});}},
-{t:'0:55–1:02',title:'The tables turn',
+ a:'A magnifying glass slides over a manuscript and stops on "कोटि". The word splits into two doorways. The camera peeks into करोड़ (an endless crowd), then into प्रकार (33 neat category cards), and holds there.',
+ i:'Cusped Mughal-Rajput arches as the doorways; the manuscript has red margins and dense script.',
+ y:'आप किसे मानते हैं? Comment करें. A comment prompt while both doors are on screen.',
+ ost:'कोटि · करोड़ / प्रकार · आप किसे मानते हैं? Comment करें', s:'Paper creak, a low bell for करोड़, a high bell for प्रकार',
+ k:[['Magnifier finds कोटि',()=>{let o=bg('#2b1810')+`<rect x="10" y="112" width="160" height="96" rx="8" fill="${P.cream}"/><rect x="10" y="112" width="10" height="96" fill="${P.red}"/><rect x="160" y="112" width="10" height="96" fill="${P.red}"/>`;seed=8;for(let r=0;r<6;r++)for(let c=0;c<7;c++)o+=`<path d="M${26+c*19},${126+r*14} h${10+rnd()*6}" stroke="${P.ink}" stroke-width="1.6" opacity=".55"/>`;return o+`<line x1="124" y1="198" x2="150" y2="236" stroke="#b08a3a" stroke-width="7" stroke-linecap="round"/><circle cx="100" cy="160" r="38" fill="${P.cream}" stroke="#b08a3a" stroke-width="5"/>`+T(100,172,30,'कोटि',{c:P.red});}],
+    ['Two doors: करोड़ / प्रकार',()=>{let o=bg(P.yel);const door=(x)=>`M${x},270 V128 Q${x},96 ${x+36},86 Q${x+72},96 ${x+72},128 V270Z`;o+=`<path d="${door(12)}" fill="${P.ink}" stroke="${P.red}" stroke-width="3"/><path d="${door(96)}" fill="${P.lap}" stroke="${P.red}" stroke-width="3"/>`;seed=4;for(let i=0;i<220;i++)o+=`<circle cx="${18+rnd()*60}" cy="${112+rnd()*154}" r=".9" fill="${P.cream}" opacity=".75"/>`;let n=0;for(let r=0;r<7&&n<33;r++)for(let c=0;c<5&&n<33;c++,n++)o+=`<rect x="${104+c*11.5}" y="${120+r*20}" width="8" height="14" rx="1" fill="${P.gold}"/>`;return o+`<rect x="18" y="56" width="60" height="22" rx="4" fill="${P.cream}"/>`+T(48,72,13,'करोड़',{c:P.ink})+`<rect x="102" y="56" width="60" height="22" rx="4" fill="${P.cream}"/>`+T(132,72,13,'प्रकार',{c:P.ink})+chip(296,'आप किसे मानते हैं? Comment करें',156);}]]},
+{t:'0:55–1:02',title:'Arrows, then time stops',
  vo:'लेकिन इस संवाद का सबसे दिलचस्प पहलू अभी बाकी है। शाकल्य ने याज्ञवल्क्य से लगातार सवाल पूछे। फिर याज्ञवल्क्य ने उनसे एक ऐसा सवाल पूछ लिया, जिसका जवाब शाकल्य नहीं दे पाए।',
- ost:'फिर… सवाल पलट गया',
- fx:'Back to the shadow screen. Question marks fly from Śākalya in quick cuts. Then Yājñavalkya steps towards the lamp: his shadow grows twice as tall with a soft edge, while Śākalya shrinks back.',
- sfx:'Quick ghatam rolls, then a deep swell as the shadow grows',
- draw:()=>{let o=screen()+sage(46,236,.8,false)+sage(130,240,1.75,true,'#0b0705',true);['?','?','?'].forEach((q,i)=>o+=T(62+i*16,150-i*14,16-i*2,q,{c:'#2a1208',f:'Mukta, sans-serif',w:700}));return o;}},
+ a:'A montage of Śākalya\'s questions flying at Yājñavalkya like arrows with "?" heads, each one calmly deflected. Then time freezes, every arrow stuck in mid-air, and Yājñavalkya slowly turns to look straight into the camera.',
+ i:'Warm court for the volley, then a cold lapis grade for the freeze. The front-facing Yājñavalkya is the first time either sage looks at the viewer.',
+ ost:'(no text: let the stare work)', s:'Arrow whooshes, then a time-freeze "whomp" and a held breath',
+ k:[['Questions fly like arrows',()=>court()+profile(40,248,1.4,'s',{brow:'nar'})+profile(142,248,1.4,'y',{flip:1,halo:1})+[[70,120,118,112],[64,150,112,150],[72,182,118,190],[60,96,104,82]].map(([a,b,c,d])=>arrowQ(a,b,c,d,P.ink)).join('')],
+    ['Freeze: he looks at you',()=>bg('url(#cos)')+[[20,70,48,60],[130,64,160,52],[14,250,40,240],[136,236,162,228]].map(([a,b,c,d])=>arrowQ(a,b,c,d,P.cream)).join('')+front(90,176,2.7,'y',{halo:1})]]},
 {t:'1:02–1:07',title:'The warning',
  vo:'और याज्ञवल्क्य ने पहले ही चेतावनी दे दी थी – अगर इसका जवाब नहीं दिया, तो तुम्हारा सिर गिर जाएगा!',
- ost:'“…तो तुम्हारा सिर गिर जाएगा!”',
- fx:'The cloth turns ember red and the lamp behind it gutters sideways in a gust. Yājñavalkya\'s shadow fills the top of the frame. Śākalya\'s puppet head tilts on its rod with a single camera shake; nothing is shown falling.',
- sfx:'Wind gust, flame flutter, one heavy drum, then silence',
- draw:()=>screen('clothR')+`<g transform="translate(86,0)">${sage(0,250,3.4,true)}</g>`+sage(40,240,.7,false)+`<g transform="rotate(-38 150 262)">${diya(150,262,1.3,true,true)}</g>`+T(90,296,13,'“…तो तुम्हारा सिर गिर जाएगा!”',{c:'#ffcf8a'})},
-{t:'1:07–1:12',title:'Lamp out, cliffhanger',
+ a:'All sound cuts out. Extreme close-up of Yājñavalkya\'s eyes on a red ground. On "सिर गिर जाएगा" a crack splits across the screen like breaking glass, and a 3-2-1 timer runs. No gore.',
+ i:'Same eyes as shot 8, now red-lit, so the viewer feels the turn.',
+ y:'क्या आप जवाब दे पाते? The viewer imagines being in Śākalya\'s place.',
+ ost:'क्या आप जवाब दे पाते? · 3-2-1', s:'Silence, then a glass crack and a ticking 3-2-1',
+ k:[['Eyes, crack, countdown',()=>bg('url(#dang)')+eyes(120,'#b8643f')+`<g stroke="#fff" stroke-width="1.3" fill="none" opacity=".9"><path d="M120,176 L104,198 L110,214 L92,240"/><path d="M120,176 L142,190 L150,214"/><path d="M120,176 L128,150 L150,138 L172,142"/><path d="M120,176 L88,170 L60,186 L30,180"/><path d="M104,198 L80,206"/></g>`+timer(90,250,20,.33,'3')+chip(298,'क्या आप जवाब दे पाते?',150)]]},
+{t:'1:07–1:12',title:'Blurred question, Part 2, loop',
  vo:'आखिर वो सवाल क्या था? ये जानने के लिए देखिए Part 2।',
- ost:'वो सवाल क्या था? · भाग 2',
- fx:'The last lamp goes out and a wisp of smoke curls into the shape of a question mark. "भाग 2" is written on in glowing ember. For a loop, end on the dark diya, which is exactly where shot 1 begins.',
- sfx:'Snuff, ember crackle, drone cuts out',
- draw:()=>bg('#07060c')+diya(90,226,2.4,false)+`<path d="M90,212 C80,196 102,186 92,170 C84,158 98,148 92,136" fill="none" stroke="#8d8494" stroke-width="1.4" stroke-linecap="round" opacity=".8"/><circle cx="91" cy="126" r="2" fill="#8d8494" opacity=".8"/>`+T(90,74,17,'वो सवाल क्या था?',{c:'#efe6d4'})+T(90,282,30,'भाग 2',{c:'#ff9d2e'})}
+ a:'The actual question flashes on screen, blurred and partly blacked out, for half a second. Then the Part 2 card. The last frame cuts to the deity\'s eye from shot 1, so the video replays seamlessly.',
+ i:'Manuscript strip with redaction bars; Part 2 card in gold on sindoor red.',
+ y:'Viewers try to read the blurred line, replay to catch it, and go to Part 2.',
+ ost:'वो सवाल क्या था? · Part 2', s:'Whoosh-stop on the blur, a low final hit, then the opening shimmer starts the loop',
+ k:[['Question, blurred',()=>bg(P.ink)+T(90,74,18,'प्रश्न',{c:P.gold})+`<rect x="12" y="104" width="156" height="120" rx="8" fill="${P.cream}"/><g filter="url(#bl)">${[0,1,2,3,4].map(r=>`<rect x="24" y="${120+r*20}" width="${132-r*12}" height="7" fill="${P.ink}" opacity=".7"/>`).join('')}</g><rect x="30" y="137" width="80" height="11" fill="#000"/><rect x="60" y="177" width="70" height="11" fill="#000"/>`+T(90,270,15,'वो सवाल क्या था?',{})],
+    ['Part 2 card',()=>bg('url(#dang)')+T(90,150,46,'Part 2',{c:P.gold,f:M,w:700})+`<path d="M60,252 Q90,228 120,252 Q90,272 60,252Z" fill="${P.white}" stroke="${P.ink}" stroke-width="1.6"/><circle cx="90" cy="251" r="7" fill="#5b3412"/><circle cx="90" cy="251" r="3" fill="${P.ink}"/><path d="M134,236 A44,44 0 1 1 128,224" fill="none" stroke="${P.gold}" stroke-width="1.6"/><path d="M124,218 L129,225 L121,228" fill="none" stroke="${P.gold}" stroke-width="1.6"/>`],
+    ['Loop back to shot 1',()=>bigEye()]]}
 ];
-const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
-const svg=i=>`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Shot ${i+1}: ${esc(shots[i].title)}">${defs}${shots[i].draw()}</svg>`;
-document.getElementById('board').innerHTML=shots.map((s,i)=>`<article class="card">${svg(i)}<div>
+
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+const svg=(fn,label)=>`<svg viewBox="0 0 180 320" role="img" aria-label="${esc(label)}">${defs}${fn()}${border()}</svg>`;
+document.getElementById('board').innerHTML=shots.map((s,i)=>`<article class="card">
 <div class="hd"><span class="tc">${s.t}</span><h3>${esc(s.title)}</h3><span class="n">Shot ${i+1}</span></div>
-<dl><dt>Voice-over</dt><dd class="vo">${esc(s.vo)}</dd>
-<dt>On screen</dt><dd>${esc(s.ost)}</dd>
-<dt>Shot and effect</dt><dd>${esc(s.fx)}</dd>
-<dt>Sound</dt><dd>${esc(s.sfx)}</dd></dl></div></article>`).join('');
-document.getElementById('trio').innerHTML=[0,7,12].map(svg).join('');
+<div class="kf">${s.k.map(([c,f],j)=>`<figure>${svg(f,`Shot ${i+1}${'abc'[j]}: ${c}`)}<figcaption>${'abc'[j]}. ${esc(c)}</figcaption></figure>`).join('')}</div>
+<p class="vo">${esc(s.vo)}</p>
+<dl><dt class="a">Animation</dt><dd>${esc(s.a)}</dd>
+<dt class="i">Illustration</dt><dd>${esc(s.i)}</dd>
+${s.y?`<dt class="y">Viewer moment</dt><dd class="y">${esc(s.y)}</dd>`:''}
+<dt class="o">On screen</dt><dd>${esc(s.ost)}</dd>
+<dt class="s">Sound</dt><dd>${esc(s.s)}</dd></dl></article>`).join('');
+const pick=[[0,0,'0:00 · One eye blinks, then the camera rockets back'],[1,1,'0:08 · The sky collapses: "1?!"'],[11,1,'0:59 · Time stops; he looks at you'],[12,0,'1:03 · The warning, and a crack']];
+document.getElementById('strip').innerHTML=pick.map(([i,j,c])=>`<figure>${svg(shots[i].k[j][1],c)}<figcaption>${esc(c)}</figcaption></figure>`).join('');
+const cast=[
+ {n:'याज्ञवल्क्य',r:'The answerer',k:[()=>bg(P.yelL)+profile(98,210,3.2,'y',{flip:1,halo:1}),()=>bg(P.yelL)+front(90,170,2.7,'y',{halo:1})],
+  l:['White beard and topknot with a gold tie, saffron cloth, rudraksha mala','Gold halo: the calm centre of every frame he is in','Expressions: serene, slight smile, direct stare (shots 12–13)']},
+ {n:'शाकल्य',r:'The questioner',k:[()=>bg(P.grnL)+profile(80,210,3.2,'s',{brow:'nar'}),()=>bg(P.grnL)+profile(80,210,3.2,'s',{brow:'up'})],
+  l:['Black beard and topknot, teal shawl with a gold border, no halo','Sharper eye and brow; always drawn slightly smaller than Yājñavalkya','Expressions: narrowed (asking), one brow up (doubting), wide-eyed (shot 13)']}];
+document.getElementById('cast').innerHTML=cast.map(c=>`<div class="box who"><div class="pics">${c.k.map((f,j)=>svg(f,`${c.n} ${j+1}`)).join('')}</div><div><h3>${c.n}</h3><p class="meta">${c.r}</p><ul>${c.l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></div>`).join('');
 }
 </script>
 </body>
