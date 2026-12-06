@@ -30,7 +30,7 @@ function sunDisc(R, x, y, r, o = {}) {
     { dir: { radial: [x, y], off: 90 }, group: 'sun', maxR: o.maxR || 16, jit: .05, aj: .25, detail: .7 });
 }
 // a stack of short horizontal knife dabs: light on water
-function reflection(st, x, y0, y1, w0, w1, col, seed = 1) {
+export function reflection(st, x, y0, y1, w0, w1, col, seed = 1) {
   seedRng(seed); const n = Math.round((y1 - y0) / 11);
   for (let i = 0; i < n; i++) {
     const f = i / n, y = y0 + f * (y1 - y0), w = w0 + (w1 - w0) * f;
@@ -204,16 +204,21 @@ export const PLATES = {
       // hills in three layers
       const hill = (y, a, col, g, f) => R.fill(PATH(c => { c.moveTo(-10, PH); c.lineTo(-10, y); for (let x = 0; x <= PW + 20; x += 20) c.lineTo(x, y - Math.sin(x / PW * Math.PI * f + a) * 90 - Math.sin(x / 140 + a) * 14); c.lineTo(PW + 10, PH); c.closePath(); }), col, { dir: 0, fallback: 0, group: g, maxR: 22 });
       hill(1250, .4, '#26345e', 'h1', 1.3); hill(1440, 2, '#141c3a', 'h2', 1.7); hill(1700, 1, '#080b1a', 'h3', 1.1);
-      // the horde: rows of demons along the ridges, bigger towards us
+    },
+    extra(st) { stars(st, 1100, 120, 5); },
+  },
+  horde: {
+    layer: true,
+    draw(R) {
       seedRng(11);
       const list = [];
       for (let i = 0; i < 16; i++) list.push([60 + rnd() * 1080, 1300 + rnd() * 60, 120 + rnd() * 30]);
       for (let i = 0; i < 9; i++) list.push([40 + rnd() * 1110, 1560 + rnd() * 80, 230 + rnd() * 50]);
       for (let i = 0; i < 4; i++) list.push([80 + i * 330 + rnd() * 80, 2000 + rnd() * 60, 460 + rnd() * 60]);
       list.sort((a, b) => a[1] - b[1]);
-      this._d = list.map(([x, y, h], i) => demon(R, x, y, h, { col: ['#05070f', '#070a14', '#04050c'][i % 3], rim: 'rgba(150,170,255,.3)', flip: hash(i) > .5, reach2: hash(i + 3) > .7, maxR: h > 300 ? 10 : 5 }));
+      this._d = list.map(([x, y, h], i) => ({ ...demon(R, x, y, h, { col: ['#05070f', '#070a14', '#04050c'][i % 3], rim: 'rgba(150,170,255,.3)', flip: hash(i) > .5, reach2: hash(i + 3) > .7, maxR: h > 300 ? 10 : 5 }), x, y, h, f: hash(i) > .5 ? -1 : 1 }));
     },
-    extra(st) { stars(st, 1100, 120, 5); this._d.forEach(d => eyes(st, d.hx, d.hy, d.s * 1.1)); },
+    extra(st) { this._d.forEach(d => eyes(st, d.hx, d.hy, d.s * 1.1)); },
   },
   // 4: the curse — day above, night below, a lotus seal between
   curse: {
@@ -401,6 +406,75 @@ export const PLATES = {
     },
     extra(st) { this._d.forEach(d => eyes(st, d.hx, d.hy, d.s * 1.4)); },
   },
+// 5: "ek yudh" — a giant claw reaches across the sun (extreme close-up)
+  clawSky: {
+    draw(R) {
+      sky(R, 1500, [[0, '#2a1030'], [.3, '#8a2030'], [.65, '#e0502a'], [1, '#f6a040']]);
+      glow(R, CX, 760, 620, 'rgba(255,200,110,.6)');
+      [[180, 300, 280, 30], [1000, 260, 260, 26], [880, 1240, 320, 22], [200, 1320, 240, 18]].forEach(([x, y, w, h], i) => R.fill(E(x, y, w, h), i < 2 ? '#4a1838' : '#f2a05a', { dir: 0, group: 'cl' + i, maxR: 10 }));
+      sunDisc(R, CX, 760, 330, { rays: .95, maxR: 22 });
+      R.fill(rect(0, 1500, PW, PH - 1500), lin(0, 1500, 0, PH, [[0, '#c0502e'], [.2, '#4a2038'], [1, '#100c18']]), { dir: 0, group: 'water', maxR: 22 });
+      // the pile, small, along the far bank: we are far above it now
+      R.fill(PATH(c => { c.moveTo(0, 1520); for (let x = 0; x <= PW; x += 24) c.lineTo(x, 1500 - 20 - hash(x) * 40 - (hash(x + 3) > .75 ? 60 : 0)); c.lineTo(PW, 1520); c.closePath(); }), '#140c18', { dir: 90, group: 'pile', maxR: 4 });
+    },
+    extra(st) { reflection(st, CX, 1510, 1900, 120, 300, [1, .7, .4], 12); stars(st, 220, 20, 9); },
+  },
+  bigClaw: {
+    layer: true,
+    draw(R) {
+      const col = '#0a0c16', pr = { group: 'claw', maxR: 10, dir: 'edge', fallback: 60, run: 0, detail: .8 };
+      // forearm from the bottom-left corner up to the wrist
+      R.fill(PATH(c => { c.moveTo(-60, PH + 40); c.quadraticCurveTo(120, 1600, 330, 1290); c.lineTo(470, 1350); c.quadraticCurveTo(300, 1700, 240, PH + 40); c.closePath(); }), col, pr);
+      // palm
+      R.fill(PATH(c => { c.moveTo(310, 1300); c.quadraticCurveTo(340, 1150, 470, 1120); c.quadraticCurveTo(560, 1130, 560, 1210); c.quadraticCurveTo(540, 1320, 470, 1360); c.closePath(); }), col, pr);
+      // four long fingers reaching up and right, plus the thumb
+      const fing = [[400, 1140, 400, 860, 18], [450, 1130, 520, 820, 18], [500, 1140, 640, 870, 17], [540, 1170, 740, 960, 15], [330, 1260, 230, 1060, 18]];
+      fing.forEach(([x0, y0, x1, y1, w], i) => {
+        const mx = (x0 + x1) / 2 + (i === 4 ? -40 : 30), my = (y0 + y1) / 2;
+        R.line(PATH(c => { c.moveTo(x0, y0); c.quadraticCurveTo(mx, my, x1, y1); }), col, w * 2, pr);
+        const a = Math.atan2(y1 - my, x1 - mx);
+        R.fill(P([[x1 + Math.cos(a + 1.57) * w, y1 + Math.sin(a + 1.57) * w], [x1 + Math.cos(a) * 70 + Math.cos(a + 1.2) * 20, y1 + Math.sin(a) * 70 + Math.sin(a + 1.2) * 20], [x1 + Math.cos(a - 1.57) * w, y1 + Math.sin(a - 1.57) * w]]), '#1a1420', pr);
+      });
+      // knuckle ridges and veins catching the sun
+      R.tint(PATH(c => { c.moveTo(300, 1100); c.lineTo(800, 820); c.lineTo(820, 900); c.lineTo(330, 1200); c.closePath(); }), 'rgba(255,140,60,.22)');
+    },
+  },
+  // 9: "kartavya nahi nibhata" — the lota left lying on an empty ghat; a shadow eats the sun
+  neglect: {
+    draw(R) {
+      sky(R, 960, [[0, '#3a3a5a'], [.6, '#c87a5a'], [1, '#f0b880']]);
+      sunDisc(R, 760, 520, 140, { maxR: 12 });
+      // steps seen close, receding up the frame
+      for (let i = 0; i < 9; i++) { const y = 960 + i * i * 15 + i * 40, h = 30 + i * 26; R.fill(rect(-10, y, PW + 20, h), lin(0, y, 0, y + h, [[0, '#e4c0a0'], [.18, '#b08a74'], [1, '#6a4e48']]), { dir: 0, group: 'st' + i, maxR: 8 + i * 2 }); }
+      // spilled water stain and a few fallen marigolds
+      R.fill(E(700, 1640, 230, 40), '#4a3a3e', { dir: 0, group: 'stain', maxR: 8 });
+      [[300, 1560], [340, 1600], [980, 1820], [930, 1790], [1010, 1760]].forEach(([x, y], i) => R.fill(E(x, y, 22, 18), '#e8902a', { group: 'mg' + i, maxR: 4 }));
+    },
+  },
+  lotaN: { layer: true, draw(R) { lota(R, 520, 1640, 110, { maxR: 5 }); } },
+  shadow: {
+    layer: true,
+    draw(R) { // a bank of black smoke with a claw in it
+      [[1000, 520, 170, 140], [920, 430, 130, 100], [930, 640, 140, 90], [1060, 380, 120, 110], [1070, 670, 110, 100], [850, 540, 100, 80]].forEach(([x, y, rx, ry], i) => R.fill(E(x, y, rx, ry, i * .4), i % 2 ? '#0c0a12' : '#121018', { group: 'sm', maxR: 14, dir: 'edge', run: .3 }));
+      claw(R, 770, 520, 2.0, '#0c0a12', { group: 'sm', maxR: 6 }, Math.PI * 1.05); },
+  },
+  // 13: night again — the eyes open in the black water
+  eyes: {
+    draw(R) {
+      sky(R, 760, [[0, '#04050e'], [1, '#141a3a']]);
+      R.fill(PATH(c => { c.arc(300, 360, 60, 0, Math.PI * 2); c.moveTo(322, 342); c.arc(322, 342, 54, 0, Math.PI * 2, true); }), '#e8dcb0', { group: 'moon', maxR: 4, rule: 'evenodd' });
+      R.fill(PATH(c => { c.moveTo(0, 780); for (let x = 0; x <= PW; x += 30) c.lineTo(x, 760 - hash(x) * 20 - (hash(x + 1) > .8 ? 50 : 0)); c.lineTo(PW, 780); c.closePath(); }), '#0a0a18', { dir: 90, group: 'far', maxR: 4 });
+      R.fill(rect(0, 770, PW, PH - 770), lin(0, 770, 0, PH, [[0, '#1a2040'], [.3, '#0a0e22'], [1, '#03040a']]), { dir: 0, group: 'water', maxR: 26 });
+    },
+    extra(st) { stars(st, 700, 70, 13); reflection(st, 300, 790, 1300, 30, 110, [.85, .85, .7], 14); },
+  },
+  hands: {
+    layer: true,
+    draw(R) { this._d = [[230, 1380, 420], [640, 1520, 520], [960, 1330, 380]].map(([x, y, h], i) => { const s = h / 300, col = '#161a34', pr = { group: 'hn' + i, maxR: 6, dir: 'edge', run: 0 };
+      R.line(PATH(c => { c.moveTo(x - 20 * s, y + 700); c.quadraticCurveTo(x + 30 * s, y + 150 * s, x + 10 * s, y); }), col, 40 * s, pr); claw(R, x + 10 * s, y, s * 1.5, col, pr);
+      R.tint(rect(x - 60 * s, y - 80 * s, 50 * s, 900), 'rgba(170,180,255,.5)'); return [x, y]; }); },
+  },
+
 };
 
 // build a plate into strokes (+ underpainting canvas)

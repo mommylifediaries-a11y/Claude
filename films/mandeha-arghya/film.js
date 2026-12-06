@@ -1,7 +1,7 @@
 // Mandeha aur Surya Arghya — shots, cameras, layer animation, word-by-word text.
 import { Impasto, Strokes, KNIFE, DAB, LINE, F, S, hex } from './engine/impasto.js';
 import { Ref, paintRef, seedRng, rnd } from './engine/plate.js';
-import { PW, PH, CX, CY, buildPlate } from './plates.js';
+import { PW, PH, CX, CY, buildPlate, PLATES, reflection } from './plates.js';
 
 export const W = 1080, H = 1920;
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
@@ -20,11 +20,11 @@ export const SHOTS = [
     texts: [{ at: .3, y: .80, lines: [['lead', 'Har subah,'], ['main', 'rakshas *Suraj* ko'], ['main', 'nigalne aate hain.']] }] },
   { id: 2, t0: 4.6, plate: 'kitchen', layers: ['lotaK'], grey: true, cam: p => ({ x: CX - 30 + 60 * p, y: 1120, zoom: 1.02 + .05 * p }),
     texts: [{ at: .4, y: .16, lines: [['lead', 'unhe rokne ka hathiyaar'], ['main', 'aapke *kitchen* mein hai.']] }] },
-  { id: 3, t0: 9.0, plate: 'night', cam: p => ({ x: CX, y: lerp(980, 1100, ss(p)), zoom: 1.04 }),
+  { id: 3, t0: 9.0, plate: 'night', layers: ['horde'], cam: p => ({ x: CX, y: lerp(980, 1100, ss(p)), zoom: 1.04 }),
     texts: [{ at: .5, y: .24, title: 'mandeha', lines: [['roman', 'the Mandeha']] }] },
   { id: 4, t0: 12.2, plate: 'curse', layers: ['dayDemon', 'nightDemon'], cam: p => ({ x: CX, y: CY, zoom: 1.0 + .02 * p }),
     texts: [{ at: .4, y: .47, lines: [['lead', 'Brahma ji ka *shraap*']], dark: true }, { at: 2.0, y: .08, dark: true, lines: [['main', 'din mein *marte* hain,']] }, { at: 3.9, y: .64, lines: [['main', 'raat ko phir *zinda*.']] }] },
-  { id: 5, t0: 18.4, plate: 'dawn', layers: ['climber'], cam: p => ({ x: CX, y: lerp(1160, 1080, eo(p)), zoom: lerp(1.12, 1.24, eo(p)) }),
+  { id: 5, t0: 18.4, plate: 'clawSky', layers: ['bigClaw'], cam: p => ({ x: CX, y: lerp(1100, 1000, eo(p)), zoom: lerp(1.0, 1.1, eo(p)) }),
     texts: [{ at: .3, y: .80, lines: [['lead', 'isiliye har subah,'], ['main', 'ek *yudh*.']] }] },
   { id: 6, t0: 21.6, plate: 'ghat', cam: p => ({ x: CX + 20, y: lerp(1320, 1180, ss(p)), zoom: lerp(1.12, 1.0, ss(p)) }),
     texts: [{ at: .3, y: .17, lines: [['lead', 'lekin Surya dev ki'], ['main', 'raksha kaun karta hai?']] }, { at: 2.6, y: .17, lines: [['main', '*Aap aur hum.*']], big: true }] },
@@ -32,16 +32,16 @@ export const SHOTS = [
     texts: [{ at: .4, y: .12, lines: [['lead', 'purab ki taraf mukh,'], ['main', 'taambe ke *lote* se jal']] }, { at: 4.0, y: .12, title: 'arghya', lines: [['roman', 'Surya Arghya']] }] },
   { id: 8, t0: 33.6, plate: 'vajra', layers: ['swarm'], cam: p => ({ x: CX, y: lerp(1100, 1000, p), zoom: lerp(1.0, 1.08, p) }),
     texts: [{ at: .2, y: .09, lines: [['lead', 'Vishnu Purana kehta hai,'], ['main', 'jal girta hai *vajra* ban kar.']] }] },
-  { id: 9, t0: 37.6, plate: 'dawn', layers: ['climber'], grey: true, cam: p => ({ x: CX, y: 1120, zoom: 1.1 }),
-    texts: [{ at: .3, y: .80, lines: [['lead', 'jo ye nahi karta,'], ['main', 'woh apna *kartavya*'], ['main', 'nahi nibhata.']] }] },
+  { id: 9, t0: 37.6, plate: 'neglect', layers: ['lotaN', 'shadow'], grey: true, cam: p => ({ x: CX - 20 * p, y: lerp(1180, 1120, p), zoom: lerp(1.06, 1.0, p) }),
+    texts: [{ at: .3, y: .78, lines: [['lead', 'jo ye nahi karta,'], ['main', 'woh apna *kartavya*'], ['main', 'nahi nibhata.']] }] },
   { id: 10, t0: 41.6, plate: 'balcony', relay: true, cam: p => ({ x: CX + 20, y: lerp(1120, 1060, p), zoom: lerp(1.0, 1.06, p) }),
     texts: [{ at: .3, y: .10, dark: true, lines: [['lead', 'aur ek *scientific* angle bhi:']] }, { at: 2.6, y: .10, dark: true, lines: [['lead', 'subah ki dhoop:'], ['main', 'body clock, *behtar neend*']] }] },
   { id: 11, t0: 48.4, plate: 'sill', layers: ['lotaS'], cam: p => ({ x: CX, y: 1150, zoom: 1.04 }),
     texts: [{ at: .3, y: .80, lines: [['main', '5 minute *dhoop*,'], ['lead', 'phone uthane se pehle.']] }] },
   { id: 12, t0: 52.6, plate: 'sleep', layers: ['peek'], cam: p => ({ x: CX, y: lerp(1080, 1000, p), zoom: lerp(1.0, 1.08, p) }),
     texts: [{ at: .2, y: .885, lines: [['lead', 'us dost ko bhejo'], ['main', 'jo *dopahar* tak sota hai.']] }] },
-  { id: 13, t0: 55.6, plate: 'dawn', layers: ['climber'], cam: p => ({ x: CX, y: 1180 - 40 * p, zoom: 1 + .06 * p }),
-    texts: [{ at: .2, y: .80, lines: [['lead', 'kyunki Mandeha kal subah'], ['main', '*phir* lautenge.']] }] },
+  { id: 13, t0: 55.6, plate: 'eyes', layers: ['hands'], cam: p => ({ x: CX, y: lerp(1200, 1080, p), zoom: lerp(1.08, 1.0, p) }),
+    texts: [{ at: .2, y: .25, lines: [['lead', 'kyunki Mandeha kal subah'], ['main', '*phir* lautenge.']] }] },
   { id: 14, t0: 58.6, plate: 'dawn', layers: ['climber'], end: true, cam: p => ({ x: CX, y: 1140, zoom: 1.08 }),
     texts: [{ at: .3, y: .80, lines: [['lead', 'follow karo:'], ['main', 'har *Sunday*, ek parampara'], ['lead', 'decoded.']] }] },
 ];
@@ -62,6 +62,10 @@ function layerOpts(name, sh, lt, t) {
     return { M: trM(0, dy) };
   }
   if (name === 'lotaA') return { M: rotM(1.2 * ss(seg(lt, .3, 1.6)), 600, 880) };
+  if (name === 'bigClaw') { const k = eo(seg(lt, 0, 2.6)); return { M: trM(-160 * (1 - k) + 14 * Math.sin(lt * 2.2), 300 * (1 - k) + 10 * Math.sin(lt * 3.1), 1 + .05 * k, 470, 1250) }; }
+  if (name === 'lotaN') return { M: rotM(-1.62, 520, 1530) };
+  if (name === 'shadow') { const k = ss(seg(lt, .2, 3.6)); return { M: trM(-110 * k, 10 * Math.sin(lt * 2)) }; }
+  if (name === 'hands') return { M: trM(0, 520 * (1 - eo(seg(lt, .2, 1.8))) + 8 * Math.sin(lt * 3)) };
   if (name === 'peek') return { M: trM(0, 30 - 30 * eo(seg(lt, .3, 1.0)) + 6 * Math.sin(lt * 9)) };
   return {};
 }
@@ -141,6 +145,7 @@ export async function setup(canvas, textCanvas) {
       if (ln === 'dayDemon') data = scatter(L, null, 560 + 500 * ss(seg(lt, 1.6, 4.8)), ss(seg(lt, 1.6, 5.2)) * 1.0, 1, -1, 1);
       if (ln === 'nightDemon') data = scatter(L, null, 1560, 1 - ss(seg(lt, 3.2, 5.6)), -1, -1, 2);
       if (ln === 'swarm') data = swarm(L, lt);
+      if (ln === 'horde') data = horde(L, lt);
       if (data) E.drawNow(data, { ...gr, ...lo, appear: inSweep ? sh.t0 : -1e6, appDur: .14, run: .4 });
       else E.draw(L.b, { ...gr, ...lo, appear: inSweep ? sh.t0 : -1e6, appDur: .14, run: .4 });
     }
@@ -151,8 +156,21 @@ export async function setup(canvas, textCanvas) {
       for (let k = 0; k < 6; k++) { const th = .25 + k * .5, a = 1 - seg(lt, th + .18, th + .36); if (lt > th && a > 0) bolt(1010, 1640, SW[k][0], SW[k][1] + 40, k * 17, a); }
       stream(lt, [1010, 1660], 1680, 0, 1);
     }
+    if (WATER[sh.plate]) { const [x, y0, y1, w0, w1, col] = WATER[sh.plate]; reflection(dyn, x, y0, y1, w0, w1, col, Math.floor(t * 8) + sh.id * 31); }
+    if (sh.plate === 'ghat' || sh.plate === 'balcony') birds(lt, sh.plate === 'ghat' ? [1100, 520] : [1150, 700]);
+    if (sh.id === 13) for (let i = 0; i < 26; i++) { const x = 60 + hash(i) * 1060, y = 1150 + hash(i + 9) * 900, te = .2 + hash(i + 4) * 1.6, op = clamp((lt - te) / .25); if (op > 0) { const s = .7 + (y - 1150) / 900; for (const dx of [-1, 1]) dyn.push({ x: x + dx * 12 * s, y, ang: dx * .25, len: 13 * s, wid: 7 * s * op, c: [1, .45, .15], c2: [1, .8, .4], type: DAB, seed: i * 3 + dx, hgt: 1.3 }); } }
     if (dyn.n) E.drawNow(dyn.data(), { ...base, run: 0 });
     if (sh.relay === undefined && sh.grey === undefined) {}
+  }
+  // live water: the light on the water re-laid a few times a second
+  const WATER = { dawn: [CX, 1196, 1520, 50, 200, [1, .78, .45]], ghat: [820, 1160, 1480, 40, 140, [1, .88, .6]], arghya: [CX, 1660, 1960, 160, 300, [1, .85, .55]], vajra: [CX, 1670, 1900, 70, 180, [1, .82, .5]], clawSky: [CX, 1510, 1880, 100, 260, [1, .75, .45]] };
+  function birds(lt, [x0, y0]) { for (let i = 0; i < 5; i++) { const x = x0 - lt * 70 - i * 60 - hash(i) * 40, y = y0 + i * 24 + Math.sin(lt * 2 + i) * 8, fl = Math.sin(lt * 9 + i * 1.7) * .5; for (const sd of [-1, 1]) dyn.push({ x: x + sd * 9, y: y - fl * 4, ang: sd * (.45 + fl), len: 22, wid: 5, c: [.25, .18, .22], type: KNIFE, seed: i * 5 + sd, hgt: .8 }); } }
+  function horde(L, lt) {
+    const d = L.data, n = d.length / F, out = new Float32Array(d.length); out.set(d);
+    const D = PLATES.horde._d;
+    for (let i = 0; i < n; i++) { const o = i * F, x = d[o], y = d[o + 1]; let k = 0, best = 1e9; for (let j = 0; j < D.length; j++) { const q = D[j]; if (y > q.y + 8 || y < q.y - q.h * 1.6) continue; const dd = Math.abs(x - q.x) + Math.abs(y - (q.y - q.h * .5)) * .5; if (dd < best) { best = dd; k = j; } }
+      const q = D[k], ph = lt * 5.5 + k * 1.3; out[o] += q.f * lt * 22 * q.s; out[o + 1] -= Math.abs(Math.sin(ph)) * 9 * q.s * clamp((q.y - y) / (q.h * .4)); }
+    return out;
   }
   const SW = [[200, 520], [990, 470], [140, 1080], [1050, 1120], [380, 1380], [820, 1400]];
   function swarm(L, lt) {
