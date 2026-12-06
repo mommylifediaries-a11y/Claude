@@ -15,37 +15,38 @@ const trM = (dx, dy, k = 1, px = 0, py = 0) => [k, 0, 0, k, px - k * px + dx, py
 
 // ------------------------------------------------------------------ timeline (seconds; re-timed to the voice later)
 // text kinds: lead (small italic), main (large), deva (Devanagari title), roman (small caps line under a title)
+export const VO_AT = 0.4;   // the voiceover starts here; shot cuts follow its word timings
 export const SHOTS = [
   { id: 1, t0: 0.0, plate: 'dawn', layers: ['climber'], cam: p => ({ x: CX, y: 1180 - 40 * p, zoom: 1 + .06 * p }),
-    texts: [{ at: .3, y: .80, lines: [['lead', 'Har subah,'], ['main', 'rakshas *Suraj* ko'], ['main', 'nigalne aate hain.']] }] },
-  { id: 2, t0: 4.6, plate: 'kitchen', layers: ['lotaK'], grey: true, cam: p => ({ x: CX - 30 + 60 * p, y: 1120, zoom: 1.02 + .05 * p }),
-    texts: [{ at: .4, y: .16, lines: [['lead', 'unhe rokne ka hathiyaar'], ['main', 'aapke *kitchen* mein hai.']] }] },
-  { id: 3, t0: 9.0, plate: 'night', layers: ['horde'], cam: p => ({ x: CX, y: lerp(980, 1100, ss(p)), zoom: 1.04 }),
-    texts: [{ at: .5, y: .24, title: 'mandeha', lines: [['roman', 'the Mandeha']] }] },
-  { id: 4, t0: 12.2, plate: 'curse', layers: ['dayDemon', 'nightDemon'], cam: p => ({ x: CX, y: CY, zoom: 1.0 + .02 * p }),
-    texts: [{ at: .4, y: .47, lines: [['lead', 'Brahma ji ka *shraap*']], dark: true }, { at: 2.0, y: .08, dark: true, lines: [['main', 'din mein *marte* hain,']] }, { at: 3.9, y: .64, lines: [['main', 'raat ko phir *zinda*.']] }] },
-  { id: 5, t0: 18.4, plate: 'clawSky', layers: ['bigClaw'], cam: p => ({ x: CX, y: lerp(1100, 1000, eo(p)), zoom: lerp(1.0, 1.1, eo(p)) }),
-    texts: [{ at: .3, y: .80, lines: [['lead', 'isiliye har subah,'], ['main', 'ek *yudh*.']] }] },
-  { id: 6, t0: 21.6, plate: 'ghat', cam: p => ({ x: CX + 20, y: lerp(1320, 1180, ss(p)), zoom: lerp(1.12, 1.0, ss(p)) }),
-    texts: [{ at: .3, y: .17, lines: [['lead', 'lekin Surya dev ki'], ['main', 'raksha kaun karta hai?']] }, { at: 2.6, y: .17, lines: [['main', '*Aap aur hum.*']], big: true }] },
-  { id: 7, t0: 26.0, plate: 'arghya', layers: ['lotaA'], cam: p => ({ x: CX, y: lerp(1300, 1100, ss(p)), zoom: lerp(1.0, 1.05, p) }),
-    texts: [{ at: .4, y: .12, lines: [['lead', 'purab ki taraf mukh,'], ['main', 'taambe ke *lote* se jal']] }, { at: 4.0, y: .12, title: 'arghya', lines: [['roman', 'Surya Arghya']] }] },
-  { id: 8, t0: 33.6, plate: 'vajra', layers: ['swarm'], cam: p => ({ x: CX, y: lerp(1100, 1000, p), zoom: lerp(1.0, 1.08, p) }),
-    texts: [{ at: .2, y: .09, lines: [['lead', 'Vishnu Purana kehta hai,'], ['main', 'jal girta hai *vajra* ban kar.']] }] },
-  { id: 9, t0: 37.6, plate: 'neglect', layers: ['lotaN', 'shadow'], grey: true, cam: p => ({ x: CX - 20 * p, y: lerp(1180, 1120, p), zoom: lerp(1.06, 1.0, p) }),
-    texts: [{ at: .3, y: .78, lines: [['lead', 'jo ye nahi karta,'], ['main', 'woh apna *kartavya*'], ['main', 'nahi nibhata.']] }] },
-  { id: 10, t0: 41.6, plate: 'balcony', relay: true, cam: p => ({ x: CX + 20, y: lerp(1120, 1060, p), zoom: lerp(1.0, 1.06, p) }),
-    texts: [{ at: .3, y: .10, dark: true, lines: [['lead', 'aur ek *scientific* angle bhi:']] }, { at: 2.6, y: .10, dark: true, lines: [['lead', 'subah ki dhoop:'], ['main', 'body clock, *behtar neend*']] }] },
-  { id: 11, t0: 48.4, plate: 'sill', layers: ['lotaS'], cam: p => ({ x: CX, y: 1150, zoom: 1.04 }),
-    texts: [{ at: .3, y: .80, lines: [['main', '5 minute *dhoop*,'], ['lead', 'phone uthane se pehle.']] }] },
-  { id: 12, t0: 52.6, plate: 'sleep', layers: ['peek'], cam: p => ({ x: CX, y: lerp(1080, 1000, p), zoom: lerp(1.0, 1.08, p) }),
-    texts: [{ at: .2, y: .885, lines: [['lead', 'us dost ko bhejo'], ['main', 'jo *dopahar* tak sota hai.']] }] },
-  { id: 13, t0: 55.6, plate: 'eyes', layers: ['hands'], cam: p => ({ x: CX, y: lerp(1200, 1080, p), zoom: lerp(1.08, 1.0, p) }),
-    texts: [{ at: .2, y: .25, lines: [['lead', 'kyunki Mandeha kal subah'], ['main', '*phir* lautenge.']] }] },
-  { id: 14, t0: 58.6, plate: 'dawn', layers: ['climber'], end: true, cam: p => ({ x: CX, y: 1140, zoom: 1.08 }),
-    texts: [{ at: .3, y: .80, lines: [['lead', 'follow karo:'], ['main', 'har *Sunday*, ek parampara'], ['lead', 'decoded.']] }] },
+    texts: [{ at: .4, y: .075, lines: [['lead', 'Har subah,'], ['main', 'rakshas *Suraj* ko'], ['main', 'nigalne aate hain.']] }] },
+  { id: 2, t0: 6.7, plate: 'kitchen', layers: ['lotaK'], grey: true, cam: p => ({ x: CX - 30 + 60 * p, y: 1120, zoom: 1.02 + .05 * p }),
+    texts: [{ at: .3, y: .07, lines: [['lead', 'unhe rokne ka hathiyaar'], ['main', 'aapke *kitchen*'], ['main', 'mein hai.']] }] },
+  { id: 3, t0: 11.0, plate: 'night', layers: ['horde'], cam: p => ({ x: CX, y: lerp(980, 1100, ss(p)), zoom: 1.04 }),
+    texts: [{ at: .3, y: .24, title: 'mandeha', lines: [['roman', 'the Mandeha']] }] },
+  { id: 4, t0: 13.8, plate: 'curse', layers: ['dayDemon', 'nightDemon'], cam: p => ({ x: CX, y: CY, zoom: 1.0 + .02 * p }),
+    texts: [{ at: 1.6, y: .465, lines: [['lead', 'Brahma ji ka *shraap*']], dark: true }, { at: 4.2, y: .30, dark: true, lines: [['main', 'din mein *marte*,']] }, { at: 5.6, y: .70, lines: [['main', 'raat ko *zinda*.']] }] },
+  { id: 5, t0: 22.0, plate: 'clawSky', layers: ['bigClaw'], cam: p => ({ x: CX, y: lerp(1100, 1000, eo(p)), zoom: lerp(1.0, 1.1, eo(p)) }),
+    texts: [{ at: .3, y: .855, lines: [['lead', 'isiliye har subah,'], ['main', 'ek *yudh*.']] }] },
+  { id: 6, t0: 26.8, plate: 'ghat', cam: p => ({ x: CX + 20, y: lerp(1320, 1180, ss(p)), zoom: lerp(1.12, 1.0, ss(p)) }),
+    texts: [{ at: .3, y: .09, lines: [['lead', 'lekin Surya dev ki'], ['main', 'raksha kaun'], ['main', 'karta hai?']] }, { at: 4.1, y: .09, lines: [['main', '*Aap aur hum.*']], big: true }] },
+  { id: 7, t0: 32.5, plate: 'arghya', layers: ['lotaA'], cam: p => ({ x: CX, y: lerp(1300, 1100, ss(p)), zoom: lerp(1.0, 1.05, p) }),
+    texts: [{ at: .3, y: .075, lines: [['lead', 'purab ki taraf mukh,'], ['main', 'taambe ke *lote*'], ['main', 'se jal']] }, { at: 7.2, y: .075, title: 'arghya', lines: [['roman', 'Surya Arghya']] }] },
+  { id: 8, t0: 41.7, plate: 'vajra', layers: ['swarm'], cam: p => ({ x: CX, y: lerp(1100, 1000, p), zoom: lerp(1.0, 1.08, p) }),
+    texts: [{ at: .3, y: .07, lines: [['lead', 'Vishnu Purana kehta hai,'], ['main', 'jal bane *vajra*.']] }] },
+  { id: 9, t0: 48.1, plate: 'neglect', layers: ['lotaN', 'shadow'], grey: true, cam: p => ({ x: CX - 20 * p, y: lerp(1180, 1120, p), zoom: lerp(1.06, 1.0, p) }),
+    texts: [{ at: .3, y: .47, lines: [['lead', 'jo ye nahi karta,'], ['main', 'woh apna *kartavya*'], ['main', 'nahi nibhata.']] }] },
+  { id: 10, t0: 54.4, plate: 'balcony', relay: true, cam: p => ({ x: CX + 20, y: lerp(1120, 1060, p), zoom: lerp(1.0, 1.06, p) }),
+    texts: [{ at: .3, y: .08, dark: true, lines: [['lead', 'aur ek *scientific* angle:']] }, { at: 2.6, y: .08, dark: true, lines: [['lead', 'subah ki dhoop:'], ['main', 'body clock,'], ['main', '*behtar neend*']] }] },
+  { id: 11, t0: 64.2, plate: 'sill', layers: ['lotaS'], cam: p => ({ x: CX, y: 1150, zoom: 1.04 }),
+    texts: [{ at: .3, y: .775, lines: [['main', '5 minute *dhoop*,'], ['lead', 'phone uthane se pehle.']] }, { at: 5.1, y: .775, lines: [['main', 'aur Surya ko'], ['main', '*jal* arpan.']] }] },
+  { id: 12, t0: 72.35, plate: 'sleep', layers: ['peek'], cam: p => ({ x: CX, y: lerp(1080, 1000, p), zoom: lerp(1.0, 1.08, p) }),
+    texts: [{ at: .2, y: .5, dark: true, lines: [['lead', 'us dost ko bhejo'], ['main', 'jo *dopahar* tak'], ['main', 'sota hai.']] }] },
+  { id: 13, t0: 76.2, plate: 'eyes', layers: ['hands'], cam: p => ({ x: CX, y: lerp(1200, 1080, p), zoom: lerp(1.08, 1.0, p) }),
+    texts: [{ at: .2, y: .31, lines: [['lead', 'kyunki Mandeha kal subah'], ['main', '*phir* lautenge.']] }] },
+  { id: 14, t0: 79.3, plate: 'dawn', layers: ['climber'], end: true, cam: p => ({ x: CX, y: 1140, zoom: 1.08 }),
+    texts: [{ at: .3, y: .07, lines: [['lead', 'follow karo:'], ['main', 'har *Sunday*,'], ['main', 'ek parampara'], ['lead', 'decoded.']] }] },
 ];
-export const DUR = 64.0;
+export const DUR = 87.2;
 SHOTS.forEach((s, i) => { s.t1 = i < SHOTS.length - 1 ? SHOTS[i + 1].t0 : DUR; s.i = i; });
 const APP = 1.0; // paint-over sweep length (s)
 
@@ -61,10 +62,10 @@ function layerOpts(name, sh, lt, t) {
     if (sh.id === 14) dy = 10 * Math.sin(lt * 1.3);
     return { M: trM(0, dy) };
   }
-  if (name === 'lotaA') return { M: rotM(1.2 * ss(seg(lt, .3, 1.6)), 600, 880) };
+  if (name === 'lotaA') return { M: rotM(1.2 * ss(seg(lt, 4.4, 5.6)), 600, 880) };
   if (name === 'bigClaw') { const k = eo(seg(lt, 0, 2.6)); return { M: trM(-160 * (1 - k) + 14 * Math.sin(lt * 2.2), 300 * (1 - k) + 10 * Math.sin(lt * 3.1), 1 + .05 * k, 470, 1250) }; }
   if (name === 'lotaN') return { M: rotM(-1.62, 520, 1530) };
-  if (name === 'shadow') { const k = ss(seg(lt, .2, 3.6)); return { M: trM(-110 * k, 10 * Math.sin(lt * 2)) }; }
+  if (name === 'shadow') { const k = ss(seg(lt, .5, 5.5)); return { M: trM(-110 * k, 10 * Math.sin(lt * 2)) }; }
   if (name === 'hands') return { M: trM(0, 520 * (1 - eo(seg(lt, .2, 1.8))) + 8 * Math.sin(lt * 3)) };
   if (name === 'peek') return { M: trM(0, 30 - 30 * eo(seg(lt, .3, 1.0)) + 6 * Math.sin(lt * 9)) };
   return {};
@@ -82,7 +83,7 @@ export async function setup(canvas, textCanvas) {
     const st = paintRef(R, { R: [8, 4, 2.2], T: 10, seed: 5, app: (x, y, lv) => x / PW * .8 + lv * .05 });
     return E.batch(st.data());
   })());
-  const DEVA = '170px "Tiro Devanagari Hindi"';
+  const DEVA = '210px "Tiro Devanagari Hindi"';
 
   // dynamic strokes ------------------------------------------------------
   const dyn = new Strokes(4096);
@@ -136,14 +137,16 @@ export async function setup(canvas, textCanvas) {
     const ua = inSweep ? ss(lt / APP) : 1;
     E.under(pl.tex, PW, PH, { ...base, alpha: ua, revC: sh.relay ? [300, 1000, 1400] : undefined, reveal: sh.relay ? sh.t0 + .15 : base.reveal });
     E.draw(pl.b, { ...base, appear: inSweep ? sh.t0 : -1e6, appDur: .14 });
+    dyn.clear();
+    if (WATER[sh.plate]) { const [x, y0, y1, w0, w1, col] = WATER[sh.plate]; reflection(dyn, x, y0, y1, w0, w1, col, Math.floor(t * 8) + sh.id * 31); E.drawNow(dyn.data(), { ...base, run: 0 }); }
     for (const ln of sh.layers || []) {
       const L = plate(ln), lo = layerOpts(ln, sh, lt, t);
       let gr = { ...base };
-      if (ln === 'lotaK') gr = { ...base, reveal: sh.t0 + 1.6, revDur: .5 };        // only the lota turns to colour
+      if (ln === 'lotaK') gr = { ...base, reveal: sh.t0 + 2.0, revDur: .5 };        // only the lota turns to colour
       if (ln === 'lotaS') gr = { ...base, reveal: -1e6 };
       let data = null;
-      if (ln === 'dayDemon') data = scatter(L, null, 560 + 500 * ss(seg(lt, 1.6, 4.8)), ss(seg(lt, 1.6, 5.2)) * 1.0, 1, -1, 1);
-      if (ln === 'nightDemon') data = scatter(L, null, 1560, 1 - ss(seg(lt, 3.2, 5.6)), -1, -1, 2);
+      if (ln === 'dayDemon') data = scatter(L, null, 560 + 500 * ss(seg(lt, 4.2, 6.8)), ss(seg(lt, 4.2, 7.2)) * 1.0, 1, -1, 1);
+      if (ln === 'nightDemon') data = scatter(L, null, 1560, 1 - ss(seg(lt, 5.4, 7.8)), -1, -1, 2);
       if (ln === 'swarm') data = swarm(L, lt);
       if (ln === 'horde') data = horde(L, lt);
       if (data) E.drawNow(data, { ...gr, ...lo, appear: inSweep ? sh.t0 : -1e6, appDur: .14, run: .4 });
@@ -151,12 +154,11 @@ export async function setup(canvas, textCanvas) {
     }
     // per-shot dynamic paint
     dyn.clear();
-    if (sh.id === 7) { const a = seg(lt, 1.6, 2.0); if (a > 0) stream(lt, [666, 852], 1584, a); }
+    if (sh.id === 7) { const a = seg(lt, 5.5, 5.9); if (a > 0) stream(lt, [666, 852], 1584, a); }
     if (sh.id === 8) {
-      for (let k = 0; k < 6; k++) { const th = .25 + k * .5, a = 1 - seg(lt, th + .18, th + .36); if (lt > th && a > 0) bolt(1010, 1640, SW[k][0], SW[k][1] + 40, k * 17, a); }
+      for (let k = 0; k < 6; k++) { const th = 2.2 + k * .55, a = 1 - seg(lt, th + .18, th + .36); if (lt > th && a > 0) bolt(1010, 1640, SW[k][0], SW[k][1] + 40, k * 17, a); }
       stream(lt, [1010, 1660], 1680, 0, 1);
     }
-    if (WATER[sh.plate]) { const [x, y0, y1, w0, w1, col] = WATER[sh.plate]; reflection(dyn, x, y0, y1, w0, w1, col, Math.floor(t * 8) + sh.id * 31); }
     if (sh.plate === 'ghat' || sh.plate === 'balcony') birds(lt, sh.plate === 'ghat' ? [1100, 520] : [1150, 700]);
     if (sh.id === 13) for (let i = 0; i < 26; i++) { const x = 60 + hash(i) * 1060, y = 1150 + hash(i + 9) * 900, te = .2 + hash(i + 4) * 1.6, op = clamp((lt - te) / .25); if (op > 0) { const s = .7 + (y - 1150) / 900; for (const dx of [-1, 1]) dyn.push({ x: x + dx * 12 * s, y, ang: dx * .25, len: 13 * s, wid: 7 * s * op, c: [1, .45, .15], c2: [1, .8, .4], type: DAB, seed: i * 3 + dx, hgt: 1.3 }); } }
     if (dyn.n) E.drawNow(dyn.data(), { ...base, run: 0 });
@@ -178,7 +180,7 @@ export async function setup(canvas, textCanvas) {
     for (let i = 0; i < n; i++) {
       const o = i * F, x = d[o], y = d[o + 1];
       let k = 0, best = 1e9; SW.forEach(([sx, sy], j) => { const dd = Math.hypot(x - sx, y - sy - 40); if (dd < best) { best = dd; k = j; } });
-      const th = .25 + k * .5 + .12, m = ss(seg(lt, th, th + .9));
+      const th = 2.2 + k * .55 + .12, m = ss(seg(lt, th, th + .9));
       // creeping toward the sun before the hit
       const cx = SW[k][0], cy = SW[k][1], tx = CX - cx, ty = 860 - cy, tl = Math.hypot(tx, ty);
       const creep = 40 * seg(lt, 0, th);
@@ -195,19 +197,21 @@ export async function setup(canvas, textCanvas) {
 
   // text ------------------------------------------------------------------
   const GOLD = '#f4c35e', CREAM = '#fbf3e4';
-  const FONTS = { lead: 'italic 500 50px "Cormorant Garamond"', main: '600 82px "Cormorant Garamond"', big: '600 120px "Cormorant Garamond"', roman: 'italic 500 52px "Cormorant Garamond"' };
-  const LH = { lead: 62, main: 92, big: 130, roman: 60 };
+  const FS = { lead: 72, main: 104, big: 146, roman: 66 }, FF = { lead: 'italic 500', main: '600', big: '600', roman: 'italic 500' };
+  const LH = { lead: 86, main: 112, big: 156, roman: 78 };
   function drawText(block, tt, alphaAll, out) {
     let y = block.y * H, wi = 0;
     if (block.title) {
       const b = title(block.title, block.title === 'mandeha' ? 'मन्देह' : 'सूर्य अर्घ्य', DEVA, GOLD);
       // titles are laid by the knife: paint strokes into the WebGL canvas (drawn before finish())
-      out.titles.push({ b, y: y - 60, t0: block.t0 });
-      y += 90;
+      out.titles.push({ b, y: y + 40, t0: block.t0 });
+      y += 200;
     }
     for (const [kind0, str] of block.lines) {
       const kind = block.big && kind0 === 'main' ? 'big' : kind0;
-      TX.font = FONTS[kind]; TX.textAlign = 'left'; TX.textBaseline = 'alphabetic';
+      TX.textAlign = 'left'; TX.textBaseline = 'alphabetic';
+      let fs = FS[kind]; TX.font = `${FF[kind]} ${fs}px "Cormorant Garamond"`;
+      { const w0 = TX.measureText(str.replace(/\*/g, '')).width; if (w0 > 1000) { fs *= 1000 / w0; TX.font = `${FF[kind]} ${fs}px "Cormorant Garamond"`; } }
       const words = str.split(' ');
       const plain = words.map(w => w.replace(/\*/g, ''));
       const sp = TX.measureText(' ').width, ws = plain.map(w => TX.measureText(w).width), tw = ws.reduce((a, b) => a + b, 0) + sp * (words.length - 1);

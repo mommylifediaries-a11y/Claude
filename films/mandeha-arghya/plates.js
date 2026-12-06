@@ -72,6 +72,51 @@ function demon(R, x, y, h, o = {}) {
   if (rim) R.tint(E(hx - 6 * s * f, hy - 14 * s, 90 * s, 40 * s), rad(hx, hy - 30 * s, 2, 90 * s, [[0, rim], [1, rim.replace(/[\d.]+\)$/, '0)')]]));
   return { hx, hy, s };
 }
+// a demon seen close: indigo skin lit warm from above, wild mane, bulging white eyes, red mouth with fangs, gold jewellery.
+// (x, y) = head centre, r = head radius. o.reach = [x, y] for one arm stretched up to a point.
+const SKIN = '#161b33', SKIN_L = '#2a3358', HAIR = '#05060b', GOLD = '#e2a83a';
+function demonBust(R, x, y, r, o = {}) {
+  const g = o.group || 'db' + Math.round(x), f = o.flip ? -1 : 1;
+  const pr = k => ({ group: g + k, maxR: Math.max(3, r / 12), dir: 'edge', fallback: 90, run: 0, detail: .6 });
+  // shoulders and chest
+  R.fill(PATH(c => { c.moveTo(x - r * 2.1, y + r * 3.2); c.quadraticCurveTo(x - r * 2.2, y + r * 1.3, x - r * .9, y + r * 1.0); c.quadraticCurveTo(x, y + r * .8, x + r * .9, y + r * 1.0); c.quadraticCurveTo(x + r * 2.2, y + r * 1.3, x + r * 2.1, y + r * 3.2); c.closePath(); }),
+    lin(x, y + r, x, y + r * 3, [[0, SKIN_L], [.35, SKIN], [1, '#0a0d1c']]), pr('t'));
+  R.tint(E(x + r * 1.2 * f, y + r * 1.25, r * .9, r * .35), 'rgba(255,130,60,.45)');
+  R.line(PATH(c => { c.moveTo(x - r * .8, y + r * 1.25); c.quadraticCurveTo(x, y + r * 1.9, x + r * .8, y + r * 1.25); }), GOLD, r * .12, pr('n'));
+  // arms: one up (reaching), one bent; gold armbands; claws
+  const arm = (sx, sy, ex, ey, k) => { R.line(PATH(c => { c.moveTo(sx, sy); c.quadraticCurveTo((sx + ex) / 2 + r * .5 * f, (sy + ey) / 2 + r * .3, ex, ey); }), SKIN, r * .55, pr('a' + k));
+    const mx = sx + (ex - sx) * .45, my = sy + (ey - sy) * .45; R.fill(E(mx, my, r * .32, r * .12, Math.atan2(ey - sy, ex - sx) + 1.57), GOLD, pr('g' + k));
+    claw(R, ex, ey, r / 34, SKIN, pr('c' + k), Math.atan2(ey - sy, ex - sx));
+    R.tint(PATH(c => { c.moveTo(ex, ey); c.lineTo(sx, sy); c.lineTo(sx + r * .25, sy); c.lineTo(ex + r * .2, ey); c.closePath(); }), 'rgba(255,140,70,.2)'); };
+  if (o.reach) arm(x + r * 1.3 * f, y + r * 1.2, o.reach[0], o.reach[1], 'R');
+  else if (o.armUp) arm(x + r * 1.4 * f, y + r * 1.3, x + r * 2.4 * f, y - r * 2.4, 'U');
+  arm(x - r * 1.4 * f, y + r * 1.4, x - r * 2.3 * f, y - (o.armUp ? r * .6 : -r * .4), 'B');
+  // mane
+  R.fill(PATH(c => { const n = 13; for (let i = 0; i <= n; i++) { const a = Math.PI * .75 + i / n * Math.PI * 1.5, rr = r * (i % 2 ? 1.25 : (o.hairLong ? 1.9 : 1.6)); const px = x + Math.cos(a) * rr, py = y + Math.sin(a) * rr * (o.hairLong && Math.sin(a) > 0 ? 1.8 : 1); i ? c.lineTo(px, py) : c.moveTo(px, py); } c.closePath(); }), HAIR, pr('h'));
+  // horns
+  for (const sd of [-1, 1]) R.fill(PATH(c => { c.moveTo(x + sd * r * .35, y - r * .75); c.quadraticCurveTo(x + sd * r * .9, y - r * 1.2, x + sd * r * .8, y - r * 1.75); c.quadraticCurveTo(x + sd * r * .6, y - r * 1.15, x + sd * r * .1, y - r * .8); c.closePath(); }), '#d8c8a0', pr('hn'));
+  // face: brow ridge, lit forehead, open red mouth with fangs
+  R.fill(E(x, y, r * .82, r * .95), lin(x, y - r, x, y + r, [[0, SKIN_L], [.5, SKIN], [1, '#0e1226']]), pr('f'));
+  R.tint(E(x + r * .45 * f, y - r * .3, r * .45, r * .6), 'rgba(255,140,70,.3)');
+  // snarling mouth: dark red, tongue, four fangs
+  R.fill(PATH(c => { c.moveTo(x - r * .46, y + r * .34); c.quadraticCurveTo(x, y + r * .22, x + r * .46, y + r * .34); c.quadraticCurveTo(x + r * .3, y + r * .78, x, y + r * .8); c.quadraticCurveTo(x - r * .3, y + r * .78, x - r * .46, y + r * .34); c.closePath(); }), '#5a0a10', pr('m'));
+  R.fill(E(x, y + r * .66, r * .2, r * .1), '#c8323a', pr('tg'));
+  for (const [dx, up] of [[-.3, 1], [-.12, 0], [.12, 0], [.3, 1]]) R.fill(up ? P([[x + (dx - .07) * r, y + r * .32], [x + (dx + .07) * r, y + r * .32], [x + dx * r, y + r * .62]]) : P([[x + (dx - .05) * r, y + r * .78], [x + (dx + .05) * r, y + r * .78], [x + dx * r, y + r * .6]]), '#f6eed8', pr('fg'));
+  // angry brows in a V
+  for (const sd of [-1, 1]) R.fill(P([[x + sd * r * .08, y - r * .16], [x + sd * r * .7, y - r * .5], [x + sd * r * .74, y - r * .36], [x + sd * r * .12, y - r * .02]]), '#05060c', pr('br'));
+  // gold earrings
+  for (const sd of [-1, 1]) R.line(E(x + sd * r * .88, y + r * .35, r * .14, r * .18), GOLD, r * .07, pr('e'));
+  return { x, y, r, f };
+}
+function bustEyes(st, b) {
+  const { x, y, r } = b;
+  for (const sd of [-1, 1]) {
+    const ex = x + sd * r * .33, ey = y + r * .06;
+    st.push({ x: ex, y: ey, ang: -sd * .35, len: r * .38, wid: r * .17, c: [1, .9, .55], c2: [1, .75, .35], type: DAB, seed: ex, hgt: 1.4 });
+    st.push({ x: ex - sd * r * .03, y: ey + r * .01, len: r * .13, wid: r * .13, c: [.85, .12, .06], type: DAB, seed: ex + 1, hgt: 1.5 });
+    st.push({ x: ex - sd * r * .03, y: ey + r * .01, len: r * .05, wid: r * .06, c: [.05, .02, .02], type: DAB, seed: ex + 2, hgt: 1.6 });
+  }
+}
 function claw(R, x, y, s, col, pr, a = -Math.PI / 2) { for (let i = -2; i <= 2; i++) { const b = a + i * .32, L = (30 + (2 - Math.abs(i)) * 8) * s; R.line(PATH(c => { c.moveTo(x, y); c.quadraticCurveTo(x + Math.cos(b) * L * .6, y + Math.sin(b) * L * .6, x + Math.cos(b + .35) * L, y + Math.sin(b + .35) * L); }), col, 6 * s, pr); } }
 
 // a person seen from behind: bare back, white dhoti, saffron cloth. (x, y) = feet centre, h = height
@@ -126,43 +171,30 @@ export const PLATES = {
       // river
       R.fill(rect(0, 1188, PW, PH - 1188), lin(0, 1188, 0, PH, [[0, '#8a3a3a'], [.12, '#3c2a44'], [.4, '#1b2036'], [1, '#0c0f1c']]), { dir: 0, fallback: 0, group: 'water', maxR: 26, aj: .2 });
       R.tint(rect(CX - 120, 1188, 240, 500), lin(0, 1188, 0, 1700, [[0, 'rgba(255,180,90,.7)'], [1, 'rgba(255,180,90,0)']]));
-      // the pile: a mound of crowding demons, heads and shoulders, arms up
-      R.fill(PATH(c => { c.moveTo(-20, PH); c.lineTo(-20, 1720); c.quadraticCurveTo(250, 1560, 470, 1500); c.quadraticCurveTo(594, 1440, 720, 1500); c.quadraticCurveTo(960, 1570, PW + 20, 1700); c.lineTo(PW + 20, PH); c.closePath(); }), '#0f1220', { dir: 'edge', fallback: 70, group: 'pile', maxR: 20 });
-      seedRng(7);
-      const heads = [];
-      for (let i = 0; i < 70; i++) {
-        const x = rnd() * PW, yTop = 1700 - 230 * Math.exp(-Math.pow((x - CX) / 330, 2));
-        const y = yTop + rnd() * (PH - yTop) * .85, r = 30 + rnd() * 26 + (y - 1500) * .02;
-        heads.push([x, y, r]);
-      }
-      heads.sort((a, b) => a[1] - b[1]);
-      heads.forEach(([x, y, r], i) => {
-        const g = 'hd' + i, col = ['#11152a', '#161b30', '#0e1222'][i % 3];
-        R.fill(E(x, y + r * 1.4, r * 1.9, r * 1.1), col, { group: g, maxR: 8, dir: 'edge', fallback: 0 });
-        R.fill(E(x, y, r, r * 1.1), col, { group: g, maxR: 8, dir: 'edge' });
-        R.fill(P([[x - r * .7, y - r * .5], [x - r * 1.1, y - r * 1.7], [x - r * .2, y - r * .9]]), col, { group: g, maxR: 6 });
-        R.fill(P([[x + r * .7, y - r * .5], [x + r * 1.1, y - r * 1.7], [x + r * .2, y - r * .9]]), col, { group: g, maxR: 6 });
-        if (hash(i * 3) > .7) { const sd = hash(i) > .5 ? 1 : -1, ex = x + sd * (40 + hash(i + 9) * 60), ey = y - 140 - hash(i + 4) * 120;
-          R.line(PATH(c => { c.moveTo(x + sd * r * .8, y + r); c.quadraticCurveTo(x + sd * r * 1.6, (y + ey) / 2, ex, ey); }), col, r * .5, { group: g + 'a', maxR: 6 });
-          claw(R, ex, ey, r / 50, col, { group: g + 'a', maxR: 4 }, Math.atan2(ey - y, ex - x)); }
-      });
-      this._heads = heads;
+      // the pile: big, distinct demons crowding up out of the water, lit by the sun from above
+      R.fill(PATH(c => { c.moveTo(-20, PH); c.lineTo(-20, 1760); c.quadraticCurveTo(250, 1600, 470, 1540); c.quadraticCurveTo(594, 1500, 720, 1540); c.quadraticCurveTo(960, 1610, PW + 20, 1740); c.lineTo(PW + 20, PH); c.closePath(); }), '#0e1224', { dir: 'edge', fallback: 70, group: 'pile', maxR: 18 });
+      const B = [[150, 1720, 62, -1], [1030, 1700, 60, 1], [330, 1640, 58, -1], [850, 1630, 60, 1], [80, 1960, 78, -1], [1110, 1950, 76, 1],
+                 [420, 1830, 74, 1], [760, 1820, 76, -1], [260, 1940, 70, 1], [930, 1900, 70, -1], [594, 1700, 64, 1]];
+      B.sort((p, q) => p[1] - q[1]);
+      this._busts = B.map(([x, y, r, f], i) => demonBust(R, x, y, r, { flip: f < 0, armUp: i % 2 === 0, group: 'b' + i }));
+      // curling waves along the bottom, cream foam on the crests
+      for (let k = 0; k < 9; k++) { const x = k * 150 - 30 + (k % 2) * 40, y = 2010 + (k % 3) * 30;
+        R.fill(PATH(c => { c.moveTo(x - 110, y + 120); c.quadraticCurveTo(x - 90, y - 10, x + 10, y - 30); c.quadraticCurveTo(x + 90, y - 40, x + 100, y + 20); c.quadraticCurveTo(x + 50, y - 10, x + 30, y + 30); c.quadraticCurveTo(x + 60, y + 90, x + 130, y + 120); c.closePath(); }), lin(0, y - 40, 0, y + 120, [[0, '#2c3c6a'], [1, '#0c1226']]), { group: 'wv' + k, maxR: 8, dir: 'edge', run: 0 });
+        R.line(PATH(c => { c.moveTo(x - 80, y + 20); c.quadraticCurveTo(x - 50, y - 26, x + 10, y - 30); c.quadraticCurveTo(x + 80, y - 34, x + 96, y + 14); }), '#efe3c4', 9, { group: 'fm' + k, maxR: 3 }); }
     },
     extra(st) {
       reflection(st, CX, 1196, 1520, 70, 220, [1, .72, .38], 3);
       stars(st, 420, 40);
-      (this._heads || []).forEach(([x, y, r], i) => { if (hash(i * 5) > .35) eyes(st, x, y + r * .1, r / 40); });
+      (this._busts || []).forEach(b => bustEyes(st, b));
     },
   },
   // the climber: separate layer so he can rise towards the sun
   climber: {
     layer: true,
     draw(R) {
-      const x = 560, y = 1700;
-      const d = demon(R, x, y, 420, { reach: true, col: '#0d1020', rim: 'rgba(255,150,70,.75)', maxR: 6 });
-      this._d = d;
+      this._d = demonBust(R, 560, 1520, 92, { flip: false, reach: [640, 1060], hairLong: true, group: 'cl' });
     },
-    extra(st) { const d = this._d; eyes(st, d.hx, d.hy, d.s * 1.2); },
+    extra(st) { bustEyes(st, this._d); },
   },
   // 2: the dark kitchen niche
   kitchen: {
