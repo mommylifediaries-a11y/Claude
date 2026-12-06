@@ -2,4 +2,4 @@ The user's own lemo-opuscar styles. ~/lemo-my-styles is linked here (see CLAUDE.
 
 | English | 中文 | Slug | Base | What it is | Folder |
 |---|---|---|---|---|---|
-| Doctor Explainer Reel | 医生讲解短视频 | doctor-explainer | news-package | Vertical health-explainer ad: a doctor talks to camera, split-screen B-roll, typed captions, 3D body renders, symptom cards, app screens | demo film in `films/doctor-explainer-demo/` |
+| Reel Moves | 短视频招式库 | reel-moves | news-package | Vertical talking-head reels: panels slide in behind a cut-out presenter, whips, flashes, red ink, typed captions. A growing library of moves (see its MOVES.md) | demo film in `films/doctor-explainer-demo/` |

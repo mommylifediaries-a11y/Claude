@@ -1,4 +1,6 @@
-# Doctor Explainer Reel (医生讲解短视频) — Style Prompt
+# Reel Moves (短视频招式库) — Style Prompt
+
+> **A growing style.** Every editing move we have copied so far is listed in [MOVES.md](MOVES.md), with its timing and the code that draws it. Each new reference video the user brings adds its moves there.
 
 > A vertical 9:16 talking-head explainer for Instagram Reels and YouTube Shorts: an expert speaks to camera, and every phrase is illustrated by a cut-in (lifestyle B-roll, a glossy 3D medical render, a symptom card, a phone screen) under big typed captions. It sells a problem → hidden cause → simple test → product → call to action.
 > References (grammar only): Indian D2C health and wellness ads on Reels, 2024–26. Take the pacing and the split-screen grammar; never copy a brand, its people, its app or its claims.

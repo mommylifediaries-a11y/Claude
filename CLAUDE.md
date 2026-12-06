@@ -19,6 +19,10 @@ ffmpeg 7: the static build from `https://johnvansickle.com/ffmpeg/releases/ffmpe
 
 Use the ElevenLabs connector **only to generate voice** (voiceovers, speech). Never use it for pictures, video clips, music, sound effects, lip-sync or anything else, even if a style note, an older film or a script suggests it. Make pictures, motion, music and effects for free in code instead. Older films in this repo used ElevenLabs for images and video; do not repeat that.
 
+## Reel Moves: the user's growing editing style
+
+The user's main editing style is **Reel Moves** (`my-styles/reel-moves/`). When the user gives a new reference video to copy, study its transitions and effects, then add each new one to `my-styles/reel-moves/MOVES.md` with the next number and a new reference row, and build it in code. Use the moves in the list for the user's future videos unless they ask otherwise.
+
 ## Keep every film in the repo
 
 The cloud container is wiped when a session ends; only what is pushed survives.
