@@ -1,0 +1,10 @@
+Mandeha aur Surya Arghya — third-party assets
+
+Fonts
+- Cormorant Garamond (Christian Thalmann) — SIL Open Font License 1.1 — github.com/google/fonts/tree/main/ofl/cormorantgaramond (fonts/OFL-Cormorant.txt)
+- Tiro Devanagari Hindi (Tiro Typeworks) — SIL Open Font License 1.1 — github.com/google/fonts/tree/main/ofl/tirodevanagarihindi (fonts/OFL-Tiro.txt)
+
+Code
+- Palette-knife renderer (engine/impasto.js, engine/plate.js) from the Lemo-Opuscar library's Impasto style.
+
+All pictures are drawn in code for this film. Voice and music: to be added after storyboard approval.
