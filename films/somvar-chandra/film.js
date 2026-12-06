@@ -66,7 +66,7 @@ export const DUR = 104.0;
 SHOTS.forEach((s, i) => { s.t1 = i < SHOTS.length - 1 ? SHOTS[i + 1].t0 : DUR; s.i = i; });
 const XF = .55; // cross-dissolve between shots (s)
 const TITLES = { mahadev: 'महादेव', shraap: 'श्राप', somnath: 'सोमनाथ', somvar: 'सोमवार', som: 'सोम' };
-const CLIPS = { temple: 120, abhishek: 192 };   // frames at 24 fps
+const CLIPS = { temple: 121, abhishek: 192 };   // frames at 24 fps
 const SCENES = ['jata', 'shiva', 'sisters', 'starsky', 'couple', 'court', 'curse', 'village', 'prabhas', 'prabhasShiva', 'somnath', 'calendar', 'city', 'temple', 'abhishek', 'rooftop', 'window'];
 
 // nakshatra ring + phase wheel geometry (plate units)
