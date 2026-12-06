@@ -11,7 +11,8 @@ Fonts
 - Cormorant Garamond (Christian Thalmann) — SIL Open Font License 1.1 (fonts/OFL-Cormorant.txt)
 - Tiro Devanagari Hindi (Tiro Typeworks) — SIL Open Font License 1.1 (fonts/OFL-Tiro.txt)
 
-Code
-- Palette-knife renderer (engine/impasto.js, engine/plate.js) from the Lemo-Opuscar library's Impasto style.
+Pictures
+- Scene paintings (scenes/*.jpg) and the moon (scenes/moon.png): generated for this film with ElevenLabs image generation (model gpt-image-2.5-sunburst), from scene descriptions written for this reel. Scene ideas follow the user's reference reel; no images were copied from it.
 
-All pictures are drawn in code for this film. Scene ideas follow the user's reference reel; no images were copied.
+Code
+- Renderer and grade (engine/impasto.js, engine/plate.js) from the Lemo-Opuscar library's Impasto style. The moon phases, glows, stars, camera moves and text are animated in code (film.js).
