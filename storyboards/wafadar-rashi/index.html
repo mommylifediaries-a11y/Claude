@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wafadar Rashi Storyboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rozha+One&family=Hind:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday creator tool: an editor's storyboard wall for the Astro Avni Kaur reel
+   IDEA the reel's own look: purple cosmic night, gold temple arch, cream caption cards with gold keyword marks
+   PICTURE the 30 rendered 9:16 frames themselves, three heroes up top, then every beat with its words
+   COLOUR purple night #2b0b5a / #5a189a, gold #f2b63f, cream #fff4dc, keyword red #b4321c
+   TYPE Rozha One (the reel's title face) + Hind (the caption face)
+   LAYOUT header with facts and three hero frames; timeline; card grid frame-over-notes; template rules; phone stacks */
+:root{color-scheme:light dark;--bg:light-dark(#f6f0ff,#14062b);--card:light-dark(#ffffff,#1f0d3d);--ink:light-dark(#2a1236,#f6ecff);--mute:light-dark(#6a557a,#bfaad6);--line:light-dark(#e4d6f2,#3a2160);--gold:#f2b63f;--cream:#fff4dc}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Hind,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(26px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{background:radial-gradient(120% 90% at 50% 20%,#8b35c9 0%,#5a189a 45%,#2b0b5a 100%);color:#fff4f7}
+h1,h2,h3{font-family:"Rozha One",Georgia,serif;font-weight:400;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,52px);color:#ffe6a8;-webkit-text-stroke:6px #3d0b2e;paint-order:stroke fill;text-shadow:0 4px 0 #24051c}
+h2{font-size:clamp(26px,3.2vw,34px);margin-bottom:14px}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(18px,3vw,40px);align-items:center}
+.lede{margin:14px 0 18px;color:#eadcff;font-size:17px;max-width:56ch}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(7em,1fr));gap:10px;margin:0;padding:0;list-style:none}
+.facts li{background:#ffffff14;border:1px solid #ffffff2e;border-radius:12px;padding:10px 12px}
+.facts b{display:block;font:400 22px "Rozha One",serif;color:var(--gold);white-space:nowrap}
+.facts span{font-size:14px;color:#e3d2fa}
+.hero{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.hero img{width:100%;height:auto;aspect-ratio:9/16;border-radius:16px;display:block;box-shadow:0 14px 40px #0008;background:#3c096c}
+.tl{display:flex;height:42px;border-radius:10px;overflow:hidden;margin:0 0 6px;border:2px solid var(--gold)}
+.tl a{display:grid;place-items:center;color:#2a1236;font-size:13px;font-weight:700;text-decoration:none;border-inline-end:1px solid #2a123655}
+.tl a:hover{filter:brightness(1.1)}
+.tlk{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:18px;margin-top:22px}
+.sc{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.sc img{width:100%;height:auto;aspect-ratio:9/16;display:block;background:#3c096c}
+.tx{padding:14px 16px 16px;display:grid;gap:10px;font-size:15px}
+.hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.hd h3{font-size:20px}
+.t{white-space:nowrap;color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums}
+.words{display:flex;flex-wrap:wrap;gap:6px}
+.w{display:inline-flex;flex-direction:column;align-items:center;background:light-dark(#f6efff,#2a1550);border:1px solid var(--line);border-radius:8px;padding:2px 7px 1px;line-height:1.25}
+.w b{font-weight:600;font-size:16px}
+.w small{font-size:11px;color:var(--mute);font-variant-numeric:tabular-nums}
+.w.k{background:#ffc83d;border-color:#c98a12;color:#3b1f10}.w.k small{color:#6b4a12}
+.w.e b{color:light-dark(#b4321c,#ff8a73)}
+.lb{display:block;font-size:13px;color:var(--mute)}
+.rk{justify-self:start;font-size:13px;font-weight:700;border-radius:99px;padding:1px 10px;background:#f2b63f33;color:light-dark(#7a4a0e,#ffd77a)}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px}
+.notes div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.notes h3{font-size:21px;margin-bottom:6px}
+.notes p{margin:0;color:var(--mute);font-size:15px}
+.small{font-size:14px;color:var(--mute)}
+@media(max-width:820px){.top{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.tl{height:34px}.tl a{font-size:11px}}
+</style>
+<script src="beats.js"></script>
+</head>
+<body>
+<header class="band"><div class="wrap top">
+  <div>
+    <h1>सबसे वफादार राशि: storyboard</h1>
+    <p class="lede">A 12-to-1 loyalty countdown in the Astro Avni Kaur reel style. The script is split into 30 beats; every beat has its own rendered frame, the words it covers with their timing, and what the characters do.</p>
+    <ul class="facts" id="facts"></ul>
+  </div>
+  <div class="hero">
+    <img src="frames/01.jpg" alt="Hook: सबसे वफादार कौन सी राशि?">
+    <img src="frames/15.jpg" alt="Singh standing up to the world for his partner">
+    <img src="frames/26.jpg" alt="Number 1 reveal: Vrishchik">
+  </div>
+</div></header>
+
+<main>
+<section class="band">
+ <div class="wrap">
+  <h2>Timeline</h2>
+  <div class="tl" id="tl" aria-label="Beats drawn to their length"></div>
+  <div class="tlk" id="tlk"></div>
+  <p class="small">Word times are estimated at a reel narration pace of about 2.6 words a second. Re-time them to the final voiceover in the edit.</p>
+
+  <h2 style="margin-top:28px">Beat by beat, word by word</h2>
+  <div class="grid" id="grid"></div>
+ </div>
+</section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+ <h2>Template rules from the reference reel</h2>
+ <div class="notes">
+  <div><h3>Frame layout</h3><p>Purple cosmic sky with soft bokeh. "Astro Avni Kaur" pill at the top, then the gold "नंबर X" pill, then the rashi name in big gold Rozha lettering with a dark outline. The gold temple arch sits below with the rashi's symbol in a medallion at its peak and a faint zodiac ring behind it.</p></div>
+  <div><h3>Captions</h3><p>Cream card with a gold border at the bottom. Words appear one by one with the voice; not-yet-spoken words stay faded. The main keyword gets a gold box, the second keyword turns red. Spell the rank in words on screen if you prefer ("बारहवें") as the reference does.</p></div>
+  <div><h3>Characters</h3><p>Flat vector people with dark outlines and jointed puppet arms: kurtas and pants for men, blouse and lehenga with a gold hem for women, bindis, jhumkas and bangles. Every rashi gets a couple acting out the line, in one room or setting per rashi.</p></div>
+  <div><h3>Motion and transitions</h3><p>Slow push-in on each beat; arms and props move on the keyword. Between rashis, wipe with the glowing zodiac wheel (as in the reference). The #1 reveal holds a half-second of silence on "…" before the flash.</p></div>
+  <div><h3>Sound</h3><p>Light sitar-and-tabla bed under the voice, ducked about 18 dB. A soft bell on every "नंबर", one effect per beat (listed on each card), and a gong on वृश्चिक.</p></div>
+  <div><h3>Files</h3><p>Frames: <code>storyboards/wafadar-rashi/frames/01–30.jpg</code> at 1080×1920. To change a scene, edit <code>build/frames.html</code> and run <code>node build/render.js</code>.</p></div>
+ </div>
+</div></section>
+</main>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const WPS=2.6;
+// split caption into words, keeping highlight type
+const words=cap=>{const out=[];const re=/\[([^\]]+)\]|\{([^}]+)\}|([^\s\[\{]+)/g;let m;while((m=re.exec(cap))){const t=m[1]||m[2]||m[3];const k=m[1]?"k":m[2]?"e":"";t.split(/\s+/).forEach(w=>{if(w&&w!=="–")out.push({w,k})})}return out};
+let t=0;
+BEATS.forEach(b=>{b.words=words(b.cap);const n=b.words.length;b.a=t;const pause=b.vo.includes("…")?0.7:0;let tt=t;
+ const total=b.words.reduce((s,x)=>s+x.w.replace(/[।,!?…]/g,"").length,0);const dur=n/WPS+pause+0.35;
+ b.words.forEach(x=>{x.t=tt;tt+=(x.w.replace(/[।,!?…]/g,"").length/total)*(n/WPS)+(x.w.includes("…")?pause:0)});
+ t+=dur;b.b=t});
+const fmt=x=>{const m=Math.floor(x/60),s=x-m*60;return m+":"+s.toFixed(1).padStart(4,"0")};
+const fmt0=x=>{x=Math.round(x);return Math.floor(x/60)+":"+String(x%60).padStart(2,"0")};
+const label=b=>b.part==="hook"?"Hook":b.part==="cta"?"Call to action":"नंबर "+b.part+" · "+b.rashi;
+const colr=b=>b.part==="hook"?"#ffd77a":b.part==="cta"?"#c9a6f0":`hsl(${30+(12-b.part)*-2},${70+(12-b.part)*2}%,${78-(12-b.part)*2.5}%)`;
+
+document.getElementById("facts").innerHTML=[[fmt0(t),"estimated length"],[BEATS.length+"","frames / beats"],["1080×1920","9:16, 30 fps"],["12 → 1","countdown"]].map(([b,s])=>`<li><b>${b}</b><span>${s}</span></li>`).join("");
+document.getElementById("tl").innerHTML=BEATS.map((b,i)=>`<a href="#beat-${i+1}" style="flex:${(b.b-b.a).toFixed(2)};background:${colr(b)}" title="${esc(label(b))}">${typeof b.part==="number"?b.part:b.part==="hook"?"H":"C"}</a>`).join("");
+document.getElementById("tlk").innerHTML=[0,.25,.5,.75,1].map(f=>`<span>${fmt0(t*f)}</span>`).join("");
+document.getElementById("grid").innerHTML=BEATS.map((b,i)=>`<article class="sc" id="beat-${i+1}">
+ <img src="frames/${String(i+1).padStart(2,"0")}.jpg" alt="Frame ${i+1}: ${esc(b.vis)}" loading="lazy">
+ <div class="tx">
+  <div class="hd"><h3>${i+1}. ${esc(label(b))}</h3><span class="t">${fmt(b.a)}–${fmt(b.b)}</span></div>
+  <div class="words">${b.words.map(x=>`<span class="w ${x.k}"><b>${esc(x.w)}</b><small>${fmt(x.t)}</small></span>`).join("")}</div>
+  <div><span class="lb">What happens</span>${esc(b.vis)}</div>
+  <div><span class="lb">Motion</span>${esc(b.mot)}</div>
+  <div><span class="lb">Sound</span>${esc(b.sfx)}</div>
+ </div></article>`).join("");
+}
+</script>
+</body>
+</html>
