@@ -134,10 +134,21 @@ def shutter():                                          # camera shutter: two cl
 def blip():                                             # a soft UI tap
     d = .14; t = X.t_(d); f = 700 + 900 * t / d
     return np.sin(2 * np.pi * np.cumsum(f) / SR) * X.env_exp(d, .035)
+def boom():                                             # a low soft boom: a deep falling tone with a little air
+    d = .8; t = X.t_(d); f = 38 + 50 * np.exp(-t / .09)
+    return np.sin(2 * np.pi * np.cumsum(f) / SR) * X.env_exp(d, .28) + .08 * X.lp(X.noise(d), 400) * X.env_exp(d, .15)
+def pop():                                              # a light pop: a quick rising bubble
+    d = .1; t = X.t_(d); f = 380 + 700 * (t / d) ** .5
+    return np.sin(2 * np.pi * np.cumsum(f) / SR) * np.sin(np.pi * np.clip(t / d, 0, 1)) ** 1.5
 # The user's note: few sounds, only where they matter, each one different. None on the B-roll panels.
 # (original time of the cut or overlay, sound)
 CUES = [(4.067, 'shutter'),    # the opening flash cut
+        (9.70, 'air'),         # v6: the whip to the Dad's-phone story
         (43.867, 'shimmer'),   # light leak into the tips part
+        (52.167, 'boom'),      # v6: the punch on "parents ख्याल रखना चाहिए"
+        (77.94, 'tap'),        # v6: Gagan taps "30 minutes" on the phone
+        (78.93, 'air2'),       # v6: the whip from the phone back to Gagan
+        (84.20, 'pop'),        # v6: the punch on "setting बहुत easy" 
         (57.667, 'impact'),    # flash cut on "2 tools"
         (62.567, 'swipe'),     # the SafeSearch phone slides up
         (73.467, 'blip'),      # the YouTube phone slides up
@@ -151,6 +162,11 @@ for T, kind in CUES:
     elif kind == 'impact': put(thud(), t, .7); put(click(1.1), t + .01, .35)
     elif kind == 'swipe': put(whoosh(.3, 900, 6000, .6), t - .02, .5, 0, 0)
     elif kind == 'blip': put(blip(), t + .3, .45)
+    elif kind == 'air': put(whoosh(.36, 400, 4200, .5), t - .14, .4, -.35, .35)
+    elif kind == 'air2': put(whoosh(.28, 700, 5200, .5), t - .1, .26, .3, -.3)
+    elif kind == 'boom': put(boom(), t, .6)
+    elif kind == 'tap': put(click(.9), t, .32, .1)
+    elif kind == 'pop': put(pop(), t + .02, .35)
     elif kind == 'qr': put(whoosh(.4, 2500, 500, .6), t - .05, .35, -.3, .3); put(blip(), t + .42, .45, -.4); put(blip(), t + .58, .45, .4)
 fx = fx[:N]
 
