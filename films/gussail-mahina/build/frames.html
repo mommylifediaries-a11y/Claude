@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<title>Gussail Mahina frames</title>
+<link href="https://fonts.googleapis.com/css2?family=Rozha+One&family=Hind:wght@500;600;700&family=Noto+Sans+Symbols:wght@700&family=Poppins:wght@700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#111;display:flex;flex-wrap:wrap;gap:10px;padding:10px}
+.f{position:relative;width:540px;height:960px;overflow:hidden;flex:none;font-family:Hind,sans-serif}
+.f svg{position:absolute;inset:0}
+.brand{position:absolute;top:16px;left:50%;transform:translateX(-50%);background:#fff3d0;border:2px solid #d9a640;color:#4a2a10;font:700 13px Poppins,sans-serif;padding:3px 14px;border-radius:99px;white-space:nowrap;box-shadow:0 2px 0 #8a5a12}
+.pill{position:absolute;top:50px;left:50%;transform:translateX(-50%);background:linear-gradient(#ffe7a0,#f2b63f);border:2px solid #fff4c8;color:#4a2a10;font:700 21px/1.2 Hind,sans-serif;padding:5px 18px 3px;border-radius:99px;white-space:nowrap;box-shadow:0 3px 0 #9a6412,0 0 18px #ffd36a88}
+.title{position:absolute;left:0;right:0;text-align:center;font-family:"Rozha One",serif;color:#ffe6a8;-webkit-text-stroke:10px #3d0b2e;paint-order:stroke fill;text-shadow:0 5px 0 #24051c;line-height:1.05;white-space:nowrap}
+.cap{position:absolute;left:30px;right:30px;bottom:18px;min-height:92px;display:flex;align-items:center;justify-content:center;text-align:center;background:linear-gradient(#fffaf0,#ffefcc);border:3px solid #e0a93a;box-shadow:inset 0 0 0 2px #fffbe9,0 4px 0 #8a5a12,0 0 24px #0006;border-radius:16px;padding:10px 16px;font:600 23px/1.45 Hind,sans-serif;color:#3b1f10}
+.cap mark{white-space:nowrap;background:#ffc83d;color:#3b1f10;border-radius:6px;padding:0 5px;box-shadow:0 2px 0 #c98a12}
+.cap em{white-space:nowrap;font-style:normal;color:#b4321c}
+.stk{position:absolute;background:#ff5a36;color:#fff;font:700 20px/1.2 Hind,sans-serif;padding:6px 14px 3px;border:3px solid #fff;border-radius:10px;box-shadow:0 4px 0 #8a1f12,0 8px 16px #0007;white-space:nowrap}
+.banner{position:absolute;left:50%;bottom:34px;transform:translateX(-50%) rotate(-2deg);background:linear-gradient(#ffe7a0,#f2b63f);border:3px solid #fff4c8;color:#3d0b2e;font:700 30px/1.2 Hind,sans-serif;padding:8px 26px 4px;border-radius:14px;box-shadow:0 5px 0 #9a6412,0 0 30px #ffd36a99;white-space:nowrap}
+</style>
+<script src="../beats.js"></script>
+<script src="lib.js"></script>
+<script src="months.js"></script>
+<script src="scenes.js"></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+ <defs>
+  <radialGradient id="bg" cx=".5" cy=".38" r=".85"><stop offset="0" stop-color="#8b35c9"/><stop offset=".45" stop-color="#5a189a"/><stop offset=".8" stop-color="#3c096c"/><stop offset="1" stop-color="#25004a"/></radialGradient>
+  <radialGradient id="pinkglow" cx=".5" cy="1" r=".6"><stop offset="0" stop-color="#ff5a2a" stop-opacity=".45"/><stop offset="1" stop-color="#ff5a2a" stop-opacity="0"/></radialGradient>
+  <radialGradient id="gold" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff1b8" stop-opacity=".95"/><stop offset=".45" stop-color="#ffcb52" stop-opacity=".55"/><stop offset="1" stop-color="#ffcb52" stop-opacity="0"/></radialGradient>
+  <radialGradient id="warm" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffe3a3" stop-opacity=".9"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient>
+  <linearGradient id="goldline" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0b0"/><stop offset=".5" stop-color="#eab54a"/><stop offset="1" stop-color="#b9781c"/></linearGradient>
+  <filter id="blur3"><feGaussianBlur stdDeviation="3"/></filter>
+  <filter id="blur8"><feGaussianBlur stdDeviation="8"/></filter>
+  <clipPath id="ac"><path d="M66 840V352C66 292 118 264 178 252C228 242 256 230 270 214C284 230 312 242 362 252C422 264 474 292 474 352V840Z"/></clipPath>
+ </defs>
+</svg>
+<script>
+{
+const capHTML=c=>c.replace(/\[([^\]]+)\]/g,"<mark>$1</mark>").replace(/\{([^}]+)\}/g,"<em>$1</em>");
+const out=document.createDocumentFragment();
+const add=(id,svg,ov)=>{const el=document.createElement("div");el.className="f";el.id=id;el.innerHTML=svg+ov;out.appendChild(el)};
+BEATS.forEach((b,i)=>{seed=17+i*7;
+ const rank=typeof b.part==="number"?b.part:null;
+ let svg=`<svg viewBox="0 0 540 960" width="540" height="960">${bg()}`;
+ if(b.kind==="arch"){const sc=S[b.id]();const z=b.zoom?`<g transform="translate(${b.zoom[0]} ${b.zoom[1]}) scale(${b.zoom[2]}) translate(${-b.zoom[0]} ${-b.zoom[1]})">${sc}</g>`:sc;
+  svg+=`<g clip-path="url(#ac)">${z}</g>`+archFrame()+medal(b.glyph||GL[rank])}
+ else svg+=S[b.id]();
+ if(b.id==="r1pre")svg+=rails(2,null,[1]);
+ else if(rank)svg+=rails(rank,rank);
+ svg+=`</svg>`;
+ let ov=`<div class="brand">✦ Astro Avni Kaur ✦</div>`;
+ if(b.kind==="wheel"&&b.pre)ov+=`<div class="title" style="top:52px;font-size:30px;-webkit-text-stroke-width:7px">${b.pre}</div><div class="title" style="top:92px;font-size:62px">${b.title}</div><div class="title" style="top:166px;font-size:44px">${b.sub}</div>`;
+ else{const pill=rank?`✦ नंबर ${rank} ✦`:b.pill;if(pill)ov+=`<div class="pill">${pill}</div>`;
+  const t=b.kind==="black"?"":(b.m||b.title||"");if(t){const sz=t.length>9?50:62;ov+=`<div class="title" style="top:${pill?98:60}px;font-size:${sz}px">${t}</div>`}}
+ if(b.stk)ov+=`<div class="stk" style="left:${b.stk[1]}px;top:${b.stk[2]}px;transform:translate(-50%,-50%) rotate(${b.stk[3]}deg)">${b.stk[0]}</div>`;
+ ov+=`<div class="cap"><div>${capHTML(b.cap)}</div></div>`;
+ add("f"+String(i+1).padStart(2,"0"),svg,ov)});
+// cover image for the profile grid
+seed=5;
+add("fcover",`<svg viewBox="0 0 540 960" width="540" height="960">${bg()}${COVER()}</svg>`,
+ `<div class="brand">✦ Astro Avni Kaur ✦</div><div class="pill">✦ 12 → 1 ✦</div><div class="title" style="top:96px;font-size:66px">सबसे गुस्सैल</div><div class="title" style="top:172px;font-size:50px">कौन सा महीना?</div><div class="banner">#1 से संभलकर रहना!</div>`);
+document.body.appendChild(out);
+document.fonts.ready.then(()=>document.body.dataset.ready="1");
+}
+</script>
+</body>
+</html>
