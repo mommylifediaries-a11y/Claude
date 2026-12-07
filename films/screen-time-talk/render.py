@@ -42,9 +42,8 @@ TRANS = [  # the user's picks: whip pan, zoom-out punch, slide up, flash cut, pl
     (4.067, 'flash', {}), (9.70, 'whip', {'d': 1}),
     (18.50, 'zoom', {'f': (.72, .45)}), (24.00, 'whip', {'d': -1}), (31.133, 'slideup', {}),
     (38.367, 'whip', {'d': -1}), (43.867, 'leak', {}), (52.167, 'punch', {}), (57.667, 'flash', {}),
-    (62.567, 'zoom', {'f': (.26, .35)}), (63.40, 'slideup', {}),
-    (71.40, 'whip', {'d': 1}), (73.467, 'slideup', {}),
-    (80.60, 'whip', {'d': -1}), (84.20, 'punch', {}), (89.667, 'leak', {}),
+    (62.567, 'slideup', {}), (69.733, 'whip', {'d': 1}), (73.467, 'slideup', {}),   # v6: the phones play at natural speed, no freezes
+    (78.93, 'whip', {'d': -1}), (84.20, 'punch', {}), (89.667, 'leak', {}),
 ]
 PRE = {'zoom': .22, 'leak': .3}
 POST = {'slide': .38, 'slideup': .4, 'blurdiss': .5, 'zoom': .32, 'cutout': .6, 'spin': .5, 'whip': .3, 'flash': .4, 'punch': .4, 'focus': .6, 'circle': .45, 'leak': .35}
@@ -62,14 +61,16 @@ OVER = [
                                              dict(img=RAW + 'qr-english.jpg', label='ENGLISH', x=.73, delay=.16, rot=4)]),
     # Phone screens at their normal distance (no zoom, v5), steadied and lined up so each step sits in the same place
     # (match cuts), screen colour-graded. se = the clip time reached at t1 (the speed follows from it).
-    dict(kind='full', t0=63.40, t1=66.50, src=SAFE, ss=2.10, speed=1.0, grade=True, phone=True),   # Google settings -> SafeSearch -> Filter / Blur / Off
-    dict(kind='full', t0=66.50, t1=69.733, src=BLUR, ss=0.00, speed=.30, grade=True, phone=True),  # the sample: "SafeSearch blurring is on"
-    dict(kind='full', t0=69.733, t1=71.40, src=BLUR, ss=1.00, speed=.40, grade=True, phone=True),  # ...and the search results, blurred
-    # YouTube: Family Centre -> Udvir -> Time management -> Shorts Feed limit; the choice is tapped as Gagan says the time (~77.3)
-    dict(kind='full', t0=73.467, t1=75.10, src=YT, ss=0.40, se=2.50, grade=True, phone=True),
-    dict(kind='full', t0=75.10, t1=76.20, src=YT, ss=2.75, se=3.70, grade=True, phone=True),
-    dict(kind='full', t0=76.20, t1=76.75, src=YT, ss=3.75, se=4.85, grade=True, phone=True),
-    dict(kind='full', t0=76.75, t1=80.60, src=YT, ss=6.00, speed=1.1, grade=True, phone=True),     # holds on the choice after the clip ends
+    # v6 (the user: no freezes, not fast, the process must read): every phone clip plays continuously at about its
+    # natural speed; dead moments (loading spinners) are skipped with match cuts; the very short blur sample is
+    # slowed with real in-between frames (smooth=True: motion interpolation) instead of repeated frames.
+    dict(kind='full', t0=62.567, t1=66.50, src=SAFE, ss=1.50, se=5.45, grade=True, phone=True),   # account menu -> SafeSearch -> Filter / Blur / Off
+    dict(kind='full', t0=66.50, t1=69.733, src=BLUR, ss=0.00, se=1.60, grade=True, phone=True),  # "SafeSearch blurring is on" -> blurred results (recorded at 60 fps, so half speed stays smooth)
+    # YouTube at 1.15x: Family Centre -> Udvir -> Time management -> Shorts Feed limit -> the choice, tapped as Gagan says
+    # "...ता टाइम सेट किता"; then back to Gagan (no hold on the last frame)
+    dict(kind='full', t0=73.467, t1=74.467, src=YT, ss=1.25, se=2.40, grade=True, phone=True),
+    dict(kind='full', t0=74.467, t1=76.55, src=YT, ss=2.75, se=4.80, grade=True, phone=True),
+    dict(kind='full', t0=76.55, t1=78.93, src=YT, ss=5.00, se=7.13, grade=True, phone=True),
 ]
 # the phone screen in each recording: its height as a fraction of the frame (measured), so all four line up the same size
 SCREEN_H = {SAFE: .692, BLUR: .740, YT: .655}
@@ -144,12 +145,13 @@ def probe(path):
 
 class Reader:
     """Frames of a clip at 30 fps from ss at a given speed, cropped to cover tw x th."""
-    def __init__(self, path, ss, n, speed, tw, th, z=1., fx=.5, fy=.5):
+    def __init__(self, path, ss, n, speed, tw, th, z=1., fx=.5, fy=.5, smooth=False):
         sw, sh = probe(path)
         s = max(tw / sw, th / sh) * z
         SW, SH = int(math.ceil(sw * s / 2) * 2), int(math.ceil(sh * s / 2) * 2)
         x = int(clamp(fx * SW - tw / 2, 0, SW - tw)); y = int(clamp(fy * SH - th / 2, 0, SH - th))
-        vf = f'setpts=(PTS-STARTPTS)/{speed},fps={FPS},scale={SW}:{SH}:flags=lanczos,crop={tw}:{th}:{x}:{y}'
+        mi = f'minterpolate=fps={FPS}:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1' if smooth else f'fps={FPS}'
+        vf = f'setpts=(PTS-STARTPTS)/{speed},{mi},scale={SW}:{SH}:flags=lanczos,crop={tw}:{th}:{x}:{y}'
         self.size = tw * th * 3; self.shape = (th, tw, 3); self.last = None
         self.p = subprocess.Popen(['ffmpeg', '-v', 'error', '-ss', f'{ss:.4f}', '-i', path, '-vf', vf, '-frames:v', str(n + 2),
                                    '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-'], stdout=subprocess.PIPE, bufsize=10 ** 8)
@@ -564,7 +566,7 @@ def run(f0, f1, stills=None):
                 if i not in readers:
                     n = int((o['t1'] - o['t0']) * FPS / SPEED) + 2; th = H if o['kind'] == 'full' else int(H * o.get('h', PANEL))
                     skip = max(0., t - o['t0']) * o['speed']
-                    readers[i] = Reader(o['src'], o['ss'] + skip, n, o['speed'] * SPEED, W, th, o.get('z', 1), o.get('fx', .5), o.get('fy', .5))
+                    readers[i] = Reader(o['src'], o['ss'] + skip, n, o['speed'] * SPEED, W, th, o.get('z', 1), o.get('fx', .5), o.get('fy', .5), o.get('smooth', False))
                 fr = readers[i].read()
                 if fr is None: continue
                 if o.get('phone'): fr = steady(fr, o, o['src'])

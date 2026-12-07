@@ -92,6 +92,7 @@ mus = mus[:N]
 fi = int(.08 * SR); mus[:fi] *= np.linspace(0, 1, fi)[:, None]
 fo = int(1.2 * SR); mus[-fo:] *= np.linspace(1, 0, fo)[:, None] ** 1.5
 mus /= np.sqrt((mus ** 2).mean()) + 1e-9   # RMS 1, set below against the voice
+sf.write('out/music-bed.wav', limit(mus / (np.sqrt((mus ** 2).mean()) + 1e-9) * 10 ** (-17 / 20), .95), SR, subtype='PCM_24')  # the plain music on its own (the user adds it herself)
 
 # --- sound effects on the transitions (times read from render.py) ---
 src = open('render.py').read()
@@ -138,7 +139,7 @@ def blip():                                             # a soft UI tap
 CUES = [(4.067, 'shutter'),    # the opening flash cut
         (43.867, 'shimmer'),   # light leak into the tips part
         (57.667, 'impact'),    # flash cut on "2 tools"
-        (63.40, 'swipe'),      # the SafeSearch phone slides up
+        (62.567, 'swipe'),     # the SafeSearch phone slides up
         (73.467, 'blip'),      # the YouTube phone slides up
         (89.667, 'shimmer'),   # light leak into the ending
         (95.84, 'qr')]         # the two QR cards spring up on Gagan's "QR कोड स्कैन करो"
@@ -166,7 +167,7 @@ vr = np.sqrt((voice[:k * w][np.repeat(talk, w) > .5] ** 2).mean())
 UNDER, BROLL, OPEN = 10 ** (-21 / 20), 10 ** (-18 / 20), 10 ** (-9 / 20)   # v5: a little lower under the voices
 tt = (np.arange(k) + .5) * w / SR
 broll = np.zeros(k, bool)
-for a, b in [(20.20, 24.00), (26.90, 31.133), (63.40, 71.40), (73.467, 80.60)]:  # OVER in render.py
+for a, b in [(20.20, 24.00), (26.90, 31.133), (62.567, 69.733), (73.467, 78.93)]:  # OVER in render.py
     broll |= (tt >= M(a)) & (tt < M(b))
 target = np.where(talk > .5, np.where(broll, BROLL, UNDER), OPEN) * vr
 g = np.empty_like(target); g[0] = target[0]
@@ -174,7 +175,8 @@ for i in range(1, len(target)):                     # fast down (60 ms), slow up
     a = .01 / (.06 if target[i] < g[i - 1] else .45)
     g[i] = g[i - 1] + (target[i] - g[i - 1]) * min(1, a)
 gain = np.interp(np.arange(N), np.arange(k) * w + w / 2, g).astype(np.float32)
-music = mus * gain[:, None]
+MUSIC = False   # v6, the user: no music, only our voices (and the few transition sounds)
+music = mus * gain[:, None] * MUSIC
 fx_peak = np.abs(fx).max() + 1e-9
 fx *= vr * 1.6 / fx_peak                            # effects sit under the voice: peaks near the voice's level, not above it
 music = music + fx
