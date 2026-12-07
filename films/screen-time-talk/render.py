@@ -5,7 +5,7 @@
 # transitions incl. person cut-out transitions; gentle reframes on every line for pace;
 # titles in the "Bandra" lockup (bold + handwritten word), terracotta.
 # Usage: python render.py | python render.py 60 70 | python render.py still 27.5,63.6
-import json, math, subprocess, sys, numpy as np, cv2
+import json, math, os, subprocess, sys, numpy as np, cv2
 from PIL import Image, ImageDraw, ImageFont
 
 W, H, FPS = 2160, 3838, 30
@@ -38,13 +38,13 @@ SEGS = [
 TRANS = [
     (4.067, 'blurdiss', {}), (9.70, 'zoom', {'f': (.27, .47)}), (15.60, 'slide', {'d': -1}),
     (18.50, 'zoom', {'f': (.72, .45)}), (24.00, 'cutout', {'d': -1}), (31.133, 'circle', {'f': (.29, .50)}),
-    (38.367, 'spin', {}), (43.867, 'leak', {}), (52.167, 'slideup', {}), (57.667, 'blurdiss', {}),
+    (38.367, os.environ.get('T38', 'spin'), {'d': 1}), (43.867, 'leak', {}), (52.167, 'slideup', {}), (57.667, 'blurdiss', {}),
     (62.567, 'zoom', {'f': (.26, .35)}), (63.40, 'slideup', {}), (66.50, 'slide', {'d': 1}),
     (69.733, 'blurdiss', {}), (73.467, 'cutout', {'d': 1}), (74.30, 'zoom', {'f': (.5, .5)}),
     (79.60, 'circle', {'f': (.47, .32)}), (84.20, 'slide', {'d': -1}), (89.667, 'leak', {}),
 ]
 PRE = {'zoom': .22, 'leak': .3}
-POST = {'slide': .38, 'slideup': .4, 'blurdiss': .5, 'zoom': .32, 'cutout': .6, 'spin': .5, 'circle': .45, 'leak': .35}
+POST = {'slide': .38, 'slideup': .4, 'blurdiss': .5, 'zoom': .32, 'cutout': .6, 'spin': .5, 'whip': .3, 'flash': .4, 'punch': .4, 'focus': .6, 'circle': .45, 'leak': .35}
 # ---------- B-roll ----------
 # top = a panel drops in over the empty wall at the top while the people are pushed down (never covered);
 # full = whole frame (the phone screens). push = how far the people move down (fraction of H).
@@ -342,6 +342,21 @@ def transition(kind, o, A, B, k, phase, ctx):
         P = affine(A, 1 + .06 * k2, dx=px, border=cv2.BORDER_CONSTANT); m = affine(mA, 1 + .06 * k2, dx=px, border=cv2.BORDER_CONSTANT)[..., None]
         if k2 > .02: P = smear(P, 300 * k2); m = smear((m * 255).astype(np.uint8)[..., 0], 300 * k2)[..., None] / 255.
         return (out * (1 - m) + P * m).astype(np.uint8)
+    if kind == 'whip':      # a very fast flicked pan, heavy motion blur, tiny overshoot
+        d = o.get('d', 1); e = ease(k); n = int(W * e); out = np.empty_like(B)
+        if d > 0: out[:, :W - n] = A[:, n:]; out[:, W - n:] = B[:, :n]
+        else: out[:, n:] = A[:, :W - n]; out[:, :n] = B[:, W - n:]
+        return smear(out, 700 * math.sin(math.pi * k))
+    if kind == 'flash':     # a soft white camera flash on the cut
+        if k < .18: f = (k / .18) ** 2; img = A
+        else: f = (1 - (k - .18) / .82) ** 2.2; img = affine(B, 1 + .05 * f)
+        x = img.astype(np.float32); return np.clip(x + (255 - x) * .88 * f, 0, 255).astype(np.uint8)
+    if kind == 'punch':     # the next shot lands zoomed in and settles with a small bounce
+        z = 1 + .2 * (1 - backOut(k)); out = affine(B, max(z, .985))
+        return radial(out, .1 * (1 - k)) if k < .5 else out
+    if kind == 'focus':     # lens focus pull: out of focus, then the next shot sharpens in
+        if k < .5: return defocus(affine(A, 1 + .03 * k), 46 * ease(k / .5))
+        return defocus(affine(B, 1.03 - .03 * k), 46 * (1 - ease((k - .5) / .5)))
     if kind == 'spin':
         if k < .5:
             e = (k / .5) ** 1.6; img, ang, z = A, 28 * e, 1 + .4 * e
