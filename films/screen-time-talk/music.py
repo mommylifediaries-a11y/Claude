@@ -14,6 +14,10 @@ from core.audio.sfx import SR, add, limit
 from scipy.ndimage import uniform_filter1d, minimum_filter1d, maximum_filter1d
 
 voice, sr = sf.read('out/voice.wav', dtype='float32'); assert sr == SR
+import re
+_r = open('render.py').read()
+HOLD = float(re.search(r'^HOLD = ([\d.]+)', _r, re.M).group(1)); SPEED = float(re.search(r'^SPEED = ([\d.]+)', _r, re.M).group(1))
+voice = np.concatenate([voice, np.zeros((int(HOLD * SPEED * SR), 2), np.float32)])  # the held last frame with the QR codes: music only
 N = len(voice); DUR = N / SR
 cuts = json.load(open('edit.json'))['cuts']
 def M(ts):  # original time -> edited time
@@ -132,13 +136,12 @@ def blip():                                             # a soft UI tap
 # The user's note: few sounds, only where they matter, each one different. None on the B-roll panels.
 # (original time of the cut or overlay, sound)
 CUES = [(4.067, 'shutter'),    # the opening flash cut
-        (34.00, 'cards'),      # the floating learning-video cards arrive
         (43.867, 'shimmer'),   # light leak into the tips part
         (57.667, 'impact'),    # flash cut on "2 tools"
         (63.40, 'swipe'),      # the SafeSearch phone slides up
-        (74.30, 'blip'),       # the YouTube phone slides up
+        (73.467, 'blip'),      # the YouTube phone slides up
         (89.667, 'shimmer'),   # light leak into the ending
-        (93.00, 'qr')]         # the two QR cards spring up
+        (95.84, 'qr')]         # the two QR cards spring up on Gagan's "QR कोड स्कैन करो"
 for T, kind in CUES:
     t = F(T)
     if kind == 'shutter': put(shutter(), t + .02, .6)
@@ -154,16 +157,16 @@ fx = fx[:N]
 w = int(.01 * SR); k = N // w
 lv = 20 * np.log10(np.sqrt((voice[:k * w].mean(1).reshape(k, w) ** 2).mean(1)) + 1e-7)
 talk = (lv > -34).astype(np.float32)
-talk = maximum_filter1d(talk, 13)                  # bridge the tiny gaps between words (±0.06 s)
+talk = maximum_filter1d(talk, 31)                  # bridge the gaps between words (±0.15 s): the music must not pop up mid-sentence
 talk = minimum_filter1d(talk, 11)                  # ignore single clicks
 talk = np.maximum(talk, np.roll(talk, -12))        # start ducking 0.12 s before the voice comes in
 vr = np.sqrt((voice[:k * w][np.repeat(talk, w) > .5] ** 2).mean())
 # music 18 dB under the voice while we talk to camera, 15 dB under while B-roll is on screen,
 # and up to 9 dB under in the pauses and at the end
-UNDER, BROLL, OPEN = 10 ** (-18 / 20), 10 ** (-15 / 20), 10 ** (-9 / 20)
+UNDER, BROLL, OPEN = 10 ** (-21 / 20), 10 ** (-18 / 20), 10 ** (-9 / 20)   # v5: a little lower under the voices
 tt = (np.arange(k) + .5) * w / SR
 broll = np.zeros(k, bool)
-for a, b in [(20.20, 23.95), (26.90, 30.95), (34.00, 38.10), (63.40, 69.733), (74.30, 79.60)]:  # OVER in render.py
+for a, b in [(20.20, 24.00), (26.90, 31.133), (63.40, 71.40), (73.467, 80.60)]:  # OVER in render.py
     broll |= (tt >= M(a)) & (tt < M(b))
 target = np.where(talk > .5, np.where(broll, BROLL, UNDER), OPEN) * vr
 g = np.empty_like(target); g[0] = target[0]

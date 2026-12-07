@@ -36,12 +36,14 @@ SEGS = [
 # whip = a very fast flicked pan; flash = a soft white camera flash; punch = the next shot lands zoomed in and settles;
 # (the user disliked 'pop' with its white sticker outline, and 'spin')
 # circle = the next shot opens from a circle on the face; leak = warm light-leak sweep.
-TRANS = [  # the user's picks: whip pan, zoom-out punch, slide up, flash cut, plus light leaks, cut-outs, zooms
-    (4.067, 'flash', {}), (9.70, 'whip', {'d': 1}), (15.60, 'punch', {}),
-    (18.50, 'zoom', {'f': (.72, .45)}), (24.00, 'cutout', {'d': -1}), (31.133, 'slideup', {}),
+TRANS = [  # the user's picks: whip pan, zoom-out punch, slide up, flash cut, plus light leaks and zooms
+    # v5: no jolts in the two-shot (15.60 is a plain cut), no cut-outs (the trail looked like a ghost),
+    # plain match cuts between the phone steps, and one single slide-up out of the top panel at 31.133
+    (4.067, 'flash', {}), (9.70, 'whip', {'d': 1}),
+    (18.50, 'zoom', {'f': (.72, .45)}), (24.00, 'whip', {'d': -1}), (31.133, 'slideup', {}),
     (38.367, 'whip', {'d': -1}), (43.867, 'leak', {}), (52.167, 'punch', {}), (57.667, 'flash', {}),
-    (62.567, 'zoom', {'f': (.26, .35)}), (63.40, 'slideup', {}), (66.50, 'whip', {'d': 1}),
-    (69.733, 'punch', {}), (71.40, 'whip', {'d': 1}), (73.467, 'cutout', {'d': 1}), (74.30, 'slideup', {}),
+    (62.567, 'zoom', {'f': (.26, .35)}), (63.40, 'slideup', {}),
+    (71.40, 'whip', {'d': 1}), (73.467, 'slideup', {}),
     (80.60, 'whip', {'d': -1}), (84.20, 'punch', {}), (89.667, 'leak', {}),
 ]
 PRE = {'zoom': .22, 'leak': .3}
@@ -51,32 +53,27 @@ POST = {'slide': .38, 'slideup': .4, 'blurdiss': .5, 'zoom': .32, 'cutout': .6, 
 # full = whole frame (the phone screens). push = how far the people move down (fraction of H).
 PANEL = .40
 OVER = [
-    dict(kind='top', t0=20.20, t1=23.95, src=SON, ss=3.50, speed=.88, z=1.0, fx=.45, fy=.54, push=.27, h=.48),  # homework: his back, the book and the lesson on the phone
-    dict(kind='top', t0=26.90, t1=30.95, src=SON, ss=0.00, speed=.85, z=1.0, fx=.40, fy=.50, push=.20),  # watching, learning
-    # "...watching videos he keeps learning new, interesting things": floating video cards over the wall, behind the two of them
-    dict(kind='cards', t0=34.00, t1=38.10, cards=[
-        dict(ss=0.00, speed=.85, w=500, h=889, box=(0, 0, 2160, 3838), x=.50, y=.135, rot=2, frm='t', delay=.0),          # Udvir watching
-        dict(ss=0.00, speed=.47, w=860, h=733, box=(300, 1150, 1700, 2344), x=.25, y=.16, rot=-8, frm='l', delay=.12),   # the brain-science video on his phone
-        dict(ss=1.95, speed=.36, w=860, h=733, box=(300, 1150, 1700, 2344), x=.765, y=.15, rot=7, frm='r', delay=.22),   # the "Learn" video
-        dict(ss=3.50, speed=.78, w=820, h=461, box=(1000, 1060, 2160, 1713), x=.50, y=.33, rot=-3, frm='b', delay=.32),  # the phonics teacher on the phone stand
-    ]),
-    # the closing "scan the QR code": the user's two QR codes spring up on white cards (Hindi left, English right)
-    dict(kind='qr', t0=93.00, t1=99.0, cards=[dict(img=RAW + 'qr-hindi.jpg', label='HINDI', x=.27, delay=0, rot=-4),
+    # homework, FULL screen (v5: in the top panel his head was cut and the book squeezed): his back, the book, the lesson on the phone
+    dict(kind='full', t0=20.20, t1=24.00, src=SON, ss=3.45, se=6.70),
+    # watching, learning: top panel; it stays until the cut and goes up together with the picture in one slide-up (hold)
+    dict(kind='top', t0=26.90, t1=31.133, src=SON, ss=0.00, speed=.85, z=1.0, fx=.40, fy=.50, push=.20, hold=True),
+    # the closing "QR कोड स्कैन करो" (Gagan, standing next to her): the user's two QR codes spring up (Hindi left, English right)
+    dict(kind='qr', t0=95.84, t1=99.0, cards=[dict(img=RAW + 'qr-hindi.jpg', label='HINDI', x=.27, delay=0, rot=-4),
                                              dict(img=RAW + 'qr-english.jpg', label='ENGLISH', x=.73, delay=.16, rot=4)]),
-    # Phone screens, zoomed onto what is being said so the steps read clearly. keys = (fraction of the overlay, zoom, x, y on the screen)
-    dict(kind='full', t0=63.40, t1=66.50, src=SAFE, ss=2.10, speed=1.0, grade=True,          # Google settings -> SafeSearch -> Filter / Blur / Off
-         keys=[(0, 1.35, .45, .5), (.22, 1.75, .40, .58), (.33, 1.75, .40, .58), (.45, 1.65, .45, .33), (.62, 1.75, .45, .46), (1, 1.9, .45, .5)]),
-    dict(kind='full', t0=66.50, t1=69.733, src=BLUR, ss=0.00, speed=.30, grade=True,          # the sample: "This image may contain explicit content. SafeSearch blurring is on"
-         keys=[(0, 1.3, .45, .45), (.5, 1.9, .45, .42), (1, 2.05, .45, .42)]),
-    dict(kind='full', t0=69.733, t1=71.40, src=BLUR, ss=1.00, speed=.40, grade=True,          # ...and the search results, blurred
-         keys=[(0, 1.4, .47, .5), (1, 1.6, .47, .5)]),
-    dict(kind='full', t0=74.30, t1=75.80, src=YT, ss=1.30, speed=1.2, grade=True,             # YouTube Family Centre -> Udvir
-         keys=[(0, 1.5, .42, .33), (.45, 1.55, .42, .36), (.7, 1.6, .42, .3), (1, 1.6, .42, .3)]),
-    dict(kind='full', t0=75.80, t1=77.20, src=YT, ss=3.10, speed=1.6, grade=True,             # -> Time management -> Shorts feed
-         keys=[(0, 1.6, .42, .3), (.5, 1.55, .42, .36), (1, 1.65, .42, .42)]),
-    dict(kind='full', t0=77.20, t1=80.60, src=YT, ss=5.40, speed=.55, grade=True,             # Shorts Feed limit: the choices
-         keys=[(0, 1.5, .42, .36), (.5, 1.75, .40, .40), (1, 1.85, .40, .40)]),
+    # Phone screens at their normal distance (no zoom, v5), steadied and lined up so each step sits in the same place
+    # (match cuts), screen colour-graded. se = the clip time reached at t1 (the speed follows from it).
+    dict(kind='full', t0=63.40, t1=66.50, src=SAFE, ss=2.10, speed=1.0, grade=True, phone=True),   # Google settings -> SafeSearch -> Filter / Blur / Off
+    dict(kind='full', t0=66.50, t1=69.733, src=BLUR, ss=0.00, speed=.30, grade=True, phone=True),  # the sample: "SafeSearch blurring is on"
+    dict(kind='full', t0=69.733, t1=71.40, src=BLUR, ss=1.00, speed=.40, grade=True, phone=True),  # ...and the search results, blurred
+    # YouTube: Family Centre -> Udvir -> Time management -> Shorts Feed limit; the choice is tapped as Gagan says the time (~77.3)
+    dict(kind='full', t0=73.467, t1=75.10, src=YT, ss=0.40, se=2.50, grade=True, phone=True),
+    dict(kind='full', t0=75.10, t1=76.20, src=YT, ss=2.75, se=3.70, grade=True, phone=True),
+    dict(kind='full', t0=76.20, t1=76.75, src=YT, ss=3.75, se=4.85, grade=True, phone=True),
+    dict(kind='full', t0=76.75, t1=80.60, src=YT, ss=6.00, speed=1.1, grade=True, phone=True),     # holds on the choice after the clip ends
 ]
+# the phone screen in each recording: its height as a fraction of the frame (measured), so all four line up the same size
+SCREEN_H = {SAFE: .692, BLUR: .740, YT: .655}
+SCREEN_TO = (.47, .49, .745 * 1.03)   # where the screen centre sits, and its height
 # ---------- titles: (start, end, bold top line, handwritten word, bold bottom line, centre y as a fraction of H, size) ----------
 # All in English, kept small and placed in empty space, never over a face:
 # TOP = the wall above the heads; LOW = over the bodies (when the son's clip fills the top) or the empty lower phone screen.
@@ -121,10 +118,14 @@ def S(to):
 CUT_SHOT = [F(a) for a, b in CUTS if not any(a - .02 <= sa <= b + .02 for sa, *_ in SEGS)]  # jump cuts inside one shot
 SEGS = [(F(a), F(b), k, f) for a, b, k, f in SEGS]
 TRANS = [(F(T), k, o) for T, k, o in TRANS]
-for o in OVER: o['t0'], o['t1'] = F(o['t0']), F(o['t1'])
+for o in OVER:
+    o['t0'], o['t1'] = F(o['t0']), F(o['t1'])
+    if 'se' in o: o['speed'] = (o['se'] - o['ss']) / (o['t1'] - o['t0'])
 CAPS = [(M(c[0]), M(c[1])) + tuple(c[2:]) for c in CAPS]
-SPEED = 1.1   # the user's choice: the whole film plays 10 % faster (the sound is stretched to match, pitch kept, in build.sh)
-NFRAMES = int(M(97.5) * FPS / SPEED)
+SPEED = 1.08  # the user's choice (v5): the whole film plays 8 % faster (the sound is stretched to match, pitch kept, in build.sh)
+HOLD = 3.0    # seconds: the last frame holds with the QR codes so people can scan them (music.py reads this)
+END = M(97.45) / SPEED
+NFRAMES = int((END + HOLD) * FPS)
 
 # ---------- maths ----------
 clamp = lambda x, a=0., b=1.: max(a, min(b, x))
@@ -214,6 +215,27 @@ def screen_grade(img):
     hsv = cv2.cvtColor(out, cv2.COLOR_BGR2HSV).astype(np.float32); hsv[..., 1] *= 1 + .2 * (1 - m) + .25 * m
     out = cv2.cvtColor(np.clip(hsv, 0, 255).astype(np.uint8), cv2.COLOR_HSV2BGR)
     return cv2.addWeighted(out, 1.3, cv2.GaussianBlur(out, (0, 0), 2.2), -.3, 0)
+
+def screen_box(img):
+    """centre (x, y) and height of the phone screen (the light pinkish UI) as fractions of the frame, or None"""
+    sm = cv2.resize(img, (270, int(270 * img.shape[0] / img.shape[1])), interpolation=cv2.INTER_AREA)
+    lab = cv2.cvtColor(sm, cv2.COLOR_BGR2LAB).astype(np.float32)
+    L, a, b = lab[..., 0], lab[..., 1] - 128, lab[..., 2] - 128
+    sm3 = lambda x: (lambda c: c * c * (3 - 2 * c))(np.clip(x, 0, 1))
+    m = sm3((a - 2) / 9) * sm3((8 - b) / 10) * sm3((L - 95) / 45) > .5   # the same screen test as screen_grade
+    if m.mean() < .1: return None
+    ys, xs = np.nonzero(m); x0, x1 = np.percentile(xs, [2, 98]); y0, y1 = np.percentile(ys, [2, 98])
+    return (x0 + x1) / 2 / sm.shape[1], (y0 + y1) / 2 / sm.shape[0]
+
+def steady(img, o, src):
+    """hold the phone screen still at SCREEN_TO, the same size in every recording"""
+    c = screen_box(img)
+    if c is not None:
+        p = o.get('_c'); o['_c'] = c if p is None else (p[0] + .5 * (c[0] - p[0]), p[1] + .5 * (c[1] - p[1]))
+    cx, cy = o.get('_c') or (.47, .49)
+    tx, ty, th = SCREEN_TO; z = th / SCREEN_H[src]
+    M = np.float32([[z, 0, W * tx - z * cx * W], [0, z, H * ty - z * cy * H]])
+    return cv2.warpAffine(img, M, (W, H), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
 
 def keyed(keys, x):
     """(zoom, px, py) eased between keyframes (fraction, zoom, px, py)"""
@@ -358,7 +380,7 @@ def framing(t):
             if sa == a and s <= t: prev, lvl, at = lvl, l, s
         k = ease((t - at) / .3)
         z *= 1 + .17 * (prev + (lvl - prev) * k)
-    if sum(1 for j in CUT_SHOT if a < j <= t) % 2: z *= 1.13  # a punch-in hides each jump cut
+    if kind == 'single' and sum(1 for j in CUT_SHOT if a < j <= t) % 2: z *= 1.13  # a punch-in hides each jump cut (never in the two-shots: v5)
     z *= 1 + .1 * ease((t - 2.45) / .95) * (t < 3.45)  # the opening: a gentle push in as she hands Udvir the phone
     return z, fx * W, fy * H
 
@@ -512,9 +534,10 @@ def run(f0, f1, stills=None):
         t = f / FPS * SPEED
         want = round(S(t) * FPS)
         while cur < want: main.stdout.read(W * H * 3); cur += 1  # skip the cut silence
-        b = main.stdout.read(W * H * 3); cur += 1
-        if len(b) < W * H * 3: break
-        src = np.frombuffer(b, np.uint8).reshape(H, W, 3)
+        b = main.stdout.read(W * H * 3) if t < END * SPEED else b''; cur += 1
+        if len(b) == W * H * 3: src = np.frombuffer(b, np.uint8).reshape(H, W, 3)
+        elif f == f0: break
+        # else: the video has ended; the last frame holds (HOLD) under the QR codes
         z, cx, cy = framing(t)
         # B-roll at the top pushes the people down
         push, panel, full = 0., None, None
@@ -544,12 +567,13 @@ def run(f0, f1, stills=None):
                     readers[i] = Reader(o['src'], o['ss'] + skip, n, o['speed'] * SPEED, W, th, o.get('z', 1), o.get('fx', .5), o.get('fy', .5))
                 fr = readers[i].read()
                 if fr is None: continue
+                if o.get('phone'): fr = steady(fr, o, o['src'])
                 if o.get('grade'): fr = screen_grade(fr)
                 if o['kind'] == 'full':
                     lt = (t - o['t0']) / (o['t1'] - o['t0'])
-                    full = focus(fr, *keyed(o['keys'], lt)) if 'keys' in o else affine(fr, 1 + .04 * lt)
+                    full = fr if o.get('phone') else affine(fr, 1 + .04 * lt)
                 else:
-                    p = easeOut((t - o['t0']) / .45) * (1 - ease((t - (o['t1'] - .4)) / .4))
+                    p = easeOut((t - o['t0']) / .45) * (1 if o.get('hold') else 1 - ease((t - (o['t1'] - .4)) / .4))
                     push = o['push'] * p; panel = (fr, p)
             elif i in readers and t >= o['t1'] - 1e-6:
                 readers.pop(i).close()
