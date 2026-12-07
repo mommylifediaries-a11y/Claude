@@ -2,13 +2,14 @@
 
 Every transition and effect this style has learned, one row each. **This file grows:** when the user brings a new reference video, study its editing, add the new moves at the end of the right table with the next number and the reference they came from, and note any changed timing on an existing move instead of adding a duplicate.
 
-Code: functions in `films/doctor-explainer-demo/film.js` (copy them into the new film). Timings are at 30 fps on a 1080×1920 canvas.
+Code: R1 moves are functions in `films/doctor-explainer-demo/film.js` (browser canvas, 1080×1920). R2 moves are in `films/screen-time-talk/render.py` (Python + OpenCV, edits the user's own 4K footage frame by frame at full size). Copy them into the new film. Timings are at 30 fps.
 
 ## References
 
 | # | Date | Reference | Demo film |
 |---|---|---|---|
 | R1 | 2026-12-06 | Hindi gut-health ad: doctor to camera, split-screen B-roll, 3D organs, symptom cards, app screens | `films/doctor-explainer-demo/` |
+| R2 | 2026-12-07 | Two-person product chat (a couple on a sofa, cooking B-roll): the cut always goes to whoever talks, with a big move on every change of speaker. Video: `references/r2-two-person-ad.mp4` | `films/screen-time-talk/` (the user's own two-person reel) |
 
 ## Transitions (how one shot becomes the next)
 
@@ -22,6 +23,11 @@ Code: functions in `films/doctor-explainer-demo/film.js` (copy them into the new
 | T6 | Zoom blur | A stronger version of T5 with a brightness kick, for a new section | 0.28 s; blur 26 px, zoom 16 % | `tin: 'zoomblur'` | R1 |
 | T7 | Light-leak burn | A warm orange glow sweeps across the cut | ±0.45 s around the cut | `tin: 'flare'`, `lightLeak()` | R1 |
 | T8 | Cut inside the panel | The clip in the top panel changes with a hard cut while the presenter stays | instant | panel function switches clip | R1 |
+| T9 | Speaker push | The screen slides sideways to the other person: the old speaker is pushed off one side as the new one comes in from the other, as if the camera swung between them. The new person comes from the side they sit on | 0.18 s ease-in-out; light motion blur, up to 260 px at 4K | `transition('push')` | R2 |
+| T10 | Whip landing | The new shot arrives smeared sideways, tilted about 6° and slightly zoomed, then settles sharp, like a fast camera pan stopping on the speaker | 0.28 s ease-out; blur 420 px → 0 at 4K | `transition('land')` | R2 |
+| T11 | Crash zoom | The old shot rushes into its centre with zoom blur; the new shot starts tight and tilted and springs back out. For "listen to this" moments and for a wide shot to one speaker | 0.2 s in + 0.3 s out; zoom ×1.6 / ×1.7 | `transition('crash')` | R2 |
+| T12 | Colour burn | The old shot glows orange from the top-right corner, turns violet, then the cut is washed pink-white and the new shot fades out of the white. For a new section or the call to action | 0.2 s + 0.32 s | `burn_pre()`, `burn_post()` | R2 |
+| T13 | Silhouette flash | The new shot's main object (bottle, phone in hand) is shown as a flat white cut-out for a few frames, then the real picture shows through | 0.22 s; mask from `tools/u2netp.onnx` | `subject_mask()` | R2 |
 
 ## Effects (what happens inside a shot)
 
@@ -41,6 +47,10 @@ Code: functions in `films/doctor-explainer-demo/film.js` (copy them into the new
 | E12 | Headline zoom-out with a hand-drawn circle | Starts tight on a headline, a red pen circle draws round the key words, then pulls back to the whole card | circle 0.55 s, pull-back 0.9 s | `timelineZoom()` | R1 |
 | E13 | App screens | Borderless white phone screens slide sideways; a score counts up on a coloured bar; the reasons lift off the blurred screen | slide 0.35 s; count 0.9 s | `phoneScene()` | R1 |
 | E14 | Brand and call to action | The brand name rises in; a saffron pill button pops and gently pulses | rise 0.4 s, pop 0.4 s | shot at 49 s, `endCard()` | R1 |
+| E15 | Listener cut-away | While one person talks, cut for a moment to the other one listening or reacting; the voice carries on underneath | 0.7–1.5 s | the edit list (video from one shot, sound from another) | R2 |
+| E16 | B-roll panel at the bottom | The speaker stays in the top part of the frame and keeps talking while a clip fills the bottom 42 % with a soft 90 px blended edge; clips can change inside it with hard cuts | rises 0.3 s, drops 0.25 s | `OVER` with `kind='split'` | R2 |
+| E17 | Three-band stack | Three related clips stacked as horizontal bands, all playing at once | while the line lasts | (planned; not used yet) | R2 |
+| E18 | Yellow typed subtitles | Short key phrases (not the whole transcript) in bright yellow (#FFE414) bold sans with a thin dark outline and soft shadow, typed on letter by letter, centred at 80 % of the height; one or two lines | 32 letters/s; held until the line ends | `CAPS`, `draw_caption()` | R2 |
 
 ## Always on
 
@@ -49,3 +59,5 @@ Code: functions in `films/doctor-explainer-demo/film.js` (copy them into the new
 - People and objects are real moving clips (free stock is fine); the inside of the body is 3D renders animated in code.
 - 5 % film grain and a soft vignette on every frame.
 - Sound for each move: whip → fast whoosh, white flash → soft thump, red ink → low burn, calendar → paper flick, card drop → short whoosh, tablet → splash, call-outs → pop, captions → key ticks.
+- **Two-person rule (R2):** the picture is always on whoever is talking. Every change of speaker gets a big move (T9 push or T10 landing; T11 crash zoom when going from the wide shot to one person). Phone screens and family clips come in full screen on the exact words they show, entered with T13 or T10.
+- R2 sound: push and landing → whoosh, crash zoom → whoosh + low thump, colour burn → airy riser + soft ding, silhouette flash → pop; a soft piano bed ducked about 17 dB under the voices.
