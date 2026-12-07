@@ -91,7 +91,7 @@ mus /= np.sqrt((mus ** 2).mean()) + 1e-9   # RMS 1, set below against the voice
 
 # --- sound effects on the transitions (times read from render.py) ---
 src = open('render.py').read()
-lit = lambda name: eval(src[src.index(name + ' = ['):].split('\n]\n')[0].split('=', 1)[1] + '\n]', {'SON': 0, 'SAFE': 0, 'BLUR': 0, 'YT': 0, 'os': os})
+lit = lambda name: eval(src[src.index(name + ' = ['):].split('\n]\n')[0].split('=', 1)[1] + '\n]', {'SON': 0, 'SAFE': 0, 'BLUR': 0, 'YT': 0, 'os': os, 'RAW': ''})
 TRANS = lit('TRANS'); OVER = lit('OVER')
 POST = eval(src[src.index('POST = {'):].split('\n')[0].split('=', 1)[1])
 fx = np.zeros((N + 2 * SR, 2), np.float32)
