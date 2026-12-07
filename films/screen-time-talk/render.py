@@ -188,6 +188,7 @@ _CAP = {}
 def caption_img(text, n):
     key = (text, n)
     if key in _CAP: return _CAP[key]
+    if len(_CAP) > 3: _CAP.clear()  # keep memory flat: only the caption on screen now
     lines = text.split('|'); lh = 142; ph = lh * len(lines) + 120
     im = Image.new('RGBA', (W, ph), (0, 0, 0, 0)); sh = Image.new('RGBA', (W, ph), (0, 0, 0, 0))
     d = ImageDraw.Draw(im); ds = ImageDraw.Draw(sh); used = 0
@@ -244,7 +245,7 @@ def run(f0, f1, stills=None):
                     if hh > 0:
                         pan = fr[:hh].astype(np.float32); al = np.clip(np.arange(hh) / 90., 0, 1)[:, None, None]
                         img[top:] = (img[top:] * (1 - al) + pan * al).astype(np.uint8)
-            elif i in readers and t >= o['t1']:
+            elif i in readers and t >= o['t1'] - 1e-6:
                 readers.pop(i).close()
         plain = img
         # transitions
@@ -262,6 +263,7 @@ def run(f0, f1, stills=None):
                 else:
                     img = transition(kind, d, k, frozen[T], plain, 'post')
         prev = plain
+        for T in [T for T in frozen if t > T + 1]: del frozen[T]
         img = draw_caption(img, t)
         if stills is not None:
             if f in stills: cv2.imwrite(f'out/still-{f / FPS:.2f}.jpg', img, [cv2.IMWRITE_JPEG_QUALITY, 90])
