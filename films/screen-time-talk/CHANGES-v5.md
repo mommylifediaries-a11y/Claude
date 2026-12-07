@@ -22,3 +22,7 @@
    Sync: Gagan says the time limit ("ती मिन्टा", source 76.86) well before the tap shows. In the YouTube
    recording the Shorts Feed limit page opens at ~5.0 s and the choice is tapped at ~6.75 s; make the tap
    land just as he says it (~source 76.9), not 2.5 s later.
+
+5. The cut-out move at 1:03 (TRANS 73.467 'cutout') leaves a ghost trail of Gagan behind him ("aatma").
+   Remove the trail/smear completely: Gagan's cut-out slides in clean and stops exactly on Gagan, nothing
+   left behind. Same fix for the other cut-out move at 0:19 (TRANS 24.00).
