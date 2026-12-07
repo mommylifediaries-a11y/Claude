@@ -158,8 +158,26 @@ def ding():
     return sum(a * np.sin(2 * np.pi * f * x) * np.exp(-x * dcy) for f, a, dcy in [(1318, 1, 4), (2637, .4, 6), (3951, .2, 8)])
 
 
+def hit():  # soft impact under a white flash: low thump + bright noise burst
+    x = tt(0.6)
+    return kick(0.6) * 1.2 + bp(rng.standard_normal(len(x)), 3000, 9000) * np.exp(-x * 18) * 0.5
+
+
+def flip():  # paper page flick
+    x = tt(0.09)
+    return bp(rng.standard_normal(len(x)), 1200, 6000) * np.exp(-x * 60) * (1 - np.exp(-x * 400))
+
+
+def splash():
+    x = tt(0.7)
+    n = bp(rng.standard_normal(len(x)), 500, 5000) * np.exp(-x * 7)
+    return n + 0.5 * np.sin(2 * np.pi * np.cumsum(600 - 400 * x) / SR) * np.exp(-x * 12)
+
+
 FX = {'whoosh': (lambda: whoosh(), 0.10), 'burn': (burn, 0.10), 'pop': (popfx, 0.22),
-      'type': (lambda: typing(), 0.10), 'click': (click, 0.25), 'ding': (ding, 0.10)}
+      'type': (lambda: typing(), 0.10), 'click': (click, 0.25), 'ding': (ding, 0.10),
+      'whip': (lambda: whoosh(0.32, 600, 6000), 0.14), 'hit': (hit, 0.16), 'ink': (lambda: burn() * 1.0, 0.13),
+      'flip': (flip, 0.14), 'drop': (lambda: whoosh(0.4, 800, 4000), 0.12), 'splash': (splash, 0.14)}
 for at, kind in json.load(open(f'{HERE}/out/cues.json')):
     fn, g = FX[kind]
     x = fn()

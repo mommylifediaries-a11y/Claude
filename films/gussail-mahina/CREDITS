@@ -1,0 +1,11 @@
+Sabse Gussail Mahina (Astro Avni Kaur reel, 9:16, about 100 s)
+
+Voice
+- Hindi voiceover: ElevenLabs, voice "Neerja M - Expressive Chatty Gossip Girl", model eleven_v4 (reel/audio/vo-take1.mp3 used; take2 kept as an alternate). ElevenLabs was used for the voice only.
+
+Made in code, free
+- Pictures and animation: hand-written SVG drawings (build/), animated in reel/player.html, rendered with Playwright + ffmpeg.
+- Caption timing: word times found on this machine with faster-whisper (tools/words.py, tools/align.py).
+- Music and sound effects: synthesised in reel/mix.py (tanpura, dhol pulse, whoosh, ding, pop, thud, fuse hiss, boom, gong, door slam, fire).
+- Fonts: Rozha One, Hind, Poppins (Google Fonts, OFL).
+- Template: the Wafadar Rashi reel (storyboards/wafadar-rashi/).

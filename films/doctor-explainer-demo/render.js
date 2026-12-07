@@ -17,7 +17,7 @@ const FPS = 30, OUT = path.resolve(__dirname, 'out');
   const canvas = await p.$('#c');
   if (process.argv[2] === 'stills') {
     for (const s of process.argv[3].split(',')) {
-      await p.evaluate(t => drawFrame(t), +s);
+      await p.evaluate(async t => { await prepare(t); drawFrame(t); }, +s);
       await canvas.screenshot({path: `${OUT}/still-${s}.jpg`, type: 'jpeg', quality: 85});
     }
   } else {
@@ -27,7 +27,7 @@ const FPS = 30, OUT = path.resolve(__dirname, 'out');
       '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-pix_fmt', 'yuv420p', `${OUT}/frames.mp4`], {stdio: ['pipe', 'inherit', 'inherit']});
     const n = Math.round(dur * FPS);
     for (let f = 0; f < n; f++) {
-      await p.evaluate(t => drawFrame(t), f / FPS);
+      await p.evaluate(async t => { await prepare(t); drawFrame(t); }, f / FPS);
       const buf = await canvas.screenshot({type: 'jpeg', quality: 92});
       if (!ff.stdin.write(buf)) await new Promise(r => ff.stdin.once('drain', r));
       if (f % 300 === 0) console.log('frame', f, '/', n);

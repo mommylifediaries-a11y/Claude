@@ -1,0 +1,21 @@
+{
+ "slug": "reel-moves",
+ "en": "Reel Moves",
+ "cn": "短视频招式库",
+ "based_on": "news-package",
+ "borrows": [
+  "caption-news"
+ ],
+ "size": "1080x1920",
+ "needs": [
+  "voice",
+  "stock-video"
+ ],
+ "library_version": "439b98a",
+ "created": "2026-12-06",
+ "line": "Vertical talking-head reels cut like Indian D2C ads: panels slide in behind a cut-out presenter, whip slides, white flashes, red ink, typed captions. A growing library of moves: each new reference video adds its own.",
+ "line_cn": "竖屏口播短视频剪辑：素材面板从主讲人身后滑入、甩切、白闪、红色墨迹、打字字幕。招式库会随每条新参考视频不断扩充。",
+ "references": [
+  "reference 1 (2026-12-06): Hindi gut-health doctor ad, demo films/doctor-explainer-demo/"
+ ]
+}

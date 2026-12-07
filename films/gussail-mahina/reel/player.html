@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<title>Gussail Mahina reel player</title>
+<link href="https://fonts.googleapis.com/css2?family=Rozha+One&family=Hind:wght@500;600;700&family=Noto+Sans+Symbols:wght@700&family=Poppins:wght@700&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;background:#000}
+#st{position:relative;width:540px;height:960px;overflow:hidden;font-family:Hind,sans-serif}
+.beat{position:absolute;inset:0;display:none}
+.beat.on{display:block}
+.L{position:absolute;inset:0}
+.L>svg{position:absolute;left:0;top:0;transform-origin:0 0}
+.clip{clip-path:path('M66 840V352C66 292 118 264 178 252C228 242 256 230 270 214C284 230 312 242 362 252C422 264 474 292 474 352V840Z')}
+.brand{position:absolute;top:16px;left:50%;transform:translateX(-50%);background:#fff3d0;border:2px solid #d9a640;color:#4a2a10;font:700 13px Poppins,sans-serif;padding:3px 14px;border-radius:99px;white-space:nowrap;box-shadow:0 2px 0 #8a5a12}
+.pill{position:absolute;top:50px;left:50%;transform:translateX(-50%);background:linear-gradient(#ffe7a0,#f2b63f);border:2px solid #fff4c8;color:#4a2a10;font:700 21px/1.2 Hind,sans-serif;padding:5px 18px 3px;border-radius:99px;white-space:nowrap;box-shadow:0 3px 0 #9a6412,0 0 18px #ffd36a88}
+.ttl{position:absolute;inset:0;transform-origin:270px 130px}
+.title{position:absolute;left:0;right:0;text-align:center;font-family:"Rozha One",serif;color:#ffe6a8;-webkit-text-stroke:10px #3d0b2e;paint-order:stroke fill;text-shadow:0 5px 0 #24051c;line-height:1.05;white-space:nowrap}
+.cap{position:absolute;left:30px;right:30px;bottom:18px;min-height:92px;display:flex;align-items:center;justify-content:center;text-align:center;background:linear-gradient(#fffaf0,#ffefcc);border:3px solid #e0a93a;box-shadow:inset 0 0 0 2px #fffbe9,0 4px 0 #8a5a12,0 0 24px #0006;border-radius:16px;padding:10px 16px;font:600 23px/1.45 Hind,sans-serif;color:#3b1f10;transform-origin:50% 100%}
+.cap mark{white-space:nowrap;background:#ffc83d;color:#3b1f10;border-radius:6px;padding:0 5px;box-shadow:0 2px 0 #c98a12}
+.cap em{white-space:nowrap;font-style:normal;color:#b4321c}
+.cap .w,.cap mark,.cap em{opacity:.3}
+.cap .w.on,.cap mark.on,.cap em.on{opacity:1}
+.cap mark .w,.cap em .w{opacity:1}
+.stk{position:absolute;background:#ff5a36;color:#fff;font:700 20px/1.2 Hind,sans-serif;padding:6px 14px 3px;border:3px solid #fff;border-radius:10px;box-shadow:0 4px 0 #8a1f12,0 8px 16px #0007;white-space:nowrap}
+#iris{position:absolute;left:0;top:0;width:540px;height:960px;opacity:0}
+#iris svg{position:absolute;left:-330px;top:-120px;transform-origin:600px 600px}
+#flash{position:absolute;inset:0;background:#fff8e0;opacity:0}
+</style>
+<script src="../beats.js"></script>
+<script src="../build/lib.js"></script>
+<script src="../build/months.js"></script>
+<script src="../build/scenes.js"></script>
+<script src="words.js"></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+ <defs>
+  <radialGradient id="bg" cx=".5" cy=".38" r=".85"><stop offset="0" stop-color="#8b35c9"/><stop offset=".45" stop-color="#5a189a"/><stop offset=".8" stop-color="#3c096c"/><stop offset="1" stop-color="#25004a"/></radialGradient>
+  <radialGradient id="pinkglow" cx=".5" cy="1" r=".6"><stop offset="0" stop-color="#ff5a2a" stop-opacity=".45"/><stop offset="1" stop-color="#ff5a2a" stop-opacity="0"/></radialGradient>
+  <radialGradient id="gold" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff1b8" stop-opacity=".95"/><stop offset=".45" stop-color="#ffcb52" stop-opacity=".55"/><stop offset="1" stop-color="#ffcb52" stop-opacity="0"/></radialGradient>
+  <radialGradient id="warm" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffe3a3" stop-opacity=".9"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient>
+  <radialGradient id="irisfill" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#8b35c9"/><stop offset=".7" stop-color="#4a1182"/><stop offset="1" stop-color="#25004a"/></radialGradient>
+  <linearGradient id="goldline" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0b0"/><stop offset=".5" stop-color="#eab54a"/><stop offset="1" stop-color="#b9781c"/></linearGradient>
+  <filter id="blur3"><feGaussianBlur stdDeviation="3"/></filter>
+  <filter id="blur8"><feGaussianBlur stdDeviation="8"/></filter>
+  <clipPath id="ac"><path d="M66 840V352C66 292 118 264 178 252C228 242 256 230 270 214C284 230 312 242 362 252C422 264 474 292 474 352V840Z"/></clipPath>
+ </defs>
+</svg>
+<div id="st"></div>
+<script>
+{
+/* ---------- timing: VO take 1, word times from tools/align.py (words.js) ---------- */
+const O=0.4;           // VO starts here
+const GAP_AT=83.2;     // extra silence before "अप्रैल!" while the fuse burns
+const GAP=0.9;
+const TAIL=1.6;
+const TV=v=>v+O+(v>=GAP_AT?GAP:0);
+window.REEL={O,GAP_AT,GAP,VO_END};
+const toks=s=>s.split(/\s+/).filter(w=>w&&w!=="–");
+const BB=BEATS.map((b,i)=>({b,i}));
+const mism=[];
+BB.forEach(x=>{const ws=BW[x.b.id];if(ws.length!==toks(x.b.vo).length)mism.push(x.b.id+": words");x.words=ws.map(w=>({t:TV(w.t),txt:w.txt,e:TV(w.e)}))});
+window.MISMATCH=mism;window.WORDS_LEFT=0;
+BB.forEach((x,i)=>{x.t0=i===0?0:x.words[0].t-.14});
+BB.forEach((x,i)=>{x.t1=i<BB.length-1?BB[i+1].t0:TV(VO_END)+TAIL});
+const DUR=BB[BB.length-1].t1;window.DUR=DUR;
+
+/* ---------- caption tokens ---------- */
+function capDOM(x){const re=/\[([^\]]+)\]|\{([^}]+)\}|([^\s\[\{]+)/g;let m,html="",spans=[],k=0;const parts=[];
+ while((m=re.exec(x.b.cap))){const kind=m[1]?"mark":m[2]?"em":"";const txt=m[1]||m[2]||m[3];parts.push({kind,txt,gap:m.index>0&&/\s/.test(x.b.cap[m.index-1])})}
+ // timed words: every token except dashes and bare punctuation
+ parts.forEach(p=>{const ws=p.txt.split(/\s+/);const inner=ws.map(w=>{const timed=!(w==="–"||/^[।,!?…]+$/.test(w));const id=timed?k++:-1;return {w,id}});p.inner=inner});
+ const n=k,vw=x.words.length;
+ const at=id=>id<0?null:x.words[Math.min(vw-1,Math.round(id*(vw-1)/Math.max(1,n-1)))].t;
+ if(n!==vw)mism.push(x.b.id+": caption "+n+" vs voice "+vw);
+ const exact=n===vw;
+ let last=x.t0;
+ parts.forEach(p=>{let open="",close="";const first=p.inner.find(q=>q.id>=0);
+  const ft=first?(exact?x.words[first.id].t:at(first.id)):last;
+  if(p.kind){open=`<${p.kind} data-t="${ft}">`;close=`</${p.kind}>`}
+  html+=(p.gap?" ":"")+open+p.inner.map((q,j)=>{let t=q.id>=0?(exact?x.words[q.id].t:at(q.id)):null;
+   if(t===null){t=q.w==="–"?null:last}
+   if(t!==null)last=t;
+   return (j?" ":"")+(q.w==="–"?`<span class="w dash" data-next="1">–</span>`:`<span class="w" data-t="${t}">${q.w}</span>`)}).join("")+close});
+ return html}
+
+/* ---------- build every beat once ---------- */
+const st=document.getElementById("st");
+BB.forEach((x,i)=>{const b=x.b;seed=17+i*7;const rank=typeof b.part==="number"?b.part:null;
+ let sky=bg();const sc=S[b.id]();if(b.kind==="black")sky=`<rect width="540" height="960" fill="#0b0614"/>`;
+ let chrome="";if(b.kind==="arch")chrome+=archFrame()+medal(b.glyph||GL[rank]);
+ if(b.id==="r1pre")chrome+=rails(2,null,[1]);else if(rank)chrome+=rails(rank,rank);
+ let ov=`<div class="brand">✦ Astro Avni Kaur ✦</div>`;
+ let ttl="";
+ if(b.kind==="wheel"&&b.pre)ttl=`<div class="title" style="top:52px;font-size:30px;-webkit-text-stroke-width:7px">${b.pre}</div><div class="title" style="top:92px;font-size:62px">${b.title}</div><div class="title" style="top:166px;font-size:44px">${b.sub}</div>`;
+ else{const pill=rank?`✦ नंबर ${rank} ✦`:b.pill;if(pill)ov+=`<div class="pill">${pill}</div>`;
+  const t=b.kind==="black"?"":(b.m||b.title||"");if(t){const sz=t.length>9?50:62;ttl=`<div class="title" style="top:${pill?98:60}px;font-size:${sz}px">${t}</div>`}}
+ const el=document.createElement("div");el.className="beat";
+ el.innerHTML=`<div class="L"><svg viewBox="0 0 540 960" width="540" height="960">${sky}</svg></div>`+
+  `<div class="L ${b.kind==="arch"?"clip":""}"><svg class="sc" viewBox="0 0 540 960" width="540" height="960" overflow="visible">${sc}</svg></div>`+
+  `<div class="L"><svg viewBox="0 0 540 960" width="540" height="960">${chrome}</svg></div>`+ov+`<div class="ttl">${ttl}</div>`+
+  (b.stk?`<div class="stk" style="left:${b.stk[1]}px;top:${b.stk[2]}px">${b.stk[0]}</div>`:"")+
+  `<div class="cap"><div>${capDOM(x)}</div></div>`;
+ st.appendChild(el);x.el=el;x.sc=el.querySelector("svg.sc");x.scL=x.sc.parentNode;x.ttl=el.querySelector(".ttl");x.stk=el.querySelector(".stk");x.cap=el.querySelector(".cap");
+ x.ws=[...el.querySelectorAll(".cap [data-t]")].map(n=>({n,t:+n.dataset.t}));
+ x.dash=[...el.querySelectorAll(".cap .dash")];
+ const mk=el.querySelector(".cap mark");x.punch=mk?+mk.dataset.t:x.t0+.45;
+ // transition into this beat
+ const prev=BB[i-1];
+ x.tr=i===0?"none":b.id==="r1a"?"reveal":b.id==="r1pre"?"black":(prev.b.part!==b.part&&!(prev.b.part==="cta"&&b.part==="cta"))?"wipe":"cut";
+ x.newRashi=x.tr==="wipe"||x.tr==="reveal";
+});
+window.BB=BB;
+
+/* iris / wheel wipe overlay */
+const fx=document.createElement("div");fx.id="iris";seed=3;
+fx.innerHTML=`<svg width="1200" height="1200" viewBox="0 0 1200 1200"><circle cx="600" cy="600" r="590" fill="url(#irisfill)" stroke="url(#goldline)" stroke-width="14"/>${monthWheel(600,600,420)}<circle cx="600" cy="600" r="560" fill="none" stroke="#ffd77a" stroke-width="3" stroke-dasharray="6 10"/></svg>`;
+st.appendChild(fx);const fxs=fx.querySelector("svg");
+const fl=document.createElement("div");fl.id="flash";st.appendChild(fl);
+
+/* ---------- easing ---------- */
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+const ease=p=>p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
+const out3=p=>1-Math.pow(1-p,3);
+const back=p=>{const c1=1.9,c3=c1+1;return 1+c3*Math.pow(p-1,3)+c1*Math.pow(p-1,2)};
+const noise=(t,f)=>Math.sin(t*f*6.28)*.6+Math.sin(t*f*2.3*6.28+1.3)*.4;
+
+/* ---------- camera per beat ---------- */
+function cam(x,t){const b=x.b,lt=t-x.t0,d=x.t1-x.t0,p=cl(lt/d);
+ let cx=270,cy=560,k=1,dx=0,dy=0,sh=0;const c=(b.cam||"").toLowerCase();
+ if(b.zoom){cx=b.zoom[0];cy=b.zoom[1]}
+ if(c.includes("freeze")){k=1+.025*p;if(t>=x.punch){const q=out3(cl((t-x.punch)/.18));k+=((b.zoom?b.zoom[2]:1.15)-1)*q;sh=t-x.punch<.25?2.5*(1-(t-x.punch)/.25):0}}
+ else if(c.includes("extreme wide")){k=1.02+.03*p;dx=90*(1-out3(cl(lt/.3)))}
+ else if(c.includes("low angle")){k=1.08+.03*p;cy=700;dy=-12+18*ease(p)}
+ else if(c.includes("close-up")){cx=300;cy=520;k=1.08+.1*ease(p)}
+ else if(c.includes("wide")){k=1+.045*ease(p)}
+ else if(c.includes("black")){k=1}
+ else {k=1.015+.055*ease(p);dx=(x.i%2?-6:6)*(p-.5)}
+ if(b.shake&&t>=x.punch)sh=Math.max(sh,t-x.punch<.6?5*(1-(t-x.punch)/.6)+2:2);   // angry shake
+ if(b.id==="r1a"){sh=lt<.5?6*(1-lt/.5):0;k=1+.05*out3(cl(lt/.6))}
+ if(b.id==="r1pre")k=1+.06*ease(p);
+ if(sh){dx+=sh*noise(t,13);dy+=sh*noise(t+3,11)}
+ return `translate(${cx+dx}px,${cy+dy}px) scale(${k}) translate(${-cx}px,${-cy}px)`}
+
+/* ---------- render one moment ---------- */
+let cur=-1;
+window.renderAt=function(t){
+ let i=BB.findIndex(x=>t>=x.t0&&t<x.t1);if(i<0)i=BB.length-1;
+ if(i!==cur){if(cur>=0)BB[cur].el.classList.remove("on");BB[i].el.classList.add("on");cur=i}
+ const x=BB[i],lt=t-x.t0;
+ x.sc.style.transform=cam(x,t);
+ if(x.b.id==="r1pre"){const f=x.sc.querySelector("#fuse"),sp=x.sc.querySelector("#spark"),L=f.getTotalLength(),p=cl((lt-.1)/(x.t1-x.t0-.25));
+  f.style.opacity=1;f.style.stroke="#2a2030";f.style.strokeDasharray=`${L*p} ${L}`;const pt=f.getPointAtLength(L*p);
+  sp.setAttribute("transform",`translate(${pt.x} ${pt.y}) scale(${1+.25*Math.sin(t*40)}) rotate(${t*400})`)}
+ // captions
+ x.ws.forEach(w=>w.n.classList.toggle("on",t>=w.t-.04));
+ x.dash.forEach(d=>{const nx=d.nextElementSibling;d.style.opacity=nx&&nx.classList.contains("on")?1:.3});
+ const cp=cl(lt/.16);x.cap.style.transform=`scale(${.94+.06*out3(cp)})`;
+ // sticker pop
+ if(x.stk){const q=t-x.punch;const r=x.b.stk[3];
+  if(q<0)x.stk.style.opacity=0;else{x.stk.style.opacity=1;const s=q<.3?back(cl(q/.3)):1;x.stk.style.transform=`translate(-50%,-50%) rotate(${r+(q<.3?(1-q/.3)*-14:0)}deg) scale(${Math.max(.01,s)})`}}
+ // title pop on a new rashi
+ if(x.newRashi||x.b.id==="h1"){const q=cl((lt-.05)/.28);x.ttl.style.transform=`scale(${1.35-.35*back(q)})`;x.ttl.style.opacity=cl(q*3)}
+ // transitions
+ let io=0,is=0,ir=0,fo=0;
+ const nx=BB[i+1];
+ if(nx&&nx.tr==="wipe"&&t>nx.t0-.32){const q=cl((t-(nx.t0-.32))/.32);is=.05+1.05*out3(q);io=1;ir=-140*q}
+ if(x.tr==="wipe"&&lt<.34){const q=cl(lt/.34);is=1.1+.7*q;io=1-ease(q);ir=-140-100*q}
+ if(x.tr==="flash"&&lt<.3)fo=1-lt/.3;
+ if(x.tr==="reveal"&&lt<.55)fo=1-out3(lt/.55);
+ if(nx&&nx.tr==="flash"&&t>nx.t0-.12)fo=Math.max(fo,(t-(nx.t0-.12))/.12);
+ fx.style.opacity=io;fxs.style.transform=`scale(${is}) rotate(${ir}deg)`;
+ fl.style.opacity=fo;
+};
+
+/* ---------- sound cue list for the audio mix ---------- */
+const ev=[];
+BB.forEach((x,i)=>{
+ if(x.tr==="wipe")ev.push(["whoosh",x.t0-.32]);
+ if(x.tr==="wipe"&&typeof x.b.part==="number")ev.push(["ding",x.t0+.02]);
+ if(x.stk)ev.push(["pop",x.punch]);
+ if(x.b.shake)ev.push(["thud",x.punch]);
+ if(x.b.id==="r1pre"){ev.push(["hiss",x.t0+.1]);ev.push(["riser",x.t1-1.2])}
+ if(x.b.id==="r1a"){ev.push(["boom",x.t0]);ev.push(["gong",x.t0+.05])}
+ if(x.b.id==="r1d")ev.push(["slam",x.punch]);
+ if(x.b.id==="r10b")ev.push(["fire",x.punch]);
+ if(x.b.id==="r1c")ev.push(["fire",x.punch]);
+ if(x.b.id==="r1b")ev.push(["whoosh",x.punch]);
+});
+window.EVENTS=ev;window.SILENT=[BB.find(x=>x.b.id==="r1pre").t0,BB.find(x=>x.b.id==="r1a").t0];
+document.fonts.ready.then(()=>{renderAt(0);document.body.dataset.ready="1"});
+}
+</script>
+</body>
+</html>

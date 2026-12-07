@@ -1,4 +1,4 @@
-# Doctor Explainer Reel — demo
+# Reel Moves — demo 1 (Doctor Explainer)
 
 One example among many. Don't reuse its story, arc, shots, props or timings.
 
@@ -6,9 +6,9 @@ One example among many. Don't reuse its story, arc, shots, props or timings.
 
 **Story:** a man takes acidity tablets for eight months, still burns and bloats → the doctor explains the trouble is inside (gut lining, bacteria, enzymes) → symptom cards → free gut test on a phone with a score → personal Ayurvedic kit → "feel lighter week by week" timeline → call to action.
 
-**Shots:** 23 shots, 1.1–6.2 s each, cut on the voiceover's pauses (timed with Whisper word timestamps). Split screens at 0, 1.9, 7.1, 16.9 and 21.3 s; full-screen renders 24–41 s; card stack 41–45 s; phone screens 50.6–56.8 s; end card from 69.7 s.
+**Shots:** 26 shots, 0.5–7.5 s each, cut on the voiceover's pauses (timed with Whisper word timestamps). Panels slide in behind the cut-out doctor at 0.1 and 16.9 s; the first grows to full screen at 3.8 s (flip calendar, colour drain); red ink at 7.8 s; whips and white flashes between sections; organ renders and cause shots 24–41 s interleaved with dropping cards; phone screens 50.6–56.8 s; tablet drop 61.4 s; end card from 69.7 s.
 
-**Pictures:** (in this old demo only; ElevenLabs is now used for voice only, so make pictures another way) made with ElevenLabs image models (gpt-image-2.5-sunburst, gpt-image-2 for the kit with readable text). The doctor is a still (no lip-sync video was made), kept alive with push-ins, drift and changing framings. Most B-roll came out 16:9; next time generate full-screen shots in 9:16.
+**Pictures and clips:** (in this demo only; ElevenLabs is now used for voice only, so make pictures another way) renders and the doctor made with ElevenLabs image models (gpt-image-2.5-sunburst, gpt-image-2 for the kit). Eight moving clips (eating, tablets, man on a sofa, belly, pills, hand on stomach, bacteria, woman in pain) are free Mixkit stock, trimmed in `clips/`. The doctor is a still (no lip-sync video), cut out with BiRefNet so panels pass behind him, and kept alive with push-ins, drift and changing framings.
 
 **Voice:** ElevenLabs v4, voice "Rajeev - Smooth and Convincing", one 72.6 s take.
 
