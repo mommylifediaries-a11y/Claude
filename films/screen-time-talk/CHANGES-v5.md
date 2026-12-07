@@ -31,3 +31,5 @@
    never on the shot of me alone (now they start at source 93.00, on me). Place them so they don't cover
    our faces. Only ~1.6 s of video is left after his line, so hold the last frame (soft freeze) ~3 s with
    the music finishing, so people have time to scan.
+
+7. Speed: 1.1x is a bit fast. Use 1.05x (SPEED in render.py and the rubberband tempo in build.sh).
