@@ -17,7 +17,7 @@ BLUR = RAW + 'IMG_3790.MOV'                                          # a blurred
 YT = RAW + 'video-output-953CC135-7D9B-4444-9583-8E4F1DC87133-1.mp4'  # YouTube Family Centre -> Shorts feed limit
 NFRAMES = 2925
 import os; NOTITLE = os.environ.get('NOTITLE') == '1'
-TITLE = (222, 96, 42)  # terracotta, from the flowers on her outfit
+TITLE = (132, 30, 60)  # wine, with a white outline (the user's pick, option 3)
 
 # ---------- the main video's own shots: (start, end, kind, face points (x, y) as fractions) ----------
 SEGS = [
@@ -59,24 +59,27 @@ OVER = [
     dict(kind='full', t0=74.30, t1=76.40, src=YT, ss=0.90, speed=2.14),                                     # Family Centre, sped up
     dict(kind='full', t0=76.40, t1=79.60, src=YT, ss=5.40, speed=.58),                                      # Shorts feed limit
 ]
-# ---------- titles: (start, end, bold top line, handwritten word, bold bottom line) ----------
+# ---------- titles: (start, end, bold top line, handwritten word, bold bottom line, centre y as a fraction of H, size) ----------
+# All in English, kept small and placed in empty space, never over a face:
+# TOP = the wall above the heads; LOW = over the bodies (when the son's clip fills the top) or the empty lower phone screen.
+TOP, LOW, SC = .11, .82, .62
 CAPS = [
-    (0.15, 1.95, 'Mama,', 'phone', 'de do!'),
-    (18.2, 20.1, 'Phone', 'is now a', 'Necessity'),
-    (20.3, 23.6, 'Homework', '&', 'Research'),
-    (27.1, 30.9, 'Knowledge', 'at his', 'Fingertips'),
-    (43.95, 47.6, 'Kids are', 'naturally', 'Curious'),
-    (57.8, 62.4, '2 Tools', 'for', 'Safe Screen Time'),
-    (63.6, 66.4, 'Tool 1', 'Google', 'SafeSearch'),
-    (66.6, 69.6, 'Filters', 'explicit &', 'Violent Content'),
-    (69.95, 73.0, 'Age', 'appropriate', 'Results'),
-    (74.45, 76.3, 'Tool 2', 'YouTube', 'Shorts Limit'),
-    (76.5, 78.6, 'Set to', 'just', '3 Minutes'),
-    (81.4, 83.8, 'Or even', 'set', '0 Minutes'),
-    (83.9, 87.0, 'Super', 'easy to', 'Set Up'),
-    (89.85, 92.1, 'Comment', 'the word', 'SAFE'),
-    (92.2, 95.8, 'I’ll DM', 'you the', 'Full Guide'),
-    (95.85, 97.5, 'Scan', 'the', 'QR Code'),
+    (0.15, 1.95, 'Mom,', 'give me your', 'Phone!', TOP, SC),
+    (18.2, 20.1, 'Phone', 'is now a', 'Necessity', TOP, SC),
+    (20.3, 23.6, 'Homework', '&', 'Research', LOW, SC),
+    (27.1, 30.9, 'Knowledge', 'at his', 'Fingertips', LOW, SC),
+    (43.95, 47.6, 'Kids are', 'naturally', 'Curious', TOP, SC),
+    (57.8, 62.4, '2 Tools', 'for', 'Safe Screen Time', TOP, SC),
+    (63.6, 66.4, 'Tool 1', 'Google', 'SafeSearch', LOW, SC),
+    (66.6, 69.6, 'Filters', 'explicit &', 'Violent Content', LOW, SC),
+    (69.95, 73.0, 'Age', 'appropriate', 'Results', TOP, SC),
+    (74.45, 76.3, 'Tool 2', 'YouTube', 'Shorts Limit', LOW, SC),
+    (76.5, 78.6, 'Set to', 'just', '3 Minutes', LOW, SC),
+    (81.4, 83.8, 'Or even', 'set', '0 Minutes', TOP, SC),
+    (83.9, 87.0, 'Super', 'easy to', 'Set Up', TOP, SC),
+    (89.85, 92.1, 'Comment', 'the word', 'SAFE', LOW, SC),
+    (92.2, 95.8, 'I’ll DM', 'you the', 'Full Guide', LOW, SC),
+    (95.85, 97.5, 'Scan', 'the', 'QR Code', LOW, SC),
 ]
 
 # ---------- maths ----------
@@ -199,14 +202,14 @@ def framing(t):
 # ---------- titles (the "Bandra" lockup) ----------
 FB = 'fonts/Poppins-800.ttf'; FS = 'fonts/Yellowtail-400.ttf'
 _TT = {}
-def title_layers(top, script, bot):
-    key = (top, script, bot)
+def title_layers(top, script, bot, sc=1.0):
+    key = (top, script, bot, sc)
     if key in _TT: return _TT[key]
-    block = 1320
+    block = int(1320 * sc)
     d = ImageDraw.Draw(Image.new('L', (1, 1)))
-    s3 = 210
+    s3 = int(210 * sc)
     while d.textlength(bot, font=ImageFont.truetype(FB, s3)) > block: s3 -= 2
-    s3 = min(s3, 185)
+    s3 = min(s3, int(185 * sc))
     f3 = ImageFont.truetype(FB, s3); f1 = ImageFont.truetype(FB, int(s3 * 1.28)); fs = ImageFont.truetype(FS, int(s3 * 1.75))
     while d.textlength(top, font=f1) > block * 1.02: f1 = ImageFont.truetype(FB, f1.size - 4)
     w1, w3 = d.textlength(top, font=f1), d.textlength(bot, font=f3)
@@ -214,28 +217,28 @@ def title_layers(top, script, bot):
     cw, ch = W, int(cap1 + cap3 * 3.0 + s3 * 1.3)
     cx = cw / 2; y1 = int(s3 * .45) + cap1; y3 = y1 + int(cap3 * 3.0)
     x1 = cx - w1 / 2 + w3 * .02; x3 = cx - w3 / 2
-    st = max(8, int(s3 * .075))
+    st = max(6, int(s3 * .08))
     def layer(items):
         sh = Image.new('RGBA', (cw, ch), (0, 0, 0, 0)); fg = Image.new('RGBA', (cw, ch), (0, 0, 0, 0))
         ds, df = ImageDraw.Draw(sh), ImageDraw.Draw(fg)
         for (x, y), t, f, fill, sw, sf in items:
-            ds.text((x + 7, y + 13), t, font=f, fill=(30, 14, 8, 235), stroke_width=sw + 3, stroke_fill=(30, 14, 8, 235), anchor='ls')
+            ds.text((x + int(7 * sc), y + int(13 * sc)), t, font=f, fill=(30, 14, 8, 235), stroke_width=sw + 3, stroke_fill=(30, 14, 8, 235), anchor='ls')
             df.text((x, y), t, font=f, fill=fill, stroke_width=sw, stroke_fill=sf, anchor='ls')
         from PIL import ImageFilter
-        sh = sh.filter(ImageFilter.GaussianBlur(9)); sh.alpha_composite(fg)
+        sh = sh.filter(ImageFilter.GaussianBlur(9 * sc)); sh.alpha_composite(fg)
         a = np.asarray(sh).astype(np.float32); return a[..., 2::-1].copy(), a[..., 3:] / 255
     bold = layer([((x1, y1), top, f1, TITLE + (255,), st, (255, 255, 255, 255)), ((x3, y3), bot, f3, TITLE + (255,), st, (255, 255, 255, 255))])
     while script and d.textlength(script, font=fs) > block * .62: fs = ImageFont.truetype(FS, fs.size - 6)
     ws = d.textlength(script, font=fs) if script else 0
     xs = max(cx - ws * .2, x1 + w1 * .45)          # tucked in on the right, like "main" in the reference
     xs = min(xs, W - 140 - ws)
-    scr = layer([((xs, y3 - int(cap3 * 1.5)), script, fs, (255, 255, 255, 255), 5, (50, 28, 20, 255))]) if script else None
+    scr = layer([((xs, y3 - int(cap3 * 1.5)), script, fs, (255, 255, 255, 255), max(3, int(5 * sc)), (50, 28, 20, 255))]) if script else None
     _TT.clear(); _TT[key] = (bold, scr, (int(xs - 20), int(xs + ws + 40))); return _TT[key]
 
 def draw_title(img, t):
-    for t0, t1, top, scr, bot in CAPS:
+    for t0, t1, top, scr, bot, cy, sc in CAPS:
         if not (t0 <= t < t1): continue
-        (brgb, bal), sl, (sx0, sx1) = title_layers(top, scr, bot)
+        (brgb, bal), sl, (sx0, sx1) = title_layers(top, scr, bot, sc)
         ch = brgb.shape[0]
         lt = t - t0; kin = easeOut(lt / .28); kout = 1 - clamp((t - (t1 - .16)) / .16)
         s = .86 + .14 * backOut(lt / .32)
@@ -247,7 +250,7 @@ def draw_title(img, t):
             al = np.maximum(al, sal); rgb = np.where(sal > bal * (kin * kout), srgb, brgb)
         if abs(s - 1) > .002:
             rgb = affine(rgb, s, W / 2, ch / 2, border=cv2.BORDER_CONSTANT); al = affine(al, s, W / 2, ch / 2, border=cv2.BORDER_CONSTANT)[..., None]
-        y0 = int(H * .755) - ch // 2
+        y0 = min(max(0, int(H * cy) - ch // 2), H - ch)
         reg = img[y0:y0 + ch].astype(np.float32)
         img[y0:y0 + ch] = (reg * (1 - al) + rgb * al).astype(np.uint8)
     return img

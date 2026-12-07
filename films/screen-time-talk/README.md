@@ -5,7 +5,7 @@ The user's own 97 s 4K video: a mother and father on screen time, then two paren
 - Output: `screen-time-talk-4k.mp4` (2160×3838, 30 fps, ~300 MB, too big for git; sent to the user) and a 1080p copy `screen-time-talk.mp4` in git.
 - v2 after the user's notes: no music; the son's clips drop in at the TOP over the empty wall while the people are pushed down (never covered); smooth, varied transitions (cut-out, sticker pop, circle, zoom-through, blur dissolve, light leak, slides); a gentle reframe on every new line for pace.
 - Source: the user's Google Drive folder https://drive.google.com/drive/folders/1r2-_CpKZ794yTU2ZUJ40-t0sI27zs4ka. The four B-roll clips are in `raw/`. The 310 MB main video is too big for git, so download it into `raw/` before rebuilding.
-- `render.py` holds the whole edit: `TRANS` (a move on every camera cut), `OVER` (B-roll: the son watching the phone and doing homework, the SafeSearch and Shorts screens) and `CAPS` (titles in the "Bandra" lockup: bold terracotta + a white handwritten word, also in `screen-time-talk.srt`).
+- `render.py` holds the whole edit: `TRANS` (a move on every camera cut), `OVER` (B-roll: the son watching the phone and doing homework, the SafeSearch and Shorts screens) and `CAPS` (titles in the "Bandra" lockup: bold wine with a white outline + a white handwritten word, all in English, small, and placed in empty space (the wall above the heads, or low over the bodies and phone screens) so they never cover a face; also in `screen-time-talk.srt`).
 - Sound: the original recording, untouched. **No music**: the user adds her own.
 - `build.sh` rebuilds everything.
 
