@@ -16,6 +16,7 @@ SAFE = RAW + 'IMG_3791.MOV'                                          # Google se
 BLUR = RAW + 'IMG_3790.MOV'                                          # a blurred explicit result
 YT = RAW + 'video-output-953CC135-7D9B-4444-9583-8E4F1DC87133-1.mp4'  # YouTube Family Centre -> Shorts feed limit
 NFRAMES = 2925
+import os; NOTITLE = os.environ.get('NOTITLE') == '1'
 TITLE = (222, 96, 42)  # terracotta, from the flowers on her outfit
 
 # ---------- the main video's own shots: (start, end, kind, face points (x, y) as fractions) ----------
@@ -371,7 +372,7 @@ def run(f0, f1, stills=None):
                 img = transition(kind, o, frozen[T], plain, (t - T) / POST[kind], 'post', ctxs.setdefault(T, {}))
         for T in [T for T in frozen if t > T + 1]: del frozen[T]; ctxs.pop(T, None)
         prev = img.copy()
-        img = draw_title(img.copy(), t)
+        img = draw_title(img.copy(), t) if not NOTITLE else img
         if stills is not None:
             if f in stills: cv2.imwrite(f'out/still-{f / FPS:.2f}.jpg', img, [cv2.IMWRITE_JPEG_QUALITY, 88])
         else:
