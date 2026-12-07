@@ -120,7 +120,8 @@ SEGS = [(F(a), F(b), k, f) for a, b, k, f in SEGS]
 TRANS = [(F(T), k, o) for T, k, o in TRANS]
 for o in OVER: o['t0'], o['t1'] = F(o['t0']), F(o['t1'])
 CAPS = [(M(c[0]), M(c[1])) + tuple(c[2:]) for c in CAPS]
-NFRAMES = int(M(97.5) * FPS)
+SPEED = 1.1   # the user's choice: the whole film plays 10 % faster (the sound is stretched to match, pitch kept, in build.sh)
+NFRAMES = int(M(97.5) * FPS / SPEED)
 
 # ---------- maths ----------
 clamp = lambda x, a=0., b=1.: max(a, min(b, x))
@@ -454,7 +455,7 @@ def run(f0, f1, stills=None):
                                 '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', name], stdin=subprocess.PIPE)
     readers, frozen, ctxs, prev = {}, {}, {}, None
     for f in range(f0, f1):
-        t = f / FPS
+        t = f / FPS * SPEED
         want = round(S(t) * FPS)
         while cur < want: main.stdout.read(W * H * 3); cur += 1  # skip the cut silence
         b = main.stdout.read(W * H * 3); cur += 1
@@ -470,10 +471,10 @@ def run(f0, f1, stills=None):
                     cards = (o, [])
                     for j, c in enumerate(o['cards']):
                         if (i, j) not in readers:
-                            n = int((o['t1'] - o['t0']) * FPS) + 2; skip = max(0., t - o['t0']) * c['speed']
+                            n = int((o['t1'] - o['t0']) * FPS / SPEED) + 2; skip = max(0., t - o['t0']) * c['speed']
                             x0, y0, x1, y1 = c['box']; sw, sh = probe(SON)
                             zz = (c['w'] / (x1 - x0)) / max(c['w'] / sw, c['h'] / sh)
-                            readers[(i, j)] = Reader(SON, c['ss'] + skip, n, c['speed'], c['w'], c['h'], zz, (x0 + x1) / 2 / sw, (y0 + y1) / 2 / sh)
+                            readers[(i, j)] = Reader(SON, c['ss'] + skip, n, c['speed'] * SPEED, c['w'], c['h'], zz, (x0 + x1) / 2 / sw, (y0 + y1) / 2 / sh)
                         cards[1].append(readers[(i, j)].read())
                 else:
                     for j in range(len(o['cards'])):
@@ -481,9 +482,9 @@ def run(f0, f1, stills=None):
                 continue
             if o['t0'] - 1e-6 <= t < o['t1'] - 1e-6:
                 if i not in readers:
-                    n = int((o['t1'] - o['t0']) * FPS) + 2; th = H if o['kind'] == 'full' else int(H * o.get('h', PANEL))
+                    n = int((o['t1'] - o['t0']) * FPS / SPEED) + 2; th = H if o['kind'] == 'full' else int(H * o.get('h', PANEL))
                     skip = max(0., t - o['t0']) * o['speed']
-                    readers[i] = Reader(o['src'], o['ss'] + skip, n, o['speed'], W, th, o.get('z', 1), o.get('fx', .5), o.get('fy', .5))
+                    readers[i] = Reader(o['src'], o['ss'] + skip, n, o['speed'] * SPEED, W, th, o.get('z', 1), o.get('fx', .5), o.get('fy', .5))
                 fr = readers[i].read()
                 if fr is None: continue
                 if o.get('grade'): fr = screen_grade(fr)
