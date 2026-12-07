@@ -137,7 +137,8 @@ CUES = [(4.067, 'shutter'),    # the opening flash cut
         (57.667, 'impact'),    # flash cut on "2 tools"
         (63.40, 'swipe'),      # the SafeSearch phone slides up
         (74.30, 'blip'),       # the YouTube phone slides up
-        (89.667, 'shimmer')]   # light leak into the ending
+        (89.667, 'shimmer'),   # light leak into the ending
+        (93.00, 'qr')]         # the two QR cards spring up
 for T, kind in CUES:
     t = F(T)
     if kind == 'shutter': put(shutter(), t + .02, .6)
@@ -146,6 +147,7 @@ for T, kind in CUES:
     elif kind == 'impact': put(thud(), t, .7); put(click(1.1), t + .01, .35)
     elif kind == 'swipe': put(whoosh(.3, 900, 6000, .6), t - .02, .5, 0, 0)
     elif kind == 'blip': put(blip(), t + .3, .45)
+    elif kind == 'qr': put(whoosh(.4, 2500, 500, .6), t - .05, .35, -.3, .3); put(blip(), t + .42, .45, -.4); put(blip(), t + .58, .45, .4)
 fx = fx[:N]
 
 # --- ducking: speech detection on the voice track ---

@@ -60,6 +60,9 @@ OVER = [
         dict(ss=1.95, speed=.36, w=860, h=733, box=(300, 1150, 1700, 2344), x=.765, y=.15, rot=7, frm='r', delay=.22),   # the "Learn" video
         dict(ss=3.50, speed=.78, w=820, h=461, box=(1000, 1060, 2160, 1713), x=.50, y=.33, rot=-3, frm='b', delay=.32),  # the phonics teacher on the phone stand
     ]),
+    # the closing "scan the QR code": the user's two QR codes spring up on white cards (Hindi left, English right)
+    dict(kind='qr', t0=93.00, t1=99.0, cards=[dict(img=RAW + 'qr-hindi.jpg', label='HINDI', x=.27, delay=0, rot=-4),
+                                             dict(img=RAW + 'qr-english.jpg', label='ENGLISH', x=.73, delay=.16, rot=4)]),
     # Phone screens, zoomed onto what is being said so the steps read clearly. keys = (fraction of the overlay, zoom, x, y on the screen)
     dict(kind='full', t0=63.40, t1=66.50, src=SAFE, ss=2.10, speed=1.0, grade=True,          # Google settings -> SafeSearch -> Filter / Blur / Off
          keys=[(0, 1.35, .45, .5), (.22, 1.75, .40, .58), (.33, 1.75, .40, .58), (.45, 1.65, .45, .33), (.62, 1.75, .45, .46), (1, 1.9, .45, .5)]),
@@ -269,6 +272,57 @@ def draw_cards(img, t, o, frames):
     m = person_mask(base)
     return (out * (1 - m) + base.astype(np.float32) * m).astype(np.uint8)
 
+_QR = {}
+def qr_card(path, label):
+    """a white rounded card: the QR code (crisp, with its quiet zone) and a small wine label under it"""
+    if path not in _QR:
+        w, h = 800, 930
+        q = cv2.imread(path); q = cv2.resize(q, (700, 700), interpolation=cv2.INTER_AREA)
+        card = np.full((h, w, 3), 255, np.uint8); card[50:750, 50:750] = q
+        lab = Image.new('RGBA', (w, 180), (0, 0, 0, 0)); d = ImageDraw.Draw(lab)
+        f = ImageFont.truetype(FB, 76); tw = d.textlength(label, font=f)
+        d.rounded_rectangle(((w - tw) / 2 - 44, 26, (w + tw) / 2 + 44, 142), 58, fill=(132, 30, 60, 255))
+        d.text((w / 2, 84), label, font=f, fill=(255, 255, 255, 255), anchor='mm')
+        la = np.asarray(lab).astype(np.float32); al = la[..., 3:] / 255
+        reg = card[750:930].astype(np.float32); card[750:930] = (reg * (1 - al) + la[..., 2::-1] * al).astype(np.uint8)
+        _QR[path] = (card, rounded(w, h, 56))
+    return _QR[path]
+
+def place(out, rgb, a, cx, cy, ang, sc, vis, shadow=.5):
+    """paste an RGB card with alpha a onto out (float32) at centre (cx, cy), rotated and scaled, with a soft shadow"""
+    h, w = a.shape
+    M = cv2.getRotationMatrix2D((w / 2, h / 2), -ang, sc); M[0, 2] += cx - w / 2; M[1, 2] += cy - h / 2
+    pts = cv2.transform(np.array([[[0, 0], [w, 0], [0, h], [w, h]]], np.float32), M)[0]
+    x0, y0 = np.floor(pts.min(0)).astype(int) - 80; x1, y1 = np.ceil(pts.max(0)).astype(int) + 100
+    X0, Y0, X1, Y1 = max(0, x0), max(0, y0), min(W, x1), min(H, y1)
+    if X1 <= X0 or Y1 <= Y0: return
+    M2 = M.copy(); M2[0, 2] -= X0; M2[1, 2] -= Y0; sz = (X1 - X0, Y1 - Y0)
+    c = cv2.warpAffine(rgb, M2, sz, flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT).astype(np.float32)
+    al = cv2.warpAffine(a, M2, sz, flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT)
+    Ms = M2.copy(); Ms[1, 2] += 26
+    sh = cv2.GaussianBlur(cv2.warpAffine(a, Ms, sz, borderMode=cv2.BORDER_CONSTANT), (0, 0), 26) * shadow
+    reg = out[Y0:Y1, X0:X1]; reg *= (1 - sh * vis)[..., None]
+    al = (al * vis)[..., None]; reg[:] = reg * (1 - al) + c * al
+
+def draw_qr(img, t, o):
+    """the two QR cards spring up from below one after the other, a light shine sweeps across each, then they float"""
+    out = img.astype(np.float32); lt = t - o['t0']
+    for j, c in enumerate(o['cards']):
+        k = clamp((lt - c['delay']) / .6)
+        if k <= 0: continue
+        card, a = qr_card(c['img'], c['label'])
+        sw = clamp((lt - c['delay'] - .55) / .5)             # the shine
+        if 0 < sw < 1:
+            h, w = a.shape; yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+            d = (xx + yy * .55) / (w + h * .55) - (sw * 1.6 - .3)
+            band = np.exp(-d * d / (2 * .05 ** 2)) * .55
+            card = np.clip(card + (255 - card.astype(np.float32)) * band[..., None], 0, 255).astype(np.uint8)
+        e = backOut(k); ph = 2 * math.pi * (lt / 2.6 + j * .4)
+        cx = c['x'] * W + 8 * math.cos(ph); cy = .655 * H + (1 - e) * H * .42 + 12 * math.sin(ph)
+        ang = c['rot'] * (1 + 2.5 * (1 - e)) + 1.2 * math.sin(ph)
+        place(out, card, a, cx, cy, ang, (.78 + .22 * e) * 1.0, clamp(k * 4))
+    return out.astype(np.uint8)
+
 LEAK = None
 def leak(img, pos, strength):
     """warm light leak: a soft diagonal band of orange-pink-white light at pos (-0.3..1.3)"""
@@ -464,8 +518,11 @@ def run(f0, f1, stills=None):
         z, cx, cy = framing(t)
         # B-roll at the top pushes the people down
         push, panel, full = 0., None, None
-        cards = None
+        cards = None; qr = None
         for i, o in enumerate(OVER):
+            if o['kind'] == 'qr':
+                if o['t0'] - 1e-6 <= t: qr = o
+                continue
             if o['kind'] == 'cards':
                 if o['t0'] - 1e-6 <= t < o['t1'] - 1e-6:
                     cards = (o, [])
@@ -508,6 +565,7 @@ def run(f0, f1, stills=None):
                     if fe > 1: r = np.linspace(0, 1, fe); al[-fe:, 0, 0] = 1 - r * r * r * (r * (6 * r - 15) + 10)
                     img[:vis] = (img[:vis] * (1 - al) + pan * al).astype(np.uint8)
             if cards is not None: img = draw_cards(img, t, *cards)
+            if qr is not None: img = draw_qr(img, t, qr)
         plain = img
         for T, kind, o in TRANS:
             pre = PRE.get(kind, 0)
