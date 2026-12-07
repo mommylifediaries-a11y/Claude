@@ -26,3 +26,8 @@
 5. The cut-out move at 1:03 (TRANS 73.467 'cutout') leaves a ghost trail of Gagan behind him ("aatma").
    Remove the trail/smear completely: Gagan's cut-out slides in clean and stops exactly on Gagan, nothing
    left behind. Same fix for the other cut-out move at 0:19 (TRANS 24.00).
+
+6. QR codes: they must come in only when Gagan says "QR कोड स्कैन करो" (source 95.84, Gagan walks in at ~94),
+   never on the shot of me alone (now they start at source 93.00, on me). Place them so they don't cover
+   our faces. Only ~1.6 s of video is left after his line, so hold the last frame (soft freeze) ~3 s with
+   the music finishing, so people have time to scan.
