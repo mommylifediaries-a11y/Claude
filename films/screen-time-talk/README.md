@@ -6,12 +6,12 @@ The user's own 97 s 4K video: a mother and father on screen time, then two paren
 - v2 after the user's notes: no music; the son's clips drop in at the TOP over the empty wall while the people are pushed down (never covered); smooth, varied transitions (cut-out, sticker pop, circle, zoom-through, blur dissolve, light leak, slides); a gentle reframe on every new line for pace.
 - Source: the user's Google Drive folder https://drive.google.com/drive/folders/1r2-_CpKZ794yTU2ZUJ40-t0sI27zs4ka. The four B-roll clips are in `raw/`. The 310 MB main video is too big for git, so download it into `raw/` before rebuilding.
 - `render.py` holds the whole edit: `TRANS` (a move on every camera cut), `OVER` (B-roll: the son watching the phone and doing homework, the SafeSearch and Shorts screens) and `CAPS` (titles in the "Bandra" lockup: bold wine with a white outline + a white handwritten word, all in English, small, and placed in empty space (the wall above the heads, or low over the bodies and phone screens) so they never cover a face; also in `screen-time-talk.srt`).
-- Sound: the original recording, untouched. **No music**: the user adds her own.
+- Sound: the original recording, with two changes (`audio.py`): Udvir's opening line ("Mamma, phone de do, homework karna hai") comes from his own clear recording `raw/udvir-line.mp3`, because the main mic barely caught him; and every silent gap over 0.25 s is cut down to a short pause, picture and sound together (14 cuts, 97.5 s → 90.8 s; listed in `edit.json`). A jump cut inside one shot gets a small punch-in so it looks intentional. **No music**: the user adds her own.
 - `build.sh` rebuilds everything.
 
 | Time | Words (Punjabi, in short) | What's on screen |
 |---|---|---|
-| 0–4 | "Mama, phone de do" | the son reaches for the phone; caption |
+| 0–4 | "Mama, phone de do, homework karna hai" (times in this table are in the original recording) | the son reaches for the phone; caption |
 | 4–24 | how hard it was to get a phone back then; now it's a necessity | speaker moves on every cut; the son's homework in a top panel on "homework, research, learning" |
 | 24–43 | Udhveer has a world of knowledge at his fingertips | the son watching the phone in a top panel (twice) |
 | 43–62 | kids are curious; parents must watch what they see; two tools | light-leak into the to-camera section |

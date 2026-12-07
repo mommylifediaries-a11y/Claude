@@ -15,7 +15,6 @@ SON = RAW + 'video-output-1B6DA2D3-28E1-46B7-AD1B-AD364503CFA6-1.mov'   # watchi
 SAFE = RAW + 'IMG_3791.MOV'                                          # Google settings -> SafeSearch
 BLUR = RAW + 'IMG_3790.MOV'                                          # a blurred explicit result
 YT = RAW + 'video-output-953CC135-7D9B-4444-9583-8E4F1DC87133-1.mp4'  # YouTube Family Centre -> Shorts feed limit
-NFRAMES = 2925
 import os; NOTITLE = os.environ.get('NOTITLE') == '1'
 TITLE = (132, 30, 60)  # wine, with a white outline (the user's pick, option 3)
 
@@ -64,7 +63,7 @@ OVER = [
 # TOP = the wall above the heads; LOW = over the bodies (when the son's clip fills the top) or the empty lower phone screen.
 TOP, LOW, SC = .11, .82, .62
 CAPS = [
-    (0.15, 1.95, 'Mom,', 'give me your', 'Phone!', TOP, SC),
+    (0.15, 2.75, 'Mom, phone!', 'for my', 'Homework', TOP, SC),
     (18.2, 20.1, 'Phone', 'is now a', 'Necessity', TOP, SC),
     (20.3, 23.6, 'Homework', '&', 'Research', LOW, SC),
     (27.1, 30.9, 'Knowledge', 'at his', 'Fingertips', LOW, SC),
@@ -81,6 +80,29 @@ CAPS = [
     (92.2, 95.8, 'I’ll DM', 'you the', 'Full Guide', LOW, SC),
     (95.85, 97.5, 'Scan', 'the', 'QR Code', LOW, SC),
 ]
+
+# ---------- silence cuts (made by audio.py, saved in edit.json) ----------
+# Every time above is in the ORIGINAL video's time. The silent gaps are cut out, so each time is moved
+# to the edited timeline with M(); S() gives the original time for a frame of the edit.
+CUTS = [tuple(c) for c in json.load(open('edit.json'))['cuts']]
+def M(ts):
+    out = ts
+    for a, b in CUTS:
+        if ts >= b: out -= b - a
+        elif ts > a: out -= ts - a
+    return out
+def S(to):
+    ts = to
+    for a, b in CUTS:
+        if ts >= a - 1e-6: ts += b - a
+        else: break
+    return ts
+CUT_SHOT = [M(a) for a, b in CUTS if not any(a - .02 <= sa <= b + .02 for sa, *_ in SEGS)]  # jump cuts inside one shot
+SEGS = [(M(a), M(b), k, f) for a, b, k, f in SEGS]
+TRANS = [(M(T), k, o) for T, k, o in TRANS]
+for o in OVER: o['t0'], o['t1'] = M(o['t0']), M(o['t1'])
+CAPS = [(M(c[0]), M(c[1])) + tuple(c[2:]) for c in CAPS]
+NFRAMES = int(M(97.5) * FPS)
 
 # ---------- maths ----------
 clamp = lambda x, a=0., b=1.: max(a, min(b, x))
@@ -175,7 +197,7 @@ def leak(img, pos, strength):
     return np.clip(255 - (255 - f) * (255 - lay) / 255, 0, 255).astype(np.uint8)
 
 # ---------- framing: gentle push plus a reframe on every new line (single shots) ----------
-LINES = [s['start'] for s in json.load(open('out/words-hi.json'))]
+LINES = [M(s['start']) for s in json.load(open('out/words-hi.json'))]
 def zoom_plan():
     plan = []
     for a, b, kind, faces in SEGS:
@@ -197,6 +219,7 @@ def framing(t):
             if sa == a and s <= t: prev, lvl, at = lvl, l, s
         k = ease((t - at) / .3)
         z *= 1 + .17 * (prev + (lvl - prev) * k)
+    if sum(1 for j in CUT_SHOT if a < j <= t) % 2: z *= 1.13  # a punch-in hides each jump cut
     return z, fx * W, fy * H
 
 # ---------- titles (the "Bandra" lockup) ----------
@@ -323,7 +346,8 @@ def transition(kind, o, A, B, k, phase, ctx):
 
 # ---------- main loop ----------
 def run(f0, f1, stills=None):
-    main = subprocess.Popen(['ffmpeg', '-v', 'error', '-ss', str(f0 / FPS), '-i', MAIN, '-frames:v', str(f1 - f0),
+    cur = round(S(f0 / FPS) * FPS)
+    main = subprocess.Popen(['ffmpeg', '-v', 'error', '-ss', str(cur / FPS), '-i', MAIN,
                              '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-'], stdout=subprocess.PIPE, bufsize=10 ** 8)
     enc = None
     if stills is None:
@@ -334,7 +358,9 @@ def run(f0, f1, stills=None):
     readers, frozen, ctxs, prev = {}, {}, {}, None
     for f in range(f0, f1):
         t = f / FPS
-        b = main.stdout.read(W * H * 3)
+        want = round(S(t) * FPS)
+        while cur < want: main.stdout.read(W * H * 3); cur += 1  # skip the cut silence
+        b = main.stdout.read(W * H * 3); cur += 1
         if len(b) < W * H * 3: break
         src = np.frombuffer(b, np.uint8).reshape(H, W, 3)
         z, cx, cy = framing(t)
