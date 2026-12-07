@@ -2,8 +2,8 @@
 # A light, upbeat acoustic-pop groove (100 bpm, D - A - Bm - G): strummed guitar, plucked bass,
 # soft kick / clap / shaker, and a kalimba hook from the "2 tools" part on.
 # The music ducks well under the voices and comes up a little whenever nobody is speaking.
-# Sound effects (also made in code) mark every transition: whooshes, a rising whoosh into the zooms,
-# a whip whoosh, a camera click on the flash, a soft hit on the punch, swishes on the light leaks, and clicks when a phone screen or a B-roll panel lands.
+# A few sound effects (also made in code), only at the big moments and each one different (the user's note:
+# too many whooshes are distracting): a camera shutter, an arrival whoosh, a shimmer, a low hit, a swipe, a tap.
 # Run with the lemo-opuscar venv (sampler + pluck): ~/lemo-opuscar/.venv/bin/python music.py
 # Reads out/voice.wav (from audio.py) and edit.json; writes out/music.wav and out/mix.wav.
 import json, os, sys, numpy as np, soundfile as sf
@@ -123,36 +123,29 @@ def thud():
 def shimmer(d=.7):
     return X.hp(X.noise(d), 4500) * env(d, .6, 2.5, 1.2) + .3 * sweep(d, 6000, 9000, .2) * env(d, .6, 2.5, 1.2)
 Smp.seed(11)
-for T, kind, o in TRANS:
-    t = F(T); post = POST.get(kind, .4)
-    if kind in ('slide', 'slideup'):
-        d = .5; dr = o.get('d', 1)
-        put(whoosh(d, 250, 3200), t + post * .45 - d * .55, .8, -.7 * dr, .7 * dr)
-    elif kind == 'zoom':                                # rising whoosh into the zoom, a soft low hit as it lands
-        d = .55; put(whoosh(d, 200, 5000, .85), t - d * .85, .75, -.2, .2); put(thud(), t, .45)
-    elif kind == 'spin':
-        d = .6; w = whoosh(d, 250, 4200, .5) * (1 + .5 * np.sin(2 * np.pi * 11 * np.linspace(0, d, int(round(d * SR)))))
-        put(w, t + post * .5 - d * .5, .85, -.8, .8); put(thud(), t + post * .5, .3)
-    elif kind == 'cutout':
-        d = .55; dr = o.get('d', 1); put(whoosh(d, 300, 3000), t + post * .3 - d * .4, .75, .6 * dr, -.6 * dr)
-        put(click(), t + post * .75, .35, -.5 * dr)
-    elif kind == 'circle':
-        d = .45; put(whoosh(d, 600, 6000, .4), t - d * .3, .6, 0, 0); put(click(), t + post * .35, .3)
-    elif kind == 'whip':                               # quick, bright whoosh across the stereo field
-        d = .32; dr = o.get('d', 1); put(whoosh(d, 500, 6000, .5), t + post * .5 - d * .5, .85, -.9 * dr, .9 * dr)
-    elif kind == 'flash':                              # camera click + airy swish as the flash fades
-        put(click(1.2), t + post * .15, .5); put(shimmer(.5), t + post * .15, .35, -.2, .2)
-    elif kind == 'punch':                              # short swoosh into a soft low hit
-        d = .3; put(whoosh(d, 400, 3000, .8), t - d * .8, .55, 0, 0); put(thud(), t, .55)
-    elif kind in ('blurdiss', 'leak'):                 # soft airy swish, no hard edge
-        d = .8; put(shimmer(d), t + post * .5 - d * .6, .45, -.3, .3)
-# clicks where a phone screen lands and where a B-roll panel drops in from the top
-for o in OVER:
-    t = F(o['t0'])
-    if o['kind'] == 'top':
-        d = .45; put(whoosh(d, 2500, 400, .5), t - .05, .5, 0, 0); put(click(.9), t + .4, .32)
-    elif any(abs(F(T) - t) < .05 for T, *_ in TRANS):
-        put(click(), t + .32, .3)
+def shutter():                                          # camera shutter: two clicks and a breath of air
+    x = np.zeros(int(.16 * SR)); c = click(1.); x[:len(c)] += c; s0 = int(.055 * SR); x[s0:s0 + len(c)] += .7 * click(.8)
+    x[:int(.12 * SR)] += .25 * X.bp(X.noise(.12), 2000, 7000) * env(.12, .2, 1, 2); return x
+def blip():                                             # a soft UI tap
+    d = .14; t = X.t_(d); f = 700 + 900 * t / d
+    return np.sin(2 * np.pi * np.cumsum(f) / SR) * X.env_exp(d, .035)
+# The user's note: few sounds, only where they matter, each one different. None on the B-roll panels.
+# (original time of the cut or overlay, sound)
+CUES = [(4.067, 'shutter'),    # the opening flash cut
+        (34.00, 'cards'),      # the floating learning-video cards arrive
+        (43.867, 'shimmer'),   # light leak into the tips part
+        (57.667, 'impact'),    # flash cut on "2 tools"
+        (63.40, 'swipe'),      # the SafeSearch phone slides up
+        (74.30, 'blip'),       # the YouTube phone slides up
+        (89.667, 'shimmer')]   # light leak into the ending
+for T, kind in CUES:
+    t = F(T)
+    if kind == 'shutter': put(shutter(), t + .02, .6)
+    elif kind == 'cards': put(whoosh(.5, 300, 2800, .7), t - .1, .5, -.4, .4); put(blip(), t + .45, .25, .2)
+    elif kind == 'shimmer': put(shimmer(.9), t - .35, .4, -.3, .3)
+    elif kind == 'impact': put(thud(), t, .7); put(click(1.1), t + .01, .35)
+    elif kind == 'swipe': put(whoosh(.3, 900, 6000, .6), t - .02, .5, 0, 0)
+    elif kind == 'blip': put(blip(), t + .3, .45)
 fx = fx[:N]
 
 # --- ducking: speech detection on the voice track ---

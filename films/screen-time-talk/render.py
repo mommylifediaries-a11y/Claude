@@ -41,8 +41,8 @@ TRANS = [  # the user's picks: whip pan, zoom-out punch, slide up, flash cut, pl
     (18.50, 'zoom', {'f': (.72, .45)}), (24.00, 'cutout', {'d': -1}), (31.133, 'slideup', {}),
     (38.367, 'whip', {'d': -1}), (43.867, 'leak', {}), (52.167, 'punch', {}), (57.667, 'flash', {}),
     (62.567, 'zoom', {'f': (.26, .35)}), (63.40, 'slideup', {}), (66.50, 'whip', {'d': 1}),
-    (69.733, 'punch', {}), (73.467, 'cutout', {'d': 1}), (74.30, 'slideup', {}),
-    (79.60, 'whip', {'d': -1}), (84.20, 'punch', {}), (89.667, 'leak', {}),
+    (69.733, 'punch', {}), (71.40, 'whip', {'d': 1}), (73.467, 'cutout', {'d': 1}), (74.30, 'slideup', {}),
+    (80.60, 'whip', {'d': -1}), (84.20, 'punch', {}), (89.667, 'leak', {}),
 ]
 PRE = {'zoom': .22, 'leak': .3}
 POST = {'slide': .38, 'slideup': .4, 'blurdiss': .5, 'zoom': .32, 'cutout': .6, 'spin': .5, 'whip': .3, 'flash': .4, 'punch': .4, 'focus': .6, 'circle': .45, 'leak': .35}
@@ -53,11 +53,26 @@ PANEL = .40
 OVER = [
     dict(kind='top', t0=20.20, t1=23.95, src=SON, ss=3.50, speed=.88, z=1.0, fx=.45, fy=.54, push=.27, h=.48),  # homework: his back, the book and the lesson on the phone
     dict(kind='top', t0=26.90, t1=30.95, src=SON, ss=0.00, speed=.85, z=1.0, fx=.40, fy=.50, push=.20),  # watching, learning
-    dict(kind='top', t0=34.00, t1=38.10, src=SON, ss=0.25, speed=.75, z=1.3, fx=.32, fy=.52, push=.06),  # the video on his phone
-    dict(kind='full', t0=63.40, t1=66.50, src=SAFE, ss=2.10, speed=1.0, grade=True),                                    # SafeSearch settings
-    dict(kind='full', t0=66.50, t1=69.733, src=BLUR, ss=0.00, speed=.52, grade=True),                                   # a result blurred
-    dict(kind='full', t0=74.30, t1=76.40, src=YT, ss=0.90, speed=2.14, grade=True),                                     # Family Centre, sped up
-    dict(kind='full', t0=76.40, t1=79.60, src=YT, ss=5.40, speed=.58, grade=True),                                      # Shorts feed limit
+    # "...watching videos he keeps learning new, interesting things": floating video cards over the wall, behind the two of them
+    dict(kind='cards', t0=34.00, t1=38.10, cards=[
+        dict(ss=0.00, speed=.85, w=500, h=889, box=(0, 0, 2160, 3838), x=.50, y=.135, rot=2, frm='t', delay=.0),          # Udvir watching
+        dict(ss=0.00, speed=.47, w=860, h=733, box=(300, 1150, 1700, 2344), x=.25, y=.16, rot=-8, frm='l', delay=.12),   # the brain-science video on his phone
+        dict(ss=1.95, speed=.36, w=860, h=733, box=(300, 1150, 1700, 2344), x=.765, y=.15, rot=7, frm='r', delay=.22),   # the "Learn" video
+        dict(ss=3.50, speed=.78, w=820, h=461, box=(1000, 1060, 2160, 1713), x=.50, y=.33, rot=-3, frm='b', delay=.32),  # the phonics teacher on the phone stand
+    ]),
+    # Phone screens, zoomed onto what is being said so the steps read clearly. keys = (fraction of the overlay, zoom, x, y on the screen)
+    dict(kind='full', t0=63.40, t1=66.50, src=SAFE, ss=2.10, speed=1.0, grade=True,          # Google settings -> SafeSearch -> Filter / Blur / Off
+         keys=[(0, 1.35, .45, .5), (.22, 1.75, .40, .58), (.33, 1.75, .40, .58), (.45, 1.65, .45, .33), (.62, 1.75, .45, .46), (1, 1.9, .45, .5)]),
+    dict(kind='full', t0=66.50, t1=69.733, src=BLUR, ss=0.00, speed=.30, grade=True,          # the sample: "This image may contain explicit content. SafeSearch blurring is on"
+         keys=[(0, 1.3, .45, .45), (.5, 1.9, .45, .42), (1, 2.05, .45, .42)]),
+    dict(kind='full', t0=69.733, t1=71.40, src=BLUR, ss=1.00, speed=.40, grade=True,          # ...and the search results, blurred
+         keys=[(0, 1.4, .47, .5), (1, 1.6, .47, .5)]),
+    dict(kind='full', t0=74.30, t1=75.80, src=YT, ss=1.30, speed=1.2, grade=True,             # YouTube Family Centre -> Udvir
+         keys=[(0, 1.5, .42, .33), (.45, 1.55, .42, .36), (.7, 1.6, .42, .3), (1, 1.6, .42, .3)]),
+    dict(kind='full', t0=75.80, t1=77.20, src=YT, ss=3.10, speed=1.6, grade=True,             # -> Time management -> Shorts feed
+         keys=[(0, 1.6, .42, .3), (.5, 1.55, .42, .36), (1, 1.65, .42, .42)]),
+    dict(kind='full', t0=77.20, t1=80.60, src=YT, ss=5.40, speed=.55, grade=True,             # Shorts Feed limit: the choices
+         keys=[(0, 1.5, .42, .36), (.5, 1.75, .40, .40), (1, 1.85, .40, .40)]),
 ]
 # ---------- titles: (start, end, bold top line, handwritten word, bold bottom line, centre y as a fraction of H, size) ----------
 # All in English, kept small and placed in empty space, never over a face:
@@ -131,7 +146,7 @@ class Reader:
         x = int(clamp(fx * SW - tw / 2, 0, SW - tw)); y = int(clamp(fy * SH - th / 2, 0, SH - th))
         vf = f'setpts=(PTS-STARTPTS)/{speed},fps={FPS},scale={SW}:{SH}:flags=lanczos,crop={tw}:{th}:{x}:{y}'
         self.size = tw * th * 3; self.shape = (th, tw, 3); self.last = None
-        self.p = subprocess.Popen(['ffmpeg', '-v', 'error', '-ss', str(ss), '-i', path, '-vf', vf, '-frames:v', str(n + 2),
+        self.p = subprocess.Popen(['ffmpeg', '-v', 'error', '-ss', f'{ss:.4f}', '-i', path, '-vf', vf, '-frames:v', str(n + 2),
                                    '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-'], stdout=subprocess.PIPE, bufsize=10 ** 8)
     def read(self):
         b = self.p.stdout.read(self.size)
@@ -196,6 +211,63 @@ def screen_grade(img):
     out = cv2.cvtColor(np.clip(hsv, 0, 255).astype(np.uint8), cv2.COLOR_HSV2BGR)
     return cv2.addWeighted(out, 1.3, cv2.GaussianBlur(out, (0, 0), 2.2), -.3, 0)
 
+def keyed(keys, x):
+    """(zoom, px, py) eased between keyframes (fraction, zoom, px, py)"""
+    for (a, *p), (b, *q) in zip(keys, keys[1:]):
+        if x <= b:
+            k = ease((x - a) / max(1e-6, b - a)); return [u + (v - u) * k for u, v in zip(p, q)]
+    return keys[-1][1:]
+
+def focus(img, z, px, py):
+    """zoom z onto the point (px, py) (fractions), bringing it to the centre but never past the frame edge"""
+    px = clamp(px, .5 / z, 1 - .5 / z) * W; py = clamp(py, .5 / z, 1 - .5 / z) * H
+    M = np.float32([[z, 0, W / 2 - z * px], [0, z, H / 2 - z * py]])
+    return cv2.warpAffine(img, M, (W, H), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT)
+
+_RR = {}
+def rounded(w, h, r=34):
+    """anti-aliased rounded-rectangle alpha (h, w)"""
+    if (w, h) not in _RR:
+        m = np.zeros((h * 4, w * 4), np.uint8); R = r * 4
+        cv2.rectangle(m, (R, 0), (w * 4 - R, h * 4), 255, -1); cv2.rectangle(m, (0, R), (w * 4, h * 4 - R), 255, -1)
+        for cx, cy in [(R, R), (w * 4 - R, R), (R, h * 4 - R), (w * 4 - R, h * 4 - R)]: cv2.circle(m, (cx, cy), R, 255, -1)
+        _RR[(w, h)] = cv2.resize(m, (w, h), interpolation=cv2.INTER_AREA).astype(np.float32) / 255
+    return _RR[(w, h)]
+
+def draw_cards(img, t, o, frames):
+    """Floating video cards (rounded corners, soft shadow, no border) that fly in one after another, drift
+    gently, and fly out; the people stay in front of them (U2-Net cut-out)."""
+    base = img; out = img.astype(np.float32)
+    lt, T = t - o['t0'], o['t1'] - o['t0']
+    for j, (c, fr) in enumerate(zip(o['cards'], frames)):
+        if fr is None: continue
+        kin = backOut(clamp((lt - c['delay']) / .5)); kout = easeIn(clamp((lt - (T - .38 + .04 * j)) / .38))
+        if kin <= 0: continue
+        d = {'l': (-1, 0), 'r': (1, 0), 't': (0, -1), 'b': (0, 1)}[c['frm']]
+        far = (1 - kin) + kout * 1.2
+        ph = 2 * math.pi * (lt / 3.2 + j * .27)
+        cx = c['x'] * W + d[0] * far * W * .55 + 16 * math.cos(ph)
+        cy = c['y'] * H + d[1] * far * H * .22 + 12 * math.sin(ph)
+        ang = c['rot'] + 1.4 * math.sin(ph * .8) + d[0] * 14 * (1 - kin)
+        sc = (.7 + .3 * min(kin, 1.05)) * (1 - .25 * kout)
+        w, h = c['w'], c['h']; a = rounded(w, h)
+        M = cv2.getRotationMatrix2D((w / 2, h / 2), -ang, sc); M[0, 2] += cx - w / 2; M[1, 2] += cy - h / 2
+        pts = cv2.transform(np.array([[[0, 0], [w, 0], [0, h], [w, h]]], np.float32), M)[0]
+        x0, y0 = np.floor(pts.min(0)).astype(int) - 70; x1, y1 = np.ceil(pts.max(0)).astype(int) + 90
+        X0, Y0, X1, Y1 = max(0, x0), max(0, y0), min(W, x1), min(H, y1)
+        if X1 <= X0 or Y1 <= Y0: continue
+        M2 = M.copy(); M2[0, 2] -= X0; M2[1, 2] -= Y0; sz = (X1 - X0, Y1 - Y0)
+        rgb = cv2.warpAffine(fr, M2, sz, flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT).astype(np.float32)
+        al = cv2.warpAffine(a, M2, sz, flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT)
+        Ms = M2.copy(); Ms[1, 2] += 22
+        sh = cv2.GaussianBlur(cv2.warpAffine(a, Ms, sz, borderMode=cv2.BORDER_CONSTANT), (0, 0), 22) * .45
+        vis = clamp(kin * 3) * (1 - kout)
+        reg = out[Y0:Y1, X0:X1]
+        reg *= (1 - sh * vis)[..., None]
+        al = (al * vis)[..., None]; reg[:] = reg * (1 - al) + rgb * al
+    m = person_mask(base)
+    return (out * (1 - m) + base.astype(np.float32) * m).astype(np.uint8)
+
 LEAK = None
 def leak(img, pos, strength):
     """warm light leak: a soft diagonal band of orange-pink-white light at pos (-0.3..1.3)"""
@@ -232,6 +304,7 @@ def framing(t):
         k = ease((t - at) / .3)
         z *= 1 + .17 * (prev + (lvl - prev) * k)
     if sum(1 for j in CUT_SHOT if a < j <= t) % 2: z *= 1.13  # a punch-in hides each jump cut
+    z *= 1 + .1 * ease((t - 2.45) / .95) * (t < 3.45)  # the opening: a gentle push in as she hands Udvir the phone
     return z, fx * W, fy * H
 
 # ---------- titles (the "Bandra" lockup) ----------
@@ -390,7 +463,22 @@ def run(f0, f1, stills=None):
         z, cx, cy = framing(t)
         # B-roll at the top pushes the people down
         push, panel, full = 0., None, None
+        cards = None
         for i, o in enumerate(OVER):
+            if o['kind'] == 'cards':
+                if o['t0'] - 1e-6 <= t < o['t1'] - 1e-6:
+                    cards = (o, [])
+                    for j, c in enumerate(o['cards']):
+                        if (i, j) not in readers:
+                            n = int((o['t1'] - o['t0']) * FPS) + 2; skip = max(0., t - o['t0']) * c['speed']
+                            x0, y0, x1, y1 = c['box']; sw, sh = probe(SON)
+                            zz = (c['w'] / (x1 - x0)) / max(c['w'] / sw, c['h'] / sh)
+                            readers[(i, j)] = Reader(SON, c['ss'] + skip, n, c['speed'], c['w'], c['h'], zz, (x0 + x1) / 2 / sw, (y0 + y1) / 2 / sh)
+                        cards[1].append(readers[(i, j)].read())
+                else:
+                    for j in range(len(o['cards'])):
+                        if (i, j) in readers and t >= o['t1'] - 1e-6: readers.pop((i, j)).close()
+                continue
             if o['t0'] - 1e-6 <= t < o['t1'] - 1e-6:
                 if i not in readers:
                     n = int((o['t1'] - o['t0']) * FPS) + 2; th = H if o['kind'] == 'full' else int(H * o.get('h', PANEL))
@@ -400,7 +488,8 @@ def run(f0, f1, stills=None):
                 if fr is None: continue
                 if o.get('grade'): fr = screen_grade(fr)
                 if o['kind'] == 'full':
-                    lt = (t - o['t0']) / (o['t1'] - o['t0']); full = affine(fr, 1 + .04 * lt)
+                    lt = (t - o['t0']) / (o['t1'] - o['t0'])
+                    full = focus(fr, *keyed(o['keys'], lt)) if 'keys' in o else affine(fr, 1 + .04 * lt)
                 else:
                     p = easeOut((t - o['t0']) / .45) * (1 - ease((t - (o['t1'] - .4)) / .4))
                     push = o['push'] * p; panel = (fr, p)
@@ -417,6 +506,7 @@ def run(f0, f1, stills=None):
                     fe = min(vis, int(ph * .34)); al = np.ones((vis, 1, 1), np.float32)  # long, smooth feather into the scene below
                     if fe > 1: r = np.linspace(0, 1, fe); al[-fe:, 0, 0] = 1 - r * r * r * (r * (6 * r - 15) + 10)
                     img[:vis] = (img[:vis] * (1 - al) + pan * al).astype(np.uint8)
+            if cards is not None: img = draw_cards(img, t, *cards)
         plain = img
         for T, kind, o in TRANS:
             pre = PRE.get(kind, 0)

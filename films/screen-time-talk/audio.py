@@ -48,6 +48,12 @@ while i < k:
         i = j
     else: i += 1
 
+# The opening is cut by eye, not by level (the user's note): keep her handing Udvir the phone (to 3.40 s),
+# then go straight to the wide shot as she turns to Gagan (from 4.4667 s), so the move reads as one.
+OPENING = (3.40, 4.4667)
+cuts = [c for c in cuts if not (c[0] < 5.1 and c[1] > 1.5)] + [OPENING]
+cuts.sort()
+
 # --- 3. cut the sound the same way, with 10 ms crossfades ---
 keep, last = [], 0.
 for a, b in cuts: keep.append((last, a)); last = b
