@@ -2,6 +2,8 @@
 # A light, upbeat acoustic-pop groove (100 bpm, D - A - Bm - G): strummed guitar, plucked bass,
 # soft kick / clap / shaker, and a kalimba hook from the "2 tools" part on.
 # The music ducks well under the voices and comes up a little whenever nobody is speaking.
+# Sound effects (also made in code) mark every transition: whooshes, a rising whoosh into the zooms,
+# a whirl on the spin, soft swishes on the dissolves, and clicks when a phone screen or a B-roll panel lands.
 # Run with the lemo-opuscar venv (sampler + pluck): ~/lemo-opuscar/.venv/bin/python music.py
 # Reads out/voice.wav (from audio.py) and edit.json; writes out/music.wav and out/mix.wav.
 import json, os, sys, numpy as np, soundfile as sf
@@ -20,6 +22,7 @@ def M(ts):  # original time -> edited time
         if ts >= b: out -= b - a
         elif ts > a: out -= ts - a
     return out
+def F(ts): return round(M(ts) * 30) / 30
 TOOLS = M(57.667)   # "2 tools for safe screen time": the music lifts
 OUTRO = M(89.667)   # the closing "comment SAFE" two-shot
 
@@ -86,6 +89,66 @@ fi = int(.08 * SR); mus[:fi] *= np.linspace(0, 1, fi)[:, None]
 fo = int(1.2 * SR); mus[-fo:] *= np.linspace(1, 0, fo)[:, None] ** 1.5
 mus /= np.sqrt((mus ** 2).mean()) + 1e-9   # RMS 1, set below against the voice
 
+# --- sound effects on the transitions (times read from render.py) ---
+src = open('render.py').read()
+lit = lambda name: eval(src[src.index(name + ' = ['):].split('\n]\n')[0].split('=', 1)[1] + '\n]', {'SON': 0, 'SAFE': 0, 'BLUR': 0, 'YT': 0})
+TRANS = lit('TRANS'); OVER = lit('OVER')
+POST = eval(src[src.index('POST = {'):].split('\n')[0].split('=', 1)[1])
+fx = np.zeros((N + 2 * SR, 2), np.float32)
+def sweep(d, f0, f1, q=.35):
+    """noise through a band-pass that glides from f0 to f1 (log), the core of every whoosh"""
+    n = X.noise(d); out = np.zeros_like(n); B = 480
+    for i in range(0, len(n), B):
+        hi = min(len(n), i + B); f = f0 * (f1 / f0) ** (i / len(n))
+        out[i:hi] = X.bp(n[max(0, i - 2400):hi], f * (1 - q), min(f * (1 + q), 20000))[-(hi - i):]
+    return out
+def env(d, peak=.5, a=2., r=2.):
+    t = np.linspace(0, 1, int(round(d * SR))); return np.where(t < peak, (t / peak) ** a, ((1 - t) / (1 - peak)) ** r)
+def put(x, at, gain, p0=0., p1=None):
+    """place mono x at time at; the pan glides p0 -> p1"""
+    x = X.norm(x.astype(np.float32)); s0 = int(at * SR)
+    if s0 < 0: x = x[-s0:]; s0 = 0
+    n = min(len(x), len(fx) - s0)
+    if n <= 0: return
+    p = np.linspace(p0, p0 if p1 is None else p1, n); th = (p + 1) * np.pi / 4
+    fx[s0:s0 + n, 0] += x[:n] * np.cos(th) * gain; fx[s0:s0 + n, 1] += x[:n] * np.sin(th) * gain
+def whoosh(d=.45, lo=300, hi=3500, peak=.55): return sweep(d, lo, hi) * env(d, peak, 2.2, 1.6)
+def click(v=1.):
+    d = .05; t = X.t_(d)
+    x = X.hp(X.noise(d), 3000) * X.env_exp(d, .0012) + .7 * np.sin(2 * np.pi * 2400 * t) * X.env_exp(d, .006) + .4 * np.sin(2 * np.pi * 900 * t) * X.env_exp(d, .01)
+    return x * v
+def thud():
+    d = .4; t = X.t_(d); f = 45 + 70 * np.exp(-t / .04)
+    return np.sin(2 * np.pi * np.cumsum(f) / SR) * X.env_exp(d, .12)
+def shimmer(d=.7):
+    return X.hp(X.noise(d), 4500) * env(d, .6, 2.5, 1.2) + .3 * sweep(d, 6000, 9000, .2) * env(d, .6, 2.5, 1.2)
+Smp.seed(11)
+for T, kind, o in TRANS:
+    t = F(T); post = POST.get(kind, .4)
+    if kind in ('slide', 'slideup'):
+        d = .5; dr = o.get('d', 1)
+        put(whoosh(d, 250, 3200), t + post * .45 - d * .55, .8, -.7 * dr, .7 * dr)
+    elif kind == 'zoom':                                # rising whoosh into the zoom, a soft low hit as it lands
+        d = .55; put(whoosh(d, 200, 5000, .85), t - d * .85, .75, -.2, .2); put(thud(), t, .45)
+    elif kind == 'spin':
+        d = .6; w = whoosh(d, 250, 4200, .5) * (1 + .5 * np.sin(2 * np.pi * 11 * np.linspace(0, d, int(round(d * SR)))))
+        put(w, t + post * .5 - d * .5, .85, -.8, .8); put(thud(), t + post * .5, .3)
+    elif kind == 'cutout':
+        d = .55; dr = o.get('d', 1); put(whoosh(d, 300, 3000), t + post * .3 - d * .4, .75, .6 * dr, -.6 * dr)
+        put(click(), t + post * .75, .35, -.5 * dr)
+    elif kind == 'circle':
+        d = .45; put(whoosh(d, 600, 6000, .4), t - d * .3, .6, 0, 0); put(click(), t + post * .35, .3)
+    elif kind in ('blurdiss', 'leak'):                 # soft airy swish, no hard edge
+        d = .8; put(shimmer(d), t + post * .5 - d * .6, .45, -.3, .3)
+# clicks where a phone screen lands and where a B-roll panel drops in from the top
+for o in OVER:
+    t = F(o['t0'])
+    if o['kind'] == 'top':
+        d = .45; put(whoosh(d, 2500, 400, .5), t - .05, .5, 0, 0); put(click(.9), t + .4, .32)
+    elif any(abs(F(T) - t) < .05 for T, *_ in TRANS):
+        put(click(), t + .32, .3)
+fx = fx[:N]
+
 # --- ducking: speech detection on the voice track ---
 w = int(.01 * SR); k = N // w
 lv = 20 * np.log10(np.sqrt((voice[:k * w].mean(1).reshape(k, w) ** 2).mean(1)) + 1e-7)
@@ -108,6 +171,9 @@ for i in range(1, len(target)):                     # fast down (60 ms), slow up
     g[i] = g[i - 1] + (target[i] - g[i - 1]) * min(1, a)
 gain = np.interp(np.arange(N), np.arange(k) * w + w / 2, g).astype(np.float32)
 music = mus * gain[:, None]
+fx_peak = np.abs(fx).max() + 1e-9
+fx *= vr * 1.6 / fx_peak                            # effects sit under the voice: peaks near the voice's level, not above it
+music = music + fx
 mix = limit(voice + music, .95)
 sf.write('out/music.wav', music, SR, subtype='PCM_24')
 sf.write('out/mix.wav', mix, SR, subtype='PCM_24')

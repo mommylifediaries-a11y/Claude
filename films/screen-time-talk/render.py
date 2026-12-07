@@ -15,7 +15,7 @@ SON = RAW + 'video-output-1B6DA2D3-28E1-46B7-AD1B-AD364503CFA6-1.mov'   # watchi
 SAFE = RAW + 'IMG_3791.MOV'                                          # Google settings -> SafeSearch
 BLUR = RAW + 'IMG_3790.MOV'                                          # a blurred explicit result
 YT = RAW + 'video-output-953CC135-7D9B-4444-9583-8E4F1DC87133-1.mp4'  # YouTube Family Centre -> Shorts feed limit
-import os; NOTITLE = os.environ.get('NOTITLE') == '1'
+TITLES = False  # the user adds her own text later; the lockup code is kept for other films
 TITLE = (132, 30, 60)  # wine, with a white outline (the user's pick, option 3)
 
 # ---------- the main video's own shots: (start, end, kind, face points (x, y) as fractions) ----------
@@ -33,30 +33,30 @@ SEGS = [
 # ---------- transitions, all different neighbours, 0.35-0.65 s, eased ----------
 # slide/slideup = smooth whip; blurdiss = defocus dissolve; zoom = zoom-through to a face;
 # cutout = the speaker stays cut out while the next shot slides in behind, then leaves;
-# pop = the next person/phone pops in as a cut-out sticker, then their background follows;
+# spin = a fast rotating zoom-through with motion blur (the user disliked the white sticker outline of 'pop');
 # circle = the next shot opens from a circle on the face; leak = warm light-leak sweep.
 TRANS = [
     (4.067, 'blurdiss', {}), (9.70, 'zoom', {'f': (.27, .47)}), (15.60, 'slide', {'d': -1}),
     (18.50, 'zoom', {'f': (.72, .45)}), (24.00, 'cutout', {'d': -1}), (31.133, 'circle', {'f': (.29, .50)}),
-    (38.367, 'pop', {'d': 'l'}), (43.867, 'leak', {}), (52.167, 'slideup', {}), (57.667, 'blurdiss', {}),
-    (62.567, 'zoom', {'f': (.26, .35)}), (63.40, 'pop', {'d': 'up'}), (66.50, 'slide', {'d': 1}),
-    (69.733, 'blurdiss', {}), (73.467, 'cutout', {'d': 1}), (74.30, 'pop', {'d': 'up'}),
+    (38.367, 'spin', {}), (43.867, 'leak', {}), (52.167, 'slideup', {}), (57.667, 'blurdiss', {}),
+    (62.567, 'zoom', {'f': (.26, .35)}), (63.40, 'slideup', {}), (66.50, 'slide', {'d': 1}),
+    (69.733, 'blurdiss', {}), (73.467, 'cutout', {'d': 1}), (74.30, 'zoom', {'f': (.5, .5)}),
     (79.60, 'circle', {'f': (.47, .32)}), (84.20, 'slide', {'d': -1}), (89.667, 'leak', {}),
 ]
 PRE = {'zoom': .22, 'leak': .3}
-POST = {'slide': .38, 'slideup': .4, 'blurdiss': .5, 'zoom': .32, 'cutout': .6, 'pop': .55, 'circle': .45, 'leak': .35}
+POST = {'slide': .38, 'slideup': .4, 'blurdiss': .5, 'zoom': .32, 'cutout': .6, 'spin': .5, 'circle': .45, 'leak': .35}
 # ---------- B-roll ----------
 # top = a panel drops in over the empty wall at the top while the people are pushed down (never covered);
 # full = whole frame (the phone screens). push = how far the people move down (fraction of H).
 PANEL = .40
 OVER = [
-    dict(kind='top', t0=20.20, t1=23.95, src=SON, ss=3.45, speed=.88, z=1.0, fx=.45, fy=.45, push=.20),  # homework
+    dict(kind='top', t0=20.20, t1=23.95, src=SON, ss=3.50, speed=.88, z=1.0, fx=.45, fy=.54, push=.27, h=.48),  # homework: his back, the book and the lesson on the phone
     dict(kind='top', t0=26.90, t1=30.95, src=SON, ss=0.00, speed=.85, z=1.0, fx=.40, fy=.50, push=.20),  # watching, learning
     dict(kind='top', t0=34.00, t1=38.10, src=SON, ss=0.25, speed=.75, z=1.3, fx=.32, fy=.52, push=.06),  # the video on his phone
-    dict(kind='full', t0=63.40, t1=66.50, src=SAFE, ss=2.10, speed=1.0),                                    # SafeSearch settings
-    dict(kind='full', t0=66.50, t1=69.733, src=BLUR, ss=0.00, speed=.52),                                   # a result blurred
-    dict(kind='full', t0=74.30, t1=76.40, src=YT, ss=0.90, speed=2.14),                                     # Family Centre, sped up
-    dict(kind='full', t0=76.40, t1=79.60, src=YT, ss=5.40, speed=.58),                                      # Shorts feed limit
+    dict(kind='full', t0=63.40, t1=66.50, src=SAFE, ss=2.10, speed=1.0, grade=True),                                    # SafeSearch settings
+    dict(kind='full', t0=66.50, t1=69.733, src=BLUR, ss=0.00, speed=.52, grade=True),                                   # a result blurred
+    dict(kind='full', t0=74.30, t1=76.40, src=YT, ss=0.90, speed=2.14, grade=True),                                     # Family Centre, sped up
+    dict(kind='full', t0=76.40, t1=79.60, src=YT, ss=5.40, speed=.58, grade=True),                                      # Shorts feed limit
 ]
 # ---------- titles: (start, end, bold top line, handwritten word, bold bottom line, centre y as a fraction of H, size) ----------
 # All in English, kept small and placed in empty space, never over a face:
@@ -91,16 +91,18 @@ def M(ts):
         if ts >= b: out -= b - a
         elif ts > a: out -= ts - a
     return out
+def F(ts):  # M() snapped to the frame where the change shows (camera cuts sit on frame starts)
+    return round(M(ts) * FPS) / FPS - 1e-4
 def S(to):
     ts = to
     for a, b in CUTS:
         if ts >= a - 1e-6: ts += b - a
         else: break
     return ts
-CUT_SHOT = [M(a) for a, b in CUTS if not any(a - .02 <= sa <= b + .02 for sa, *_ in SEGS)]  # jump cuts inside one shot
-SEGS = [(M(a), M(b), k, f) for a, b, k, f in SEGS]
-TRANS = [(M(T), k, o) for T, k, o in TRANS]
-for o in OVER: o['t0'], o['t1'] = M(o['t0']), M(o['t1'])
+CUT_SHOT = [F(a) for a, b in CUTS if not any(a - .02 <= sa <= b + .02 for sa, *_ in SEGS)]  # jump cuts inside one shot
+SEGS = [(F(a), F(b), k, f) for a, b, k, f in SEGS]
+TRANS = [(F(T), k, o) for T, k, o in TRANS]
+for o in OVER: o['t0'], o['t1'] = F(o['t0']), F(o['t1'])
 CAPS = [(M(c[0]), M(c[1])) + tuple(c[2:]) for c in CAPS]
 NFRAMES = int(M(97.5) * FPS)
 
@@ -179,10 +181,19 @@ def person_mask(img):
     m = (m - m.min()) / (m.max() - m.min() + 1e-6); m = np.clip((m - .3) / .3, 0, 1).astype(np.float32)
     return cv2.GaussianBlur(cv2.resize(m, (W, H)), (0, 0), 2.5)[..., None]
 
-def ring(mask, px=18):
-    """white sticker outline around a cut-out"""
-    m = q(mask[..., 0]); d = cv2.dilate(m, np.ones((px // 2, px // 2), np.uint8))
-    return uq(cv2.GaussianBlur(np.clip(d - m, 0, 1), (0, 0), 1))[..., None]
+def screen_grade(img):
+    """Phone screen recordings: take the pink cast off the white UI, brighten it, darken the text, a little crisper."""
+    sm = lambda x: (lambda c: c * c * (3 - 2 * c))(np.clip(x, 0, 1))
+    lab = cv2.cvtColor(img, cv2.COLOR_BGR2LAB).astype(np.float32)
+    L, a, b = lab[..., 0], lab[..., 1] - 128, lab[..., 2] - 128
+    m = sm((a - 2) / 9) * sm((8 - b) / 10) * sm((L - 95) / 45)   # the pinkish-white screen
+    m = cv2.resize(cv2.GaussianBlur(cv2.resize(m, None, fx=.25, fy=.25), (0, 0), 5), (img.shape[1], img.shape[0]))
+    w = sm((L - 105) / 55)                                        # light background up, text down
+    L2 = 128 + (L + m * (w * (255 - L) * .62 - (1 - w) * 30) - 128) * 1.07
+    out = cv2.cvtColor(np.dstack([np.clip(L2, 0, 255), a * (1 - .85 * m) + 128, b * (1 - .85 * m) - 1.5 * m + 128]).astype(np.uint8), cv2.COLOR_LAB2BGR)
+    hsv = cv2.cvtColor(out, cv2.COLOR_BGR2HSV).astype(np.float32); hsv[..., 1] *= 1 + .2 * (1 - m) + .25 * m
+    out = cv2.cvtColor(np.clip(hsv, 0, 255).astype(np.uint8), cv2.COLOR_HSV2BGR)
+    return cv2.addWeighted(out, 1.3, cv2.GaussianBlur(out, (0, 0), 2.2), -.3, 0)
 
 LEAK = None
 def leak(img, pos, strength):
@@ -331,17 +342,14 @@ def transition(kind, o, A, B, k, phase, ctx):
         P = affine(A, 1 + .06 * k2, dx=px, border=cv2.BORDER_CONSTANT); m = affine(mA, 1 + .06 * k2, dx=px, border=cv2.BORDER_CONSTANT)[..., None]
         if k2 > .02: P = smear(P, 300 * k2); m = smear((m * 255).astype(np.uint8)[..., 0], 300 * k2)[..., None] / 255.
         return (out * (1 - m) + P * m).astype(np.uint8)
-    if kind == 'pop':
-        mB = person_mask(B); d = o['d']
-        k1 = backOut(k / .45); kb = ease((k - .5) / .5)
-        dx = {'l': -1, 'r': 1}.get(d, 0) * W * .7 * (1 - k1); dy = (H * .6 * (1 - k1)) if d == 'up' else 0
-        s = .8 + .2 * k1
-        bg = A if kb >= 1 else defocus(A, 14 * clamp(k / .5))
-        bg = mix(bg, B, kb) if kb > 0 else (bg * (1 - .22 * clamp(k / .5))).astype(np.uint8)
-        P = affine(B, s, W / 2, H * .75, dx, dy, cv2.BORDER_CONSTANT); m = affine(mB, s, W / 2, H * .75, dx, dy, cv2.BORDER_CONSTANT)[..., None]
-        rg = ring(m) * (1 - kb)
-        out = bg * (1 - m) + P * m
-        return np.clip(out * (1 - rg) + 255 * rg, 0, 255).astype(np.uint8)
+    if kind == 'spin':
+        if k < .5:
+            e = (k / .5) ** 1.6; img, ang, z = A, 28 * e, 1 + .4 * e
+        else:
+            e = 1 - easeOut((k - .5) / .5); img, ang, z = B, -28 * e, 1 + .4 * e
+        R = cv2.getRotationMatrix2D((W / 2, H / 2), ang, z)
+        out = cv2.warpAffine(img, R, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
+        return radial(out, .16 * e)
     return {'slide': T_slide, 'slideup': T_slideup, 'blurdiss': T_blurdiss, 'circle': T_circle}[kind](A, B, k, o)
 
 # ---------- main loop ----------
@@ -369,11 +377,12 @@ def run(f0, f1, stills=None):
         for i, o in enumerate(OVER):
             if o['t0'] - 1e-6 <= t < o['t1'] - 1e-6:
                 if i not in readers:
-                    n = int((o['t1'] - o['t0']) * FPS) + 2; th = H if o['kind'] == 'full' else int(H * PANEL)
+                    n = int((o['t1'] - o['t0']) * FPS) + 2; th = H if o['kind'] == 'full' else int(H * o.get('h', PANEL))
                     skip = max(0., t - o['t0']) * o['speed']
                     readers[i] = Reader(o['src'], o['ss'] + skip, n, o['speed'], W, th, o.get('z', 1), o.get('fx', .5), o.get('fy', .5))
                 fr = readers[i].read()
                 if fr is None: continue
+                if o.get('grade'): fr = screen_grade(fr)
                 if o['kind'] == 'full':
                     lt = (t - o['t0']) / (o['t1'] - o['t0']); full = affine(fr, 1 + .04 * lt)
                 else:
@@ -389,7 +398,8 @@ def run(f0, f1, stills=None):
                 vis = ph + off
                 if vis > 0:
                     pan = smear(fr, 0)[ph - vis:]
-                    fe = 140; al = np.ones((vis, 1, 1), np.float32); al[-fe:] = np.linspace(1, 0, min(fe, vis))[:, None, None] if vis >= fe else al[-fe:]
+                    fe = min(vis, int(ph * .34)); al = np.ones((vis, 1, 1), np.float32)  # long, smooth feather into the scene below
+                    if fe > 1: r = np.linspace(0, 1, fe); al[-fe:, 0, 0] = 1 - r * r * r * (r * (6 * r - 15) + 10)
                     img[:vis] = (img[:vis] * (1 - al) + pan * al).astype(np.uint8)
         plain = img
         for T, kind, o in TRANS:
@@ -401,7 +411,7 @@ def run(f0, f1, stills=None):
                 img = transition(kind, o, frozen[T], plain, (t - T) / POST[kind], 'post', ctxs.setdefault(T, {}))
         for T in [T for T in frozen if t > T + 1]: del frozen[T]; ctxs.pop(T, None)
         prev = img.copy()
-        img = draw_title(img.copy(), t) if not NOTITLE else img
+        img = draw_title(img.copy(), t) if TITLES else img
         if stills is not None:
             if f in stills: cv2.imwrite(f'out/still-{f / FPS:.2f}.jpg', img, [cv2.IMWRITE_JPEG_QUALITY, 88])
         else:
