@@ -21,3 +21,7 @@ The user's own 97 s 4K video: a mother and father on screen time, then two paren
 | 62–73 | 1. Google SafeSearch filters explicit and violent results | phone pops in as a cut-out → SafeSearch settings → a blurred result |
 | 73–84 | 2. YouTube Shorts feed limit, set to 3 minutes (or 0) | phone pops in as a cut-out → Family Centre → Shorts feed limit |
 | 84–97 | easy and important; comment SAFE, DM guide, scan the QR code | light-leak into the closing two-shot |
+
+## v6, final (2026-12-07)
+
+The user's change list (CHANGES-v5.md) plus her later notes: no music in the film (`music.mp3` is the music on its own, for her to add), voices levelled to the same loudness, phone recordings at normal distance, steadied and played without freezes, five more transition sounds, normal speed (SPEED = 1.0). Delivered: `screen-time-talk-4k.mp4` (2160x3838, not in git) and `screen-time-talk.mp4` (1080p copy in git).

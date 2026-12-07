@@ -123,7 +123,7 @@ for o in OVER:
     o['t0'], o['t1'] = F(o['t0']), F(o['t1'])
     if 'se' in o: o['speed'] = (o['se'] - o['ss']) / (o['t1'] - o['t0'])
 CAPS = [(M(c[0]), M(c[1])) + tuple(c[2:]) for c in CAPS]
-SPEED = 1.08  # the user's choice (v5): the whole film plays 8 % faster (the sound is stretched to match, pitch kept, in build.sh)
+SPEED = 1.0   # the user's final choice: normal speed (1.1 and 1.08 were tried) (the sound is stretched to match, pitch kept, in build.sh)
 HOLD = 3.0    # seconds: the last frame holds with the QR codes so people can scan them (music.py reads this)
 END = M(97.45) / SPEED
 NFRAMES = int((END + HOLD) * FPS)
