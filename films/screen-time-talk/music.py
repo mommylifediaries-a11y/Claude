@@ -3,7 +3,7 @@
 # soft kick / clap / shaker, and a kalimba hook from the "2 tools" part on.
 # The music ducks well under the voices and comes up a little whenever nobody is speaking.
 # Sound effects (also made in code) mark every transition: whooshes, a rising whoosh into the zooms,
-# a whirl on the spin, soft swishes on the dissolves, and clicks when a phone screen or a B-roll panel lands.
+# a whip whoosh, a camera click on the flash, a soft hit on the punch, swishes on the light leaks, and clicks when a phone screen or a B-roll panel lands.
 # Run with the lemo-opuscar venv (sampler + pluck): ~/lemo-opuscar/.venv/bin/python music.py
 # Reads out/voice.wav (from audio.py) and edit.json; writes out/music.wav and out/mix.wav.
 import json, os, sys, numpy as np, soundfile as sf
@@ -138,6 +138,12 @@ for T, kind, o in TRANS:
         put(click(), t + post * .75, .35, -.5 * dr)
     elif kind == 'circle':
         d = .45; put(whoosh(d, 600, 6000, .4), t - d * .3, .6, 0, 0); put(click(), t + post * .35, .3)
+    elif kind == 'whip':                               # quick, bright whoosh across the stereo field
+        d = .32; dr = o.get('d', 1); put(whoosh(d, 500, 6000, .5), t + post * .5 - d * .5, .85, -.9 * dr, .9 * dr)
+    elif kind == 'flash':                              # camera click + airy swish as the flash fades
+        put(click(1.2), t + post * .15, .5); put(shimmer(.5), t + post * .15, .35, -.2, .2)
+    elif kind == 'punch':                              # short swoosh into a soft low hit
+        d = .3; put(whoosh(d, 400, 3000, .8), t - d * .8, .55, 0, 0); put(thud(), t, .55)
     elif kind in ('blurdiss', 'leak'):                 # soft airy swish, no hard edge
         d = .8; put(shimmer(d), t + post * .5 - d * .6, .45, -.3, .3)
 # clicks where a phone screen lands and where a B-roll panel drops in from the top

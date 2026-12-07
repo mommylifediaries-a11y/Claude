@@ -33,15 +33,16 @@ SEGS = [
 # ---------- transitions, all different neighbours, 0.35-0.65 s, eased ----------
 # slide/slideup = smooth whip; blurdiss = defocus dissolve; zoom = zoom-through to a face;
 # cutout = the speaker stays cut out while the next shot slides in behind, then leaves;
-# spin = a fast rotating zoom-through with motion blur (the user disliked the white sticker outline of 'pop');
+# whip = a very fast flicked pan; flash = a soft white camera flash; punch = the next shot lands zoomed in and settles;
+# (the user disliked 'pop' with its white sticker outline, and 'spin')
 # circle = the next shot opens from a circle on the face; leak = warm light-leak sweep.
-TRANS = [
-    (4.067, 'blurdiss', {}), (9.70, 'zoom', {'f': (.27, .47)}), (15.60, 'slide', {'d': -1}),
-    (18.50, 'zoom', {'f': (.72, .45)}), (24.00, 'cutout', {'d': -1}), (31.133, 'circle', {'f': (.29, .50)}),
-    (38.367, os.environ.get('T38', 'spin'), {'d': 1}), (43.867, 'leak', {}), (52.167, 'slideup', {}), (57.667, 'blurdiss', {}),
-    (62.567, 'zoom', {'f': (.26, .35)}), (63.40, 'slideup', {}), (66.50, 'slide', {'d': 1}),
-    (69.733, 'blurdiss', {}), (73.467, 'cutout', {'d': 1}), (74.30, 'zoom', {'f': (.5, .5)}),
-    (79.60, 'circle', {'f': (.47, .32)}), (84.20, 'slide', {'d': -1}), (89.667, 'leak', {}),
+TRANS = [  # the user's picks: whip pan, zoom-out punch, slide up, flash cut, plus light leaks, cut-outs, zooms
+    (4.067, 'flash', {}), (9.70, 'whip', {'d': 1}), (15.60, 'punch', {}),
+    (18.50, 'zoom', {'f': (.72, .45)}), (24.00, 'cutout', {'d': -1}), (31.133, 'slideup', {}),
+    (38.367, 'whip', {'d': -1}), (43.867, 'leak', {}), (52.167, 'punch', {}), (57.667, 'flash', {}),
+    (62.567, 'zoom', {'f': (.26, .35)}), (63.40, 'slideup', {}), (66.50, 'whip', {'d': 1}),
+    (69.733, 'punch', {}), (73.467, 'cutout', {'d': 1}), (74.30, 'slideup', {}),
+    (79.60, 'whip', {'d': -1}), (84.20, 'punch', {}), (89.667, 'leak', {}),
 ]
 PRE = {'zoom': .22, 'leak': .3}
 POST = {'slide': .38, 'slideup': .4, 'blurdiss': .5, 'zoom': .32, 'cutout': .6, 'spin': .5, 'whip': .3, 'flash': .4, 'punch': .4, 'focus': .6, 'circle': .45, 'leak': .35}
