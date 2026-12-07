@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<title>Moolank 1 December frames</title>
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@500;600;700;800&family=Cinzel:wght@700&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:Tiro;src:url(fonts/TiroDevanagariHindi.ttf)}
+body{margin:0;background:#111;display:flex;flex-wrap:wrap;gap:10px;padding:10px}
+</style>
+<link rel="stylesheet" href="anim.css">
+<script src="../beats.js"></script>
+<script src="scenes.js"></script>
+</head>
+<body class="static">
+<script>
+// Still frames for the storyboard: each shot is frozen near its end, once everything has animated in.
+const out=document.createDocumentFragment();
+const add=(id,html,at)=>{const el=document.createElement("div");el.className="f";el.id=id;el.dataset.at=at;el.innerHTML=html;out.appendChild(el)};
+BEATS.forEach((b,i)=>add("f"+String(i+1).padStart(2,"0"),frameHTML(b,i),Math.max(.5,b.t1-b.t0-.25)));
+add("fcover",coverHTML(),3);
+document.body.appendChild(out);
+document.querySelectorAll(".f").forEach(f=>f.getAnimations({subtree:true}).forEach(a=>{a.pause();a.currentTime=+f.dataset.at*1000}));
+document.fonts.ready.then(()=>document.body.dataset.ready="1");
+</script>
+</body>
+</html>

@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<title>Moolank 1: four looks, one slide each</title>
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Yatra+One&family=Mukta:wght@500;700;800&family=Baloo+2:wght@700;800&family=Cinzel:wght@700&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#222;display:flex;gap:10px;padding:10px;flex-wrap:wrap}
+.f{position:relative;width:540px;height:960px;overflow:hidden;flex:none}
+.f canvas,.f svg{position:absolute;inset:0;width:540px;height:960px}
+.abs{position:absolute}
+/* 1 rangoli */
+#rangoli .title{left:0;right:0;top:70px;text-align:center;font:400 50px/1.1 "Yatra One";color:#fff6e6;text-shadow:0 0 1px #fff,0 3px 0 rgba(60,10,0,.55)}
+#rangoli .sub{left:0;right:0;top:132px;text-align:center;font:700 22px Mukta;color:#ffd9a8;letter-spacing:.08em}
+#rangoli .cap{left:40px;right:40px;top:800px;text-align:center;font:800 30px/1.35 Mukta;color:#fff;text-shadow:0 2px 0 #5a1406,0 0 12px rgba(0,0,0,.6)}
+#rangoli .cap b{color:#ffd23f}
+/* 2 ledger */
+#ledger .h{font-family:Kalam;color:#1d2a6b}
+/* 3 newspaper */
+#paper{font-family:"Tiro Devanagari Hindi",serif;color:#1a1410}
+#paper .mast{left:22px;right:22px;top:30px;text-align:center;font:400 46px/1 "Yatra One";white-space:nowrap;border-bottom:4px double #1a1410;padding-bottom:8px}
+#paper .dl{left:22px;right:22px;top:104px;display:flex;justify-content:space-between;font:700 15px Mukta;border-bottom:2px solid #1a1410;padding:4px 0}
+#paper .kick{left:22px;top:146px;background:#c8211b;color:#fff;font:800 20px Mukta;padding:4px 12px 2px}
+#paper .head{left:22px;right:22px;top:184px;font:400 54px/1.08 "Yatra One";color:#c8211b}
+#paper .head span{color:#1a1410}
+#paper .cols{left:22px;right:22px;top:664px;columns:3;column-gap:16px;column-rule:1px solid #1a1410;font:400 14.5px/1.45 "Tiro Devanagari Hindi";text-align:justify}
+#paper .cols b{font-family:Mukta;font-weight:800}
+/* 4 pop */
+#pop{background:#ff9f1c;font-family:"Baloo 2",Mukta}
+</style>
+</head>
+<body>
+
+<!-- ============ 1. LIVE RANGOLI ============ -->
+<div class="f" id="rangoli"><canvas id="rc" width="1080" height="1920"></canvas>
+ <div class="abs title">मूलांक 1 · दिसंबर</div>
+ <div class="abs sub">✦ अंक ज्योतिष ✦</div>
+ <div class="abs cap">अगर आपका जन्म <b>1, 10, 19 या 28</b><br>तारीख को हुआ है…</div>
+</div>
+
+<!-- ============ 2. BAHI-KHATA LEDGER ============ -->
+<div class="f" id="ledger"><canvas id="lc" width="1080" height="1920"></canvas><svg id="ls" viewBox="0 0 540 960"></svg></div>
+
+<!-- ============ 3. RETRO HINDI NEWSPAPER ============ -->
+<div class="f" id="paper"><canvas id="pc" width="1080" height="1920"></canvas>
+ <div class="abs mast">अंक-ज्योतिष समाचार</div>
+ <div class="abs dl"><span>सोमवार, 1 दिसंबर 2026</span><span>विशेष अंक</span><span>मूल्य: 1 रुपया</span></div>
+ <div class="abs kick">ताज़ा खबर</div>
+ <div class="abs head">मूलांक 1 वालों के लिए<br><span>दिसंबर में</span> बड़े अवसर!</div>
+ <svg class="abs" viewBox="0 0 540 960" id="psvg"></svg>
+ <div class="abs cols"><b>नई दिल्ली।</b> अगर आपका जन्म 1, 10, 19 या 28 तारीख को हुआ है, तो दिसंबर 2026 आपके लिए कई अच्छे अवसर लेकर आ सकता है। मूलांक 1 वालों के लिए इस महीने ज़्यादातर अंकों का साथ अनुकूल रहेगा। हालांकि अंक 8 का विरोध आर्थिक मामलों में सावधानी बरतने का संकेत दे रहा है, इसलिए पैसों से जुड़े फ़ैसले जल्दबाज़ी में न लें। नौकरी में नई ज़िम्मेदारियाँ मिल सकती हैं और व्यापार में नए ग्राहक जुड़ने की संभावनाएँ हैं। Media और marketing से जुड़े लोगों के लिए भी समय अच्छा रह सकता है। <b>उपाय:</b> प्रतिदिन भगवान गणेश की पूजा करें।</div>
+</div>
+
+<!-- ============ 4. BOLD COLOUR POP ============ -->
+<div class="f" id="pop"><svg id="popsvg" viewBox="0 0 540 960"></svg></div>
+
+<script>
+let S=11;const rnd=()=>(S=S*16807%2147483647)/2147483647;const R=d=>d*Math.PI/180;
+const go=()=>{
+/* ---------- 1. rangoli on a terracotta floor, seen from above ---------- */
+{const c=document.getElementById("rc").getContext("2d");c.scale(2,2);
+ // floor: red-oxide with mottling and tile joints
+ c.fillStyle="#9a3b22";c.fillRect(0,0,540,960);
+ for(let i=0;i<9000;i++){const x=rnd()*540,y=rnd()*960;c.fillStyle=`rgba(${rnd()<.5?"60,15,5":"190,90,60"},${rnd()*.12})`;c.fillRect(x,y,1+rnd()*3,1+rnd()*3)}
+ c.strokeStyle="rgba(50,12,4,.35)";c.lineWidth=2;for(let x=-20;x<560;x+=180){c.beginPath();c.moveTo(x,0);c.lineTo(x,960);c.stroke()}for(let y=60;y<960;y+=180){c.beginPath();c.moveTo(0,y);c.lineTo(540,y);c.stroke()}
+ const v=c.createRadialGradient(270,430,120,270,430,620);v.addColorStop(0,"rgba(255,200,140,.18)");v.addColorStop(1,"rgba(20,4,0,.55)");c.fillStyle=v;c.fillRect(0,0,540,960);
+ // powder: fill a shape with thousands of grains that spill a little past the edge
+ const off=document.createElement("canvas");off.width=540;off.height=960;const o=off.getContext("2d");
+ function powder(drawShape,cols,density=1,spill=1.6){o.clearRect(0,0,540,960);o.fillStyle="#fff";o.strokeStyle="#fff";drawShape(o);const d=o.getImageData(0,0,540,960).data;
+  for(let y=0;y<960;y+=1)for(let x=0;x<540;x+=1){if(d[(y*540+x)*4+3]<100)continue;const k=density*1.15;let m=Math.floor(k)+(rnd()<k%1?1:0);
+   while(m--){const col=cols[Math.floor(rnd()*cols.length)];c.fillStyle=col;c.globalAlpha=.55+rnd()*.45;const s=.6+rnd()*1.2;c.fillRect(x+(rnd()-.5)*spill,y+(rnd()-.5)*spill,s,s)}}
+  c.globalAlpha=1}
+ const CX=270,CY=430;
+ const ring=(r1,r2)=>o=>{o.beginPath();o.arc(CX,CY,r2,0,Math.PI*2);o.moveTo(CX+r1,CY);o.arc(CX,CY,r1,0,Math.PI*2,true);o.fill("evenodd")};
+ powder(ring(205,232),["#f8f3e6","#ffffff","#efe6d2"],1.1);                                   // white outer band
+ powder(o=>{for(let i=0;i<16;i++){o.save();o.translate(CX,CY);o.rotate(i*Math.PI/8);o.beginPath();o.moveTo(0,-200);o.quadraticCurveTo(42,-160,0,-118);o.quadraticCurveTo(-42,-160,0,-200);o.fill();o.restore()}},["#e8336d","#ff4f8b","#c81d55"],1.2); // pink petals
+ powder(o=>{for(let i=0;i<16;i++){o.save();o.translate(CX,CY);o.rotate(i*Math.PI/8+Math.PI/16);o.beginPath();o.moveTo(0,-196);o.quadraticCurveTo(24,-165,0,-140);o.quadraticCurveTo(-24,-165,0,-196);o.fill();o.restore()}},["#ffd23f","#ffbf1f","#ffe27a"],1.1); // haldi petals
+ powder(ring(100,118),["#1aa38a","#13866f","#2bc4a6"],1.2);                                   // green ring
+ powder(o=>{o.beginPath();o.arc(CX,CY,98,0,7);o.fill()},["#ffb21f","#ff9f1c","#ffc94a"],1.05); // marigold centre
+ powder(o=>{o.font="700 150px Cinzel";o.textAlign="center";o.textBaseline="middle";o.fillText("1",CX,CY+8)},["#fffdf6","#ffffff","#f3ead8"],1.6,1.2); // the 1 in white
+ // kolam dots around
+ for(let i=0;i<48;i++){const a=i*Math.PI/24;powder(o=>{o.beginPath();o.arc(CX+Math.cos(a)*250,CY+Math.sin(a)*250,4.5,0,7);o.fill()},["#fff"],1.4,1)}
+ // four small rangolis: the dates
+ [[75,735,"1"],[205,735,"10"],[335,735,"19"],[465,735,"28"]].forEach(([x,y,t],i)=>{
+  powder(o=>{o.beginPath();o.arc(x,y,40,0,Math.PI*2);o.moveTo(x+31,y);o.arc(x,y,31,0,Math.PI*2,true);o.fill("evenodd")},[["#e8336d","#ff4f8b"],["#ffd23f","#ffbf1f"],["#1aa38a","#2bc4a6"],["#6a5acd","#8a7cf0"]][i],1.1);
+  powder(o=>{o.font="700 34px Cinzel";o.textAlign="center";o.textBaseline="middle";o.fillText(t,x,y+3)},["#fff","#f8f3e6"],1.6,1)});
+ // the powder still pouring: a hand-held cone trail into the last date
+ c.strokeStyle="rgba(255,255,255,.0)";for(let i=0;i<500;i++){const k=rnd();c.fillStyle=rnd()<.5?"#6a5acd":"#8a7cf0";c.globalAlpha=.6;c.fillRect(465+(rnd()-.5)*6*k+40*(1-k),690-80*(1-k)+(rnd()-.5)*4,1.2,1.2)}c.globalAlpha=1;
+ // diyas (top view) and marigold petals
+ const diya=(x,y)=>{const g=c.createRadialGradient(x,y,0,x,y,60);g.addColorStop(0,"rgba(255,210,110,.75)");g.addColorStop(1,"rgba(255,170,60,0)");c.fillStyle=g;c.fillRect(x-60,y-60,120,120);
+  c.fillStyle="#7a3410";c.beginPath();c.ellipse(x,y,22,19,0,0,7);c.fill();c.fillStyle="#b5531f";c.beginPath();c.ellipse(x,y,17,14,0,0,7);c.fill();c.fillStyle="#e9a23b";c.beginPath();c.ellipse(x,y,11,9,0,0,7);c.fill();
+  c.fillStyle="#fff6c8";c.beginPath();c.ellipse(x+12,y-2,6,3.5,.3,0,7);c.fill()};
+ [[60,230],[480,230],[60,640],[480,640]].forEach(p=>diya(...p));
+ for(let i=0;i<40;i++){const x=rnd()*540,y=180+rnd()*780;if(Math.hypot(x-CX,y-CY)<260)continue;c.fillStyle=rnd()<.6?"#ff9f1c":"#ffd23f";c.beginPath();c.ellipse(x,y,5+rnd()*3,3,rnd()*3,0,7);c.fill()}
+}
+
+/* ---------- 2. bahi-khata: red cloth ledger open on a wooden desk ---------- */
+{const c=document.getElementById("lc").getContext("2d");c.scale(2,2);
+ const wd=c.createLinearGradient(0,0,540,960);wd.addColorStop(0,"#5a3418");wd.addColorStop(1,"#3a2010");c.fillStyle=wd;c.fillRect(0,0,540,960);
+ for(let i=0;i<140;i++){c.strokeStyle=`rgba(${rnd()<.5?"25,12,4":"120,72,36"},${.1+rnd()*.15})`;c.lineWidth=1+rnd()*2;const y=rnd()*960;c.beginPath();c.moveTo(0,y);c.bezierCurveTo(180,y+(rnd()-.5)*30,360,y+(rnd()-.5)*30,540,y+(rnd()-.5)*20);c.stroke()}
+ // red cloth cover peeking out
+ c.fillStyle="#8e1414";c.fillRect(18,66,504,850);c.fillStyle="rgba(0,0,0,.25)";c.fillRect(18,906,504,10);
+ for(let i=0;i<3000;i++){c.fillStyle=`rgba(${rnd()<.5?"60,0,0":"200,40,40"},.18)`;c.fillRect(18+rnd()*504,66+rnd()*850,1,1)}
+ // paper page
+ c.fillStyle="#f3e6c4";c.fillRect(34,80,472,820);
+ for(let i=0;i<5000;i++){c.fillStyle=`rgba(150,110,40,${rnd()*.08})`;c.fillRect(34+rnd()*472,80+rnd()*820,2,2)}
+ const ed=c.createRadialGradient(270,480,200,270,480,560);ed.addColorStop(0,"rgba(0,0,0,0)");ed.addColorStop(1,"rgba(120,70,10,.35)");c.fillStyle=ed;c.fillRect(34,80,472,820);
+ // ruled lines + red margin + fold line
+ c.strokeStyle="rgba(60,90,170,.35)";c.lineWidth=1;for(let y=250;y<890;y+=38){c.beginPath();c.moveTo(34,y);c.lineTo(506,y);c.stroke()}
+ c.strokeStyle="rgba(200,30,30,.6)";c.lineWidth=1.5;[90,400].forEach(x=>{c.beginPath();c.moveTo(x,80);c.lineTo(x,900);c.stroke()});
+ // red thread binding at top
+ c.strokeStyle="#c0392b";c.lineWidth=3;for(let x=60;x<500;x+=40){c.beginPath();c.moveTo(x,74);c.lineTo(x+14,88);c.stroke()}
+ // ink blot + chai ring
+ c.fillStyle="rgba(20,30,90,.75)";c.beginPath();for(let i=0;i<14;i++){const a=i/14*6.28,r=10+rnd()*9;c.lineTo(455+Math.cos(a)*r,820+Math.sin(a)*r)}c.fill();
+ c.strokeStyle="rgba(130,80,30,.35)";c.lineWidth=5;c.beginPath();c.arc(120,840,38,0,5.6);c.stroke();
+ const sv=document.getElementById("ls");const ink="#1d2a6b",kum="#c8211b";
+ sv.innerHTML=`
+ <g font-family="Kalam" fill="${ink}">
+  <text x="270" y="138" text-anchor="middle" font-size="30" font-weight="700" fill="${kum}">॥ श्री गणेशाय नमः ॥</text>
+  <text x="105" y="190" font-size="28" fill="${kum}">शुभ</text><text x="380" y="190" font-size="28" fill="${kum}">लाभ</text>
+  <text x="270" y="236" text-anchor="middle" font-size="34" font-weight="700">दिसंबर 2026 का हिसाब</text>
+  <text x="100" y="282" font-size="25">जन्म तिथि :</text>
+  <text x="100" y="322" font-size="40" font-weight="700">1 · 10 · 19 · 28</text>
+  <text x="100" y="364" font-size="24">1+0=1 , 1+9=10→1 , 2+8=10→1</text>
+  <text x="100" y="414" font-size="26">∴ मूलांक =</text>
+  <text x="100" y="462" font-size="25">करियर</text><text x="300" y="462" font-size="25" fill="#1f7a3a">+ नई ज़िम्मेदारी</text>
+  <text x="100" y="500" font-size="25">व्यापार</text><text x="300" y="500" font-size="25" fill="#1f7a3a">+ नए ग्राहक</text>
+  <text x="100" y="538" font-size="25">पैसा</text><text x="300" y="538" font-size="25" fill="${kum}">− अंक 8, सावधान!</text>
+  <text x="100" y="576" font-size="25">परिवार</text><text x="300" y="576" font-size="25" fill="#1f7a3a">+ खुशियाँ</text>
+  <text x="100" y="614" font-size="25">प्रेम</text><text x="300" y="614" font-size="25" fill="#1f7a3a">+ romance</text>
+  <text x="100" y="652" font-size="25">सेहत</text><text x="300" y="652" font-size="25" fill="#b8641c">~ पाचन, नर्व्स</text>
+  <text x="100" y="690" font-size="25">उपाय</text><text x="300" y="690" font-size="25">श्री गणेश पूजा</text>
+ </g>
+ <path d="M250 384 q30-10 46 4 q-30 40 -6 60" fill="none" stroke="${ink}" stroke-width="0"/>
+ <text x="248" y="430" font-family="Kalam" font-weight="700" font-size="60" fill="${kum}">1</text>
+ <ellipse cx="262" cy="410" rx="36" ry="30" fill="none" stroke="${kum}" stroke-width="3" transform="rotate(-8 262 410)"/>
+ <g transform="translate(462 132) rotate(12)" stroke="${kum}" stroke-width="5" fill="none" stroke-linecap="round"><path d="M-18 -18V0H18V18M18 -18H0V18H-18"/><path d="M-18-18h-6M18 18h6M18-18v-6M-18 18v6" stroke-width="5"/></g>
+ <g transform="translate(395 760) rotate(-14)"><rect x="-96" y="-40" width="192" height="80" rx="10" fill="none" stroke="#2a4fae" stroke-width="5" opacity=".85"/><rect x="-88" y="-32" width="176" height="64" rx="6" fill="none" stroke="#2a4fae" stroke-width="2" opacity=".85"/>
+  <text y="12" text-anchor="middle" font-family="Mukta" font-weight="800" font-size="34" fill="#2a4fae" opacity=".85" letter-spacing="2">मूलांक 1</text></g>
+ <g transform="translate(150 905) rotate(-28)"><rect x="-6" y="-170" width="12" height="190" rx="5" fill="#1b1b1b"/><rect x="-7" y="-170" width="14" height="36" rx="5" fill="#c9a24a"/><path d="M-6 20L0 44L6 20Z" fill="#c9a24a"/></g>
+ <g font-family="Mukta"><rect x="40" y="726" width="300" height="100" rx="12" fill="rgba(30,20,10,.0)"/></g>`;
+}
+
+/* ---------- 3. newspaper: paper texture, halftone photo box ---------- */
+{const c=document.getElementById("pc").getContext("2d");c.scale(2,2);
+ c.fillStyle="#eee2c6";c.fillRect(0,0,540,960);
+ for(let i=0;i<12000;i++){c.fillStyle=`rgba(${rnd()<.5?"120,90,40":"255,255,240"},${rnd()*.1})`;c.fillRect(rnd()*540,rnd()*960,1.5,1.5)}
+ const g=c.createRadialGradient(270,480,260,270,480,640);g.addColorStop(0,"rgba(0,0,0,0)");g.addColorStop(1,"rgba(140,95,30,.35)");c.fillStyle=g;c.fillRect(0,0,540,960);
+ c.strokeStyle="rgba(120,90,40,.25)";c.lineWidth=1.2;c.beginPath();c.moveTo(0,470);c.lineTo(540,476);c.stroke();
+ const sv=document.getElementById("psvg");
+ // halftone "photo": big 1 with sun rays, dots sized by a light falloff
+ let dots="";for(let y=318;y<620;y+=7)for(let x=30;x<330;x+=7){const d=Math.hypot(x-180,y-468)/170;const r=Math.max(0,1.9*(1-d))+.4;dots+=`<circle cx="${x}" cy="${y}" r="${r.toFixed(2)}" fill="#1a1410"/>`}
+ sv.innerHTML=`<rect x="26" y="314" width="308" height="310" fill="#d9ccae" stroke="#1a1410" stroke-width="3"/>${dots}
+  <text x="180" y="560" text-anchor="middle" font-family="Cinzel" font-weight="700" font-size="250" fill="#eee2c6" stroke="#1a1410" stroke-width="6">1</text>
+  <text x="180" y="644" text-anchor="middle" font-family="Mukta" font-weight="700" font-size="13" fill="#1a1410">चित्र: मूलांक 1 का स्वामी सूर्य</text>
+  <g transform="translate(436 470) rotate(-10)"><circle r="86" fill="none" stroke="#c8211b" stroke-width="5"/><circle r="76" fill="none" stroke="#c8211b" stroke-width="2"/>
+   <text y="-26" text-anchor="middle" font-family="Mukta" font-weight="800" font-size="20" fill="#c8211b">जन्म तारीख</text>
+   <text y="14" text-anchor="middle" font-family="Cinzel" font-weight="700" font-size="28" fill="#c8211b">1·10</text>
+   <text y="46" text-anchor="middle" font-family="Cinzel" font-weight="700" font-size="28" fill="#c8211b">19·28</text></g>
+  <rect x="22" y="880" width="496" height="56" fill="#1a1410"/><text x="270" y="916" text-anchor="middle" font-family="Mukta" font-weight="800" font-size="24" fill="#ffd23f">पूरी खबर देखें, अंत तक ▶</text>`;
+}
+
+/* ---------- 4. bold colour pop ---------- */
+{const sv=document.getElementById("popsvg");
+ sv.innerHTML=`<rect width="540" height="960" fill="#ff9f1c"/>
+  <rect x="0" y="0" width="540" height="300" fill="#ff3d7f"/>
+  <circle cx="460" cy="560" r="230" fill="#0fb5a6"/>
+  <text x="-30" y="820" font-family="Cinzel" font-weight="700" font-size="760" fill="#1a1a1a">1</text>
+  <text x="40" y="112" font-family="Baloo 2" font-weight="800" font-size="66" fill="#fff">आपका</text>
+  <text x="40" y="200" font-family="Baloo 2" font-weight="800" font-size="96" fill="#1a1a1a">दिसंबर</text>
+  <text x="40" y="270" font-family="Baloo 2" font-weight="700" font-size="34" fill="#fff">मूलांक 1 वालों के लिए</text>
+  <g transform="translate(330 380) rotate(8)"><rect x="-10" y="-46" width="210" height="62" rx="10" fill="#fff"/><text x="95" y="-4" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="36" fill="#ff3d7f">1 · 10</text></g>
+  <g transform="translate(350 470) rotate(-6)"><rect x="-10" y="-46" width="210" height="62" rx="10" fill="#1a1a1a"/><text x="95" y="-4" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="36" fill="#ffd23f">19 · 28</text></g>
+  
+  <text x="300" y="680" font-family="Baloo 2" font-weight="800" font-size="34" fill="#fff">जन्म तारीख?</text>
+  <rect x="30" y="860" width="480" height="70" rx="35" fill="#1a1a1a"/><text x="270" y="906" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="30" fill="#fff">अगर आपका जन्म <tspan fill="#ffd23f">1, 10, 19 या 28</tspan> को…</text>
+  ${[[60,340],[500,250],[120,560],[280,330]].map(([x,y])=>`<path transform="translate(${x} ${y})" d="M0-14L4-4L14 0L4 4L0 14L-4 4L-14 0L-4-4Z" fill="#fff"/>`).join("")}`;
+}
+document.body.dataset.ready=1};
+document.fonts.ready.then(()=>Promise.all(["700 40px Cinzel","40px Kalam","40px 'Yatra One'","800 40px 'Baloo 2'","800 40px Mukta","40px 'Tiro Devanagari Hindi'"].map(f=>document.fonts.load(f,"मूलांक 1")))).then(go);
+</script>
+</body>
+</html>

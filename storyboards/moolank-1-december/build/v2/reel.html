@@ -1,0 +1,8 @@
+<!DOCTYPE html>
+<html lang="hi"><head><meta charset="utf-8"><title>Moolank 1 reel v2</title>
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@500;700;800&family=Cinzel:wght@700&display=swap" rel="stylesheet">
+<style>@font-face{font-family:Tiro;src:url(../fonts/TiroDevanagariHindi.ttf)}body{margin:0;background:#000}canvas{display:block}</style>
+<script src="reel.js"></script></head>
+<body><canvas id="c" width="1080" height="1920"></canvas>
+<script>REEL.init(document.getElementById("c")).then(()=>{document.body.dataset.ready=1;REEL.draw(+(location.hash.slice(1)||0))});</script>
+</body></html>
