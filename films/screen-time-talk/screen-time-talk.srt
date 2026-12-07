@@ -1,72 +1,64 @@
 1
-00:00:00,100 --> 00:00:01,900
-“Mama, phone de do!”
+00:00:00,150 --> 00:00:01,950
+Mama, phone de do!
 
 2
-00:00:18,100 --> 00:00:20,100
-Phone = Necessity
+00:00:18,200 --> 00:00:20,100
+Phone is now a Necessity
 
 3
-00:00:20,200 --> 00:00:23,600
-Homework. Research. Learning.
+00:00:20,300 --> 00:00:23,600
+Homework & Research
 
 4
-00:00:27,000 --> 00:00:31,000
-A world of knowledge
-at his fingertips
+00:00:27,100 --> 00:00:30,900
+Knowledge at his Fingertips
 
 5
-00:00:43,900 --> 00:00:47,600
-Kids are naturally curious
+00:00:43,950 --> 00:00:47,600
+Kids are naturally Curious
 
 6
-00:00:57,500 --> 00:01:02,400
-2 tools we use
+00:00:57,800 --> 00:01:02,400
+2 Tools for Safe Screen Time
 
 7
-00:01:03,400 --> 00:01:06,400
-1. Google SafeSearch
+00:01:03,600 --> 00:01:06,400
+Tool 1 Google SafeSearch
 
 8
-00:01:06,500 --> 00:01:09,600
-Filters explicit &
-violent content
+00:01:06,600 --> 00:01:09,600
+Filters explicit & Violent Content
 
 9
-00:01:09,800 --> 00:01:13,000
-Age-appropriate results
+00:01:09,950 --> 00:01:13,000
+Age appropriate Results
 
 10
-00:01:13,200 --> 00:01:16,300
-2. YouTube
-Shorts Feed Limit
+00:01:14,450 --> 00:01:16,300
+Tool 2 YouTube Shorts Limit
 
 11
-00:01:16,400 --> 00:01:18,600
-Set to 3 minutes
+00:01:16,500 --> 00:01:18,600
+Set to just 3 Minutes
 
 12
 00:01:21,400 --> 00:01:23,800
-Even 0 minutes!
+Or even set 0 Minutes
 
 13
 00:01:23,900 --> 00:01:27,000
-Very easy to set up
+Super easy to Set Up
 
 14
-00:01:27,100 --> 00:01:29,300
-& really important
+00:01:29,850 --> 00:01:32,100
+Comment the word SAFE
 
 15
-00:01:29,700 --> 00:01:32,100
-Comment “SAFE”
+00:01:32,200 --> 00:01:35,800
+I’ll DM you the Full Guide
 
 16
-00:01:32,200 --> 00:01:35,800
-I’ll DM you the
-step-by-step guide
-
-17
-00:01:35,850 --> 00:01:37,400
-Scan the QR code
+00:01:35,850 --> 00:01:37,500
+Scan the QR Code
 

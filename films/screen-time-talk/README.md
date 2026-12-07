@@ -2,18 +2,19 @@
 
 The user's own 97 s 4K video: a mother and father on screen time, then two parental tools (Google SafeSearch, YouTube Shorts feed limit) and a "comment SAFE" call to action. Edited in the **Reel Moves** style, with the R2 two-person moves (see `my-styles/reel-moves/MOVES.md`).
 
-- Output: `screen-time-talk.mp4`, at the same size as the source: 2160×3838, 30 fps.
+- Output: `screen-time-talk-4k.mp4` (2160×3838, 30 fps, ~300 MB, too big for git; sent to the user) and a 1080p copy `screen-time-talk.mp4` in git.
+- v2 after the user's notes: no music; the son's clips drop in at the TOP over the empty wall while the people are pushed down (never covered); smooth, varied transitions (cut-out, sticker pop, circle, zoom-through, blur dissolve, light leak, slides); a gentle reframe on every new line for pace.
 - Source: the user's Google Drive folder https://drive.google.com/drive/folders/1r2-_CpKZ794yTU2ZUJ40-t0sI27zs4ka. The four B-roll clips are in `raw/`. The 310 MB main video is too big for git, so download it into `raw/` before rebuilding.
-- `render.py` holds the whole edit: `TRANS` (a move on every camera cut), `OVER` (B-roll: the son watching the phone and doing homework, the SafeSearch and Shorts screens) and `CAPS` (yellow key-phrase captions, also in `screen-time-talk.srt`).
-- `mix.py`: the original dialogue, a soft piano bed (Salamander Grand Piano, CC BY 3.0, Alexander Holm) ducked under the voices, and a sound for each transition.
+- `render.py` holds the whole edit: `TRANS` (a move on every camera cut), `OVER` (B-roll: the son watching the phone and doing homework, the SafeSearch and Shorts screens) and `CAPS` (titles in the "Bandra" lockup: bold terracotta + a white handwritten word, also in `screen-time-talk.srt`).
+- Sound: the original recording, untouched. **No music**: the user adds her own.
 - `build.sh` rebuilds everything.
 
 | Time | Words (Punjabi, in short) | What's on screen |
 |---|---|---|
 | 0–4 | "Mama, phone de do" | the son reaches for the phone; caption |
-| 4–24 | how hard it was to get a phone back then; now it's a necessity | speaker moves on every cut; the son's homework in a bottom panel on "homework, research, learning" |
-| 24–43 | Udhveer has a world of knowledge at his fingertips | the son watching the phone full screen, then in a bottom panel |
-| 43–62 | kids are curious; parents must watch what they see; two tools | colour burn into the to-camera section |
-| 62–73 | 1. Google SafeSearch filters explicit and violent results | phone flash → SafeSearch settings → a blurred result |
-| 73–84 | 2. YouTube Shorts feed limit, set to 3 minutes (or 0) | phone flash → Family Centre → Shorts feed limit |
-| 84–97 | easy and important; comment SAFE, DM guide, scan the QR code | colour burn into the closing two-shot |
+| 4–24 | how hard it was to get a phone back then; now it's a necessity | speaker moves on every cut; the son's homework in a top panel on "homework, research, learning" |
+| 24–43 | Udhveer has a world of knowledge at his fingertips | the son watching the phone in a top panel (twice) |
+| 43–62 | kids are curious; parents must watch what they see; two tools | light-leak into the to-camera section |
+| 62–73 | 1. Google SafeSearch filters explicit and violent results | phone pops in as a cut-out → SafeSearch settings → a blurred result |
+| 73–84 | 2. YouTube Shorts feed limit, set to 3 minutes (or 0) | phone pops in as a cut-out → Family Centre → Shorts feed limit |
+| 84–97 | easy and important; comment SAFE, DM guide, scan the QR code | light-leak into the closing two-shot |
