@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<title>Moolank 1: rangoli and ledger, three slides each</title>
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Yatra+One&family=Mukta:wght@500;700;800&family=Cinzel:wght@700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#222;display:flex;gap:10px;padding:10px;flex-wrap:wrap;width:1700px}
+.f{position:relative;width:540px;height:960px;overflow:hidden;flex:none}
+.f canvas,.f svg{position:absolute;inset:0;width:540px;height:960px}
+.abs{position:absolute}
+.r .title{left:0;right:0;top:70px;text-align:center;font:400 50px/1.1 "Yatra One";color:#fff6e6;text-shadow:0 3px 0 rgba(60,10,0,.55)}
+.r .sub{left:0;right:0;top:132px;text-align:center;font:700 22px Mukta;color:#ffd9a8;letter-spacing:.08em}
+.r .cap{left:36px;right:36px;top:800px;text-align:center;font:800 29px/1.35 Mukta;color:#fff;text-shadow:0 2px 0 #5a1406,0 0 12px rgba(0,0,0,.6)}
+.r .cap b{color:#ffd23f}
+</style>
+</head>
+<body>
+<div class="f r" id="r1"><canvas width="1080" height="1920"></canvas><div class="abs title">करियर · व्यापार</div><div class="abs sub">✦ मूलांक 1 · दिसंबर 2026 ✦</div><div class="abs cap">नौकरी में <b>नई ज़िम्मेदारियाँ</b>,<br>व्यापार में <b>नए ग्राहक</b></div></div>
+<div class="f r" id="r2"><canvas width="1080" height="1920"></canvas><div class="abs title">अंक 8 का विरोध</div><div class="abs sub">✦ मूलांक 1 · दिसंबर 2026 ✦</div><div class="abs cap">पैसों से जुड़े फ़ैसले<br><b>जल्दबाज़ी में न लें</b></div></div>
+<div class="f r" id="r3"><canvas width="1080" height="1920"></canvas><div class="abs title">उपाय</div><div class="abs sub">✦ मूलांक 1 · दिसंबर 2026 ✦</div><div class="abs cap">प्रतिदिन <b>भगवान गणेश</b><br>की पूजा करें</div></div>
+<div class="f" id="l1"><canvas width="1080" height="1920"></canvas><svg viewBox="0 0 540 960"></svg></div>
+<div class="f" id="l2"><canvas width="1080" height="1920"></canvas><svg viewBox="0 0 540 960"></svg></div>
+<div class="f" id="l3"><canvas width="1080" height="1920"></canvas><svg viewBox="0 0 540 960"></svg></div>
+<script>
+let S=11;const rnd=()=>(S=S*16807%2147483647)/2147483647;const TAU=Math.PI*2;
+// Ganesh line art (same drawing as the storyboard), as path strings around (270,360)
+const GANESH=["M245 312L270 272L295 312Z","M238 318Q270 304 302 318","M240 330Q234 360 250 382Q258 392 262 404Q266 430 254 446Q240 462 226 452Q218 444 228 436","M300 330Q306 360 290 382Q282 392 278 402","M240 328Q196 300 178 336Q164 370 192 400Q210 418 238 400","M300 328Q344 300 362 336Q376 370 348 400Q330 418 302 400","M282 412Q300 410 306 396"];
+
+/* ================= rangoli helpers ================= */
+function floor(c){c.fillStyle="#9a3b22";c.fillRect(0,0,540,960);
+ for(let i=0;i<9000;i++){c.fillStyle=`rgba(${rnd()<.5?"60,15,5":"190,90,60"},${rnd()*.12})`;c.fillRect(rnd()*540,rnd()*960,1+rnd()*3,1+rnd()*3)}
+ c.strokeStyle="rgba(50,12,4,.35)";c.lineWidth=2;for(let x=-20;x<560;x+=180){c.beginPath();c.moveTo(x,0);c.lineTo(x,960);c.stroke()}for(let y=60;y<960;y+=180){c.beginPath();c.moveTo(0,y);c.lineTo(540,y);c.stroke()}
+ const v=c.createRadialGradient(270,430,120,270,430,620);v.addColorStop(0,"rgba(255,200,140,.18)");v.addColorStop(1,"rgba(20,4,0,.55)");c.fillStyle=v;c.fillRect(0,0,540,960)}
+const off=document.createElement("canvas");off.width=540;off.height=960;const O=off.getContext("2d");
+function powder(c,shape,cols,density=1,spill=1.6){O.setTransform(1,0,0,1,0,0);O.clearRect(0,0,540,960);O.fillStyle="#fff";O.strokeStyle="#fff";O.lineCap="round";O.lineJoin="round";shape(O);O.setTransform(1,0,0,1,0,0);
+ const d=O.getImageData(0,0,540,960).data;
+ for(let y=0;y<960;y++)for(let x=0;x<540;x++){if(d[(y*540+x)*4+3]<100)continue;const k=density*1.15;let m=Math.floor(k)+(rnd()<k%1?1:0);
+  while(m--){c.fillStyle=cols[Math.floor(rnd()*cols.length)];c.globalAlpha=.55+rnd()*.45;const s=.6+rnd()*1.2;c.fillRect(x+(rnd()-.5)*spill,y+(rnd()-.5)*spill,s,s)}}
+ c.globalAlpha=1}
+const WHITE=["#f8f3e6","#ffffff","#efe6d2"],PINK=["#e8336d","#ff4f8b","#c81d55"],HALDI=["#ffd23f","#ffbf1f","#ffe27a"],GREEN=["#1aa38a","#13866f","#2bc4a6"],MARI=["#ffb21f","#ff9f1c","#ffc94a"],INDIGO=["#4b3fa8","#6a5acd","#3a2f8a"],GREY=["#7d8494","#9aa1b2","#5e6577"],RED=["#e0241b","#ff3b2f","#b81610"],ORANGE=["#ff7a1a","#ff8f2e","#e8650c"];
+const ringS=(x,y,r1,r2)=>o=>{o.beginPath();o.arc(x,y,r2,0,TAU);o.moveTo(x+r1,y);o.arc(x,y,r1,0,TAU,true);o.fill("evenodd")};
+const disc=(x,y,r)=>o=>{o.beginPath();o.arc(x,y,r,0,TAU);o.fill()};
+const petals=(x,y,n,r0,r1,w,rot=0)=>o=>{for(let i=0;i<n;i++){o.save();o.translate(x,y);o.rotate(i*TAU/n+rot);o.beginPath();o.moveTo(0,-r1);o.quadraticCurveTo(w,-(r0+r1)/2,0,-r0);o.quadraticCurveTo(-w,-(r0+r1)/2,0,-r1);o.fill();o.restore()}};
+const text=(s,font,x,y)=>o=>{o.font=font;o.textAlign="center";o.textBaseline="middle";o.fillText(s,x,y)};
+const dots=(c,x,y,r,n,size=4.5)=>{for(let i=0;i<n;i++){const a=i*TAU/n;powder(c,disc(x+Math.cos(a)*r,y+Math.sin(a)*r,size),["#fff"],1.4,1)}};
+function diya(c,x,y){const g=c.createRadialGradient(x,y,0,x,y,60);g.addColorStop(0,"rgba(255,210,110,.75)");g.addColorStop(1,"rgba(255,170,60,0)");c.fillStyle=g;c.fillRect(x-60,y-60,120,120);
+ c.fillStyle="#7a3410";c.beginPath();c.ellipse(x,y,22,19,0,0,TAU);c.fill();c.fillStyle="#b5531f";c.beginPath();c.ellipse(x,y,17,14,0,0,TAU);c.fill();c.fillStyle="#e9a23b";c.beginPath();c.ellipse(x,y,11,9,0,0,TAU);c.fill();c.fillStyle="#fff6c8";c.beginPath();c.ellipse(x+12,y-2,6,3.5,.3,0,TAU);c.fill()}
+function petalsScatter(c,n,avoid){for(let i=0;i<n;i++){const x=rnd()*540,y=180+rnd()*780;if(avoid&&avoid(x,y))continue;c.fillStyle=rnd()<.6?"#ff9f1c":"#ffd23f";c.beginPath();c.ellipse(x,y,5+rnd()*3,3,rnd()*3,0,TAU);c.fill()}}
+function pour(c,x,y,cols){for(let i=0;i<600;i++){const k=rnd();c.fillStyle=cols[i%cols.length];c.globalAlpha=.65;c.fillRect(x+(rnd()-.5)*6*k+46*(1-k),y-90*(1-k)+(rnd()-.5)*4,1.2,1.2)}c.globalAlpha=1;
+ // the hand's cone of powder (top view: a pinch of fingers)
+ c.save();c.translate(x+52,y-100);c.rotate(-.5);c.fillStyle="#c98b5e";c.beginPath();c.ellipse(0,0,30,20,0,0,TAU);c.fill();c.fillStyle="#b97a50";[[-22,-6],[-26,6],[-14,14]].forEach(([a,b])=>{c.beginPath();c.ellipse(a,b,12,7,0,0,TAU);c.fill()});c.restore()}
+
+/* R1 career & business: lotus rangoli with a rising arrow, three small rangolis for job / customers / media */
+function R1(c){floor(c);const X=270,Y=420;
+ powder(c,ringS(X,Y,200,226),WHITE,1.1);
+ powder(c,petals(X,Y,12,110,196,44),MARI,1.2);
+ powder(c,petals(X,Y,12,120,186,22,Math.PI/12),PINK,1.1);
+ powder(c,ringS(X,Y,96,112),GREEN,1.2);
+ powder(c,disc(X,Y,94),HALDI,1.05);
+ powder(c,o=>{o.lineWidth=16;o.beginPath();o.moveTo(X-58,Y+52);o.lineTo(X-20,Y+8);o.lineTo(X+8,Y+30);o.lineTo(X+56,Y-38);o.stroke();o.beginPath();o.moveTo(X+64,Y-48);o.lineTo(X+22,Y-40);o.lineTo(X+56,Y-6);o.closePath();o.fill()},WHITE,1.7,1.2);
+ dots(c,X,Y,246,44);
+ [[95,690,"नौकरी",PINK],[270,700,"ग्राहक",GREEN],[445,690,"Media",INDIGO]].forEach(([x,y,t,col])=>{powder(c,ringS(x,y,40,52),col,1.2);powder(c,disc(x,y,38),HALDI,.9);powder(c,text(t,"800 22px Mukta",x,y+2),["#5a1406","#7a2a10"],1.6,.8);powder(c,o=>{o.font="800 34px Mukta";o.textAlign="center";o.fillText("+",x+44,y-42)},WHITE,1.5,1)});
+
+ [[60,230],[480,230]].forEach(p=>diya(c,...p));petalsScatter(c,36,(x,y)=>Math.hypot(x-X,y-Y)<260||y>620&&y<760)}
+/* R2 the 8 opposes: gold 1 rangoli on the left, grey 8 on the right that is smudged, red crack between, ₹ below */
+function R2(c){floor(c);
+ powder(c,ringS(150,380,96,112),HALDI,1.2);powder(c,petals(150,380,10,62,94,20),MARI,1.1);powder(c,disc(150,380,60),ORANGE,1.0);powder(c,text("1","700 100px Cinzel",150,386),WHITE,1.7,1.2);
+ powder(c,ringS(390,380,96,112),GREY,1.2);powder(c,petals(390,380,10,62,94,20),INDIGO,1.0);powder(c,disc(390,380,60),["#2c2f5a","#3a3d72"],1.0);powder(c,text("8","700 100px Cinzel",390,386),["#c9cfe0","#aab2c8"],1.6,1.2);
+ // smudge: a swipe across the 8 rangoli, grains dragged out
+ c.save();c.globalCompositeOperation="destination-out";c.globalAlpha=.55;c.lineWidth=26;c.lineCap="round";c.beginPath();c.moveTo(330,450);c.quadraticCurveTo(400,400,470,330);c.stroke();c.restore();
+ for(let i=0;i<900;i++){const k=rnd();c.fillStyle=[...GREY,...INDIGO][i%6];c.globalAlpha=.5;c.fillRect(470+k*60+(rnd()-.5)*20,330-k*50+(rnd()-.5)*20,1.3,1.3)}c.globalAlpha=1;
+ // red crack between them
+ powder(c,o=>{o.lineWidth=9;o.beginPath();o.moveTo(272,250);o.lineTo(256,320);o.lineTo(284,340);o.lineTo(252,420);o.lineTo(280,440);o.lineTo(262,520);o.stroke()},RED,1.6,1.4);
+ // ₹ in a warning triangle
+ powder(c,o=>{o.lineWidth=14;o.beginPath();o.moveTo(270,540);o.lineTo(380,730);o.lineTo(160,730);o.closePath();o.stroke()},RED,1.3,1.4);
+ powder(c,text("₹","800 120px Mukta",270,672),HALDI,1.7,1.2);
+ dots(c,270,640,150,0);
+ [[60,230],[480,230],[60,620],[480,620]].forEach(p=>diya(c,...p));petalsScatter(c,30,(x,y)=>(x>40&&x<500&&y>240&&y<760))}
+/* R3 the remedy: Ganesh drawn in white and haldi powder inside a lotus, modak plate and diyas */
+function R3(c){floor(c);const X=270,Y=430;
+ powder(c,petals(X,Y,16,150,232,48),PINK,1.1);
+ powder(c,petals(X,Y,16,160,222,24,Math.PI/16),HALDI,1.0);
+ powder(c,ringS(X,Y,138,152),WHITE,1.2);
+ powder(c,disc(X,Y,136),ORANGE,1.0);
+ powder(c,o=>{o.translate(X,Y);o.scale(1.15,1.15);o.translate(-270,-372);o.lineWidth=11;GANESH.forEach((d,i)=>{const p=new Path2D(d);i===0?o.fill(p):o.stroke(p)})},["#fff8e8","#ffffff","#ffe9b8"],1.8,1.1);
+ powder(c,o=>{o.translate(X,Y);o.scale(1.15,1.15);o.translate(-270,-372);o.lineWidth=5;o.beginPath();o.moveTo(266,330);o.lineTo(266,344);o.moveTo(274,330);o.lineTo(274,344);o.stroke();o.beginPath();o.arc(270,350,4,0,TAU);o.fill()},RED,1.6,1);
+ dots(c,X,Y,252,48);
+ // modak plate (top view) and diyas
+ c.fillStyle="#c9a24a";c.beginPath();c.ellipse(270,720,70,46,0,0,TAU);c.fill();c.fillStyle="#e3c06a";c.beginPath();c.ellipse(270,720,60,38,0,0,TAU);c.fill();
+ [[250,708],[290,708],[270,734],[240,734],[300,734],[270,700]].forEach(([x,y])=>{c.fillStyle="#fff1cf";c.beginPath();c.arc(x,y,12,0,TAU);c.fill();c.strokeStyle="#d9a85a";c.lineWidth=1.2;for(let k=0;k<6;k++){c.beginPath();c.moveTo(x,y);c.lineTo(x+Math.cos(k)*11,y+Math.sin(k)*11);c.stroke()}});
+ [[110,720],[430,720],[60,230],[480,230]].forEach(p=>diya(c,...p));
+ // durva grass and hibiscus
+ [[200,760],[340,762]].forEach(([x,y])=>{c.strokeStyle="#2f8f4e";c.lineWidth=2;for(let k=0;k<5;k++){c.beginPath();c.moveTo(x,y);c.lineTo(x-20+k*10,y-26);c.stroke()}});
+ [[150,650],[390,650]].forEach(([x,y])=>{c.fillStyle="#d81e2c";for(let k=0;k<5;k++){c.beginPath();c.ellipse(x+Math.cos(k*1.256)*10,y+Math.sin(k*1.256)*10,10,7,k*1.256,0,TAU);c.fill()}c.fillStyle="#ffd23f";c.beginPath();c.arc(x,y,3,0,TAU);c.fill()});
+ petalsScatter(c,30,(x,y)=>Math.hypot(x-X,y-Y)<270||y>660&&y<790)}
+
+/* ================= ledger helpers ================= */
+function desk(c){const wd=c.createLinearGradient(0,0,540,960);wd.addColorStop(0,"#5a3418");wd.addColorStop(1,"#3a2010");c.fillStyle=wd;c.fillRect(0,0,540,960);
+ for(let i=0;i<140;i++){c.strokeStyle=`rgba(${rnd()<.5?"25,12,4":"120,72,36"},${.1+rnd()*.15})`;c.lineWidth=1+rnd()*2;const y=rnd()*960;c.beginPath();c.moveTo(0,y);c.bezierCurveTo(180,y+(rnd()-.5)*30,360,y+(rnd()-.5)*30,540,y+(rnd()-.5)*20);c.stroke()}
+ c.fillStyle="#8e1414";c.fillRect(18,66,504,850);c.fillStyle="rgba(0,0,0,.25)";c.fillRect(18,906,504,10);
+ for(let i=0;i<3000;i++){c.fillStyle=`rgba(${rnd()<.5?"60,0,0":"200,40,40"},.18)`;c.fillRect(18+rnd()*504,66+rnd()*850,1,1)}
+ c.fillStyle="#f3e6c4";c.fillRect(34,80,472,820);
+ for(let i=0;i<5000;i++){c.fillStyle=`rgba(150,110,40,${rnd()*.08})`;c.fillRect(34+rnd()*472,80+rnd()*820,2,2)}
+ const ed=c.createRadialGradient(270,480,200,270,480,560);ed.addColorStop(0,"rgba(0,0,0,0)");ed.addColorStop(1,"rgba(120,70,10,.35)");c.fillStyle=ed;c.fillRect(34,80,472,820);
+ c.strokeStyle="rgba(60,90,170,.35)";c.lineWidth=1;for(let y=250;y<890;y+=38){c.beginPath();c.moveTo(34,y);c.lineTo(506,y);c.stroke()}
+ c.strokeStyle="rgba(200,30,30,.6)";c.lineWidth=1.5;[90,400].forEach(x=>{c.beginPath();c.moveTo(x,80);c.lineTo(x,900);c.stroke()});
+ c.strokeStyle="#c0392b";c.lineWidth=3;for(let x=60;x<500;x+=40){c.beginPath();c.moveTo(x,74);c.lineTo(x+14,88);c.stroke()}}
+const INK="#1d2a6b",KUM="#c8211b",GRN="#1f7a3a";
+const head=(t,sub)=>`<text x="270" y="134" text-anchor="middle" font-family="Kalam" font-weight="700" font-size="26" fill="${KUM}">॥ श्री गणेशाय नमः ॥</text>
+ <text x="100" y="176" font-family="Kalam" font-size="18" fill="${KUM}" opacity=".85">मूलांक 1 · दिसंबर 2026</text><text x="400" y="176" font-family="Kalam" font-size="18" fill="${KUM}" opacity=".85">पृष्ठ ${sub}</text>
+ <text x="270" y="230" text-anchor="middle" font-family="Kalam" font-weight="700" font-size="40" fill="${INK}">${t}</text>`;
+const under=(x1,x2,y,c=KUM,w=3)=>`<path d="M${x1} ${y}q${(x2-x1)/2} 6 ${x2-x1} -2" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
+const pen=`<g transform="translate(470 820) rotate(28)"><rect x="-6" y="-170" width="12" height="190" rx="5" fill="#1b1b1b"/><rect x="-7" y="-170" width="14" height="36" rx="5" fill="#c9a24a"/><path d="M-6 20L0 44L6 20Z" fill="#c9a24a"/></g>`;
+const tickG=(x,y)=>`<path d="M${x} ${y}l8 9 16-20" fill="none" stroke="${GRN}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`;
+/* L1 career & business: hand-drawn rising chart, ticks for job / customers / media */
+function L1(c,sv){desk(c);
+ sv.innerHTML=head("करियर और व्यापार",2)+under(130,410,244,INK,2)+`
+ <g stroke="${INK}" stroke-width="2.5" fill="none" stroke-linecap="round"><path d="M110 470V280M110 470H360"/><path d="M104 288l6-10 6 10M352 464l10 6-10 6"/></g>
+ <path d="M118 452L160 430L200 440L240 396L280 360L330 300" fill="none" stroke="${GRN}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M318 298l16-4-2 16" fill="none" stroke="${GRN}" stroke-width="4" stroke-linecap="round"/>
+ ${[[118,452],[160,430],[200,440],[240,396],[280,360]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4" fill="${INK}"/>`).join("")}
+ <text x="140" y="494" font-family="Kalam" font-size="18" fill="${INK}">अक्टू.</text><text x="220" y="494" font-family="Kalam" font-size="18" fill="${INK}">नवं.</text><text x="300" y="494" font-family="Kalam" font-size="18" fill="${KUM}" font-weight="700">दिसं.</text>
+ <g transform="translate(420 330) rotate(-10)"><ellipse rx="64" ry="34" fill="none" stroke="${KUM}" stroke-width="3"/><text y="9" text-anchor="middle" font-family="Kalam" font-weight="700" font-size="28" fill="${KUM}">बढ़त!</text></g>
+ <g font-family="Kalam" font-size="25" fill="${INK}">
+  <text x="100" y="554">नौकरी</text><text x="230" y="554">नई ज़िम्मेदारियाँ</text>${tickG(440,540)}
+  <text x="100" y="592">व्यापार</text><text x="230" y="592">नए ग्राहक</text>${tickG(440,578)}
+  <text x="100" y="630">Media</text><text x="230" y="630">समय अच्छा</text>${tickG(440,616)}
+  <text x="100" y="668">यात्रा</text><text x="230" y="668">नई यात्राएँ</text>${tickG(440,654)}
+  <text x="100" y="706">बदलाव</text><text x="230" y="706">पुराने कामों में</text>${tickG(440,692)}
+ </g>
+ <g transform="translate(150 790) rotate(-6)"><rect x="-70" y="-30" width="140" height="60" fill="#fff3a6" opacity=".95"/><text y="8" text-anchor="middle" font-family="Kalam" font-weight="700" font-size="24" fill="${INK}">अवसर ही अवसर</text></g>
+ <g transform="translate(390 700)">${pen}</g>`;
+ // coins on the page corner
+ [[430,830],[455,845],[410,852]].forEach(([x,y])=>{c.fillStyle="#8a6a1e";c.beginPath();c.ellipse(x,y+3,20,9,0,0,TAU);c.fill();c.fillStyle="#d9b24a";c.beginPath();c.ellipse(x,y,20,9,0,0,TAU);c.fill()})}
+/* L2 the 8 warning: income/expense table, a red-circled 8 crossed out, double-underlined note, red stamp */
+function L2(c,sv){desk(c);
+ sv.innerHTML=head(`<tspan fill="${KUM}">पैसा: सावधान!</tspan>`,3)+under(150,390,244,KUM,3)+under(160,380,252,KUM,2)+`
+ <g font-family="Kalam" font-size="24" fill="${INK}">
+  <text x="110" y="290" font-weight="700">विवरण</text><text x="300" y="290" font-weight="700">जमा</text><text x="410" y="290" font-weight="700">खर्च</text>
+  <path d="M100 298H500" stroke="${INK}" stroke-width="1.5"/><path d="M290 268V480M400 268V480" stroke="${INK}" stroke-width="1.5"/>
+  <text x="110" y="334">तनख़्वाह</text><text x="300" y="334" fill="${GRN}">+ ✓</text>
+  <text x="110" y="372">नया सौदा</text><text x="410" y="372" fill="${KUM}">? ? ?</text>
+  <text x="110" y="410">उधार</text><text x="410" y="410" fill="${KUM}">रुकें</text>
+  <text x="110" y="448">बड़ी ख़रीद</text><text x="410" y="448" fill="${KUM}">सोचें</text>
+ </g>
+ <g transform="translate(270 580)"><text y="44" text-anchor="middle" font-family="Kalam" font-weight="700" font-size="150" fill="${INK}">8</text>
+  <circle r="78" fill="none" stroke="${KUM}" stroke-width="5"/><path d="M-60-60L60 60" stroke="${KUM}" stroke-width="6" stroke-linecap="round"/></g>
+ <text x="100" y="560" font-family="Kalam" font-size="22" fill="${KUM}" transform="rotate(-8 100 560)">विरोधी अंक</text>
+ <text x="270" y="730" text-anchor="middle" font-family="Kalam" font-weight="700" font-size="30" fill="${INK}">फ़ैसले जल्दबाज़ी में नहीं!</text>${under(120,420,742,KUM,3)}${under(130,410,750,KUM,2)}
+ <g transform="translate(395 820) rotate(-12)" opacity=".85"><rect x="-90" y="-36" width="180" height="72" rx="8" fill="none" stroke="${KUM}" stroke-width="5"/><text y="12" text-anchor="middle" font-family="Mukta" font-weight="800" font-size="36" fill="${KUM}" letter-spacing="2">सावधान</text></g>`;
+ // ink blot, coin stack on the desk edge
+ c.fillStyle="rgba(20,30,90,.75)";c.beginPath();for(let i=0;i<14;i++){const a=i/14*TAU,r=9+rnd()*9;c.lineTo(120+Math.cos(a)*r,820+Math.sin(a)*r)}c.fill();
+ for(let k=0;k<6;k++){const x=495,y=600-k*9;c.fillStyle="#8a6a1e";c.beginPath();c.ellipse(x,y+3,24,10,0,0,TAU);c.fill();c.fillStyle="#d9b24a";c.beginPath();c.ellipse(x,y,24,10,0,0,TAU);c.fill()}}
+/* L3 the remedy: Ganesh sketch in ink, the mantra written three times, kumkum swastik, rice, marigold, diya */
+function L3(c,sv){desk(c);
+ sv.innerHTML=head("॥ उपाय ॥",4)+`
+ <g transform="translate(270 400) scale(1.05) translate(-270 -372)" fill="none" stroke="${INK}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">${GANESH.map((d,i)=>`<path d="${d}" ${i===0?`fill="${INK}"`:""}/>`).join("")}</g>
+ <g transform="translate(270 400) scale(1.05) translate(-270 -372)"><path d="M266 330v14M274 330v14" stroke="${KUM}" stroke-width="3" stroke-linecap="round"/><circle cx="270" cy="350" r="3.5" fill="${KUM}"/></g>
+ <circle cx="270" cy="395" r="120" fill="none" stroke="${INK}" stroke-width="1.5" stroke-dasharray="4 6"/>
+ <g font-family="Kalam" font-size="26" fill="${INK}" text-anchor="middle">
+  <text x="270" y="566">ॐ गं गणपतये नमः</text><text x="270" y="604">ॐ गं गणपतये नमः</text><text x="270" y="642">ॐ गं गणपतये नमः</text>
+ </g>
+ <text x="270" y="700" text-anchor="middle" font-family="Kalam" font-weight="700" font-size="32" fill="${KUM}">प्रतिदिन गणेश पूजा</text>${under(140,400,712,KUM,3)}
+ <g transform="translate(100 280) rotate(-12)" stroke="${KUM}" stroke-width="5" fill="none" stroke-linecap="round"><path d="M-16 -16V0H16V16M16 -16H0V16H-16"/><path d="M-16-16h-6M16 16h6M16-16v-6M-16 16v6"/></g>`;
+ // rice grains, marigold, diya on the desk
+ for(let i=0;i<40;i++){const x=380+rnd()*80,y=250+rnd()*60;c.fillStyle="#fffaf0";c.beginPath();c.ellipse(x,y,3.5,1.6,rnd()*3,0,TAU);c.fill()}
+ c.fillStyle="#ff9f1c";for(let k=0;k<30;k++){const a=rnd()*TAU,r=rnd()*24;c.beginPath();c.ellipse(450+Math.cos(a)*r,800+Math.sin(a)*r,7,4,a,0,TAU);c.fill()}c.fillStyle="#ffcf3a";c.beginPath();c.arc(450,800,9,0,TAU);c.fill();
+ const x=95,y=830;const g=c.createRadialGradient(x,y-20,0,x,y-20,90);g.addColorStop(0,"rgba(255,210,110,.7)");g.addColorStop(1,"rgba(255,170,60,0)");c.fillStyle=g;c.fillRect(x-90,y-110,180,180);
+ c.fillStyle="#b5531f";c.beginPath();c.moveTo(x-34,y-6);c.quadraticCurveTo(x,y+30,x+34,y-6);c.closePath();c.fill();c.fillStyle="#ffd36a";c.beginPath();c.moveTo(x,y-10);c.bezierCurveTo(x-10,y-26,x,y-42,x+3,y-48);c.bezierCurveTo(x+8,y-36,x+12,y-24,x,y-10);c.fill()}
+
+const go=()=>{
+ [["r1",R1],["r2",R2],["r3",R3]].forEach(([id,fn])=>{const c=document.querySelector("#"+id+" canvas").getContext("2d");c.scale(2,2);fn(c)});
+ [["l1",L1],["l2",L2],["l3",L3]].forEach(([id,fn])=>{const c=document.querySelector("#"+id+" canvas").getContext("2d");c.scale(2,2);fn(c,document.querySelector("#"+id+" svg"))});
+ document.body.dataset.ready=1};
+document.fonts.ready.then(()=>Promise.all(["700 40px Cinzel","40px Kalam","700 40px Kalam","40px 'Yatra One'","800 40px Mukta"].map(f=>document.fonts.load(f,"मूलांक 1₹")))).then(go);
+</script>
+</body>
+</html>
