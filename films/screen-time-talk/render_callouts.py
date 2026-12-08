@@ -1,11 +1,12 @@
 # Renders the user's own edit with the text callouts (callouts.py: words, timings, places) and the fixed audio
-# (fix_phone_word.py: the transition boom 10 dB down, a clear "फ़ोन").
+# (fix_phone_word.py: a clear "फ़ोन"; slow_line.py: her "ते जो सिखदा है" at 80 % speed).
 # Usage: python render_callouts.py preview   -> preview-callouts-720p.mp4 (low-res, to approve)
 #        python render_callouts.py final     -> screen-time-talk-callouts-4k.mp4 (2160x3840, never lower)
 # Animation: each callout pops in (a quick grow with a tiny overshoot and a fade, 0.25 s) and fades out (0.15 s).
 import json, subprocess, sys, numpy as np, cv2
 sys_argv = sys.argv[1:]; sys.argv = ['callouts.py']
 import callouts as C
+from slow_line import out_time, src_time   # her "ते जो सिखदा है" at 80 % speed (slow_line.py)
 mode = sys_argv[0] if sys_argv else 'preview'
 W, H = (720, 1280) if mode == 'preview' else (C.W, C.H)
 S = W / C.W
@@ -17,7 +18,7 @@ layers = []
 for i, (t0, t1, top, big, bot) in enumerate(C.CALLOUTS):
     lay = np.asarray(C.block(top, big, bot)).astype(np.float32)           # RGBA, full 4K scale
     if S != 1: lay = cv2.resize(lay, None, fx=S, fy=S, interpolation=cv2.INTER_AREA)
-    layers.append((t0, t1, lay, pos[i]))
+    layers.append((out_time(t0), out_time(t1), lay, pos[i]))   # callout times are in the edit's own time
 def ease_back(x):                       # 0 -> 1 with a small overshoot
     c = 1.7; x = min(max(x, 0), 1); return 1 + (c + 1) * (x - 1) ** 3 + c * (x - 1) ** 2
 def draw(img, t):
@@ -40,14 +41,18 @@ dec = subprocess.Popen(['ffmpeg', '-v', 'error', '-i', C.VID, '-vf', f'scale={W}
 vopts = ['-c:v', 'libx264', '-preset', 'medium', '-crf', '23'] if mode == 'preview' else \
         ['-c:v', 'libx264', '-preset', 'medium', '-b:v', '45M', '-maxrate', '60M', '-bufsize', '90M']
 enc = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-',
-                        '-i', 'out/user-edit-fixed-audio.wav', '-map', '0:v', '-map', '1:a'] + vopts +
+                        '-i', 'out/user-edit-final-audio.wav', '-map', '0:v', '-map', '1:a'] + vopts +
                        ['-pix_fmt', 'yuv420p', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709',
                         '-c:a', 'aac', '-b:a', '320k', '-shortest', '-movflags', '+faststart', out], stdin=subprocess.PIPE)
-f = 0
+f = 0; have = -1; cur = None                 # output frame f shows source frame round(src_time(f / FPS) * FPS): slowed stretch repeats frames
 while True:
-    b = dec.stdout.read(W * H * 3)
-    if len(b) < W * H * 3: break
-    img = np.frombuffer(b, np.uint8).reshape(H, W, 3).copy()
+    want = int(round(src_time(f / FPS) * FPS)); end = False
+    while have < want:
+        b = dec.stdout.read(W * H * 3)
+        if len(b) < W * H * 3: end = True; break
+        cur = b; have += 1
+    if end: break
+    img = np.frombuffer(cur, np.uint8).reshape(H, W, 3).copy()
     enc.stdin.write(draw(img, f / FPS).tobytes()); f += 1
     if f % 300 == 0: print('frame', f, flush=True)
 enc.stdin.close(); enc.wait(); print('built', out, f, 'frames')
