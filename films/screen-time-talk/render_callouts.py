@@ -6,7 +6,9 @@
 import json, subprocess, sys, numpy as np, cv2
 sys_argv = sys.argv[1:]; sys.argv = ['callouts.py']
 import callouts as C
-from slow_line import out_time, src_time   # her "ते जो सिखदा है" at 80 % speed (slow_line.py)
+SLOW_LINE = False   # the user tried her "ते जो सिखदा है" at 80 % speed (slow_line.py) and said leave it as it was
+if SLOW_LINE: from slow_line import out_time, src_time
+else: out_time = src_time = lambda t: t
 mode = sys_argv[0] if sys_argv else 'preview'
 W, H = (720, 1280) if mode == 'preview' else (C.W, C.H)
 S = W / C.W
@@ -41,7 +43,7 @@ dec = subprocess.Popen(['ffmpeg', '-v', 'error', '-i', C.VID, '-vf', f'scale={W}
 vopts = ['-c:v', 'libx264', '-preset', 'medium', '-crf', '23'] if mode == 'preview' else \
         ['-c:v', 'libx264', '-preset', 'medium', '-b:v', '45M', '-maxrate', '60M', '-bufsize', '90M']
 enc = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-',
-                        '-i', 'out/user-edit-final-audio.wav', '-map', '0:v', '-map', '1:a'] + vopts +
+                        '-i', 'out/user-edit-final-audio.wav' if SLOW_LINE else 'out/user-edit-fixed-audio.wav', '-map', '0:v', '-map', '1:a'] + vopts +
                        ['-pix_fmt', 'yuv420p', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709',
                         '-c:a', 'aac', '-b:a', '320k', '-shortest', '-movflags', '+faststart', out], stdin=subprocess.PIPE)
 f = 0; have = -1; cur = None                 # output frame f shows source frame round(src_time(f / FPS) * FPS): slowed stretch repeats frames
