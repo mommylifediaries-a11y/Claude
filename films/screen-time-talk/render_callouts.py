@@ -10,7 +10,7 @@
 #   33.8 s: the horizontal blur dissolve the edit had at 34.0 s;  68.1 s: the blur-in onto her shot the edit had at 77.8 s.
 # v6 (the user): all text white in Google Sans; the laptop stock shot (29.7-32.9 s) replaced by the user's clip.
 # Animation: each callout pops in (a quick grow with a tiny overshoot and a fade, 0.25 s) and fades out (0.15 s).
-import json, subprocess, sys, numpy as np, cv2
+import json, os, subprocess, sys, numpy as np, cv2
 args = sys.argv[1:]; sys.argv = ['callouts.py']
 import callouts as C
 mode = args[0] if args else 'preview'
@@ -96,14 +96,19 @@ def push(img, f):
     M = np.float32([[z, 0, (1 - z) * px], [0, z, (1 - z) * py]])
     return cv2.warpAffine(img, M, (W, H), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT)
 
+# PART=j0:j1 (environment): render only output frames j0..j1-1, picture only, to out/part-j0.mp4 (render_parts.sh runs 4 at once
+# and joins them: the 4K takes a quarter of the time)
+J0, J1 = (int(x) for x in os.environ['PART'].split(':')) if os.environ.get('PART') else (0, NOUT)
+S0 = min(x for kind, p, s, s2 in PLANS[J0:J1] for x in (s, s2) if x is not None)
 VF = f'scale={W}:{H}:flags=lanczos' + (',lut3d=grade.cube:interp=tetrahedral' if GRADE else '')
-dec = subprocess.Popen(['ffmpeg', '-v', 'error', '-i', C.VID, '-vf', VF, '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-'], stdout=subprocess.PIPE, bufsize=10 ** 8)
+dec = subprocess.Popen(['ffmpeg', '-v', 'error', '-i', C.VID, '-vf', f'trim=start_frame={S0},' + VF, '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-'],
+                       stdout=subprocess.PIPE, bufsize=10 ** 8)
 cdec = subprocess.Popen(['ffmpeg', '-v', 'error', '-i', CLIP, '-vf', VF, '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-'], stdout=subprocess.PIPE, bufsize=10 ** 8)
 need = {}                                                    # source frame -> last output frame that uses it
 for j, (kind, p, s, s2) in enumerate(PLANS):
     for x in (s, s2):
         if x is not None: need[x] = j
-cache, have, clip_cache, clip_have = {}, -1, {}, -1
+cache, have, clip_cache, clip_have = {}, S0 - 1, {}, -1
 def source(s, j):
     """the picture of source frame s, graded, hoodie calmed, pushed in (decoded in order, kept while still needed)"""
     global have, clip_have, clip_cache
@@ -126,7 +131,8 @@ def source(s, j):
 def smooth(x): x = min(max(x, 0), 1); return x * x * (3 - 2 * x)
 
 # ---- audio: the master voice (fix_phone_word.py, master_audio.py), cut and sped up like the picture, pitch kept ----------
-if cut == 'long': AUD = 'out/user-edit-master-audio.wav'
+if os.environ.get('PART'): AUD = None                      # a part is picture only; the sound goes on when the parts are joined
+elif cut == 'long': AUD = 'out/user-edit-master-audio.wav'
 else:
     import soundfile as sf
     parts = []
@@ -149,11 +155,16 @@ out = {('preview', 'short'): 'preview-short-720p.mp4', ('final', 'short'): 'scre
 vopts = ['-c:v', 'libx264', '-preset', 'medium', '-crf', '23'] if mode == 'preview' else \
         ['-c:v', 'libx264', '-preset', 'slow', '-b:v', '9M', '-maxrate', '14M', '-bufsize', '20M'] if mode == 'hd' else \
         ['-c:v', 'libx264', '-preset', 'medium', '-b:v', '45M', '-maxrate', '60M', '-bufsize', '90M']
-enc = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-',
+if os.environ.get('PART'):
+    out = f'out/part-{J0:05d}.mp4'
+    enc = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-'] + vopts +
+                           ['-pix_fmt', 'yuv420p', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', out], stdin=subprocess.PIPE)
+else: enc = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-',
                         '-i', AUD, '-map', '0:v', '-map', '1:a'] + vopts +
                        ['-pix_fmt', 'yuv420p', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709',
                         '-c:a', 'aac', '-b:a', '320k', '-shortest', '-movflags', '+faststart', out], stdin=subprocess.PIPE)
 for j, (kind, p, s, s2) in enumerate(PLANS):
+    if not J0 <= j < J1: continue
     if kind == 'blurslide':                                  # the edit's own blur dissolve: both shots smear sideways, cross over
         r = int(.09 * W * np.sin(np.pi * p)) * 2 + 1
         a_, b_ = source(s, j), source(s2, j)
@@ -167,4 +178,4 @@ for j, (kind, p, s, s2) in enumerate(PLANS):
     for x in [x for x in cache if need[x] <= j]: del cache[x]
     enc.stdin.write(draw(img, j).tobytes())
     if (j + 1) % 300 == 0: print('frame', j + 1, '/', NOUT, flush=True)
-enc.stdin.close(); enc.wait(); print('built', out, NOUT, 'frames')
+enc.stdin.close(); enc.wait(); print('built', out, J1 - J0, 'frames')
