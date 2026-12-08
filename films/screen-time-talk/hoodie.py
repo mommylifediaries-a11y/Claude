@@ -131,7 +131,7 @@ def _mask_core(rgb, back, c, person=None):
     global DBG; DBG = dict(roses=roses, her_zone=her_zone, colourful=colourful, clothes=clothes > 0)
     if keep.sum() == 0: return None
     return cv2.GaussianBlur(keep.astype(np.float32), (0, 0), 1.6 * s)
-KEEP_COL, LIFT = .45, .35   # v4: 45 % of the colour kept (pastel), the deep dye lifted 35 % towards the cloth's light
+KEEP_COL, LIFT = .35, .45   # v4 B (my pick, the brand: too bright): 35 % of the colour kept (pastel), the deep dye lifted 45 %
 def mask(rgb, back=False):
     """two passes: the clothes model on the whole frame, then again on a crop round what was found (it sees him larger
     there, and finds sleeve edges and patches it missed); the clothes score is the better of the two"""
