@@ -7,7 +7,7 @@ import numpy as np
 def curve(x):                                   # S-curve through (0,0) (1,1): shadows down, mids slightly up, highlight roll-off
     pts = np.array([[0, 0], [.06, .035], [.18, .145], [.35, .335], [.5, .51], [.68, .70], [.85, .865], [.95, .945], [1, .985]])
     return np.interp(x, pts[:, 0], pts[:, 1])
-WARM, CLEAN = 0.0, 1.0   # v2 (the user: v1 too yellow): no added warmth; cream/white a touch less yellow
+WARM, CLEAN = 0.4, 1.0   # v2 (the user: v1 too yellow, then picked B): 40 % of the warmth; cream/white a touch less yellow
 def grade(rgb, warm=None, clean=None):
     warm = WARM if warm is None else warm; clean = CLEAN if clean is None else clean
     r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
