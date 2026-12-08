@@ -62,7 +62,18 @@ def _mask_core(rgb, back, c, person=None):
     her_zone = ((clothes > 0) & (srn > 2.5 * shn) & (sr > 1.2 * sh)).astype(np.uint8)
     n, lab, st, _ = cv2.connectedComponentsWithStats(her_zone)                 # her garment = big pieces, not stray specks
     big = max([st[i, 4] for i in range(1, n)] + [0])               # her outfit = the big piece(s); a stray patch on him is not
-    her_zone = np.isin(lab, [i for i in range(1, n) if st[i, 4] > max(6000 * s * s, .2 * big)]).astype(np.uint8)
+    ring_k = np.ones((int(31 * s) | 1,) * 2, np.uint8); ids_ = []
+    for i in range(1, n):
+        if st[i, 4] <= max(6000 * s * s, .2 * big): continue
+        x, y, w, h_b = st[i, :4]; m0 = max(0, y - 20), max(0, x - 20)
+        pc = (lab[m0[0]:y + h_b + 20, m0[1]:x + w + 20] == i).astype(np.uint8)
+        ring = (cv2.dilate(pc, ring_k) > 0) & (pc == 0)
+        hs = hsv[m0[0]:y + h_b + 20, m0[1]:x + w + 20]; hh = hs[..., 0].astype(np.int16)
+        dye = (hs[..., 1] > 40) & (hs[..., 2] > 70) & ~((hh >= 4) & (hh <= 24)) & ~((hh >= 80) & (hh <= 115) & (hs[..., 2] < 190))
+        if (keep[m0[0]:y + h_b + 20, m0[1]:x + w + 20][ring] > 0).mean() + dye[ring].mean() > .5:
+            if DEBUG: print('drop her piece', st[i]); continue  # a pale patch on his hoodie, ringed by his tie-dye: his, not hers
+        ids_.append(i)
+    her_zone = np.isin(lab, ids_).astype(np.uint8)
     her_core = her_zone > 0                                                    # her outfit itself
     her_zone = cv2.dilate(her_zone, np.ones((int(15 * s) | 1,) * 2, np.uint8)) > 0
     # the pink roses on the table (in front of him in the sofa shots): big clusters of pale pink, never touched. A pink
@@ -80,13 +91,17 @@ def _mask_core(rgb, back, c, person=None):
     h_ = hsv[..., 0].astype(np.int16)
     # the teal sofa, in light and in shade (the user saw a faded patch of it next to his sleeve); his sky-blue tie-dye is
     # brighter and paler than the sofa
-    sofa = ((h_ >= 80) & (h_ <= 100) & (hsv[..., 1] > 100)) | ((h_ >= 85) & (h_ <= 115) & (hsv[..., 1] > 55) & (hsv[..., 2] < 190))
-    sofa_bg = np.zeros_like(sofa)
+    # (the sofa is teal, hue 93-99; his blue-lavender sleeve runs 97-125 and only its bluest specks read as sofa, so the sofa
+    # is taken as solid areas, never specks inside his sleeve: the user saw a sleeve left pink at 0:27)
+    sofa = ((h_ >= 80) & (h_ <= 100) & (hsv[..., 1] > 100) & (hsv[..., 2] < 200)) | ((h_ >= 85) & (h_ <= 101) & (hsv[..., 1] > 55) & (hsv[..., 2] < 200))
     if BGF is not None and BGF.shape == h_.shape and CF is not None:
         # sofa-coloured, room to the model, and not clothes on the whole frame: the sofa, even where his arm half closes round it
-        sofa_bg = (BGF > .5) & (CF < .3) & (h_ >= 80) & (h_ <= 115) & (hsv[..., 1] > 20) & (hsv[..., 2] < 205)
-        sofa |= sofa_bg
-    sofa = cv2.dilate(sofa.astype(np.uint8), np.ones((int(3 * s) | 1,) * 2, np.uint8)) > 0
+        sofa |= (BGF > .5) & (CF < .3) & (h_ >= 80) & (h_ <= 103) & (hsv[..., 1] > 20) & (hsv[..., 2] < 205)
+    sofa = cv2.morphologyEx(sofa.astype(np.uint8), cv2.MORPH_OPEN, np.ones((int(9 * s) | 1,) * 2, np.uint8))
+    n, lab, st, _ = cv2.connectedComponentsWithStats(sofa)
+    sofa = np.isin(lab, [i for i in range(1, n) if st[i, 4] > 2500 * s * s]).astype(np.uint8)
+    sofa = cv2.dilate(sofa, np.ones((int(5 * s) | 1,) * 2, np.uint8)) > 0
+    sofa_bg = sofa
     colourful = (hsv[..., 1] > 28) & (hsv[..., 2] > 70) & ~((h_ >= 4) & (h_ <= 24)) & ~denim & ~sofa & (c > .2)   # purple in shadow too
     cand = (((keep > 0) | colourful) & ~her_zone).astype(np.uint8)
     n, lab, st, _ = cv2.connectedComponentsWithStats(cand)
@@ -112,8 +127,10 @@ def _mask_core(rgb, back, c, person=None):
     loose = (hsv[..., 1] > 25) & (hsv[..., 2] > 45) & ~((h_ >= 4) & (h_ <= 24)) & ~denim & ~sofa & ((c > .05) | (hsv[..., 1] > 45)) & ~her_core
     if person is not None and not back: loose &= person
     k9 = np.ones((int(9 * s) | 1,) * 2, np.uint8)
-    for _ in range(12):
-        keep = keep | (cv2.dilate(keep.astype(np.uint8), k9) > 0) & loose
+    for _ in range(GROW):
+        nk = keep | (cv2.dilate(keep.astype(np.uint8), k9) > 0) & loose
+        if (nk != keep).sum() == 0: break
+        keep = nk
     # the QR cards at the end (white cards with a red label) are never touched
     card = ((hsv[..., 2] > 225) & (hsv[..., 1] < 25)).astype(np.uint8)
     n, lab, st, _ = cv2.connectedComponentsWithStats(card)
@@ -126,11 +143,13 @@ def _mask_core(rgb, back, c, person=None):
     n, lab, st, _ = cv2.connectedComponentsWithStats(keep.astype(np.uint8))
     if n > 1:
         big = st[1:, 4].max(); keep = np.isin(lab, [i for i in range(1, n) if st[i, 4] >= .15 * big])
-    keep = keep & ~roses & ~cv2.dilate(sofa_bg.astype(np.uint8), np.ones((int(3 * s) | 1,) * 2, np.uint8)).astype(bool)
+    keep = keep & ~roses & ~sofa
     if person is not None and not back: keep = keep & person      # the plant is never his hoodie
-    global DBG; DBG = dict(roses=roses, her_zone=her_zone, colourful=colourful, clothes=clothes > 0)
+    global DBG; DBG = dict(roses=roses, her_zone=her_zone, loose=loose, person=person if person is not None else np.ones_like(loose), sofa=sofa, colourful=colourful, clothes=clothes > 0)
     if keep.sum() == 0: return None
     return cv2.GaussianBlur(keep.astype(np.float32), (0, 0), 1.6 * s)
+DEBUG = False
+GROW = 60   # steps of growth along touching tie-dye (the user saw a sleeve at the frame edge left pink)
 KEEP_COL, LIFT = .35, .45   # v4 B (my pick, the brand: too bright): 35 % of the colour kept (pastel), the deep dye lifted 45 %
 def mask(rgb, back=False):
     """two passes: the clothes model on the whole frame, then again on a crop round what was found (it sees him larger
