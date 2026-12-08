@@ -69,6 +69,7 @@ def logo(name, h):
         bg.alpha_composite(im); im = bg                                     # on a white disc, as the app icon, so it reads on any background
     return im.resize((w // S, h), Image.LANCZOS)
 
+BIG_SHADOW = True   # the soft dark shadow behind the coloured word (the white lines keep theirs, or they vanish on white)
 EDGE = True   # the dark edge round the orange word (the user asked to see it without)
 
 def block(top, big, bot, n_big=None):
@@ -98,7 +99,7 @@ def block(top, big, bot, n_big=None):
             ds.rectangle((x + 4, y + 10, x + icon.width - 4, y + icon.height + 6), fill=(0, 0, 0, 120))
             lay.alpha_composite(icon, (int(x), int(y + (th - icon.height) / 2))); x += iw
             oy -= (th - (f.getbbox(text)[3] - f.getbbox(text)[1])) / 2
-        ds.text((x, y - oy + 10), text, font=f, fill=(0, 0, 0, 200), stroke_width=6, stroke_fill=(0, 0, 0, 200))
+        if col == WHITE or BIG_SHADOW: ds.text((x, y - oy + 10), text, font=f, fill=(0, 0, 0, 200), stroke_width=6, stroke_fill=(0, 0, 0, 200))
         if col != WHITE and EDGE: d.text((x, y - oy), text, font=f, fill=col, stroke_width=5, stroke_fill=(40, 16, 24, 255))   # dark edge: the colour stands out on clothes and white screens
         else: d.text((x, y - oy), text, font=f, fill=col)
         y += th + gap
