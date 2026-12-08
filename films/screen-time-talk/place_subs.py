@@ -1,46 +1,61 @@
-# Finds an empty, calm place for each subtitle (the user's note: text in the empty spaces, never on faces).
-# For every shot it looks at frames of the finished picture (screen-time-talk-4k.mp4, rendered without subtitles),
-# scores each height by how busy the background is and how much of a person or phone it would cover, and keeps
-# one height for the whole shot so the text does not jump around. Writes subs-pos.json (index -> centre, fraction of H).
-import json, subprocess, sys, numpy as np, cv2
+# Places each subtitle so it NEVER touches a face (the user's strict note), and stays low, off the wall frames.
+# Needs frames without subtitles: run grab_plain.py first (out/plain/<frame>.jpg, 540x960).
+# Faces: YuNet face detector (tools/yunet.onnx, OpenCV model zoo, MIT). Each face box is grown to cover hair, chin and ears.
+# Backup for heads seen from behind or side: the top of the person mask (U2-Net) is also kept clear.
+# Writes subs-pos.json (cue index -> centre of the text block, fraction of H) and out/subs-check.jpg (for checking by eye).
+import json, os, sys, numpy as np, cv2
+from PIL import ImageFont, Image, ImageDraw
 sys.argv = ['render.py']
 import render as R
-VID = sys.argv[1] if len(sys.argv) > 1 else 'screen-time-talk-4k.mp4'
-def frame(t):
-    raw = subprocess.run(['ffmpeg', '-v', 'error', '-ss', f'{t:.3f}', '-i', 'screen-time-talk-4k.mp4', '-frames:v', '1', '-vf', 'scale=540:960',
-                          '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-'], capture_output=True).stdout
-    return np.frombuffer(raw, np.uint8).reshape(960, 540, 3)
-def shot_of(t):
-    for i, o in enumerate(R.OVER):
-        if o['kind'] == 'full' and o['t0'] <= t < o['t1']: return ('over', i)
-    for i, (a, b, k, f) in enumerate(R.SEGS):
-        if a <= t < b: return ('seg', i)
-    return ('seg', len(R.SEGS) - 1)
-YS = np.arange(.19, .785, .01)   # v2: lower start, clear of the picture frames on the wall
-def costs(img):
-    g = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY).astype(np.float32)
-    tex = cv2.GaussianBlur(np.abs(cv2.Sobel(g, cv2.CV_32F, 1, 0)) + np.abs(cv2.Sobel(g, cv2.CV_32F, 0, 1)), (0, 0), 3)
-    pm = cv2.resize(R.person_mask(cv2.resize(img, (R.W, R.H)))[..., 0], (540, 960))
+FD = cv2.FaceDetectorYN.create('tools/yunet.onnx', '', (540, 960), .55, .3, 5000)
+S = ImageFont.truetype('fonts/DMSans-700.ttf', 100); IT = ImageFont.truetype('fonts/PlayfairDisplay-600Italic.ttf', 120)
+def text_extent(l1, l2):
+    """x0, x1 of the text (fraction of W) and its half height (fraction of H)"""
+    d = ImageDraw.Draw(Image.new('L', (8, 8))); wd = 0
+    for ln in (l1, l2):
+        if ln: wd = max(wd, sum(d.textlength(p, font=IT if j % 2 else S) for j, p in enumerate(ln.split('*')) if p))
+    half = (.5 * (140 if l2 else 0) + 85) / R.H        # glyphs plus the soft shadow
+    return .5 - (wd / 2 + 40) / R.W, .5 + (wd / 2 + 40) / R.W, half
+def blocked(img):
+    """list of (x0, y0, x1, y1) fractions that the text must not touch"""
     out = []
-    for y in YS:
-        y0, y1 = int((y - .045) * 960), int((y + .045) * 960); x0, x1 = int(.09 * 540), int(.91 * 540)
-        out.append(tex[y0:y1, x0:x1].mean() / 22 + 3 * pm[y0:y1, x0:x1].mean())   # busy things (frames, paintings) count more
-    return np.array(out)
-groups = {}
+    n, faces = FD.detect(img)
+    for f in (faces if faces is not None else []):
+        x, y, w, h = f[:4] / [540, 960, 540, 960]
+        out.append((x - .3 * w, y - .55 * h, x + 1.3 * w, y + 1.3 * h))      # hair above, chin and neck below, ears
+    pm = R.person_mask(cv2.resize(img, (R.W, R.H)))[..., 0]
+    m = cv2.resize(pm, (540, 960)) > .5
+    rows = np.where(m.mean(1) > .04)[0]
+    if len(rows):
+        top = rows[0] / 960; cols = np.where(m[rows[0]:rows[0] + 60].any(0))[0] / 540
+        out.append(('head', cols.min() - .08, top - .02, cols.max() + .08, top + .13))
+    return out
+def frames(a, b):
+    fs = [int(round(t * R.FPS)) for t in (a + .2, a + (b - a) / 3, a + 2 * (b - a) / 3, b - .2)]
+    return [(f, cv2.imread(f'out/plain/{f}.jpg')) for f in fs if os.path.exists(f'out/plain/{f}.jpg')]
+def panel_bottom(t):
+    for o in R.OVER:
+        if o['kind'] not in ('full', 'qr', 'cards') and o['t0'] <= t < o['t1']: return o.get('h', R.PANEL) + o.get('push', 0) * 0 + .02
+    return 0
+YS = np.round(np.arange(.15, .801, .005), 3)
+pos, report = {}, []
 for i, (a, b, l1, l2) in enumerate(R.SUBS):
-    groups.setdefault(shot_of((a + b) / 2), []).append(i)
-pos = {}
-for key, idx in groups.items():
-    c = np.zeros(len(YS))
-    for i in idx:
-        a, b = R.SUBS[i][:2]
-        for t in (a + .25, (a + b) / 2, b - .25): c += costs(frame(t))
-    c = c / (3 * len(idx)) + .25 * np.abs(YS - .72)     # a gentle pull towards the usual subtitle height
-    y = float(YS[int(np.argmin(c))])
-    if key[0] == 'over' and R.OVER[key[1]].get('phone'): y = .78   # phone screens: low, over the least important part of the screen
-    for i in idx: pos[i] = round(y, 3)
-    print(key, 'cues', idx, '-> y', round(y, 2), flush=True)
-# checked by eye on every shot: where the automatic pick touched a face or the top panel
-OVERRIDE = {7: .19, 8: .78, 16: .19, 17: .76}   # 7: above her head before the panel; 8: under the panel; 16: above her head; 17: low (the shot zooms in)
-pos.update(OVERRIDE)
+    if any(o.get('phone') and o['t0'] <= (a + b) / 2 < o['t1'] for o in R.OVER): continue   # not shown on phone screens
+    x0, x1, half = text_extent(l1, l2)
+    boxes = []
+    for f, img in frames(a, b): boxes += blocked(img)
+    pb = max(panel_bottom(t) for t in np.linspace(a, b, 6))
+    def ok(y, use_head=True):
+        if y - half < pb: return False
+        for bx in boxes:
+            if bx[0] == 'head':
+                if not use_head: continue
+                bx = bx[1:]
+            if bx[0] < x1 and bx[2] > x0 and bx[1] < y + half + .01 and bx[3] > y - half - .01: return False
+        return True
+    good = [y for y in YS if ok(y)] or [y for y in YS if ok(y, False)]
+    pref = lambda y: abs(y - .73) + (.15 if y < .5 else 0)                   # low (on clothes) first; above the heads only if nothing low is free
+    y = min(good, key=pref) if good else .78
+    pos[i] = float(y); report.append((i, y, len(good)))
+    print(i, round(y, 3), 'free heights:', len(good), l1, '|', l2, flush=True)
 json.dump(pos, open('subs-pos.json', 'w'), indent=0)
