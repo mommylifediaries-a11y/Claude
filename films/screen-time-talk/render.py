@@ -57,9 +57,9 @@ OVER = [
     # watching, learning: top panel; it stays until the cut and goes up together with the picture in one slide-up (hold)
     dict(kind='top', t0=26.90, t1=31.133, src=SON, ss=0.00, speed=.85, z=1.0, fx=.40, fy=.50, push=.20, hold=True),
     # v8: the user's stock clips (raw/canva/) as full-screen B-roll on the lines about learning, plain cuts in and out
-    dict(kind='full', t0=34.00, t1=37.30, src=RAW + 'canva/learn-1.mp4', ss=0.05, speed=1.0),  # "...videos देखके नवियां ते interesting चीज़ां सिखदा": an online class
-    dict(kind='full', t0=47.68, t1=50.10, src=RAW + 'canva/learn-2.mp4', ss=0.80, speed=1.0),  # "इस age बिच हजे सिख रहे होंदे": a child learning on a video call
-    dict(kind='full', t0=59.96, t1=62.567, src=RAW + 'canva/learn-4.mp4', ss=0.30, speed=1.0), # "ताकि उधा digital experience safe रहे": children on a laptop
+    dict(kind='full', t0=34.00, t1=37.30, src=RAW + 'canva/learn-1.mp4', ss=0.05, speed=1.0, stock=True),  # "...videos देखके नवियां ते interesting चीज़ां सिखदा": an online class
+    dict(kind='full', t0=47.68, t1=50.10, src=RAW + 'canva/learn-2.mp4', ss=0.80, speed=1.0, stock=True),  # "इस age बिच हजे सिख रहे होंदे": a child learning on a video call
+    dict(kind='full', t0=59.96, t1=62.567, src=RAW + 'canva/learn-4.mp4', ss=0.30, speed=1.0, stock=True), # "ताकि उधा digital experience safe रहे": children on a laptop
     # the closing "QR कोड स्कैन करो" (Gagan, standing next to her): the user's two QR codes spring up (Hindi left, English right)
     dict(kind='qr', t0=95.84, t1=99.0, cards=[dict(img=RAW + 'qr-hindi.jpg', label='HINDI', x=.27, delay=0, rot=-4),
                                              dict(img=RAW + 'qr-english.jpg', label='ENGLISH', x=.73, delay=.16, rot=4)]),
@@ -242,6 +242,16 @@ def steady(img, o, src):
     tx, ty, th = SCREEN_TO; z = th / SCREEN_H[src]
     M = np.float32([[z, 0, W * tx - z * cx * W], [0, z, H * ty - z * cy * H]])
     return cv2.warpAffine(img, M, (W, H), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
+
+def match_grade(img, ref):
+    """v8 (the user's OK for point 6): bring a stock clip towards the colour of our own camera: the average
+    warmth and brightness move most of the way to the main shot's, plus a little sharpening for the 1080p upscale"""
+    a = cv2.cvtColor(cv2.resize(img, (270, 480)), cv2.COLOR_BGR2LAB).reshape(-1, 3).astype(np.float32).mean(0)
+    b = cv2.cvtColor(cv2.resize(ref, (270, 480)), cv2.COLOR_BGR2LAB).reshape(-1, 3).astype(np.float32).mean(0)
+    shift = (b - a) * np.float32([.3, .65, .65])
+    lab = cv2.cvtColor(img, cv2.COLOR_BGR2LAB).astype(np.float32) + shift
+    out = cv2.cvtColor(np.clip(lab, 0, 255).astype(np.uint8), cv2.COLOR_LAB2BGR)
+    return cv2.addWeighted(out, 1.35, cv2.GaussianBlur(out, (0, 0), 2.0), -.35, 0)
 
 def keyed(keys, x):
     """(zoom, px, py) eased between keyframes (fraction, zoom, px, py)"""
@@ -575,6 +585,7 @@ def run(f0, f1, stills=None):
                 if fr is None: continue
                 if o.get('phone'): fr = steady(fr, o, o['src'])
                 if o.get('grade'): fr = screen_grade(fr)
+                if o.get('stock'): fr = match_grade(fr, src)
                 if o['kind'] == 'full':
                     lt = (t - o['t0']) / (o['t1'] - o['t0'])
                     full = fr if o.get('phone') else affine(fr, 1 + .04 * lt)
