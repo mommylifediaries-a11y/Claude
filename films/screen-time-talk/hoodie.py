@@ -15,7 +15,7 @@ from mediapipe.tasks.python import vision
 SHOTS = [(2.6, 7.30, False), (7.30, 12.80, True), (12.80, 16.55, False), (19.85, 22.70, True), (26.50, 29.75, False),
          (32.85, 34.05, False), (52.50, 54.85, False), (72.90, 77.85, False), (80.30, 91.0, False)]
 WHITE = np.array([238, 236, 231], np.float32) / 255          # RGB: a soft white in the room's warm light (not paper white)
-_seg = None; _prev = None; _prev_f = -9
+_seg = None; _prev = None; _prev_f = -9; BGF = CF = None
 def _segment(rgb):
     global _seg
     if _seg is None:
@@ -78,7 +78,15 @@ def _mask_core(rgb, back, c, person=None):
     # grow along his hoodie: colourful clothes joined to what was found (the lavender/pink sleeves read close to her
     # grey-lavender leaves, so they come in by being part of his hoodie, not by colour alone)
     h_ = hsv[..., 0].astype(np.int16)
-    sofa = (h_ >= 80) & (h_ <= 100) & (hsv[..., 1] > 100)
+    # the teal sofa, in light and in shade (the user saw a faded patch of it next to his sleeve); his sky-blue tie-dye is
+    # brighter and paler than the sofa
+    sofa = ((h_ >= 80) & (h_ <= 100) & (hsv[..., 1] > 100)) | ((h_ >= 85) & (h_ <= 115) & (hsv[..., 1] > 55) & (hsv[..., 2] < 190))
+    sofa_bg = np.zeros_like(sofa)
+    if BGF is not None and BGF.shape == h_.shape and CF is not None:
+        # sofa-coloured, room to the model, and not clothes on the whole frame: the sofa, even where his arm half closes round it
+        sofa_bg = (BGF > .5) & (CF < .3) & (h_ >= 80) & (h_ <= 115) & (hsv[..., 1] > 20) & (hsv[..., 2] < 205)
+        sofa |= sofa_bg
+    sofa = cv2.dilate(sofa.astype(np.uint8), np.ones((int(3 * s) | 1,) * 2, np.uint8)) > 0
     colourful = (hsv[..., 1] > 28) & (hsv[..., 2] > 70) & ~((h_ >= 4) & (h_ <= 24)) & ~denim & ~sofa & (c > .2)   # purple in shadow too
     cand = (((keep > 0) | colourful) & ~her_zone).astype(np.uint8)
     n, lab, st, _ = cv2.connectedComponentsWithStats(cand)
@@ -118,18 +126,19 @@ def _mask_core(rgb, back, c, person=None):
     n, lab, st, _ = cv2.connectedComponentsWithStats(keep.astype(np.uint8))
     if n > 1:
         big = st[1:, 4].max(); keep = np.isin(lab, [i for i in range(1, n) if st[i, 4] >= .15 * big])
-    keep = keep & ~roses
+    keep = keep & ~roses & ~cv2.dilate(sofa_bg.astype(np.uint8), np.ones((int(3 * s) | 1,) * 2, np.uint8)).astype(bool)
     if person is not None and not back: keep = keep & person      # the plant is never his hoodie
     global DBG; DBG = dict(roses=roses, her_zone=her_zone, colourful=colourful, clothes=clothes > 0)
     if keep.sum() == 0: return None
     return cv2.GaussianBlur(keep.astype(np.float32), (0, 0), 1.6 * s)
-MUTE, LIFT = .75, .10      # 75 % of the colour out, 10 % lighter: the tie-dye stays, but soft and calm (the brand)
+MUTE, KEEP = .9, .45       # v3 (the user: more faded, it looked dirty): 90 % of the colour out, shade squeezed to 45 % towards white
 def mask(rgb, back=False):
     """two passes: the clothes model on the whole frame, then again on a crop round what was found (it sees him larger
     there, and finds sleeve edges and patches it missed); the clothes score is the better of the two"""
     H, W = rgb.shape[:2]
     c = cv2.resize(_segment(rgb), (W, H), interpolation=cv2.INTER_LINEAR)
     skin = cv2.resize(SKIN, (W, H), interpolation=cv2.INTER_LINEAR)
+    global BGF, CF; BGF = cv2.resize(BG, (W, H), interpolation=cv2.INTER_LINEAR); CF = c   # the room and the clothes, as the model sees them on the whole frame   # the room, as the model sees it on the whole frame
     s_ = W / 1080
     # the plant and filler flowers on the table: what the model calls room (on the whole frame) and is busy with leaf and
     # petal edges; his sleeves next to it are smooth tie-dye (and the room round them is plain), so they stay in
@@ -158,11 +167,17 @@ def mask(rgb, back=False):
     skin_hue = ((h_ <= 22) | (h_ >= 172)) & (hsv[..., 1] > 35) & (hsv[..., 2] > 50)
     protect = cv2.dilate(((skin > .3) | ((skin > .1) & skin_hue)).astype(np.uint8), np.ones((int(5 * s_) | 1,) * 2, np.uint8))
     return m * (1 - cv2.GaussianBlur(protect.astype(np.float32), (0, 0), 2 * s_))
-def recolour(rgb, m):
+def recolour(rgb, m, mute=None, keep=None):
+    """the hoodie calmer and clean: most of the colour out, and its light pulled up close to a soft white so the dark tie-dye
+    blotches don't turn into grey smudges (the user: it looked dirty); folds keep some shade and the black print stays black"""
+    mute = MUTE if mute is None else mute; keep = KEEP if keep is None else keep
     f = rgb.astype(np.float32) / 255
     L = (.2126 * f[..., 0] + .7152 * f[..., 1] + .0722 * f[..., 2])[..., None]
-    calm = L + (f - L) * (1 - MUTE)                       # less colour, same light and shade
-    calm = calm + LIFT * (1 - calm) * np.clip(L / .35, 0, 1)   # a touch lighter (not the dark print, so it stays crisp)
+    sat = (f.max(2, keepdims=True) - f.min(2, keepdims=True))
+    ink = np.clip((.24 - L) / .1, 0, 1) * np.clip((.18 - sat) / .1, 0, 1)      # the black print: dark and colourless
+    Lw = .93
+    Lc = ink * L + (1 - ink) * (Lw - (Lw - L) * keep)                           # shade squeezed up towards white
+    calm = Lc + (f - L) * (1 - mute) + (WHITE - WHITE.mean()) * np.clip((Lc - .3) / .4, 0, 1)
     out = f * (1 - m[..., None]) + calm * m[..., None]
     return (np.clip(out, 0, 1) * 255 + .5).astype(np.uint8)
 def process(img_bgr, f, back=False):
