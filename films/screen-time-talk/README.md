@@ -30,3 +30,11 @@ The user's change list (CHANGES-v5.md) plus her later notes: no music in the fil
 - v7–v8 kept: the user's SFX (riser, swoosh) on the transitions, a fast whip on her head-turn at 0:04, a phone tap sound, the Canva learning clips as B-roll (colour-matched), the email blurred in the SafeSearch recording.
 - Subtitles were tried (Editorial style, white with a coral key word, placed off faces with `place_subs.py`) and then **removed at the user's request**: the final has no text. `SUBTITLES = False` in render.py.
 - Normal speed, no music (music.mp3 is separate), 4K 2160x3838, 94.96 s.
+
+## Google brand reel, short cut (delivered)
+
+From the user's own edit `raw/user-edit-IMG_4096.mp4`, cut like her trim `raw/user-cut-short-480p.mp4` (75 s), with the edit's own transitions put back at the new cut points (a blur-slide and a blur-in, no new ones). `render_callouts.py`:
+white callouts in Google Sans (`fonts/`), the laptop stock shot replaced by `raw/user-laptop-replacement.mp4`, the warm grade B (`grade.cube` = `grade-warm.cube`; a clean grade was tried and dropped: `grade-clean-v1.cube`, `grade-clean-v3.cube`).
+Gagan's tie-dye hoodie calmed to a natural pastel (`hoodie.py`, v4 B), masks from `hoodie_masks.py` + `hoodie_smooth.py`; never her outfit, skin, roses, plant, sofa or the QR cards.
+- Delivered: `screen-time-talk-short-1080p.mp4` (1080x1920, 75 s, in git), poster `poster-short.jpg`. 4K: `python render_callouts.py final short` (about 45 min, not in git).
+- The long 90 s version stays possible: `python render_callouts.py preview|hd|final long` (only when the user asks).

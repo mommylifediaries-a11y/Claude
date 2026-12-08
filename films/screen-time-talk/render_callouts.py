@@ -2,6 +2,7 @@
 # Gagan's calmer hoodie and the fixed audio.
 # Usage: python render_callouts.py preview short  -> preview-short-720p.mp4   (the user's 75 s cut, low-res, to approve)
 #        python render_callouts.py final short    -> screen-time-talk-short-4k.mp4 (2160x3840, never lower)
+#        python render_callouts.py hd short       -> screen-time-talk-short-1080p.mp4 (the user asked for 1080p to share fast)
 #        python render_callouts.py preview|final long -> the full 90 s edit (kept in case the brand wants it)
 # The short cut follows the user's own trim (raw/user-cut-short-480p.mp4), matched to the edit frame by frame: two parts cut
 # out (33.8-40.5 s and 77.7-82.5 s) and three stretches sped up (1.1x, 1.05x, 1.09x, voice pitch kept). At the two new cuts the
@@ -14,7 +15,7 @@ args = sys.argv[1:]; sys.argv = ['callouts.py']
 import callouts as C
 mode = args[0] if args else 'preview'
 cut = args[1] if len(args) > 1 else 'short'
-W, H = (720, 1280) if mode == 'preview' else (C.W, C.H)
+W, H = {'preview': (720, 1280), 'hd': (1080, 1920)}.get(mode, (C.W, C.H))
 S = W / C.W
 FPS = 30
 C.BIG, C.BIGMAX, C.SMALL = C.FONTS['Google Sans']     # v6 (the user): Google Sans, all white, soft shadow to read on white
@@ -143,8 +144,10 @@ else:
     AUD = 'out/short-audio.wav'; sf.write(AUD, np.concatenate(parts), sr, subtype='PCM_24')
 
 out = {('preview', 'short'): 'preview-short-720p.mp4', ('final', 'short'): 'screen-time-talk-short-4k.mp4',
+       ('hd', 'short'): 'screen-time-talk-short-1080p.mp4', ('hd', 'long'): 'screen-time-talk-long-1080p.mp4',
        ('preview', 'long'): 'preview-long-720p.mp4', ('final', 'long'): 'screen-time-talk-long-4k.mp4'}[(mode, cut)]
 vopts = ['-c:v', 'libx264', '-preset', 'medium', '-crf', '23'] if mode == 'preview' else \
+        ['-c:v', 'libx264', '-preset', 'slow', '-b:v', '9M', '-maxrate', '14M', '-bufsize', '20M'] if mode == 'hd' else \
         ['-c:v', 'libx264', '-preset', 'medium', '-b:v', '45M', '-maxrate', '60M', '-bufsize', '90M']
 enc = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-',
                         '-i', AUD, '-map', '0:v', '-map', '1:a'] + vopts +
