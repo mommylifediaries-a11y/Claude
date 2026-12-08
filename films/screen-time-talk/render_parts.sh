@@ -1,5 +1,6 @@
 #!/bin/sh
-# The 4K in 4 parts at once (one per core), then joined with the sound: about a quarter of the time of one long render.
+# The 4K in 4 parts, two at a time (four at once ran out of memory), then joined with the sound: about half the time
+# of one long render.
 #   sh render_parts.sh short   -> screen-time-talk-short-4k.mp4
 set -e
 cut=${1:-short}; P=${PY:-python}
@@ -8,6 +9,7 @@ q=$(( (N + 3) / 4 ))
 for k in 0 1 2 3; do
   a=$((k * q)); b=$(( (k + 1) * q )); [ $b -gt $N ] && b=$N
   PART=$a:$b $P render_callouts.py final $cut > out/part-$k.log 2>&1 &
+  [ $k = 1 ] && wait
 done
 wait
 ls out/part-0*.mp4 | sort | sed "s/^out\//file '/; s/$/'/" > out/parts.txt
