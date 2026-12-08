@@ -37,7 +37,7 @@ CALLOUTS = [
     (78.60, 82.15, 'Simple Yet', 'Important', ''),
     (82.25, 83.70, 'Comment', '"SAFE"', ''),
     (84.00, 86.95, 'Check Your', 'DM!', ''),
-    (89.00, 90.40, '', 'Scan', ''),           # the user: the one word, just above the QR codes, never on them
+    (89.45, 90.40, '', 'Scan', ''),           # the user: the one word, just above the QR codes, never on them
 ]
 STACK_T = [16.34, 17.20, 17.90]   # when each of Homework / Research / Learning appears
 
@@ -148,7 +148,7 @@ def place(imgs, bh, bw):
     return (float(min(anyy, key=lambda y: abs(y - .79))), 'free') if anyy else (.79, 'forced')
 
 # checked by eye: phone shots have no empty space, so the text goes on the plain part of the screen, away from what Gagan is showing
-OVERRIDE = {3: .79, 4: .79, 22: .425}   # v3: Research, Learning low like Homework (the workbook read as a phone screen); SafeSearch low too (the user)
+OVERRIDE = {3: .79, 4: .79, 22: .47}   # v3: Research, Learning low like Homework (the workbook read as a phone screen); SafeSearch low too (the user)
 
 def mock():
     os.makedirs('out/callouts-mock', exist_ok=True); tiles = []; plan = {}
