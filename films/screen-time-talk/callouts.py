@@ -21,6 +21,7 @@ CALLOUTS = [
     (17.90, 19.50, '', 'Learning', ''),
     (24.00, 27.30, 'Knowledge at Their', 'Fingertips', ''),
     (40.60, 42.50, '', 'Curious', 'Minds'),
+    (44.20, 47.20, 'Learning', 'Right & Wrong', ''),          # the user asked for this one
     (48.30, 51.95, '', 'Monitor', 'Online Content'),
     (52.40, 54.65, 'Two Useful', 'Tools', ''),
     (55.30, 57.15, '', 'Safer', 'Digital Experience'),
@@ -168,7 +169,7 @@ def mock():
 def options(kind):
     """the same three shots with each font (kind='fonts', in coral) or each colour (kind='colours', in Playfair), to choose from"""
     global KEY, BIG, BIGMAX, SMALL
-    picks = [6, 13, 12]   # Monitor (her sweater), Customisable (Gagan's hoodie), Shorts Feed (white phone screen)
+    picks = [7, 14, 13]   # Monitor (her sweater), Customisable (Gagan's hoodie), Shorts Feed (white phone screen)
     plan = json.load(open('callouts-pos.json'))
     rows = []
     opts = FONTS.items() if kind == 'fonts' else [(n, c) for n, c in COLOURS.items() if n != 'Yellow']
