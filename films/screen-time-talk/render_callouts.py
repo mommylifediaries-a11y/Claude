@@ -37,13 +37,30 @@ def draw(img, t):
         reg = img[ya:yb, xa:xb].astype(np.float32)
         img[ya:yb, xa:xb] = (reg * (1 - al) + L[..., 2::-1] * al).astype(np.uint8)   # layer is RGB(A), frame is BGR
     return img
+# v-cinematic (the user): a light grade (grade.py -> grade.cube) and slow push-ins on the talking shots (shots.py -> shots.json)
+GRADE, PUSH = True, True
+SHOTS = json.load(open('shots.json'))
+PUSH_END = 88.8 * FPS                    # the last shot stops pushing before the QR codes come in, so "Scan" stays where it was checked
+def push(img, f):
+    for a, b, kind, cx, cy in SHOTS:
+        if a <= f < b: break
+    else: return img
+    if kind != 'talk' or not PUSH: return img
+    end = min(b, PUSH_END) if a < PUSH_END else b
+    dur = (end - a) / FPS; amt = float(np.clip(.012 * dur, .02, .05))      # about 1 % a second, 2-5 % in all
+    p = min(1, (f - a) / max(1, end - a - 1)); p = .5 * (p + p * p * (3 - 2 * p))   # a soft start and landing
+    z = 1 + amt * p
+    if z <= 1.0005: return img
+    px, py = cx * W, cy * H                                                  # towards the face, so it stays put and grows
+    M = np.float32([[z, 0, (1 - z) * px], [0, z, (1 - z) * py]])
+    return cv2.warpAffine(img, M, (W, H), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT)
 out = 'preview-callouts-720p.mp4' if mode == 'preview' else 'screen-time-talk-callouts-4k.mp4'
-dec = subprocess.Popen(['ffmpeg', '-v', 'error', '-i', C.VID, '-vf', f'scale={W}:{H}:flags=lanczos', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-'],
+dec = subprocess.Popen(['ffmpeg', '-v', 'error', '-i', C.VID, '-vf', f'scale={W}:{H}:flags=lanczos' + (',lut3d=grade.cube:interp=tetrahedral' if GRADE else ''), '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-'],
                        stdout=subprocess.PIPE, bufsize=10 ** 8)
 vopts = ['-c:v', 'libx264', '-preset', 'medium', '-crf', '23'] if mode == 'preview' else \
         ['-c:v', 'libx264', '-preset', 'medium', '-b:v', '45M', '-maxrate', '60M', '-bufsize', '90M']
 enc = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-',
-                        '-i', 'out/user-edit-final-audio.wav' if SLOW_LINE else 'out/user-edit-fixed-audio.wav', '-map', '0:v', '-map', '1:a'] + vopts +
+                        '-i', 'out/user-edit-master-audio.wav', '-map', '0:v', '-map', '1:a'] + vopts +
                        ['-pix_fmt', 'yuv420p', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709',
                         '-c:a', 'aac', '-b:a', '320k', '-shortest', '-movflags', '+faststart', out], stdin=subprocess.PIPE)
 f = 0; have = -1; cur = None                 # output frame f shows source frame round(src_time(f / FPS) * FPS): slowed stretch repeats frames
@@ -55,6 +72,6 @@ while True:
         cur = b; have += 1
     if end: break
     img = np.frombuffer(cur, np.uint8).reshape(H, W, 3).copy()
-    enc.stdin.write(draw(img, f / FPS).tobytes()); f += 1
+    enc.stdin.write(draw(push(img, f), f / FPS).tobytes()); f += 1
     if f % 300 == 0: print('frame', f, flush=True)
 enc.stdin.close(); enc.wait(); print('built', out, f, 'frames')
