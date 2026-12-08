@@ -10,7 +10,7 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter
 VID = 'raw/user-edit-IMG_4096.mp4'
 W, H = 2160, 3840
 WHITE = (255, 255, 255, 255)
-COLOURS = {'Yellow': (255, 226, 0), 'Hot pink': (255, 45, 140), 'Orange': (255, 125, 0), 'Lighter orange': (255, 172, 75), 'Aqua': (0, 228, 210), 'Red coral': (255, 80, 65)}   # v4: brighter, with a dark edge (the user: colours not showing)
+COLOURS = {'White': (255, 255, 255), 'Yellow': (255, 226, 0), 'Hot pink': (255, 45, 140), 'Orange': (255, 125, 0), 'Lighter orange': (255, 172, 75), 'Aqua': (0, 228, 210), 'Red coral': (255, 80, 65)}   # v4: brighter, with a dark edge (the user: colours not showing)
 KEY = COLOURS['Hot pink']   # the big word's colour (the user did not like yellow: options sheet with `python callouts.py colours`)
 
 # (t0, t1, small line above, BIG word, small line below)  -- the user's list, timed to the words
@@ -43,6 +43,7 @@ STACK_T = [16.34, 17.20, 17.90]   # when each of Homework / Research / Learning 
 
 # font options (the user: Poppins too broad, wants an elegant font): name -> (big word font, its max size, small line font)
 FONTS = {
+    'Google Sans': ('fonts/GoogleSans-700.ttf', 240, 'fonts/GoogleSans-500.ttf'),   # v6 (the user): all white, Google Sans (OFL, Google Fonts)
     'Playfair italic': ('fonts/PlayfairDisplay-800Italic.ttf', 215, 'fonts/DMSans-600.ttf'),   # the user's pick; v4 heavier so the colour shows; v5 smaller (the user: too big)
     'Montserrat': ('fonts/Montserrat-600.ttf', 250, 'fonts/Montserrat-500.ttf'),
     'DM Sans': ('fonts/DMSans-600.ttf', 270, 'fonts/DMSans-500.ttf'),
