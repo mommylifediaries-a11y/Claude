@@ -15,7 +15,8 @@ SON = RAW + 'video-output-1B6DA2D3-28E1-46B7-AD1B-AD364503CFA6-1.mov'   # watchi
 SAFE = RAW + 'IMG_3791.MOV'                                          # Google settings -> SafeSearch
 BLUR = RAW + 'IMG_3790.MOV'                                          # a blurred explicit result
 YT = RAW + 'video-output-953CC135-7D9B-4444-9583-8E4F1DC87133-1.mp4'  # YouTube Family Centre -> Shorts feed limit
-TITLES = False  # the user adds her own text later; the lockup code is kept for other films
+TITLES = False  # the old title lockups stay off
+SUBTITLES = True  # v9: English subtitles, the user's pick (subs.py)
 TITLE = (132, 30, 60)  # wine, with a white outline (the user's pick, option 3)
 
 # ---------- the main video's own shots: (start, end, kind, face points (x, y) as fractions) ----------
@@ -127,6 +128,9 @@ for o in OVER:
     o['t0'], o['t1'] = F(o['t0']), F(o['t1'])
     if 'se' in o: o['speed'] = (o['se'] - o['ss']) / (o['t1'] - o['t0'])
 CAPS = [(M(c[0]), M(c[1])) + tuple(c[2:]) for c in CAPS]
+from subs import SUBS
+SUBS = [(M(a), M(b), l1, l2) for a, b, l1, l2 in SUBS]
+SUBS = [(a, (SUBS[i + 1][0] if i + 1 < len(SUBS) and SUBS[i + 1][0] - b < .45 else b), l1, l2) for i, (a, b, l1, l2) in enumerate(SUBS)]  # no flicker in short gaps
 SPEED = 1.0   # the user's final choice: normal speed (1.1 and 1.08 were tried) (the sound is stretched to match, pitch kept, in build.sh)
 HOLD = 3.0    # seconds: the last frame holds with the QR codes so people can scan them (music.py reads this)
 END = M(97.45) / SPEED
@@ -456,6 +460,46 @@ def draw_title(img, t):
         img[y0:y0 + ch] = (reg * (1 - al) + rgb * al).astype(np.uint8)
     return img
 
+# ---------- subtitles ----------
+SUB_Y = .7296          # baseline of the first line, as a fraction of H: just under the faces
+SUB_Y_QR = .455        # while the QR cards are up, above them
+_SB = {}
+def sub_layer(l1, l2):
+    """RGBA layer (band height x W) with the two lines; *word* in gold Playfair italic; soft shadow"""
+    key = (l1, l2)
+    if key in _SB: return _SB[key]
+    from PIL import ImageFilter
+    S = ImageFont.truetype('fonts/DMSans-700.ttf', 100); IT = ImageFont.truetype('fonts/PlayfairDisplay-600Italic.ttf', 120)
+    GOLD = (242, 196, 92, 255); WH = (255, 255, 255, 255)
+    bh = 640; y1 = 260; lay = Image.new('RGBA', (W, bh), (0, 0, 0, 0)); shd = Image.new('RGBA', (W, bh), (0, 0, 0, 0))
+    d, ds = ImageDraw.Draw(lay), ImageDraw.Draw(shd)
+    for i, ln in enumerate([l1, l2]):
+        if not ln: continue
+        parts = [(p, IT if j % 2 else S, GOLD if j % 2 else WH) for j, p in enumerate(ln.split('*')) if p]
+        wd = sum(d.textlength(p, font=f) for p, f, c in parts); x = W / 2 - wd / 2; y = y1 + i * 140
+        for p, f, c in parts:
+            ds.text((x, y + 5), p, font=f, fill=(0, 0, 0, 235), anchor='ls', stroke_width=7, stroke_fill=(0, 0, 0, 235))
+            d.text((x, y), p, font=f, fill=c, anchor='ls'); x += d.textlength(p, font=f)
+    shd = shd.filter(ImageFilter.GaussianBlur(9)); shd.alpha_composite(lay)   # no shade box behind (the user: not greyish), only a soft dark edge
+    a = np.asarray(shd).astype(np.float32)
+    yy = np.arange(bh)[:, None].astype(np.float32); lines = 2 if l2 else 1
+    top, bot = y1 - 150, y1 + (lines - 1) * 140 + 90                    # the light shade behind the lines
+    band = (np.clip((yy - top) / 180, 0, 1) * np.clip((bot + 180 - yy) / 180, 0, 1)).astype(np.float32)[..., None]
+    al = a[..., 3:] / 255; rgb = a[..., 2::-1]
+    _SB[key] = (rgb, al, band, y1, top, bot); return _SB[key]
+
+def draw_subs(img, t, qr_on):
+    for a, b, l1, l2 in SUBS:
+        if not (a <= t < b): continue
+        rgb, al, band, y1, top, bot = sub_layer(l1, l2)
+        k = min(clamp((t - a) / .12), clamp((b - t) / .12))
+        y0 = int((SUB_Y_QR if qr_on else SUB_Y) * H) - y1; y0 = max(0, min(H - rgb.shape[0], y0))
+        reg = img[y0:y0 + rgb.shape[0]].astype(np.float32)
+        lum = reg[top:bot, W // 5:4 * W // 5].mean()                  # brighter background (a white phone screen) -> a deeper shade
+        sh = (110 + 90 * clamp((lum - 130) / 90)) / 255
+        A = al * k; img[y0:y0 + rgb.shape[0]] = (reg * (1 - A) + rgb * A).astype(np.uint8)
+    return img
+
 # ---------- transitions ----------
 def T_slide(A, B, k, o):
     d = o['d']; e = ease(k); n = int(W * e); out = np.empty_like(B)
@@ -618,6 +662,7 @@ def run(f0, f1, stills=None):
         for T in [T for T in frozen if t > T + 1]: del frozen[T]; ctxs.pop(T, None)
         prev = img.copy()
         img = draw_title(img.copy(), t) if TITLES else img
+        if SUBTITLES: img = draw_subs(img.copy(), t, qr is not None and t >= qr['t0'] + .2)
         if stills is not None:
             if f in stills: cv2.imwrite(f'out/still-{f / FPS:.2f}.jpg', img, [cv2.IMWRITE_JPEG_QUALITY, 88])
         else:
