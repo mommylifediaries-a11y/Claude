@@ -15,11 +15,14 @@ KEY = COLOURS['Hot pink']   # the big word's colour (the user did not like yello
 
 # (t0, t1, small line above, BIG word, small line below)  -- the user's list, timed to the words
 CALLOUTS = [
+    (3.00, 6.60, 'Back Then, a Phone Was', 'A Big Deal', ''),   # B, C, D: my ideas, the user said okay
     (14.62, 16.30, 'Phone:', 'A Necessity', ''),
     (16.34, 17.20, '', 'Homework', ''),       # one word at a time as Gagan says them
     (17.20, 17.90, '', 'Research', ''),
     (17.90, 19.50, '', 'Learning', ''),
     (24.00, 27.30, 'Knowledge at Their', 'Fingertips', ''),
+    (30.40, 33.50, 'Learns', 'Something New', ''),
+    (34.00, 36.10, '', 'Shares', 'What He Learns'),
     (40.60, 42.50, '', 'Curious', 'Minds'),
     (44.20, 47.20, 'Learning', 'Right & Wrong', ''),          # the user asked for this one
     (48.30, 51.95, '', 'Monitor', 'Online Content'),
@@ -34,6 +37,7 @@ CALLOUTS = [
     (78.60, 82.15, 'Simple Yet', 'Important', ''),
     (82.25, 83.70, 'Comment', '"SAFE"', ''),
     (84.00, 86.95, 'Check Your', 'DM!', ''),
+    (89.00, 90.40, '', 'Scan', ''),           # the user: the one word, just above the QR codes, never on them
 ]
 STACK_T = [16.34, 17.20, 17.90]   # when each of Homework / Research / Learning appears
 
@@ -144,7 +148,7 @@ def place(imgs, bh, bw):
     return (float(min(anyy, key=lambda y: abs(y - .79))), 'free') if anyy else (.79, 'forced')
 
 # checked by eye: phone shots have no empty space, so the text goes on the plain part of the screen, away from what Gagan is showing
-OVERRIDE = {2: .79, 3: .79}   # v3: Research, Learning low like Homework (the workbook read as a phone screen); SafeSearch low too (the user)
+OVERRIDE = {3: .79, 4: .79, 22: .425}   # v3: Research, Learning low like Homework (the workbook read as a phone screen); SafeSearch low too (the user)
 
 def mock():
     os.makedirs('out/callouts-mock', exist_ok=True); tiles = []; plan = {}
@@ -169,7 +173,7 @@ def mock():
 def options(kind):
     """the same three shots with each font (kind='fonts', in coral) or each colour (kind='colours', in Playfair), to choose from"""
     global KEY, BIG, BIGMAX, SMALL
-    picks = [7, 14, 13]   # Monitor (her sweater), Customisable (Gagan's hoodie), Shorts Feed (white phone screen)
+    picks = [10, 17, 16]   # Monitor (her sweater), Customisable (Gagan's hoodie), Shorts Feed (white phone screen)
     plan = json.load(open('callouts-pos.json'))
     rows = []
     opts = FONTS.items() if kind == 'fonts' else [(n, c) for n, c in COLOURS.items() if n != 'Yellow']
