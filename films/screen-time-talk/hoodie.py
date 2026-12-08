@@ -99,9 +99,12 @@ def _mask_core(rgb, back, c, person=None):
         keep = (keep | (pad[1:-1, 1:-1] == 1)) & ~her_zone                      # gaps inside his back filled
     # last: grow out from his hoodie, step by step, into touching tie-dye colours (sleeve edges the model half-sees),
     # up to her outfit itself but never into it; roses, the plant and the room aren't clothes to the model, so they stay out
-    loose = (hsv[..., 1] > 25) & (hsv[..., 2] > 45) & ~((h_ >= 4) & (h_ <= 24)) & ~denim & ~sofa & (c > .05) & ~her_core
+    # strong tie-dye colours (his sleeves at the frame edge, where the model is unsure) come in even where the model has
+    # nothing; never the plant, the roses or her outfit
+    loose = (hsv[..., 1] > 25) & (hsv[..., 2] > 45) & ~((h_ >= 4) & (h_ <= 24)) & ~denim & ~sofa & ((c > .05) | (hsv[..., 1] > 45)) & ~her_core
+    if person is not None and not back: loose &= person
     k9 = np.ones((int(9 * s) | 1,) * 2, np.uint8)
-    for _ in range(8):
+    for _ in range(12):
         keep = keep | (cv2.dilate(keep.astype(np.uint8), k9) > 0) & loose
     # the QR cards at the end (white cards with a red label) are never touched
     card = ((hsv[..., 2] > 225) & (hsv[..., 1] < 25)).astype(np.uint8)
@@ -133,7 +136,10 @@ def mask(rgb, back=False):
     g = cv2.cvtColor(rgb, cv2.COLOR_RGB2GRAY).astype(np.float32)
     ls = np.sqrt(np.maximum(cv2.GaussianBlur(g * g, (0, 0), 3 * s_) - cv2.GaussianBlur(g, (0, 0), 3 * s_) ** 2, 0))
     tex = cv2.GaussianBlur((ls > 9).astype(np.float32), (0, 0), 8 * s_)
-    plant = ((cv2.resize(BG, (W, H), interpolation=cv2.INTER_LINEAR) > .5) & (tex > .4)).astype(np.uint8)
+    hsv0 = cv2.cvtColor(rgb, cv2.COLOR_RGB2HSV); h0 = hsv0[..., 0]
+    leaves = ((h0 >= 25) & (h0 <= 55) & (hsv0[..., 1] > 50) & (hsv0[..., 2] > 60)).astype(np.float32)   # green leaves
+    near = cv2.dilate((cv2.GaussianBlur(leaves, (0, 0), 15 * s_) > .25).astype(np.uint8), np.ones((int(41 * s_) | 1,) * 2, np.uint8)) > 0
+    plant = ((cv2.resize(BG, (W, H), interpolation=cv2.INTER_LINEAR) > .5) & (tex > .4) & near).astype(np.uint8)
     plant = cv2.morphologyEx(plant, cv2.MORPH_OPEN, np.ones((int(15 * s_) | 1,) * 2, np.uint8))     # not thin edges round people
     person = cv2.dilate(plant, np.ones((int(5 * s_) | 1,) * 2, np.uint8)) == 0
     m = _mask_core(rgb, back, c, person)

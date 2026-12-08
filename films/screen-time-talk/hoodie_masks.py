@@ -1,10 +1,10 @@
-# Pass 1 for the hoodie: the mask of Gagan's hoodie for every frame of the shots he's in, worked out once at 1080x1920 from the
+# Pass 1 for the hoodie: the mask of Gagan's hoodie for every frame of the shots he's in, worked out once at 720x1280 from the
 # graded picture (the same for the low-res preview and the 4K final), and kept in out/hoodie-raw.npy (540x960 per frame).
 # Pass 2 (hoodie_smooth.py) steadies them over time, so the colour doesn't flicker.
 #   python hoodie_masks.py
 import subprocess, numpy as np, json, sys
 import hoodie
-FPS, W, H, MW, MH = 30, 1080, 1920, 540, 960
+FPS, W, H, MW, MH = 30, 720, 1280, 540, 960      # worked out at 720x1280 (quicker; the masks are kept at 540x960)
 from hoodie import SHOTS as HOODIE_SHOTS
 import cv2
 frames = [f for a, b, back in HOODIE_SHOTS for f in range(int(round(a * FPS)), int(round(b * FPS)))]
@@ -35,7 +35,7 @@ while True:
         m = hoodie.mask(np.ascontiguousarray(img[..., ::-1]), back_of[f])
         i = idx[f]
         ok, pts = qr.detectMulti(img)
-        if ok and pts is not None: cards[i] = np.asarray(pts).reshape(-1, 4, 2).round(1).tolist()
+        if ok and pts is not None: cards[i] = (np.asarray(pts).reshape(-1, 4, 2) * (1080 / W)).round(1).tolist()   # in 1080x1920 terms
         raw[i] = 0 if m is None else (cv2.resize(m, (MW, MH), interpolation=cv2.INTER_AREA) * 255 + .5).astype(np.uint8)
         grey[i] = cv2.cvtColor(cv2.resize(img, (MW // 2, MH // 2), interpolation=cv2.INTER_AREA), cv2.COLOR_BGR2GRAY)
         if i % 100 == 0: print('mask', i, '/', len(frames), flush=True)
