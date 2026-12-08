@@ -34,7 +34,7 @@ The user's change list (CHANGES-v5.md) plus her later notes: no music in the fil
 ## Google brand reel, short cut (delivered)
 
 From the user's own edit `raw/user-edit-IMG_4096.mp4`, cut like her trim `raw/user-cut-short-480p.mp4` (75 s), with the edit's own transitions put back at the new cut points (a blur-slide and a blur-in, no new ones). `render_callouts.py`:
-white callouts in Google Sans (`fonts/`), the laptop stock shot replaced by `raw/user-laptop-replacement.mp4`, the warm grade B (`grade.cube` = `grade-warm.cube`; a clean grade was tried and dropped: `grade-clean-v1.cube`, `grade-clean-v3.cube`).
+white callouts in Google Sans (`fonts/`), the laptop stock shot replaced by `raw/user-laptop-replacement.mp4`, no colour grade at the end: the user chose her video's own colours (`GRADE = False`; the warm grade B is kept in `grade.cube`, the clean grades tried in `grade-clean-v1.cube`, `grade-clean-v3.cube`).
 Gagan's tie-dye hoodie calmed to a natural pastel (`hoodie.py`, v4 B), masks from `hoodie_masks.py` + `hoodie_smooth.py`; never her outfit, skin, roses, plant, sofa or the QR cards.
 - Delivered: `screen-time-talk-short-1080p.mp4` (1080x1920, 75 s, in git), poster `poster-short.jpg`. 4K: `python render_callouts.py final short` (about 45 min, not in git).
 - The long 90 s version stays possible: `python render_callouts.py preview|hd|final long` (only when the user asks).
