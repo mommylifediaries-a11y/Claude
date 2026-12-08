@@ -99,7 +99,9 @@ def _mask_core(rgb, back, c, person=None):
         sofa |= (BGF > .5) & (CF < .3) & (h_ >= 80) & (h_ <= 103) & (hsv[..., 1] > 20) & (hsv[..., 2] < 205)
     sofa = cv2.morphologyEx(sofa.astype(np.uint8), cv2.MORPH_OPEN, np.ones((int(9 * s) | 1,) * 2, np.uint8))
     n, lab, st, _ = cv2.connectedComponentsWithStats(sofa)
-    sofa = np.isin(lab, [i for i in range(1, n) if st[i, 4] > 2500 * s * s]).astype(np.uint8)
+    cf_ = CF if (CF is not None and CF.shape == h_.shape) else c
+    # a teal-blue dye patch on his hoodie is as teal as the sofa: the clothes model is sure of it there, never of the sofa
+    sofa = np.isin(lab, [i for i in range(1, n) if st[i, 4] > 2500 * s * s and cf_[lab == i].mean() < .6]).astype(np.uint8)
     sofa = cv2.dilate(sofa, np.ones((int(5 * s) | 1,) * 2, np.uint8)) > 0
     sofa_bg = sofa
     colourful = (hsv[..., 1] > 28) & (hsv[..., 2] > 70) & ~((h_ >= 4) & (h_ <= 24)) & ~denim & ~sofa & (c > .2)   # purple in shadow too
@@ -230,3 +232,70 @@ def process_cached(img_bgr, f):
     H, W = img_bgr.shape[:2]
     mb = cv2.resize(m.astype(np.float32) / 255, (W, H), interpolation=cv2.INTER_LINEAR)
     return recolour(np.ascontiguousarray(img_bgr[..., ::-1]), mb)[..., ::-1].copy()
+
+# ---- v5 (the user: a plain hoodie that looks reshot, not edited; the print gone too, so nothing gives it away) ----
+SOLID = None    # RGB 0..1 of the plain hoodie, or None for the v4 pastel
+def recolour_solid(rgb, m, col=None):
+    """the hoodie as a plain, single-colour hoodie: the fabric's light and folds kept from the original, the tie-dye blotches
+    and the black print taken out; the thin coloured rim the mask leaves at the edges (collar, cuffs, hood) brought in too"""
+    col = np.array(SOLID if col is None else col, np.float32)
+    H, W = rgb.shape[:2]; s = W / 1080
+    f = rgb.astype(np.float32) / 255; V = f.max(2); sat = V - f.min(2)
+    hsv = cv2.cvtColor(rgb, cv2.COLOR_RGB2HSV); h = hsv[..., 0].astype(np.int16)
+    # the rim: tie-dye colours just outside the mask (not skin, not the teal sofa, not her browns), joined to the hoodie
+    solid = (m > .5).astype(np.uint8)
+    near = cv2.dilate(solid, np.ones((int(15 * s) | 1,) * 2, np.uint8)) > 0
+    dyed = (sat > .12) & (V > .25) & ~((h >= 2) & (h <= 20)) & ~((h >= 80) & (h <= 101) & (sat > .35) & (V < .8))
+    rim = cv2.GaussianBlur((near & dyed & (m <= .5)).astype(np.float32), (0, 0), 1.5 * s)
+    a = np.maximum(m, rim * cv2.GaussianBlur(near.astype(np.float32), (0, 0), 3 * s))
+    w = (a > .5).astype(np.float32)
+    # the print and the little tag: dark and colourless, inside the hoodie (the mask has the print as holes: filled first);
+    # never his hands, watch or beard (dark pieces touching skin are left)
+    pad = np.pad(1 - solid, 1, constant_values=1); cv2.floodFill(pad, None, (0, 0), 2)
+    filled = (solid > 0) | (pad[1:-1, 1:-1] == 1)
+    inner = cv2.erode(filled.astype(np.uint8), np.ones((int(11 * s) | 1,) * 2, np.uint8)) > 0
+    reach = cv2.dilate(filled.astype(np.uint8), np.ones((int(41 * s) | 1,) * 2, np.uint8)) > 0
+    cand = ((V < .45) & (sat < .3) & reach).astype(np.uint8)
+    cand = cv2.dilate(cand, np.ones((int(5 * s) | 1,) * 2, np.uint8))
+    skinish = (((h >= 3) & (h <= 26) & (hsv[..., 1] > 40) & (V > .25)) | ((h >= 170) & (hsv[..., 1] > 60) & (V > .3))) & ~(m > .5)
+    n, lab, st, _ = cv2.connectedComponentsWithStats(cand)
+    n2, lab2, st2, _ = cv2.connectedComponentsWithStats(skinish.astype(np.uint8))      # hands and face are big; dye bits small
+    skinish = np.isin(lab2, [i for i in range(1, n2) if st2[i, 4] > 1500 * s * s])
+    sk = cv2.dilate(skinish.astype(np.uint8), np.ones((int(9 * s) | 1,) * 2, np.uint8)) > 0
+    bad = np.unique(lab[sk & (cand > 0)])
+    inside = np.bincount(lab[inner], minlength=n) / np.maximum(st[:, 4], 1)      # the print lies (mostly) on his hoodie
+    okid = np.nonzero(inside > .5)[0]; okid = okid[okid > 0]
+    ink = np.isin(lab, okid) & ~np.isin(lab, bad[bad > 0])
+    ink = cv2.dilate(ink.astype(np.uint8), np.ones((int(5 * s) | 1,) * 2, np.uint8)) > 0
+    ink &= reach
+    w = np.maximum(w, ink.astype(np.float32))
+    # fabric light: brightness against the hoodie's own wide average (blotches softened, folds kept), the print filled from round it
+    k = np.maximum(V, .2)
+    good = w * (~ink)
+    sg = 30 * s
+    # each dye colour is darker or lighter by itself (deep purple vs pale yellow): its own typical brightness in this frame
+    # is taken out, so only the light and the folds stay (the user saw blotches left in the grey)
+    gb = good > .5
+    hb = np.minimum(h // 10, 17).astype(np.int32) + 18 * (sat > .18)
+    ref = np.full(36, np.median(k[gb]) if gb.any() else .7, np.float32)
+    if gb.any():
+        cnt = np.bincount(hb[gb], minlength=36)
+        for b in np.nonzero(cnt > 300 * s * s)[0]: ref[b] = np.median(k[gb & (hb == b)])
+    rm = ref[hb]
+    rm = cv2.GaussianBlur(rm * good, (0, 0), 4 * s) / np.maximum(cv2.GaussianBlur(good, (0, 0), 4 * s), 1e-3)
+    gref = np.median(k[gb]) if gb.any() else .7
+    kn = k / np.maximum(rm, .05) * gref
+    vb = cv2.GaussianBlur(kn * good, (0, 0), sg) / np.maximum(cv2.GaussianBlur(good, (0, 0), sg), 1e-3)
+    sh = np.clip(kn / np.maximum(vb, 1e-3), .3, 1.5) ** .75
+    sf = 10 * s
+    fill = cv2.GaussianBlur(sh * good, (0, 0), sf) / np.maximum(cv2.GaussianBlur(good, (0, 0), sf), 1e-3)
+    fill2 = cv2.GaussianBlur(sh * good, (0, 0), 3 * sf) / np.maximum(cv2.GaussianBlur(good, (0, 0), 3 * sf), 1e-3)
+    wt = cv2.GaussianBlur(good, (0, 0), sf)
+    fill = np.where(wt > .05, fill, fill2)
+    inkf = cv2.GaussianBlur(ink.astype(np.float32), (0, 0), 1.5 * s)
+    sh = sh * (1 - inkf) + fill * inkf
+    a = np.maximum(a, inkf)
+    # a little fine grain, as cotton fleece has (fixed per pixel, so it doesn't crawl)
+    out = col * sh[..., None]
+    out = f * (1 - a[..., None]) + out * a[..., None]
+    return (np.clip(out, 0, 1) * 255 + .5).astype(np.uint8)
