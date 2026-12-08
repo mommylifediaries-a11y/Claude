@@ -19,6 +19,7 @@ def _segment(rgb):
         _seg = vision.ImageSegmenter.create_from_options(vision.ImageSegmenterOptions(
             base_options=mpt.BaseOptions(model_asset_path='tools/selfie_multiclass_256x256.tflite'), output_confidence_masks=True))
     r = _seg.segment(mp.Image(image_format=mp.ImageFormat.SRGB, data=np.ascontiguousarray(rgb))).confidence_masks
+    global SKIN; SKIN = r[2].numpy_view() + r[3].numpy_view()   # body + face skin (kept by the caller)
     return r[4].numpy_view() + r[5].numpy_view()      # clothes + 'others': the model files some tie-dye patches under 'others'
 _OUT = None
 def _outfits():
@@ -31,7 +32,7 @@ def _outfits():
 def _backproject(hsv, h):
     b = (hsv[..., 0].astype(np.int32) * 36 // 180, hsv[..., 1].astype(np.int32) * 32 // 256, hsv[..., 2].astype(np.int32) * 16 // 256)
     return h[b]
-def mask(rgb, back=False):
+def _mask_core(rgb, back, c):
     """soft mask (0..1) of Gagan's hoodie only, at the size of rgb. Her outfit is never in it: clothes are told apart by colour
     (tools/outfit-colours.npz: her outfit's and his hoodie's colours, learnt from shots where each is alone), smoothed over
     the area so each garment is taken as a whole; denim (his jeans) is left out.
@@ -40,7 +41,6 @@ def mask(rgb, back=False):
     H, W = rgb.shape[:2]; s = W / 1080
     hsv = cv2.cvtColor(rgb, cv2.COLOR_RGB2HSV)
     her, his = _outfits()
-    c = cv2.resize(_segment(rgb), (W, H), interpolation=cv2.INTER_LINEAR)
     clothes = (c > .35).astype(np.float32)
     if clothes.mean() < .01: return None
     ph, pr = _backproject(hsv, his) * clothes, _backproject(hsv, her) * clothes
@@ -105,6 +105,28 @@ def mask(rgb, back=False):
     if keep.sum() == 0: return None
     return cv2.GaussianBlur(keep.astype(np.float32), (0, 0), 1.6 * s)
 MUTE, LIFT = .75, .10      # 75 % of the colour out, 10 % lighter: the tie-dye stays, but soft and calm (the brand)
+def mask(rgb, back=False):
+    """two passes: the clothes model on the whole frame, then again on a crop round what was found (it sees him larger
+    there, and finds sleeve edges and patches it missed); the clothes score is the better of the two"""
+    H, W = rgb.shape[:2]
+    c = cv2.resize(_segment(rgb), (W, H), interpolation=cv2.INTER_LINEAR)
+    skin = cv2.resize(SKIN, (W, H), interpolation=cv2.INTER_LINEAR)
+    m = _mask_core(rgb, back, c)
+    if m is None: return None
+    ys, xs = np.where(m > .5)
+    if len(xs) < 100: return m
+    x0, x1, y0, y1 = xs.min(), xs.max(), ys.min(), ys.max(); px, py = int(.3 * (x1 - x0)), int(.3 * (y1 - y0))
+    x0, x1, y0, y1 = max(0, x0 - px), min(W, x1 + px), max(0, y0 - py), min(H, y1 + py)
+    c2 = c.copy()
+    c2[y0:y1, x0:x1] = np.maximum(c[y0:y1, x0:x1], cv2.resize(_segment(rgb[y0:y1, x0:x1]), (x1 - x0, y1 - y0), interpolation=cv2.INTER_LINEAR))
+    skin[y0:y1, x0:x1] = np.maximum(skin[y0:y1, x0:x1], cv2.resize(SKIN, (x1 - x0, y1 - y0), interpolation=cv2.INTER_LINEAR))
+    m2 = _mask_core(rgb, back, c2)
+    m = m if m2 is None else m2
+    # hands, face, neck: never touched (his hand over the hoodie must keep its colour)
+    hsv = cv2.cvtColor(rgb, cv2.COLOR_RGB2HSV); h_ = hsv[..., 0].astype(np.int16)
+    skin_hue = ((h_ <= 22) | (h_ >= 172)) & (hsv[..., 1] > 35) & (hsv[..., 2] > 50)
+    s_ = W / 1080; protect = cv2.dilate(((skin > .3) | ((skin > .1) & skin_hue)).astype(np.uint8), np.ones((int(5 * s_) | 1,) * 2, np.uint8))
+    return m * (1 - cv2.GaussianBlur(protect.astype(np.float32), (0, 0), 2 * s_))
 def recolour(rgb, m):
     f = rgb.astype(np.float32) / 255
     L = (.2126 * f[..., 0] + .7152 * f[..., 1] + .0722 * f[..., 2])[..., None]
