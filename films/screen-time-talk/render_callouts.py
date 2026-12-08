@@ -105,7 +105,7 @@ for j, (kind, p, s, s2) in enumerate(PLANS):
 cache, have, clip_cache, clip_have = {}, -1, {}, -1
 def source(s, j):
     """the picture of source frame s, graded, hoodie calmed, pushed in (decoded in order, kept while still needed)"""
-    global have, clip_have
+    global have, clip_have, clip_cache
     while have < s:
         b = dec.stdout.read(W * H * 3)
         if len(b) < W * H * 3: break
