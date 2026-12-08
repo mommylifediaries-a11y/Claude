@@ -69,6 +69,8 @@ def logo(name, h):
         bg.alpha_composite(im); im = bg                                     # on a white disc, as the app icon, so it reads on any background
     return im.resize((w // S, h), Image.LANCZOS)
 
+EDGE = True   # the dark edge round the orange word (the user asked to see it without)
+
 def block(top, big, bot, n_big=None):
     """RGBA picture of one callout (tight box) and the box height"""
     bigs = big.split('|')[:n_big] if n_big else big.split('|')
@@ -97,7 +99,7 @@ def block(top, big, bot, n_big=None):
             lay.alpha_composite(icon, (int(x), int(y + (th - icon.height) / 2))); x += iw
             oy -= (th - (f.getbbox(text)[3] - f.getbbox(text)[1])) / 2
         ds.text((x, y - oy + 10), text, font=f, fill=(0, 0, 0, 200), stroke_width=6, stroke_fill=(0, 0, 0, 200))
-        if col != WHITE: d.text((x, y - oy), text, font=f, fill=col, stroke_width=5, stroke_fill=(40, 16, 24, 255))   # dark edge: the colour stands out on clothes and white screens
+        if col != WHITE and EDGE: d.text((x, y - oy), text, font=f, fill=col, stroke_width=5, stroke_fill=(40, 16, 24, 255))   # dark edge: the colour stands out on clothes and white screens
         else: d.text((x, y - oy), text, font=f, fill=col)
         y += th + gap
     shd = shd.filter(ImageFilter.GaussianBlur(14)); shd.alpha_composite(lay)
