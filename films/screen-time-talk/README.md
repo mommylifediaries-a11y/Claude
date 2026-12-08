@@ -25,3 +25,8 @@ The user's own 97 s 4K video: a mother and father on screen time, then two paren
 ## v6, final (2026-12-07)
 
 The user's change list (CHANGES-v5.md) plus her later notes: no music in the film (`music.mp3` is the music on its own, for her to add), voices levelled to the same loudness, phone recordings at normal distance, steadied and played without freezes, five more transition sounds, normal speed (SPEED = 1.0). Delivered: `screen-time-talk-4k.mp4` (2160x3838, not in git) and `screen-time-talk.mp4` (1080p copy in git).
+
+## Final, no text (2026-12-08)
+- v7–v8 kept: the user's SFX (riser, swoosh) on the transitions, a fast whip on her head-turn at 0:04, a phone tap sound, the Canva learning clips as B-roll (colour-matched), the email blurred in the SafeSearch recording.
+- Subtitles were tried (Editorial style, white with a coral key word, placed off faces with `place_subs.py`) and then **removed at the user's request**: the final has no text. `SUBTITLES = False` in render.py.
+- Normal speed, no music (music.mp3 is separate), 4K 2160x3838, 94.96 s.
