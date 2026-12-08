@@ -39,6 +39,16 @@ def draw(img, t):
     return img
 # v-cinematic (the user): a light grade (grade.py -> grade.cube) and slow push-ins on the talking shots (shots.py -> shots.json)
 GRADE, PUSH = True, True
+# Gagan's tie-dye hoodie made lighter and calmer, only his (hoodie.py); the shots he's in (seconds), True = seen from behind
+HOODIE = True
+HOODIE_SHOTS = [(2.6, 7.30, False), (7.30, 12.80, True), (12.80, 16.55, False), (19.85, 22.70, True), (26.50, 29.75, False),
+                (32.85, 34.05, False), (52.50, 54.85, False), (72.90, 77.85, False), (80.30, 91.0, False)]
+if HOODIE: import hoodie
+def calm_hoodie(img, f):
+    t = f / FPS
+    for a, b, back in HOODIE_SHOTS:
+        if a <= t < b: return hoodie.process(img, f, back)
+    return img
 SHOTS = json.load(open('shots.json'))
 PUSH_END = 88.8 * FPS                    # the last shot stops pushing before the QR codes come in, so "Scan" stays where it was checked
 def push(img, f):
@@ -72,6 +82,6 @@ while True:
         cur = b; have += 1
     if end: break
     img = np.frombuffer(cur, np.uint8).reshape(H, W, 3).copy()
-    enc.stdin.write(draw(push(img, f), f / FPS).tobytes()); f += 1
+    enc.stdin.write(draw(push(calm_hoodie(img, f) if HOODIE else img, f), f / FPS).tobytes()); f += 1
     if f % 300 == 0: print('frame', f, flush=True)
 enc.stdin.close(); enc.wait(); print('built', out, f, 'frames')
