@@ -22,9 +22,16 @@ seg = np.zeros(N, int)                                 # segment id: a new one a
 for i in range(1, N):
     d = np.abs(grey[i].astype(np.int16) - grey[i - 1]).mean()
     seg[i] = seg[i - 1] + (frames[i] != frames[i - 1] + 1 or frames[i] in cuts or d > 25)
-out = np.lib.format.open_memmap('out/hoodie-smooth.npy', 'w+', np.uint8, raw.shape)
+import sys, subprocess
+PARTS = 4                                  # 4 parts side by side (a part takes every 4th frame)
+if len(sys.argv) == 1:
+    np.lib.format.open_memmap('out/hoodie-smooth.npy', 'w+', np.uint8, raw.shape).flush()
+    ps = [subprocess.Popen([sys.executable, __file__, str(k)]) for k in range(PARTS)]
+    assert all(p.wait() == 0 for p in ps); print('done', N, 'segments', seg.max() + 1); sys.exit()
+part = int(sys.argv[1]); cv2.setNumThreads(1)
+out = np.load('out/hoodie-smooth.npy', mmap_mode='r+')
 gx, gy = np.meshgrid(np.arange(GW, dtype=np.float32), np.arange(GH, dtype=np.float32))
-for i in range(N):
+for i in range(part, N, PARTS):
     gi = np.asarray(grey[i]); acc = np.zeros((GH, GW), np.float32); wsum = np.zeros_like(acc)
     accf = np.zeros((MH, MW), np.float32); wsf = np.zeros_like(accf)
     for j in range(max(0, i - R), min(N, i + R + 1)):
@@ -49,4 +56,4 @@ for i in range(N):
         m = m * (1 - cv2.GaussianBlur(clear.astype(np.float32), (0, 0), 2))
     out[i] = (m * 255 + .5).astype(np.uint8)
     if i % 100 == 0: print('smooth', i, '/', N, flush=True)
-out.flush(); print('done', N, 'segments', seg.max() + 1)
+out.flush()
