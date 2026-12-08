@@ -22,6 +22,10 @@ seg = np.zeros(N, int)                                 # segment id: a new one a
 for i in range(1, N):
     d = np.abs(grey[i].astype(np.int16) - grey[i - 1]).mean()
     seg[i] = seg[i - 1] + (frames[i] != frames[i - 1] + 1 or frames[i] in cuts or d > 25)
+# frames where pass 1 found nothing in a shot he's in (motion blur just after a whip, the model unsure): a miss, not his
+# absence, so they take their mask from the nearest frames that have one (the user saw the sleeve bright for a moment at 0:27)
+empty = np.array([raw[i].max() == 0 for i in range(N)])
+R2 = 12
 import sys, subprocess
 PARTS = 4                                  # 4 parts side by side (a part takes every 4th frame)
 if len(sys.argv) == 1:
@@ -34,9 +38,11 @@ gx, gy = np.meshgrid(np.arange(GW, dtype=np.float32), np.arange(GH, dtype=np.flo
 for i in range(part, N, PARTS):
     gi = np.asarray(grey[i]); acc = np.zeros((GH, GW), np.float32); wsum = np.zeros_like(acc)
     accf = np.zeros((MH, MW), np.float32); wsf = np.zeros_like(accf)
-    for j in range(max(0, i - R), min(N, i + R + 1)):
-        if seg[j] != seg[i]: continue
-        w0 = np.exp(-.5 * ((j - i) / SIG) ** 2)
+    rr = R2 if empty[i] else R
+    for j in range(max(0, i - rr), min(N, i + rr + 1)):
+        if seg[j] != seg[i] or (empty[j] and j != i): continue
+        if empty[i] and j == i: continue
+        w0 = np.exp(-.5 * ((j - i) / (SIG if not empty[i] else 2 * SIG)) ** 2)
         mj = np.asarray(raw[j]).astype(np.float32) / 255
         if j == i:
             wm, w = mj, np.full((MH, MW), w0, np.float32)
