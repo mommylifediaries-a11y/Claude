@@ -150,7 +150,14 @@ def load_sfx(name, trim=True):
     x = np.frombuffer(raw, np.float32).copy()
     if trim: x = x[max(0, np.argmax(np.abs(x) > .02) - int(.003 * SR)):]   # drop the silence before the sound
     return x
-SWOOSH, CLICK, RISER = load_sfx('swoosh', False), load_sfx('click'), load_sfx('riser', False)
+SWOOSH, RISER = load_sfx('swoosh', False), load_sfx('riser', False)
+def phone_tap():  # v8, the user: a soft mobile-screen tap, not a mouse click (made in code)
+    d = .045; t = X.t_(d)
+    tick = X.bp(X.noise(d), 1800, 6500) * np.exp(-t / .0035)              # the glassy tick of a finger on the screen
+    body = .55 * np.sin(2 * np.pi * 1150 * t) * np.exp(-t / .007)          # a little tone, like the phone's own tap feedback
+    thump = .35 * np.sin(2 * np.pi * 180 * t) * np.exp(-t / .012)          # the soft finger pad
+    return (tick + body + thump).astype(np.float32)
+CLICK = phone_tap()
 SW_PEAK = np.argmax(np.abs(SWOOSH)) / SR; RI_PEAK = np.argmax(np.abs(RISER)) / SR
 def pitch(x, r):  # play faster (r > 1, higher) or slower (r < 1, lower)
     return np.interp(np.arange(0, len(x) - 1, r), np.arange(len(x)), x).astype(np.float32)
@@ -167,7 +174,7 @@ for T, d, r, g, mid in [(4.067, 1, 1.0, .9, .15), (9.70, 1, 1.08, .75, .15), (24
 TAPS = [clip_t(62.567, 66.50, 1.50, 5.45, 3.08), clip_t(62.567, 66.50, 1.50, 5.45, 4.15),
         F(74.467), clip_t(74.467, 76.55, 2.75, 4.80, 3.50), clip_t(74.467, 76.55, 2.75, 4.80, 4.40),
         clip_t(76.55, 78.93, 5.00, 7.13, 6.62)]
-for t in TAPS: put(CLICK, t, .55, .15)
+for t in TAPS: put(CLICK, t, .42, .15)
 put(RISER, F(57.667) - RI_PEAK, .7, -.2, .2)                 # riser into the flash on "2 tools"
 for T, kind in [(43.867, 'shimmer'), (52.167, 'boom'), (57.667, 'impact'), (84.20, 'pop'), (89.667, 'shimmer'), (95.84, 'qr')]:
     t = F(T)
@@ -175,7 +182,7 @@ for T, kind in [(43.867, 'shimmer'), (52.167, 'boom'), (57.667, 'impact'), (84.2
     elif kind == 'impact': put(thud(), t, .8); put(click(1.1), t + .01, .35)
     elif kind == 'boom': put(boom(), t, .7)
     elif kind == 'pop': put(pop(), t + .02, .45)
-    elif kind == 'qr': swoosh(T, 0, 1.15, .6, .1); put(CLICK, t + .42, .5, -.4); put(CLICK, t + .58, .5, .4)
+    elif kind == 'qr': swoosh(T, 0, 1.15, .6, .1); put(pop(), t + .42, .4, -.4); put(pop(), t + .58, .4, .4)
 fx = fx[:N]
 
 # --- ducking: speech detection on the voice track ---

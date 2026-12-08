@@ -56,6 +56,10 @@ OVER = [
     dict(kind='full', t0=20.20, t1=24.00, src=SON, ss=3.45, se=6.70),
     # watching, learning: top panel; it stays until the cut and goes up together with the picture in one slide-up (hold)
     dict(kind='top', t0=26.90, t1=31.133, src=SON, ss=0.00, speed=.85, z=1.0, fx=.40, fy=.50, push=.20, hold=True),
+    # v8: the user's stock clips (raw/canva/) as full-screen B-roll on the lines about learning, plain cuts in and out
+    dict(kind='full', t0=34.00, t1=37.30, src=RAW + 'canva/learn-1.mp4', ss=0.05, speed=1.0),  # "...videos देखके नवियां ते interesting चीज़ां सिखदा": an online class
+    dict(kind='full', t0=47.68, t1=50.10, src=RAW + 'canva/learn-2.mp4', ss=0.80, speed=1.0),  # "इस age बिच हजे सिख रहे होंदे": a child learning on a video call
+    dict(kind='full', t0=59.96, t1=62.567, src=RAW + 'canva/learn-4.mp4', ss=0.30, speed=1.0), # "ताकि उधा digital experience safe रहे": children on a laptop
     # the closing "QR कोड स्कैन करो" (Gagan, standing next to her): the user's two QR codes spring up (Hindi left, English right)
     dict(kind='qr', t0=95.84, t1=99.0, cards=[dict(img=RAW + 'qr-hindi.jpg', label='HINDI', x=.27, delay=0, rot=-4),
                                              dict(img=RAW + 'qr-english.jpg', label='ENGLISH', x=.73, delay=.16, rot=4)]),
