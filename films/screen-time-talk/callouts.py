@@ -24,10 +24,10 @@ CALLOUTS = [
     (48.30, 51.95, '', 'Monitor', 'Online Content'),
     (52.40, 54.65, 'Two Useful', 'Tools', ''),
     (55.30, 57.15, '', 'Safer', 'Digital Experience'),
-    (58.20, 59.70, 'Google', 'SafeSearch', ''),
+    (58.20, 59.70, '@google Google', 'SafeSearch', ''),       # @name: a logo before the words (the user)
     (59.80, 64.25, 'Filters', 'Explicit & Violent', 'Content'),
     (65.50, 67.75, '', 'Age-Appropriate', 'Results'),
-    (68.75, 70.40, 'YouTube', 'Shorts Feed', 'Limit'),
+    (68.75, 70.40, '@youtube YouTube', 'Shorts Feed', 'Limit'),
     (73.30, 75.22, '', 'Customisable', 'Limits'),
     (75.90, 77.70, 'Can Set', 'Zero Minutes!', ''),
     (78.60, 82.15, 'Simple Yet', 'Important', ''),
@@ -38,13 +38,31 @@ STACK_T = [16.34, 17.20, 17.90]   # when each of Homework / Research / Learning 
 
 # font options (the user: Poppins too broad, wants an elegant font): name -> (big word font, its max size, small line font)
 FONTS = {
-    'Playfair italic': ('fonts/PlayfairDisplay-800Italic.ttf', 290, 'fonts/DMSans-600.ttf'),   # the user's pick; v4 heavier so the colour shows
+    'Playfair italic': ('fonts/PlayfairDisplay-800Italic.ttf', 215, 'fonts/DMSans-600.ttf'),   # the user's pick; v4 heavier so the colour shows; v5 smaller (the user: too big)
     'Montserrat': ('fonts/Montserrat-600.ttf', 250, 'fonts/Montserrat-500.ttf'),
     'DM Sans': ('fonts/DMSans-600.ttf', 270, 'fonts/DMSans-500.ttf'),
     'Cormorant': ('fonts/CormorantGaramond-600.ttf', 320, 'fonts/Montserrat-500.ttf'),
 }
 BIG, BIGMAX, SMALL = FONTS['Playfair italic']
-MAXW = .80 * W                     # keep clear of the Instagram buttons on the right edge
+MAXW = .70 * W                     # keep clear of the Instagram buttons on the right edge
+
+def logo(name, h):
+    """small product logos drawn in code (no downloads), h px high: the Google 'G' and the YouTube play button"""
+    S = 4; hh = h * S
+    if name == 'youtube':
+        w = int(hh * 1.42); im = Image.new('RGBA', (w, hh), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+        d.rounded_rectangle((0, 0, w - 1, hh - 1), radius=int(hh * .28), fill=(255, 0, 0, 255))
+        cx, cy, r = w * .52, hh / 2, hh * .22
+        d.polygon([(cx - r * .8, cy - r), (cx - r * .8, cy + r), (cx + r * 1.05, cy)], fill=(255, 255, 255, 255))
+    else:   # Google G: a ring in four colours, open at the right, with the blue bar
+        w = hh; im = Image.new('RGBA', (w, hh), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+        th = int(hh * .2); box = (th / 2, th / 2, hh - th / 2, hh - th / 2)
+        for a0, a1, c in [(0, 45, (66, 133, 244)), (45, 140, (52, 168, 83)), (140, 215, (251, 188, 5)), (215, 320, (234, 67, 53))]:
+            d.arc(box, a0, a1, fill=c + (255,), width=th)
+        d.rectangle((hh / 2, hh / 2 - th / 2, hh - th / 4, hh / 2 + th / 2), fill=(66, 133, 244, 255))
+        bg = Image.new('RGBA', (w, hh), (0, 0, 0, 0)); ImageDraw.Draw(bg).ellipse((-hh * .06, -hh * .06, hh * 1.06, hh * 1.06), fill=(255, 255, 255, 255))
+        bg.alpha_composite(im); im = bg                                     # on a white disc, as the app icon, so it reads on any background
+    return im.resize((w // S, h), Image.LANCZOS)
 
 def block(top, big, bot, n_big=None):
     """RGBA picture of one callout (tight box) and the box height"""
@@ -58,14 +76,21 @@ def block(top, big, bot, n_big=None):
     if bot: items.append((bot, SMALL, 104, WHITE))
     pad = 60; rows = []
     for text, fp, sz, col in items:
+        icon = None
+        if text.startswith('@'): name, text = text[1:].split(' ', 1); icon = logo(name, int(sz * 1.05))
         f = ImageFont.truetype(fp, sz); x0, y0, x1, y1 = f.getbbox(text)
-        rows.append((text, f, col, x1 - x0, y1 - y0, y0))
+        iw = icon.width + int(sz * .3) if icon else 0
+        rows.append((text, f, col, x1 - x0 + iw, max(y1 - y0, icon.height if icon else 0), y0, icon, iw))
     gap = 30
     bw = int(max(r[3] for r in rows)) + 2 * pad; bh = int(sum(r[4] for r in rows) + gap * (len(rows) - 1)) + 2 * pad
     lay = Image.new('RGBA', (bw, bh), (0, 0, 0, 0)); shd = Image.new('RGBA', (bw, bh), (0, 0, 0, 0))
     d, ds = ImageDraw.Draw(lay), ImageDraw.Draw(shd); y = pad
-    for text, f, col, tw, th, oy in rows:
+    for text, f, col, tw, th, oy, icon, iw in rows:
         x = (bw - tw) / 2
+        if icon:                                                              # logo first, then the words, centred together
+            ds.rectangle((x + 4, y + 10, x + icon.width - 4, y + icon.height + 6), fill=(0, 0, 0, 120))
+            lay.alpha_composite(icon, (int(x), int(y + (th - icon.height) / 2))); x += iw
+            oy -= (th - (f.getbbox(text)[3] - f.getbbox(text)[1])) / 2
         ds.text((x, y - oy + 10), text, font=f, fill=(0, 0, 0, 200), stroke_width=6, stroke_fill=(0, 0, 0, 200))
         if col != WHITE: d.text((x, y - oy), text, font=f, fill=col, stroke_width=5, stroke_fill=(40, 16, 24, 255))   # dark edge: the colour stands out on clothes and white screens
         else: d.text((x, y - oy), text, font=f, fill=col)
