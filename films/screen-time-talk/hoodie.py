@@ -131,7 +131,7 @@ def _mask_core(rgb, back, c, person=None):
     global DBG; DBG = dict(roses=roses, her_zone=her_zone, colourful=colourful, clothes=clothes > 0)
     if keep.sum() == 0: return None
     return cv2.GaussianBlur(keep.astype(np.float32), (0, 0), 1.6 * s)
-MUTE, KEEP = .9, .45       # v3 (the user: more faded, it looked dirty): 90 % of the colour out, shade squeezed to 45 % towards white
+KEEP_COL, LIFT = .45, .35   # v4: 45 % of the colour kept (pastel), the deep dye lifted 35 % towards the cloth's light
 def mask(rgb, back=False):
     """two passes: the clothes model on the whole frame, then again on a crop round what was found (it sees him larger
     there, and finds sleeve edges and patches it missed); the clothes score is the better of the two"""
@@ -167,17 +167,17 @@ def mask(rgb, back=False):
     skin_hue = ((h_ <= 22) | (h_ >= 172)) & (hsv[..., 1] > 35) & (hsv[..., 2] > 50)
     protect = cv2.dilate(((skin > .3) | ((skin > .1) & skin_hue)).astype(np.uint8), np.ones((int(5 * s_) | 1,) * 2, np.uint8))
     return m * (1 - cv2.GaussianBlur(protect.astype(np.float32), (0, 0), 2 * s_))
-def recolour(rgb, m, mute=None, keep=None):
-    """the hoodie calmer and clean: most of the colour out, and its light pulled up close to a soft white so the dark tie-dye
-    blotches don't turn into grey smudges (the user: it looked dirty); folds keep some shade and the black print stays black"""
-    mute = MUTE if mute is None else mute; keep = KEEP if keep is None else keep
+def recolour(rgb, m, keep_col=None, lift=None):
+    """v4 (the user: white looked fake): a natural, washed-out tie-dye. The fabric's own light and shade (folds, texture,
+    the black print) are kept as they are; only the colour is softened to a pastel, and the darkest dye blotches (deep
+    purple, pink) are lifted a little, so they read as faded dye and not as grey dirt"""
+    keep_col = KEEP_COL if keep_col is None else keep_col; lift = LIFT if lift is None else lift
     f = rgb.astype(np.float32) / 255
     L = (.2126 * f[..., 0] + .7152 * f[..., 1] + .0722 * f[..., 2])[..., None]
-    sat = (f.max(2, keepdims=True) - f.min(2, keepdims=True))
-    ink = np.clip((.24 - L) / .1, 0, 1) * np.clip((.18 - sat) / .1, 0, 1)      # the black print: dark and colourless
-    Lw = .93
-    Lc = ink * L + (1 - ink) * (Lw - (Lw - L) * keep)                           # shade squeezed up towards white
-    calm = Lc + (f - L) * (1 - mute) + (WHITE - WHITE.mean()) * np.clip((Lc - .3) / .4, 0, 1)
+    sat = f.max(2, keepdims=True) - f.min(2, keepdims=True)
+    dye = np.clip((sat - .12) / .25, 0, 1) * np.clip((.75 - L) / .35, 0, 1)    # strong, darker dye (not the print, not folds in pale cloth)
+    Lc = L + lift * dye * (.85 - L)
+    calm = Lc + (f - L) * keep_col
     out = f * (1 - m[..., None]) + calm * m[..., None]
     return (np.clip(out, 0, 1) * 255 + .5).astype(np.uint8)
 def process(img_bgr, f, back=False):
