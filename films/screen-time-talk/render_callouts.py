@@ -78,7 +78,7 @@ def draw(img, j):
     return img
 
 # ---- the look: grade (grade.cube), slow push-ins on talking shots (shots.json), Gagan's hoodie calmer (hoodie.py) ---------
-GRADE, PUSH, HOODIE = True, True, True
+GRADE, PUSH, HOODIE = False, True, True   # no grade: the user wants her video's own colours (warm grade B in grade.cube, off)
 import hoodie
 SHOTS = json.load(open('shots.json'))
 PUSH_END = 88.8 * FPS                    # the last shot stops pushing before the QR codes come in, so "Scan" stays where it was checked
