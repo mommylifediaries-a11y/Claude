@@ -69,7 +69,8 @@ OVER = [
     # v6 (the user: no freezes, not fast, the process must read): every phone clip plays continuously at about its
     # natural speed; dead moments (loading spinners) are skipped with match cuts; the very short blur sample is
     # slowed with real in-between frames (smooth=True: motion interpolation) instead of repeated frames.
-    dict(kind='full', t0=62.567, t1=66.50, src=SAFE, ss=1.50, se=5.45, grade=True, phone=True),   # account menu -> SafeSearch -> Filter / Blur / Off
+    dict(kind='full', t0=62.567, t1=66.50, src=SAFE, ss=1.50, se=5.45, grade=True, phone=True,
+         hide=[(0, 3.25, (540, 690, 1310, 840))]),   # the account email at the top of the menu, blurred (the user's note)   # account menu -> SafeSearch -> Filter / Blur / Off
     dict(kind='full', t0=66.50, t1=69.733, src=BLUR, ss=0.00, se=1.60, grade=True, phone=True),  # "SafeSearch blurring is on" -> blurred results (recorded at 60 fps, so half speed stays smooth)
     # YouTube at 1.15x: Family Centre -> Udvir -> Time management -> Shorts Feed limit -> the choice, tapped as Gagan says
     # "...ता टाइम सेट किता"; then back to Gagan (no hold on the last frame)
@@ -463,6 +464,8 @@ def draw_title(img, t):
 # ---------- subtitles ----------
 SUB_Y = .7296          # baseline of the first line, as a fraction of H: just under the faces
 SUB_Y_QR = .455        # while the QR cards are up, above them
+SUB_KEY = (255, 150, 120)   # the highlight word's colour (white text, the user's note: highlight not gold)
+SUB_POS = {int(k): v for k, v in json.load(open('subs-pos.json')).items()} if os.path.exists('subs-pos.json') else {}  # place_subs.py: an empty spot per shot
 _SB = {}
 def sub_layer(l1, l2):
     """RGBA layer (band height x W) with the two lines; *word* in gold Playfair italic; soft shadow"""
@@ -470,7 +473,7 @@ def sub_layer(l1, l2):
     if key in _SB: return _SB[key]
     from PIL import ImageFilter
     S = ImageFont.truetype('fonts/DMSans-700.ttf', 100); IT = ImageFont.truetype('fonts/PlayfairDisplay-600Italic.ttf', 120)
-    GOLD = (242, 196, 92, 255); WH = (255, 255, 255, 255)
+    GOLD = SUB_KEY + (255,); WH = (255, 255, 255, 255)
     bh = 640; y1 = 260; lay = Image.new('RGBA', (W, bh), (0, 0, 0, 0)); shd = Image.new('RGBA', (W, bh), (0, 0, 0, 0))
     d, ds = ImageDraw.Draw(lay), ImageDraw.Draw(shd)
     for i, ln in enumerate([l1, l2]):
@@ -489,11 +492,14 @@ def sub_layer(l1, l2):
     _SB[key] = (rgb, al, band, y1, top, bot); return _SB[key]
 
 def draw_subs(img, t, qr_on):
-    for a, b, l1, l2 in SUBS:
+    for i, (a, b, l1, l2) in enumerate(SUBS):
         if not (a <= t < b): continue
         rgb, al, band, y1, top, bot = sub_layer(l1, l2)
         k = min(clamp((t - a) / .12), clamp((b - t) / .12))
-        y0 = int((SUB_Y_QR if qr_on else SUB_Y) * H) - y1; y0 = max(0, min(H - rgb.shape[0], y0))
+        lines = 2 if l2 else 1
+        cy = SUB_Y_QR + .02 if qr_on else SUB_POS.get(i)
+        y0 = (int(cy * H) - y1 - (lines - 1) * 70 + 35) if cy is not None else int(SUB_Y * H) - y1   # cy = the centre of the text block
+        y0 = max(0, min(H - rgb.shape[0], y0))
         reg = img[y0:y0 + rgb.shape[0]].astype(np.float32)
         lum = reg[top:bot, W // 5:4 * W // 5].mean()                  # brighter background (a white phone screen) -> a deeper shade
         sh = (110 + 90 * clamp((lum - 130) / 90)) / 255
@@ -630,6 +636,11 @@ def run(f0, f1, stills=None):
                 if o.get('phone'): fr = steady(fr, o, o['src'])
                 if o.get('grade'): fr = screen_grade(fr)
                 if o.get('stock'): fr = match_grade(fr, src)
+                for c0, c1, (x0, y0, x1, y1) in o.get('hide', []):   # private details on a phone screen: a strong blur
+                    c = o['ss'] + (t - o['t0']) * o['speed']
+                    if c0 <= c < c1:
+                        fr = fr.copy(); r = fr[y0:y1, x0:x1]
+                        fr[y0:y1, x0:x1] = cv2.GaussianBlur(cv2.resize(cv2.resize(r, None, fx=.1, fy=.1), (x1 - x0, y1 - y0)), (0, 0), 6)
                 if o['kind'] == 'full':
                     lt = (t - o['t0']) / (o['t1'] - o['t0'])
                     full = fr if o.get('phone') else affine(fr, 1 + .04 * lt)
