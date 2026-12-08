@@ -39,7 +39,7 @@ SEGS = [
 TRANS = [  # the user's picks: whip pan, zoom-out punch, slide up, flash cut, plus light leaks and zooms
     # v5: no jolts in the two-shot (15.60 is a plain cut), no cut-outs (the trail looked like a ghost),
     # plain match cuts between the phone steps, and one single slide-up out of the top panel at 31.133
-    (4.067, 'flash', {}), (9.70, 'whip', {'d': 1}),
+    (4.067, 'whip', {'d': 1}), (9.70, 'whip', {'d': 1}),   # 4.067: her head swings from Udvir to Gagan in one fast whip (the user's note)
     (18.50, 'zoom', {'f': (.72, .45)}), (24.00, 'whip', {'d': -1}), (31.133, 'slideup', {}),
     (38.367, 'whip', {'d': -1}), (43.867, 'leak', {}), (52.167, 'punch', {}), (57.667, 'flash', {}),
     (62.567, 'slideup', {}), (69.733, 'whip', {'d': 1}), (73.467, 'slideup', {}),   # v6: the phones play at natural speed, no freezes

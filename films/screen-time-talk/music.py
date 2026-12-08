@@ -142,32 +142,40 @@ def pop():                                              # a light pop: a quick r
     return np.sin(2 * np.pi * np.cumsum(f) / SR) * np.sin(np.pi * np.clip(t / d, 0, 1)) ** 1.5
 # The user's note: few sounds, only where they matter, each one different. None on the B-roll panels.
 # (original time of the cut or overlay, sound)
-CUES = [(4.067, 'shutter'),    # the opening flash cut
-        (9.70, 'air'),         # v6: the whip to the Dad's-phone story
-        (43.867, 'shimmer'),   # light leak into the tips part
-        (52.167, 'boom'),      # v6: the punch on "parents ख्याल रखना चाहिए"
-        (77.94, 'tap'),        # v6: Gagan taps "30 minutes" on the phone
-        (78.93, 'air2'),       # v6: the whip from the phone back to Gagan
-        (84.20, 'pop'),        # v6: the punch on "setting बहुत easy" 
-        (57.667, 'impact'),    # flash cut on "2 tools"
-        (62.567, 'swipe'),     # the SafeSearch phone slides up
-        (73.467, 'blip'),      # the YouTube phone slides up
-        (89.667, 'shimmer'),   # light leak into the ending
-        (95.84, 'qr')]         # the two QR cards spring up on Gagan's "QR कोड स्कैन करो"
-for T, kind in CUES:
+# v7: the user's own sound files (raw/sfx/): a swoosh on every whip and slide, a mouse click on every tap
+# in the phone recordings, a riser into the big "2 tools" moment; plus a few of the earlier sounds (each different).
+import subprocess as _sp
+def load_sfx(name, trim=True):
+    raw = _sp.run(['ffmpeg', '-v', 'error', '-i', f'raw/sfx/{name}.mp3', '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, check=True).stdout
+    x = np.frombuffer(raw, np.float32).copy()
+    if trim: x = x[max(0, np.argmax(np.abs(x) > .02) - int(.003 * SR)):]   # drop the silence before the sound
+    return x
+SWOOSH, CLICK, RISER = load_sfx('swoosh', False), load_sfx('click'), load_sfx('riser', False)
+SW_PEAK = np.argmax(np.abs(SWOOSH)) / SR; RI_PEAK = np.argmax(np.abs(RISER)) / SR
+def pitch(x, r):  # play faster (r > 1, higher) or slower (r < 1, lower)
+    return np.interp(np.arange(0, len(x) - 1, r), np.arange(len(x)), x).astype(np.float32)
+def swoosh(T, d=1, r=1., g=.8, mid=.15):
+    x = pitch(SWOOSH, r); put(x, F(T) + mid - SW_PEAK / r, g, -.5 * d, .5 * d)
+def clip_t(t0, t1, ss, se, c):  # edited time of moment c of a phone recording shown from t0 to t1 (clip ss -> se)
+    return F(t0) + (c - ss) * (F(t1) - F(t0)) / (se - ss)
+# whips and slides: (original time, direction, pitch, gain, swoosh peak after the cut)
+for T, d, r, g, mid in [(4.067, 1, 1.0, .9, .15), (9.70, 1, 1.08, .75, .15), (24.00, -1, .95, .75, .15), (31.133, 0, .85, .65, .2),
+                        (38.367, -1, 1.05, .7, .15), (62.567, 0, .92, .75, .2), (69.733, 1, 1.0, .7, .15), (73.467, 0, .9, .75, .2),
+                        (78.93, -1, 1.1, .7, .15)]:
+    swoosh(T, d, r, g, mid)
+# taps on the phone screens: SafeSearch (the SafeSearch item, then Blur), YouTube (Udvir, Time management, Shorts Feed, 30 minutes)
+TAPS = [clip_t(62.567, 66.50, 1.50, 5.45, 3.08), clip_t(62.567, 66.50, 1.50, 5.45, 4.15),
+        F(74.467), clip_t(74.467, 76.55, 2.75, 4.80, 3.50), clip_t(74.467, 76.55, 2.75, 4.80, 4.40),
+        clip_t(76.55, 78.93, 5.00, 7.13, 6.62)]
+for t in TAPS: put(CLICK, t, .55, .15)
+put(RISER, F(57.667) - RI_PEAK, .7, -.2, .2)                 # riser into the flash on "2 tools"
+for T, kind in [(43.867, 'shimmer'), (52.167, 'boom'), (57.667, 'impact'), (84.20, 'pop'), (89.667, 'shimmer'), (95.84, 'qr')]:
     t = F(T)
-    if kind == 'shutter': put(shutter(), t + .02, .6)
-    elif kind == 'cards': put(whoosh(.5, 300, 2800, .7), t - .1, .5, -.4, .4); put(blip(), t + .45, .25, .2)
-    elif kind == 'shimmer': put(shimmer(.9), t - .35, .4, -.3, .3)
-    elif kind == 'impact': put(thud(), t, .7); put(click(1.1), t + .01, .35)
-    elif kind == 'swipe': put(whoosh(.3, 900, 6000, .6), t - .02, .5, 0, 0)
-    elif kind == 'blip': put(blip(), t + .3, .45)
-    elif kind == 'air': put(whoosh(.36, 400, 4200, .5), t - .14, .4, -.35, .35)
-    elif kind == 'air2': put(whoosh(.28, 700, 5200, .5), t - .1, .26, .3, -.3)
-    elif kind == 'boom': put(boom(), t, .6)
-    elif kind == 'tap': put(click(.9), t, .32, .1)
-    elif kind == 'pop': put(pop(), t + .02, .35)
-    elif kind == 'qr': put(whoosh(.4, 2500, 500, .6), t - .05, .35, -.3, .3); put(blip(), t + .42, .45, -.4); put(blip(), t + .58, .45, .4)
+    if kind == 'shimmer': put(shimmer(.9), t - .35, .45, -.3, .3)
+    elif kind == 'impact': put(thud(), t, .8); put(click(1.1), t + .01, .35)
+    elif kind == 'boom': put(boom(), t, .7)
+    elif kind == 'pop': put(pop(), t + .02, .45)
+    elif kind == 'qr': swoosh(T, 0, 1.15, .6, .1); put(CLICK, t + .42, .5, -.4); put(CLICK, t + .58, .5, .4)
 fx = fx[:N]
 
 # --- ducking: speech detection on the voice track ---
@@ -194,7 +202,7 @@ gain = np.interp(np.arange(N), np.arange(k) * w + w / 2, g).astype(np.float32)
 MUSIC = False   # v6, the user: no music, only our voices (and the few transition sounds)
 music = mus * gain[:, None] * MUSIC
 fx_peak = np.abs(fx).max() + 1e-9
-fx *= vr * 1.6 / fx_peak                            # effects sit under the voice: peaks near the voice's level, not above it
+fx *= vr * 3.2 / fx_peak                            # v7 (the user: the sounds were not clear): peaks at about the voice's own peaks
 music = music + fx
 mix = limit(voice + music, .95)
 sf.write('out/music.wav', music, SR, subtype='PCM_24')
