@@ -16,7 +16,7 @@ SAFE = RAW + 'IMG_3791.MOV'                                          # Google se
 BLUR = RAW + 'IMG_3790.MOV'                                          # a blurred explicit result
 YT = RAW + 'video-output-953CC135-7D9B-4444-9583-8E4F1DC87133-1.mp4'  # YouTube Family Centre -> Shorts feed limit
 TITLES = False  # the old title lockups stay off
-SUBTITLES = True  # v9: English subtitles, the user's pick (subs.py)
+SUBTITLES = False  # the user: no text in the final video (subtitles tried in v9-v12, removed)
 TITLE = (132, 30, 60)  # wine, with a white outline (the user's pick, option 3)
 
 # ---------- the main video's own shots: (start, end, kind, face points (x, y) as fractions) ----------
