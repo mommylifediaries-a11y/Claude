@@ -11,6 +11,9 @@ os.environ.setdefault('GLOG_minloglevel', '3')
 import mediapipe as mp
 from mediapipe.tasks import python as mpt
 from mediapipe.tasks.python import vision
+# the shots he's in (seconds), True = seen from behind (over the shoulder)
+SHOTS = [(2.6, 7.30, False), (7.30, 12.80, True), (12.80, 16.55, False), (19.85, 22.70, True), (26.50, 29.75, False),
+         (32.85, 34.05, False), (52.50, 54.85, False), (72.90, 77.85, False), (80.30, 91.0, False)]
 WHITE = np.array([238, 236, 231], np.float32) / 255          # RGB: a soft white in the room's warm light (not paper white)
 _seg = None; _prev = None; _prev_f = -9
 def _segment(rgb):
@@ -19,7 +22,8 @@ def _segment(rgb):
         _seg = vision.ImageSegmenter.create_from_options(vision.ImageSegmenterOptions(
             base_options=mpt.BaseOptions(model_asset_path='tools/selfie_multiclass_256x256.tflite'), output_confidence_masks=True))
     r = _seg.segment(mp.Image(image_format=mp.ImageFormat.SRGB, data=np.ascontiguousarray(rgb))).confidence_masks
-    global SKIN; SKIN = r[2].numpy_view() + r[3].numpy_view()   # body + face skin (kept by the caller)
+    global SKIN, BG; SKIN = r[2].numpy_view() + r[3].numpy_view()   # body + face skin (kept by the caller)
+    BG = r[0].numpy_view()                                         # background: the room, the table, the plant
     return r[4].numpy_view() + r[5].numpy_view()      # clothes + 'others': the model files some tie-dye patches under 'others'
 _OUT = None
 def _outfits():
@@ -32,7 +36,7 @@ def _outfits():
 def _backproject(hsv, h):
     b = (hsv[..., 0].astype(np.int32) * 36 // 180, hsv[..., 1].astype(np.int32) * 32 // 256, hsv[..., 2].astype(np.int32) * 16 // 256)
     return h[b]
-def _mask_core(rgb, back, c):
+def _mask_core(rgb, back, c, person=None):
     """soft mask (0..1) of Gagan's hoodie only, at the size of rgb. Her outfit is never in it: clothes are told apart by colour
     (tools/outfit-colours.npz: her outfit's and his hoodie's colours, learnt from shots where each is alone), smoothed over
     the area so each garment is taken as a whole; denim (his jeans) is left out.
@@ -61,6 +65,16 @@ def _mask_core(rgb, back, c):
     her_zone = np.isin(lab, [i for i in range(1, n) if st[i, 4] > max(6000 * s * s, .2 * big)]).astype(np.uint8)
     her_core = her_zone > 0                                                    # her outfit itself
     her_zone = cv2.dilate(her_zone, np.ones((int(15 * s) | 1,) * 2, np.uint8)) > 0
+    # the pink roses on the table (in front of him in the sofa shots): big clusters of pale pink, never touched. A pink
+    # patch of the tie-dye is smaller and smooth; roses are big and full of petal edges
+    pp = ((hsv[..., 1] >= 12) & (hsv[..., 1] <= 90) & (hsv[..., 2] > 170) & ((hsv[..., 0] >= 158) | (hsv[..., 0] <= 8))).astype(np.float32)
+    rz = (cv2.GaussianBlur(pp, (0, 0), 10 * s) > .45).astype(np.uint8)
+    g = cv2.cvtColor(rgb, cv2.COLOR_RGB2GRAY).astype(np.float32)
+    gm = np.hypot(cv2.Sobel(g, cv2.CV_32F, 1, 0), cv2.Sobel(g, cv2.CV_32F, 0, 1)) / max(s, 1e-3)
+    n, lab, st, _ = cv2.connectedComponentsWithStats(rz)
+    roses = np.isin(lab, [i for i in range(1, n) if st[i, 4] > 12000 * s * s or (st[i, 4] > 8000 * s * s and gm[lab == i].mean() > 28)])
+    roses = cv2.dilate(roses.astype(np.uint8), np.ones((int(9 * s) | 1,) * 2, np.uint8)) > 0
+    her_zone = her_zone | roses; her_core = her_core | roses
     # grow along his hoodie: colourful clothes joined to what was found (the lavender/pink sleeves read close to her
     # grey-lavender leaves, so they come in by being part of his hoodie, not by colour alone)
     h_ = hsv[..., 0].astype(np.int16)
@@ -101,7 +115,9 @@ def _mask_core(rgb, back, c):
     n, lab, st, _ = cv2.connectedComponentsWithStats(keep.astype(np.uint8))
     if n > 1:
         big = st[1:, 4].max(); keep = np.isin(lab, [i for i in range(1, n) if st[i, 4] >= .15 * big])
-    global DBG; DBG = dict(her_zone=her_zone, colourful=colourful, clothes=clothes > 0)
+    keep = keep & ~roses
+    if person is not None and not back: keep = keep & person      # the plant is never his hoodie
+    global DBG; DBG = dict(roses=roses, her_zone=her_zone, colourful=colourful, clothes=clothes > 0)
     if keep.sum() == 0: return None
     return cv2.GaussianBlur(keep.astype(np.float32), (0, 0), 1.6 * s)
 MUTE, LIFT = .75, .10      # 75 % of the colour out, 10 % lighter: the tie-dye stays, but soft and calm (the brand)
@@ -111,7 +127,16 @@ def mask(rgb, back=False):
     H, W = rgb.shape[:2]
     c = cv2.resize(_segment(rgb), (W, H), interpolation=cv2.INTER_LINEAR)
     skin = cv2.resize(SKIN, (W, H), interpolation=cv2.INTER_LINEAR)
-    m = _mask_core(rgb, back, c)
+    s_ = W / 1080
+    # the plant and filler flowers on the table: what the model calls room (on the whole frame) and is busy with leaf and
+    # petal edges; his sleeves next to it are smooth tie-dye (and the room round them is plain), so they stay in
+    g = cv2.cvtColor(rgb, cv2.COLOR_RGB2GRAY).astype(np.float32)
+    ls = np.sqrt(np.maximum(cv2.GaussianBlur(g * g, (0, 0), 3 * s_) - cv2.GaussianBlur(g, (0, 0), 3 * s_) ** 2, 0))
+    tex = cv2.GaussianBlur((ls > 9).astype(np.float32), (0, 0), 8 * s_)
+    plant = ((cv2.resize(BG, (W, H), interpolation=cv2.INTER_LINEAR) > .5) & (tex > .4)).astype(np.uint8)
+    plant = cv2.morphologyEx(plant, cv2.MORPH_OPEN, np.ones((int(15 * s_) | 1,) * 2, np.uint8))     # not thin edges round people
+    person = cv2.dilate(plant, np.ones((int(5 * s_) | 1,) * 2, np.uint8)) == 0
+    m = _mask_core(rgb, back, c, person)
     if m is None: return None
     ys, xs = np.where(m > .5)
     if len(xs) < 100: return m
@@ -120,12 +145,12 @@ def mask(rgb, back=False):
     c2 = c.copy()
     c2[y0:y1, x0:x1] = np.maximum(c[y0:y1, x0:x1], cv2.resize(_segment(rgb[y0:y1, x0:x1]), (x1 - x0, y1 - y0), interpolation=cv2.INTER_LINEAR))
     skin[y0:y1, x0:x1] = np.maximum(skin[y0:y1, x0:x1], cv2.resize(SKIN, (x1 - x0, y1 - y0), interpolation=cv2.INTER_LINEAR))
-    m2 = _mask_core(rgb, back, c2)
+    m2 = _mask_core(rgb, back, c2, person)
     m = m if m2 is None else m2
     # hands, face, neck: never touched (his hand over the hoodie must keep its colour)
     hsv = cv2.cvtColor(rgb, cv2.COLOR_RGB2HSV); h_ = hsv[..., 0].astype(np.int16)
     skin_hue = ((h_ <= 22) | (h_ >= 172)) & (hsv[..., 1] > 35) & (hsv[..., 2] > 50)
-    s_ = W / 1080; protect = cv2.dilate(((skin > .3) | ((skin > .1) & skin_hue)).astype(np.uint8), np.ones((int(5 * s_) | 1,) * 2, np.uint8))
+    protect = cv2.dilate(((skin > .3) | ((skin > .1) & skin_hue)).astype(np.uint8), np.ones((int(5 * s_) | 1,) * 2, np.uint8))
     return m * (1 - cv2.GaussianBlur(protect.astype(np.float32), (0, 0), 2 * s_))
 def recolour(rgb, m):
     f = rgb.astype(np.float32) / 255
@@ -149,3 +174,19 @@ def process(img_bgr, f, back=False):
         mb = cv2.resize(m, (W, H), interpolation=cv2.INTER_LINEAR)
         return recolour(np.ascontiguousarray(img_bgr[..., ::-1]), mb)[..., ::-1].copy()
     return recolour(rgb, m)[..., ::-1].copy()
+
+_C = None
+def process_cached(img_bgr, f):
+    """the frame with the hoodie calmed, from the masks worked out and steadied beforehand (hoodie_masks.py, hoodie_smooth.py):
+    the same for the low-res preview and the 4K final"""
+    global _C
+    if _C is None:
+        import json
+        _C = ({f: i for i, f in enumerate(json.load(open('out/hoodie-frames.json')))}, np.load('out/hoodie-smooth.npy', mmap_mode='r'))
+    i = _C[0].get(f)
+    if i is None: return img_bgr
+    m = np.asarray(_C[1][i])
+    if m.max() == 0: return img_bgr
+    H, W = img_bgr.shape[:2]
+    mb = cv2.resize(m.astype(np.float32) / 255, (W, H), interpolation=cv2.INTER_LINEAR)
+    return recolour(np.ascontiguousarray(img_bgr[..., ::-1]), mb)[..., ::-1].copy()
