@@ -10,7 +10,7 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter
 VID = 'raw/user-edit-IMG_4096.mp4'
 W, H = 2160, 3840
 WHITE = (255, 255, 255, 255)
-COLOURS = {'Yellow': (255, 226, 0), 'Hot pink': (255, 45, 140), 'Orange': (255, 125, 0), 'Aqua': (0, 228, 210), 'Red coral': (255, 80, 65)}   # v4: brighter, with a dark edge (the user: colours not showing)
+COLOURS = {'Yellow': (255, 226, 0), 'Hot pink': (255, 45, 140), 'Orange': (255, 125, 0), 'Lighter orange': (255, 172, 75), 'Aqua': (0, 228, 210), 'Red coral': (255, 80, 65)}   # v4: brighter, with a dark edge (the user: colours not showing)
 KEY = COLOURS['Hot pink']   # the big word's colour (the user did not like yellow: options sheet with `python callouts.py colours`)
 
 # (t0, t1, small line above, BIG word, small line below)  -- the user's list, timed to the words

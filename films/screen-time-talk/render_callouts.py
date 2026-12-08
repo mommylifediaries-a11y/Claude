@@ -10,7 +10,8 @@ mode = sys_argv[0] if sys_argv else 'preview'
 W, H = (720, 1280) if mode == 'preview' else (C.W, C.H)
 S = W / C.W
 FPS = 30
-C.KEY = C.COLOURS['Orange']            # the user's pick
+C.KEY = C.COLOURS['Lighter orange']    # the user's pick (v2: lighter, B)
+C.EDGE, C.BIG_SHADOW = True, False      # black edge round the word, no dark shadow behind it (the user)
 pos = {int(k): v[0] for k, v in json.load(open('callouts-pos.json')).items()}
 layers = []
 for i, (t0, t1, top, big, bot) in enumerate(C.CALLOUTS):
