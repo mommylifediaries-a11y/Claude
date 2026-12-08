@@ -101,14 +101,14 @@ def push(img, f):
 J0, J1 = (int(x) for x in os.environ['PART'].split(':')) if os.environ.get('PART') else (0, NOUT)
 S0 = min(x for kind, p, s, s2 in PLANS[J0:J1] for x in (s, s2) if x is not None)
 VF = f'scale={W}:{H}:flags=lanczos' + (',lut3d=grade.cube:interp=tetrahedral' if GRADE else '')
-dec = subprocess.Popen(['ffmpeg', '-v', 'error', '-i', C.VID, '-vf', f'trim=start_frame={S0},' + VF, '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-'],
+dec = subprocess.Popen(['ffmpeg', '-v', 'error', '-i', C.VID, '-vf', VF, '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-'],
                        stdout=subprocess.PIPE, bufsize=10 ** 8)
 cdec = subprocess.Popen(['ffmpeg', '-v', 'error', '-i', CLIP, '-vf', VF, '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-'], stdout=subprocess.PIPE, bufsize=10 ** 8)
 need = {}                                                    # source frame -> last output frame that uses it
 for j, (kind, p, s, s2) in enumerate(PLANS):
     for x in (s, s2):
         if x is not None: need[x] = j
-cache, have, clip_cache, clip_have = {}, S0 - 1, {}, -1
+cache, have, clip_cache, clip_have = {}, -1, {}, -1   # decoded from the start even for a part: the frame count must match the masks (a seek or trim shifts it)
 def source(s, j):
     """the picture of source frame s, graded, hoodie calmed, pushed in (decoded in order, kept while still needed)"""
     global have, clip_have, clip_cache
