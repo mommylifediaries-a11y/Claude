@@ -464,7 +464,7 @@ def draw_title(img, t):
 # ---------- subtitles ----------
 SUB_Y = .7296          # baseline of the first line, as a fraction of H: just under the faces
 SUB_Y_QR = .455        # while the QR cards are up, above them
-SUB_KEY = (255, 150, 120)   # the highlight word's colour (white text, the user's note: highlight not gold)
+SUB_KEY = (255, 150, 120)   # coral, the user's pick, for the highlight word (white text)
 SUB_POS = {int(k): v for k, v in json.load(open('subs-pos.json')).items()} if os.path.exists('subs-pos.json') else {}  # place_subs.py: an empty spot per shot
 _SB = {}
 def sub_layer(l1, l2):
@@ -492,6 +492,7 @@ def sub_layer(l1, l2):
     _SB[key] = (rgb, al, band, y1, top, bot); return _SB[key]
 
 def draw_subs(img, t, qr_on):
+    if any(o.get('phone') and o['t0'] <= t < o['t1'] for o in OVER): return img   # no text on the phone screens (the user's note)
     for i, (a, b, l1, l2) in enumerate(SUBS):
         if not (a <= t < b): continue
         rgb, al, band, y1, top, bot = sub_layer(l1, l2)

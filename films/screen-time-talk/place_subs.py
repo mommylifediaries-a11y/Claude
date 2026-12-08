@@ -16,7 +16,7 @@ def shot_of(t):
     for i, (a, b, k, f) in enumerate(R.SEGS):
         if a <= t < b: return ('seg', i)
     return ('seg', len(R.SEGS) - 1)
-YS = np.arange(.15, .785, .01)
+YS = np.arange(.19, .785, .01)   # v2: lower start, clear of the picture frames on the wall
 def costs(img):
     g = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY).astype(np.float32)
     tex = cv2.GaussianBlur(np.abs(cv2.Sobel(g, cv2.CV_32F, 1, 0)) + np.abs(cv2.Sobel(g, cv2.CV_32F, 0, 1)), (0, 0), 3)
@@ -24,7 +24,7 @@ def costs(img):
     out = []
     for y in YS:
         y0, y1 = int((y - .045) * 960), int((y + .045) * 960); x0, x1 = int(.09 * 540), int(.91 * 540)
-        out.append(tex[y0:y1, x0:x1].mean() / 40 + 3 * pm[y0:y1, x0:x1].mean())
+        out.append(tex[y0:y1, x0:x1].mean() / 22 + 3 * pm[y0:y1, x0:x1].mean())   # busy things (frames, paintings) count more
     return np.array(out)
 groups = {}
 for i, (a, b, l1, l2) in enumerate(R.SUBS):
@@ -40,4 +40,7 @@ for key, idx in groups.items():
     if key[0] == 'over' and R.OVER[key[1]].get('phone'): y = .78   # phone screens: low, over the least important part of the screen
     for i in idx: pos[i] = round(y, 3)
     print(key, 'cues', idx, '-> y', round(y, 2), flush=True)
+# checked by eye on every shot: where the automatic pick touched a face or the top panel
+OVERRIDE = {7: .19, 8: .78, 16: .19, 17: .76}   # 7: above her head before the panel; 8: under the panel; 16: above her head; 17: low (the shot zooms in)
+pos.update(OVERRIDE)
 json.dump(pos, open('subs-pos.json', 'w'), indent=0)
