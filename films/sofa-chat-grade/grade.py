@@ -51,7 +51,8 @@ def apply(rgb, p):
     bump = xc * (1 - xc) ** 1.4 / .1858                                                      # peaks at ~0.42, almost nothing on shine/highlights
     x = xc + p['lift'] * bump                                                                # and blacks stay put
     if p.get('flift'):                                                                       # face-only lift: skin tones (0.12-0.68) rise,
-        t = np.clip((x - .12) / .56, 0, 1); x = x + p['flift'] * np.sin(np.pi * t) ** 2      # the bright wall above 0.68 does not move
+        Yf = np.maximum(lum(x)[..., None], 1e-4); t = np.clip((Yf - .12) / .56, 0, 1)       # the bright wall above 0.68 does not move;
+        x = x * (Yf + p['flift'] * np.sin(np.pi * t) ** 2) / Yf                              # same ratio on R, G, B keeps the skin colour
     Y = lum(x)[..., None]; x = Y + (x - Y) * p['sat']                                        # saturation
     x = scurve(x)                                                                            # gentle cinematic contrast
     x = shoulder(x)                                                                          # protect highlights (paintings, white table)
