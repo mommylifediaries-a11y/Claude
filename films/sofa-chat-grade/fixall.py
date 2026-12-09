@@ -23,13 +23,16 @@ def bis(p, key, lo, hi, f, tgt, n=9):
         p[key] = (lo + hi) / 2
         if f(p) < tgt: lo = p[key]
         else: hi = p[key]
-for s in range(1, 15):
-    p = T.P[str(s)]; p.setdefault('tint', 0)
-    for _ in range(2):
-        bis(p, 'tint', -.15, .25, lambda p: -wall(s, p)[1], -GREEN)
-        bis(p, 'wb', p['wb'] - .2, p['wb'] + .2, lambda p: wall(s, p)[0], WARM)
-        if s in CLOSE: bis(p, 'sat', .9, 1.15, lambda p: skin(s, p)[1], SKIN)
-    if s == 9: bis(p, 'flift', 0, .1, lambda p: skin(s, p)[0], 47)
-    w = wall(s, p); k = skin(s, p) if s in CLOSE else None
-    print(f"fix {s:2}: wall warm {w[0]:5.1f} green {w[1]:4.1f} | " + (f"face {k[0]:4.1f} skin warm {k[1]:4.1f} green {k[2]:5.1f} sat {p['sat']:.2f}" if k else "wide/no face"), flush=True)
-    json.dump(T.P, open('params.json', 'w'), indent=1)
+def run():
+ for s in range(1, 15):
+      p = T.P[str(s)]; p.setdefault('tint', 0)
+      for _ in range(2):
+          bis(p, 'tint', -.15, .25, lambda p: -wall(s, p)[1], -GREEN)
+          bis(p, 'wb', p['wb'] - .2, p['wb'] + .2, lambda p: wall(s, p)[0], WARM)
+          if s in CLOSE: bis(p, 'sat', .9, 1.15, lambda p: skin(s, p)[1], SKIN)
+      if s == 9: bis(p, 'flift', 0, .1, lambda p: skin(s, p)[0], 47)
+      w = wall(s, p); k = skin(s, p) if s in CLOSE else None
+      print(f"fix {s:2}: wall warm {w[0]:5.1f} green {w[1]:4.1f} | " + (f"face {k[0]:4.1f} skin warm {k[1]:4.1f} green {k[2]:5.1f} sat {p['sat']:.2f}" if k else "wide/no face"), flush=True)
+      json.dump(T.P, open('params.json', 'w'), indent=1)
+
+if __name__ == '__main__': run()
