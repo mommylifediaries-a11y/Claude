@@ -44,7 +44,7 @@ def scurve(x, amt=.08):
 
 def apply(rgb, p):
     x = np.clip(rgb, 0, 1)
-    g = np.array([np.exp(p['wb']), 1.0, np.exp(-p['wb'])]); g /= lum(g[None])[0]
+    g = np.array([np.exp(p['wb']), np.exp(-p.get('tint', 0)), np.exp(-p['wb'])]); g /= lum(g[None])[0]
     lin = x ** 2.2 * g; x = np.clip(lin, 0, None) ** (1 / 2.2)          # white balance in linear light
     x = np.clip((x - p['bp']) / (1 - p['bp']), 0, None)                                     # black point (only hazy shots)
     xc = np.clip(x, 0, 1)                                                                    # mid-tone lift per channel: skin keeps its colour,
