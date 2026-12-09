@@ -50,6 +50,8 @@ def apply(rgb, p):
     xc = np.clip(x, 0, 1)                                                                    # mid-tone lift per channel: skin keeps its colour,
     bump = xc * (1 - xc) ** 1.4 / .1858                                                      # peaks at ~0.42, almost nothing on shine/highlights
     x = xc + p['lift'] * bump                                                                # and blacks stay put
+    if p.get('flift'):                                                                       # face-only lift: skin tones (0.12-0.68) rise,
+        t = np.clip((x - .12) / .56, 0, 1); x = x + p['flift'] * np.sin(np.pi * t) ** 2      # the bright wall above 0.68 does not move
     Y = lum(x)[..., None]; x = Y + (x - Y) * p['sat']                                        # saturation
     x = scurve(x)                                                                            # gentle cinematic contrast
     x = shoulder(x)                                                                          # protect highlights (paintings, white table)
