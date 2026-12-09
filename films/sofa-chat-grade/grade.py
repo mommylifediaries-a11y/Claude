@@ -46,10 +46,9 @@ def apply(rgb, p):
     x = np.clip(rgb, 0, 1)
     lin = x ** 2.2 * np.array(p['gains']); x = np.clip(lin, 0, None) ** (1 / 2.2)          # white balance in linear light
     x = np.clip((x - p['bp']) / (1 - p['bp']), 0, None)                                     # black point (only hazy shots)
-    Y = lum(x)[..., None]; Yc = np.clip(Y, 1e-5, 1)
-    bump = Yc ** 1.6 * (1 - Yc) / .1715                                                      # peaks at mid-tones, ~0 in deep shadows and at white
-    Yn = Yc + p['lift'] * bump                                                               # mid-tone exposure, blacks & white stay put
-    x = x * np.minimum(Yn / Yc, 3)
+    xc = np.clip(x, 0, 1)                                                                    # mid-tone lift per channel: skin keeps its colour,
+    bump = xc * (1 - xc) ** 1.4 / .1858                                                      # peaks at ~0.42, almost nothing on shine/highlights
+    x = xc + p['lift'] * bump                                                                # and blacks stay put
     Y = lum(x)[..., None]; x = Y + (x - Y) * p['sat']                                        # saturation
     x = scurve(x)                                                                            # gentle cinematic contrast
     x = shoulder(x)                                                                          # protect highlights (paintings, white table)
@@ -73,13 +72,13 @@ def solve(scene_frames, st, ref):
     p['wb'] = k
     # saturation: half way to the wide shots, never pushed far
     tsat = st['sat'] + .5 * (ref['sat'] - st['sat'])
-    lo, hi = .88, 1.1
+    lo, hi = .9, 1.02                                     # never push skin colour up
     for _ in range(12):
         p['sat'] = (lo + hi) / 2; m = stats(apply(scene_frames, p))['sat']
         if m > tsat: hi = p['sat']
         else: lo = p['sat']
     # brightness: never darker than the source; darker scenes come most of the way up to the wide shots
-    tY = st['Y'] + max(0, .8 * (ref['Y'] - st['Y']))
+    tY = st['Y'] + max(0, .6 * (ref['Y'] - st['Y']))     # 60 % of the way: brighter, but never flat or shiny
     lo, hi = -.1, .35
     for _ in range(16):
         p['lift'] = (lo + hi) / 2; m = lum(apply(scene_frames, p)).mean()
