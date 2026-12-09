@@ -106,7 +106,8 @@ def luts():
     for s, p in params.items(): cube(p, os.path.join(HERE, 'luts', f'scene{int(s):02d}.cube'))
 
 def render(kind):
-    w, h, enc = (1080, 1920, ['-c:v', 'libx264', '-crf', '20', '-preset', 'medium']) if kind == 'preview' else \
+    w, h, enc = (540, 960, ['-c:v', 'libx264', '-crf', '24', '-preset', 'fast']) if kind == 'low' else \
+                (1080, 1920, ['-c:v', 'libx264', '-crf', '20', '-preset', 'medium']) if kind == 'preview' else \
                 (2160, 3840, ['-c:v', 'libx265', '-crf', '20', '-preset', 'medium', '-tag:v', 'hvc1', '-x265-params', 'log-level=error'])
     parts = []
     for s in range(1, len(CUTS)):
@@ -117,7 +118,7 @@ def render(kind):
                         '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', '-r', str(FPS), o], check=True)
         print('scene', s, 'done', flush=True)
     lst = os.path.join(OUT, f'{kind}.txt'); open(lst, 'w').write(''.join(f"file '{p}'\n" for p in parts))
-    name = os.path.join(HERE, 'sofa-chat-graded.mp4' if kind == 'final' else 'out/preview.mp4')
+    name = os.path.join(HERE, 'sofa-chat-graded.mp4' if kind == 'final' else f'out/{kind}.mp4')
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', lst, '-i', SRC, '-map', '0:v', '-map', '1:a',
                     '-c:v', 'copy', '-c:a', 'copy', '-movflags', '+faststart', name], check=True)
     print('wrote', name)
