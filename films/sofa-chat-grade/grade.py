@@ -44,7 +44,8 @@ def scurve(x, amt=.08):
 
 def apply(rgb, p):
     x = np.clip(rgb, 0, 1)
-    lin = x ** 2.2 * np.array(p['gains']); x = np.clip(lin, 0, None) ** (1 / 2.2)          # white balance in linear light
+    g = np.array([np.exp(p['wb']), 1.0, np.exp(-p['wb'])]); g /= lum(g[None])[0]
+    lin = x ** 2.2 * g; x = np.clip(lin, 0, None) ** (1 / 2.2)          # white balance in linear light
     x = np.clip((x - p['bp']) / (1 - p['bp']), 0, None)                                     # black point (only hazy shots)
     xc = np.clip(x, 0, 1)                                                                    # mid-tone lift per channel: skin keeps its colour,
     bump = xc * (1 - xc) ** 1.4 / .1858                                                      # peaks at ~0.42, almost nothing on shine/highlights
@@ -56,34 +57,24 @@ def apply(rgb, p):
 
 def solve(scene_frames, st, ref):
     def rbn(c): return (c[0] - c[2]) / (sum(c) / 3)          # warmth, independent of brightness
-    Y0 = lum(scene_frames); M = (Y0 > .2) & (Y0 < .8)          # judge warmth on the same pixels before and after
+    Y0 = lum(scene_frames); M = (Y0 > .2) & (Y0 < .8)          # judge warmth and colour on the same pixels before and after
     def rb(f): return rbn([f[..., k][M].mean() for k in range(3)])
+    def satm(f): mx, mn = f.max(-1)[M], f.min(-1)[M]; return ((mx - mn) / np.maximum(mx, 1e-6)).mean()
     p = dict(gains=[1, 1, 1], bp=0.0, sat=1.0, lift=0.0, wb=0.0)
-    ref_rb = rbn(ref['rgb'])
-    # white balance: a warm/cool (temperature) move only, 80 % of the way to the wide shots' warmth
-    cap = WB_STRENGTH.get(st['scene'], .8); src_rb = rbn(st['rgb'])
-    tgt = src_rb + cap * (ref_rb - src_rb)
+    ref_rb = rbn(ref['rgb']); src_rb = rb(scene_frames); src_sat = satm(scene_frames)
+    tY = st['Y'] + max(0, .6 * (ref['Y'] - st['Y']))     # 60 % of the way to the wide shots: brighter, never flat or shiny
     def gains(t): g = np.array([np.exp(t), 1.0, np.exp(-t)]); return (g / lum(g[None])[0]).tolist()
-    lo, hi = -.4, .4
-    for _ in range(16):
-        k = (lo + hi) / 2; p['gains'] = gains(k)
-        if rb(apply(scene_frames, p)) > tgt: hi = k
-        else: lo = k
-    p['wb'] = k
-    # saturation: half way to the wide shots, never pushed far
-    tsat = st['sat'] + .5 * (ref['sat'] - st['sat'])
-    lo, hi = .9, 1.02                                     # never push skin colour up
-    for _ in range(12):
-        p['sat'] = (lo + hi) / 2; m = stats(apply(scene_frames, p))['sat']
-        if m > tsat: hi = p['sat']
-        else: lo = p['sat']
-    # brightness: never darker than the source; darker scenes come most of the way up to the wide shots
-    tY = st['Y'] + max(0, .6 * (ref['Y'] - st['Y']))     # 60 % of the way: brighter, but never flat or shiny
-    lo, hi = -.1, .35
-    for _ in range(16):
-        p['lift'] = (lo + hi) / 2; m = lum(apply(scene_frames, p)).mean()
-        if m > tY: hi = p['lift']
-        else: lo = p['lift']
+    def bisect(key, lo, hi, f, tgt, n=14, rising=True):
+        for _ in range(n):
+            p[key] = (lo + hi) / 2
+            if (f(apply(scene_frames, p)) > tgt) == rising: hi = p[key]
+            else: lo = p[key]
+    for _ in range(2):
+        bisect('lift', -.1, .35, lambda g: lum(g).mean(), tY)                        # 1. brightness
+        cap = WB_STRENGTH.get(st['scene'], .8); tgt = src_rb + cap * (ref_rb - src_rb)
+        bisect('wb', -.4, .4, rb, tgt); p['gains'] = gains(p['wb'])                   # 2. warmth (after brightening)
+        bisect('sat', .9, 1.2, satm, src_sat)                                         # 3. keep the scene's own colour strength (skin never redder, never paler)
+    p['gains'] = gains(p['wb'])
     return p
 
 def cube(p, path, n=33):
