@@ -592,7 +592,7 @@ STICKERS = os.environ.get('STICKERS') == '1'
 STK = [  # (her from, her to, [(sticker, x, y, width share, tilt)]): the user's sticker sheets; like her reference,
          # big and close around the head (partly behind her), hands come in from the frame edge
     (4.85, 6.72, [('u-hand-phone-read', 0, .2, .4, 0), ('u-hand-phone-pink', 1, .12, .3, 0), ('u-laptop-teacher', .76, .29, .34, 5)]),
-    (18.3, 20.02, [('u-boy-desk-tablet', .14, .37, .28, -3)]),
+    (18.3, 20.02, [('u-mom-kid-laptop', .79, .515, .44, 0)]),   # rises from behind the sofa (y = sofa top)
     (20.25, 22.4, [('u-boy-laptop', .1, .355, .18, -4), ('u-brain-bulb', .86, .255, .25, 5)]),
 ]
 _STK = {}
@@ -618,6 +618,11 @@ def stickers(out, t, base):
             if sc <= .01: continue
             fl = math.sin((h - t0) * 2.2 + i * 1.7)          # gentle float
             rgb, a = _sticker(name, int(W * ws))
+            if name == 'u-mom-kid-laptop':   # the user: comes up from behind the sofa, behind her
+                r = easeOut(clamp(ki)) * (1 - easeIn(clamp(ko))); ys = int(H * y); hs = a.shape[0]
+                tmp = out.copy()
+                place(tmp, rgb, a, W * x, ys + hs * .5 - hs * .9 * r + W * .004 * fl * r, ang=0, sc=1, vis=1, shadow=.25)
+                out[:ys] = tmp[:ys]; hit = True; continue
             if 'hand' in name:   # the user: a hand never floats in the air; its arm comes in from the frame edge and slides in/out
                 sl = (1 - easeOut(clamp(ki))) + easeIn(clamp(ko)); half = a.shape[1] / 2
                 cx = (half - W * .012 - sl * 2 * half) if x < .5 else (W - half + W * .012 + sl * 2 * half)
