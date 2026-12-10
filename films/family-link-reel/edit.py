@@ -504,7 +504,7 @@ def tone_outfit(img):
     H, S, V = hsv[..., 0], hsv[..., 1], hsv[..., 2]
     m = np.clip((S - 152) / 20, 0, 1) * np.clip((H - 9) / 1.5, 0, 1) * np.clip((17 - H) / 2, 0, 1)
     m = cv2.GaussianBlur(m, (0, 0), 2)
-    hsv[..., 1] = S * (1 - .22 * m); hsv[..., 2] = V * (1 - .06 * m)
+    hsv[..., 1] = S * (1 - .32 * m); hsv[..., 2] = V * (1 + .02 * m)
     return cv2.cvtColor(hsv.astype(np.uint8), cv2.COLOR_HSV2BGR)
 
 def frame(img, t):
