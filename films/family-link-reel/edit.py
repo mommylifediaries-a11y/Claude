@@ -498,25 +498,14 @@ def scan_word(out, t):
     place(out, rgb, a, W * .5, H * .80, sc=sc, vis=clamp(k * 3), shadow=0)
 
 def tone_outfit(img):
-    """the user: Mummy ji's orange-brown dupatta and suit look too bright: make them lighter and softer, still brown.
-    Only big connected outfit areas are touched, so cheeks, necks and small orange objects never flicker."""
+    """the user: calm Mummy ji's orange-brown outfit. A pure colour curve (same on every pixel, no cut-out), so it can
+    never flicker; it only touches strong orange (hue 11-17, high saturation) and only a little, so skin keeps its colour."""
     hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV).astype(np.float32)
-    H, S, V = hsv[..., 0], hsv[..., 1], hsv[..., 2]
-    small = cv2.resize(hsv, (img.shape[1] // 4, img.shape[0] // 4), interpolation=cv2.INTER_AREA)
-    hs, ss = small[..., 0], small[..., 1]
-    core = ((ss > 150) & (hs > 9) & (hs < 17)).astype(np.uint8)
-    core = cv2.morphologyEx(core, cv2.MORPH_OPEN, np.ones((5, 5), np.uint8))
-    n, lab, st, _ = cv2.connectedComponentsWithStats(core, 8)
-    big = np.zeros_like(core)
-    for i in range(1, n):
-        if st[i, cv2.CC_STAT_AREA] > core.size * .01: big[lab == i] = 1
-    region = cv2.resize(cv2.GaussianBlur(cv2.dilate(big, np.ones((5, 5), np.uint8)).astype(np.float32), (0, 0), 3),
-                        (img.shape[1], img.shape[0]))
-    m = region * np.clip((S - 145) / 20, 0, 1) * np.clip((H - 8.5) / 1.5, 0, 1) * np.clip((17 - H) / 2, 0, 1)
-    m = cv2.GaussianBlur(m, (0, 0), 2)
-    hsv[..., 1] = S * (1 - .32 * m); hsv[..., 2] = V * (1 + .02 * m)
+    H, S = hsv[..., 0], hsv[..., 1]
+    sm = lambda x: (lambda c: c * c * (3 - 2 * c))(np.clip(x, 0, 1))
+    m = sm((S - 150) / 60) * sm((H - 6) / 3) * sm((20 - H) / 3)
+    hsv[..., 1] = S * (1 - .3 * m); hsv[..., 2] = np.minimum(hsv[..., 2] * (1 + .03 * m), 255)
     return cv2.cvtColor(hsv.astype(np.uint8), cv2.COLOR_HSV2BGR)
-
 
 _CMAP = None
 def her_colours(img):
@@ -531,7 +520,7 @@ def her_colours(img):
     return (y[..., ::-1] * 255 + .5).astype(np.uint8)
 
 def frame(img, t):
-    # outfit toning removed: her skin and outfit share one colour, so it greyed her neck and flickered
+    if CAPTIONS: img = tone_outfit(img)
     fb = full_broll(t)
     base = fb if fb is not None else apply_panel(push(img, t), t)
     out = base.astype(np.float32)
@@ -604,7 +593,7 @@ STK = [  # (her from, her to, [(sticker, x, y, width share, tilt)]): the user's 
          # big and close around the head (partly behind her), hands come in from the frame edge
     (4.85, 6.72, [('u-hand-phone-read', 0, .2, .4, 0), ('u-hand-phone-pink', 1, .12, .3, 0), ('u-laptop-teacher', .76, .29, .34, 5)]),
     (18.3, 20.02, [('u-boy-desk-tablet', .14, .37, .28, -3)]),
-    (20.25, 22.4, [('u-boy-laptop', .1, .355, .18, -4), ('u-brain-bulb', .9, .272, .15, 5)]),
+    (20.25, 22.4, [('u-boy-laptop', .1, .355, .18, -4), ('u-brain-bulb', .86, .255, .25, 5)]),
 ]
 _STK = {}
 _PMH = None
