@@ -506,6 +506,7 @@ def frame(img, t):
         out = phone_bg(PHONE_BG)
     phone(out, t)
     wall_screen(out, t, base)
+    if STICKERS: stickers(out, t, base)
     for t0, t1, small, big, x, y, ic in LOCKUPS: lockup(out, t, t0, t1, small, big, x, y, ic and not CAPTIONS)
     qr(out, t)
     scan_word(out, t)
@@ -522,27 +523,27 @@ def frame(img, t):
 # Times are in HER video's timeline: she cut our output 2.80-5.56 s, so her t = ours (t<2.8) or ours-2.76.
 CAPTIONS = os.environ.get('CAPTIONS') == '1'
 CUT_AT, CUT_LEN = 2.80, 2.76
-CAPS = [
-    (0.00, 1.30, 'Beta, is it necessary'), (1.30, 2.45, 'to give Udvir a phone?'),
-    (2.50, 3.55, 'A phone has become'), (3.55, 4.80, 'a necessity nowadays.'),
-    (4.88, 6.10, 'Online classes,'), (6.10, 6.80, 'research,'), (6.80, 8.45, 'everything is on the phone.'),
-    (8.66, 9.70, 'We gave you a phone'), (9.70, 10.60, 'only in college.'),
-    (10.74, 12.95, 'Mom, times have changed now.'),
-    (13.36, 14.62, 'Did you notice one thing?'),
-    (14.66, 15.34, 'Udvir keeps learning'), (15.34, 17.20, 'from new videos,'),
-    (17.94, 19.60, 'and teaches us too.'),
-    (19.94, 20.74, 'His knowledge'), (20.74, 22.00, 'has grown so much.'),
-    (22.50, 23.95, 'Your worry is genuine.'), (24.20, 25.50, "But don't worry."),
-    (25.78, 26.88, 'I recently found out'), (26.88, 27.96, 'about a few tools'), (27.96, 29.00, 'and features'),
-    (29.00, 29.82, 'that actually'), (29.82, 31.40, 'keep kids safe online.'),
-    (31.64, 32.80, 'For example, look at this.'), (32.80, 34.40, 'This is Google Family Link.'),
-    (34.48, 35.58, 'With this, we can'), (35.58, 37.30, "set Udvir's screen time"), (37.30, 38.60, 'as we want.'),
-    (38.72, 39.42, 'We can block any app'), (39.42, 40.80, 'or website.'),
-    (41.16, 41.60, 'We can keep an eye'), (41.60, 43.40, 'on all his online activity.'),
-    (44.24, 45.80, 'Beta, now I am relieved.'),
-    (45.90, 46.98, 'So parents,'), (46.98, 48.40, 'use Google Family Link'),
-    (48.44, 49.46, "and make your child's"), (49.46, 51.40, 'digital experience safer.'),
-    (51.72, 53.10, 'Comment "SAFE"'), (53.10, 54.48, 'for more such info,'), (54.48, 56.40, 'or scan the QR code.'),
+CAPS = [  # timed to her voice (word timings from the speech model on her video's audio)
+    (0.21, 1.35, 'Beta, is it necessary'), (1.35, 2.49, 'to give Udvir a phone?'),
+    (2.49, 3.60, 'A phone has become'), (3.60, 4.81, 'a necessity nowadays.'),
+    (4.81, 5.70, 'Online classes,'), (5.70, 6.55, 'research,'), (6.55, 8.63, 'everything is on the phone.'),
+    (8.63, 9.80, 'We gave you a phone'), (9.80, 11.03, 'only in college.'),
+    (11.03, 13.41, 'Mom, times have changed now.'),
+    (13.41, 14.77, 'Did you notice one thing?'),
+    (14.77, 16.69, 'Udvir, watching new videos,'), (16.69, 18.17, 'keeps learning something,'),
+    (18.17, 20.13, 'and teaches us too.'),
+    (20.13, 21.20, 'His knowledge'), (21.20, 22.47, 'has grown so much.'),
+    (22.47, 24.19, 'Your worry is genuine.'), (24.19, 25.77, "But don't worry."),
+    (25.77, 26.90, 'I recently found out'), (26.90, 28.00, 'about a few tools'), (28.00, 28.98, 'and features'),
+    (28.98, 29.80, 'that actually'), (29.80, 31.60, 'keep kids safe online.'),
+    (31.78, 32.84, 'For example, look at this.'), (32.84, 34.30, 'This is Google Family Link.'),
+    (34.52, 35.38, 'With this, we can'), (35.38, 37.60, "set Udvir's screen time"), (37.60, 38.60, 'as we want.'),
+    (38.80, 39.90, 'We can block any app'), (39.90, 41.10, 'or website.'),
+    (41.30, 42.00, 'We can keep an eye'), (42.00, 44.00, 'on all his online activity.'),
+    (44.36, 45.70, 'Beta, now I am relieved.'),
+    (45.73, 46.98, 'So parents,'), (46.98, 48.65, 'use Google Family Link'),
+    (48.65, 49.90, "and make your child's"), (49.90, 51.63, 'digital experience safer.'),
+    (51.63, 53.00, 'Comment "SAFE"'), (53.00, 54.43, 'for more such info,'), (54.43, 56.59, 'or scan the QR code.'),
 ]
 def her_time(t):
     o = t - sum(max(0., min(t, b) - a) for a, b in REMOVE)
@@ -561,6 +562,43 @@ def caption(out, t):
         sh = cv2.GaussianBlur(a, (0, 0), W * .005)
         place(out, np.zeros_like(rgb), np.clip(sh * 1.1, 0, 1), W / 2, H * y + W * .003, sc=fit, vis=vis, shadow=0)
         place(out, rgb, a, W / 2, H * y, sc=fit, vis=vis, shadow=0)
+
+# ---------------- 3D stickers on the wall (the user's reference reel): groups pop in one by one, float, leave one by one ----------------
+from PIL import Image as _PImg
+STICKERS = os.environ.get('STICKERS') == '1'
+STK = [  # (her from, her to, [(sticker, x, y, width share, tilt)])
+    (2.55, 4.85, [('selfie', .82, .17, .30, -8), ('phone-arrow', .15, .2, .2, 8), ('chat', .72, .33, .15, 5)]),
+    (4.95, 6.95, [('teacher', .17, .17, .26, 6), ('laptop', .83, .18, .26, -6), ('search', .82, .36, .16, 8)]),
+    (19.95, 22.3, [('student', .5, .25, .17, 0), ('bulb', .1, .31, .15, 8), ('play', .91, .29, .12, -6)]),
+    (25.8, 31.45, [('shield', .12, .31, .18, 8), ('lock', .91, .3, .14, -8), ('check', .6, .225, .11, 0)]),
+    (45.95, 48.45, [('family', .2, .19, .3, -5), ('phone', .84, .2, .2, 8), ('shield', .8, .36, .15, -6)]),
+]
+_STK = {}
+def _sticker(name, w):
+    k = (name, w)
+    if k not in _STK:
+        im = _PImg.open(f'raw/stickers/{name}.png').resize((w, w), _PImg.LANCZOS)
+        a = np.asarray(im, np.float32)
+        _STK[k] = (a[..., 2::-1].copy(), a[..., 3] / 255.)
+    return _STK[k]
+
+def stickers(out, t, base):
+    h = her_time(t); hit = False
+    for t0, t1, items in STK:
+        if not t0 - .05 <= h < t1 + .4: continue
+        n = len(items)
+        for i, (name, x, y, ws, tilt) in enumerate(items):
+            ki = (h - t0 - .22 * i) / .3                     # in: one by one, a pop with a little overshoot
+            ko = (h - (t1 - .45 + .12 * i)) / .25            # out: one by one, shrink away
+            if ki <= 0 or ko >= 1: continue
+            sc = backOut(clamp(ki)) * (1 - easeIn(clamp(ko)))
+            if sc <= .01: continue
+            fl = math.sin((h - t0) * 2.2 + i * 1.7)          # gentle float
+            rgb, a = _sticker(name, int(W * ws))
+            place(out, rgb, a, W * x, H * y + W * .006 * fl, ang=tilt + 2 * fl, sc=sc, vis=clamp(ki * 2), shadow=.35)
+            hit = True
+    if hit:
+        m = person_mask(base); out[:] = out * (1 - m) + base.astype(np.float32) * m
 
 # ---------------- storyboard ----------------
 BOARD = [(1.2, 'Hook title pops in'), (3.8, 'Eases closer to you'), (5.25, 'Whip pan into your answer'),
