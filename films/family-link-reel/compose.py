@@ -37,7 +37,8 @@ while True:
     E.caption, E.tone_outfit = caption, tone
     hf, mf = cv2.GaussianBlur(her.astype(np.float32), (0, 0), 1.5), cv2.GaussianBlur(mine.astype(np.float32), (0, 0), 1.5)
     d = np.abs(hf - mf).max(2); hl, ml = hf.mean(2), mf.mean(2)
-    m0 = (((d > 45) & (hl > ml + 35)) | (d > 90)).astype(np.uint8)
+    sh = cv2.cvtColor(her, cv2.COLOR_BGR2HSV)[..., 1].astype(np.float32); sm_ = cv2.cvtColor(mine, cv2.COLOR_BGR2HSV)[..., 1].astype(np.float32)
+    m0 = (((d > 45) & (hl > ml + 35)) | (d > 90) | ((d > 25) & (sh > sm_ + 60))).astype(np.uint8)   # white text, big changes, the coloured G logo
     m = cv2.GaussianBlur(cv2.dilate(m0, ker).astype(np.float32), (0, 0), sig)[..., None]
     comp = (her * (1 - m) + mine * m).astype(np.uint8)
     comp = tone(comp)
