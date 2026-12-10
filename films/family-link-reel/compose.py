@@ -1,0 +1,49 @@
+"""The user's re-cut, built from HER OWN video frames (2026-12-10).
+Her frames are used as they are; only where her old text lines (and the floating phone / G logo she asked to remove)
+sit, the pixels come from our clean rebuild. Then: Mummy ji's outfit calm, stickers, running captions, her audio.
+Usage: CAPTIONS=1 STICKERS=1 GRADED=<graded video, same size as OUT> python compose.py <her video> <W> <H> <out.mp4>"""
+import sys, subprocess, numpy as np, cv2
+import edit as E
+
+her_path, W, H, dst = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), sys.argv[4]
+E.W, E.H = W, H
+caption, stickers, tone = E.caption, E.stickers, E.tone_outfit
+FPS_HER = 25
+
+def reader(p, vf=''):
+    return subprocess.Popen(['ffmpeg', '-loglevel', 'error', '-i', p, '-vf', f'scale={W}:{H}' + vf, '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-'], stdout=subprocess.PIPE)
+rh, rg = reader(her_path), reader(E.GRADED)
+wr = subprocess.Popen(['ffmpeg', '-loglevel', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r', str(FPS_HER), '-i', '-',
+                       '-i', her_path, '-map', '0:v', '-map', '1:a', '-c:v', 'libx264', '-crf', '18', '-preset', 'medium', '-pix_fmt', 'yuv420p',
+                       '-c:a', 'copy', '-shortest', dst], stdin=subprocess.PIPE)
+sz = W * H * 3; gi = -1; g = None
+k = int(W * .012) * 2 + 1; ker = np.ones((k, k), np.uint8); sig = W * .006
+i = 0
+while True:
+    b = rh.stdout.read(sz)
+    if len(b) < sz: break
+    her = np.frombuffer(b, np.uint8).reshape(H, W, 3); t = i / FPS_HER; i += 1
+    s = t if t < 2.8 else t + 2.76
+    for a, c in E.REMOVE:
+        if s >= a: s += c - a
+    j = int(round(s * E.FPS))
+    while gi < j:
+        gb = rg.stdout.read(sz)
+        if len(gb) < sz: break
+        g = np.frombuffer(gb, np.uint8).reshape(H, W, 3); gi += 1
+    # our clean rebuild: no captions, no stickers, no outfit change
+    E.caption = lambda o, t: None; E.STICKERS = False; E.tone_outfit = lambda x: x
+    mine = E.frame(g.copy(), s)
+    E.caption, E.tone_outfit = caption, tone
+    hf, mf = cv2.GaussianBlur(her.astype(np.float32), (0, 0), 1.5), cv2.GaussianBlur(mine.astype(np.float32), (0, 0), 1.5)
+    d = np.abs(hf - mf).max(2); hl, ml = hf.mean(2), mf.mean(2)
+    m0 = (((d > 45) & (hl > ml + 35)) | (d > 90)).astype(np.uint8)
+    m = cv2.GaussianBlur(cv2.dilate(m0, ker).astype(np.float32), (0, 0), sig)[..., None]
+    comp = (her * (1 - m) + mine * m).astype(np.uint8)
+    comp = tone(comp)
+    out = comp.astype(np.float32)
+    if E.os.environ.get('STICKERS') == '1': E.STICKERS = True; stickers(out, s, comp)
+    caption(out, s)
+    wr.stdin.write(np.clip(out, 0, 255).astype(np.uint8).tobytes())
+    if i % 125 == 0: print(f'{t:.0f}s', flush=True)
+wr.stdin.close(); wr.wait(); print('wrote', dst)
