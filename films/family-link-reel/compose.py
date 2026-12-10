@@ -81,8 +81,9 @@ while True:
         # our footage runs at 30 frames a second, hers at 25: blend the two nearest of ours to her exact moment,
         # so the hair under the old phone moves smoothly with hers instead of stepping
         f_ = s * E.FPS; j0_ = int(np.floor(f_)); w_ = f_ - j0_
-        mine = ((1 - w_) * clean(j0_).astype(np.float32) + w_ * clean(j0_ + 1).astype(np.float32) + .5).astype(np.uint8)
-        err = ring_err(mine)
+        cand = ((1 - w_) * clean(j0_).astype(np.float32) + w_ * clean(j0_ + 1).astype(np.float32) + .5).astype(np.uint8)
+        e2 = ring_err(cand)
+        if e2 <= err + .5: mine, err = cand, e2   # only where it lines up at least as well (never across a cut)
         # the old phone sits over Mummy ji's hair: line our frame up with hers to the pixel, so the hair never jumps
         ys_, xs_ = np.nonzero(cv2.dilate(m0, np.ones((k * 8, k * 8), np.uint8)))
         y0_, y1_, x0_, x1_ = ys_.min(), ys_.max() + 1, xs_.min(), xs_.max() + 1
