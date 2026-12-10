@@ -18,7 +18,7 @@ wr = subprocess.Popen(['ffmpeg', '-loglevel', 'error', '-y', '-f', 'rawvideo', '
                        '-c:a', 'copy', '-shortest', dst], stdin=subprocess.PIPE)
 sz = W * H * 3; gi = -1; g = None
 k = int(W * .012) * 2 + 1; ker = np.ones((k, k), np.uint8); sig = W * .006
-i = 0
+i = 0; cov = []
 while True:
     b = rh.stdout.read(sz)
     if len(b) < sz: break
@@ -38,7 +38,11 @@ while True:
     hf, mf = cv2.GaussianBlur(her.astype(np.float32), (0, 0), 1.5), cv2.GaussianBlur(mine.astype(np.float32), (0, 0), 1.5)
     d = np.abs(hf - mf).max(2); hl, ml = hf.mean(2), mf.mean(2)
     sh = cv2.cvtColor(her, cv2.COLOR_BGR2HSV)[..., 1].astype(np.float32); sm_ = cv2.cvtColor(mine, cv2.COLOR_BGR2HSV)[..., 1].astype(np.float32)
-    m0 = (((d > 45) & (hl > ml + 35)) | (d > 90) | ((d > 25) & (sh > sm_ + 60))).astype(np.uint8)   # white text, big changes, the coloured G logo
+    # only text-like changes (bright letters, the coloured G logo), and only in the bands where her old text sat;
+    # a whole-picture difference (a zoom step a frame apart) must never swap in our picture, or the video jumps
+    m0 = (((d > 45) & (hl > ml + 35)) | ((d > 25) & (sh > sm_ + 60))).astype(np.uint8)
+    m0[int(H * .32):int(H * .68)] = 0; m0[int(H * .92):] = 0
+    cov.append(m0.mean())
     m = cv2.GaussianBlur(cv2.dilate(m0, ker).astype(np.float32), (0, 0), sig)[..., None]
     comp = (her * (1 - m) + mine * m).astype(np.uint8)
     comp = tone(comp)
@@ -47,4 +51,4 @@ while True:
     caption(out, s)
     wr.stdin.write(np.clip(out, 0, 255).astype(np.uint8).tobytes())
     if i % 125 == 0: print(f'{t:.0f}s', flush=True)
-wr.stdin.close(); wr.wait(); print('wrote', dst)
+wr.stdin.close(); wr.wait(); print('wrote', dst, 'max patch share %.3f, frames over 3%%: %d' % (max(cov), sum(c > .03 for c in cov)))
