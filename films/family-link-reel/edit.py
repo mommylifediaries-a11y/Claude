@@ -603,10 +603,11 @@ STICKERS = os.environ.get('STICKERS') == '1'
 STK = [  # (her from, her to, [(sticker, x, y, width share, tilt)]): the user's sticker sheets; like her reference,
          # big and close around the head (partly behind her), hands come in from the frame edge
     (4.85, 6.72, [('u-hand-phone-read', 0, .2, .4, 0), ('u-hand-phone-pink', 1, .12, .3, 0), ('u-laptop-teacher', .76, .29, .34, 5)]),
-    (18.3, 20.02, [('u-boy-desk-tablet', .83, .4, .3, 3)]),
+    (18.3, 20.02, [('u-boy-desk-tablet', .14, .37, .28, -3)]),
     (20.25, 22.4, [('u-boy-laptop', .1, .355, .18, -4), ('u-brain-bulb', .9, .272, .15, 5)]),
 ]
 _STK = {}
+_PMH = None
 def _sticker(name, w):
     k = (name, w)
     if k not in _STK:
@@ -635,8 +636,13 @@ def stickers(out, t, base):
             else:
                 place(out, rgb, a, W * x, H * y + W * .006 * fl, ang=tilt + 2 * fl, sc=sc, vis=clamp(ki * 2), shadow=.35)
             hit = True
-    if hit:
-        m = person_mask(base); out[:] = out * (1 - m) + base.astype(np.float32) * m
+    if hit:   # people stay in front; the cut-out is widened a little and held over a few frames,
+              # so a fast-moving hand (motion blur) never blinks behind a sticker
+        global _PMH
+        m = person_mask(base)[..., 0]
+        if _PMH is not None and _PMH[1].shape == m.shape and 0 < t - _PMH[0] < .1: m = np.maximum(m, _PMH[1] * .8)
+        _PMH = (t, m); m = m[..., None]
+        out[:] = out * (1 - m) + base.astype(np.float32) * m
 
 # ---------------- storyboard ----------------
 BOARD = [(1.2, 'Hook title pops in'), (3.8, 'Eases closer to you'), (5.25, 'Whip pan into your answer'),
