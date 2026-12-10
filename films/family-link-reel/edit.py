@@ -21,7 +21,7 @@ CT = [c / FPS for c in CUTS]
 FOCUS = {1: (.55, .40), 2: (.55, .30), 3: (.55, .25), 4: (.55, .38), 5: (.55, .30), 6: (.55, .38), 7: (.55, .30),
          8: (.55, .38), 9: (.50, .35), 10: (.50, .38), 11: (.5, .5), 12: (.65, .35), 13: (.55, .25), 14: (.50, .50)}
 # transitions at camera cuts (only five in the whole film; every other cut is a plain cut)
-TRANS = {CT[1]: 'whip', CT[6]: 'blur', CT[8]: 'flash', CT[12]: 'punch', CT[13]: 'leak'}
+TRANS = {CT[1]: 'whip', CT[6]: 'blur', CT[8]: 'flash', CT[9]: 'blur', CT[11]: 'blur', CT[12]: 'punch', CT[13]: 'leak'}
 
 def clamp(x, a=0., b=1.): return max(a, min(b, x))
 def ease(k): k = clamp(k); return 2 * k * k if k < .5 else 1 - (-2 * k + 2) ** 2 / 2
@@ -147,7 +147,8 @@ SOLVED = ['Screen time', 'App limits', 'Online activity']
 
 # gentle reframes on the long single shots (the user's notes): at a new sentence the framing eases closer over 0.9 s,
 # slow enough to feel like a camera move, never a jolt. (scene: (time, zoom, focus x, focus y))
-REFRAME = {1: (2.75, 1.22, .30, .42), 2: (7.8, 1.15, .55, .30), 8: (32.2, 1.15, .45, .40), 13: (51.8, 1.07, .55, .30)}
+START = {8: (1.08, .45, .38), 10: (1.14, .42, .36)}   # (zoom, focus x, focus y) held from the first frame of the scene
+REFRAME = {1: (2.75, 1.22, .30, .42), 2: (7.8, 1.15, .55, .30), 8: (32.2, 1.07, .45, .40), 13: (51.8, 1.07, .55, .30)}
 # silent gaps trimmed (the voice is already tight; only these two pauses are shortened, so the film keeps its breathing)
 REMOVE = [(21.15, 21.40), (37.55, 37.75)]
 TAIL = .5   # the last frame held and faded out softly
@@ -156,6 +157,7 @@ def push(img, t):
     """slow push-in through every shot (1.0 -> 1.04), plus the gentle reframes; centred on the faces; no jolts"""
     s = scene_of(t); k = (t - CT[s - 1]) / (CT[s] - CT[s - 1]); z = 1 + .04 * ease(k)
     fx, fy = FOCUS[s]
+    if s in START: z0, fx, fy = START[s]; z *= z0
     if s in REFRAME:
         tr, z2, rx, ry = REFRAME[s]; e = ease((t - tr) / .9)
         z *= 1 + (z2 - 1) * e; fx += (rx - fx) * e; fy += (ry - fy) * e
@@ -267,7 +269,7 @@ def callout(out, t, t0, t1, text, x, y, icon=None, size=.04, bold=False):
 LOCKUPS = [  # (from, to, small line, big line, x, y of the big line, Google G in front of the small line)
     (0.6, 5.0, 'Should Kids Have', 'A Phone?', .5, .80, False),
     (35.6, CT[9], 'Google', 'Family Link', .5, .80, True),
-    (CT[9] + .25, CT[10], 'Set', 'Screen Time', .5, .80, False),
+    (CT[9] + .3, CT[10], 'Set', 'Screen Time', .5, .09, False),
     (CT[10] + .3, 44.5, 'Block', 'Any App', .5, .09, False),
     (44.7, CT[11] - .05, 'See', 'Online Activity', .5, .09, False),
     (CT[13] + .3, 57.3, 'Comment', '“SAFE”', .5, .80, False),
@@ -308,21 +310,18 @@ def phone_bg(kind):
             _BG[kind] = bg
     return _BG[kind].copy()   # phone width as a fraction of the frame in the curtain shot
 def phone(out, t):
-    """scene 11 (the empty curtain shot): a floating phone shows App limits (Instagram -> Blocked), then Activity"""
-    t0, t1 = CT[10], CT[11]
+    """scenes 10-11: the phone fills the frame on the blurred room: Time limits (1h -> 2h), App limits (Instagram blocked), Activity"""
+    t0, t1 = CT[9], CT[11]
     if not t0 <= t < t1: return False
     sw = int(W * PHONE_W); sh = int(sw * 1920 / 864)
     lt = t - t0; split = 44.55
-    if t < split: fr = at(clip('apps', REC, 30.0, 35.4, 432, 960), lt, 5.4 / (split - t0)); keys = ((0, 1, .5, .5), (1, 1.0, .5, .5))
-    else:         fr = at(clip('act', REC, 40.0, 43.5, 432, 960), t - split, 1.0); keys = ((0, 1, .5, .5), (1, 1.0, .5, .5))
-    k = ease(clamp((t - (t0 if t < split else split)) / 1.6))
-    z, fx, fy = [u + (v - u) * k for u, v in zip(keys[0][1:], keys[1][1:])]
-    fr = screen_grade(fr); h0, w0 = fr.shape[:2]
-    M = np.float32([[z, 0, w0 / 2 - z * fx * w0], [0, z, h0 / 2 - z * fy * h0]])   # step zoom inside the screen
-    fr = cv2.warpAffine(fr, M, (w0, h0), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
-    fr = cv2.resize(fr, (sw, sh), interpolation=cv2.INTER_AREA)
+    if t < CT[10]: fr = at(clip('time', REC, 11.6, 18.3, 432, 960), t - CT[9], 6.7 / (CT[10] - CT[9]))
+    elif t < split: fr = at(clip('apps', REC, 30.0, 35.4, 432, 960), t - CT[10], 5.4 / (split - CT[10]))
+    else: fr = at(clip('act', REC, 40.0, 43.5, 432, 960), t - split, 1.0)
+    fr = cv2.resize(screen_grade(fr), (sw, sh), interpolation=cv2.INTER_AREA)   # full screen, no zoom
     bez = int(sw * .035); pw, ph_ = sw + 2 * bez, sh + 2 * bez
-    body = np.full((ph_, pw, 3), 22., np.float32); body[bez:bez + sh, bez:bez + sw] = fr * rounded(sw, sh, int(sw * .07))[..., None] + 22 * (1 - rounded(sw, sh, int(sw * .07))[..., None])
+    rr = rounded(sw, sh, int(sw * .07))[..., None]
+    body = np.full((ph_, pw, 3), 22., np.float32); body[bez:bez + sh, bez:bez + sw] = fr * rr + 22 * (1 - rr)
     kin = easeOut(clamp(lt / .3))   # a quick, calm fade in; it stays still, straight and centred
     place(out, body, rounded(pw, ph_, int(pw * .1)), W * .5, H * .57, sc=.97 + .03 * kin, vis=kin, shadow=.35)
     return True
@@ -358,24 +357,22 @@ def qr(out, t):
 WALL_T0, WALL_T1 = CT[8] + .15, CT[9]
 _WS = None
 def wall_screen_img():
-    """a wide screen: Google G + 'Family Link' on the left, the real Family Link dashboard on the right"""
+    """an upright (vertical) screen showing the real Family Link dashboard, with the Google G + 'Family Link' on top"""
     global _WS
     if _WS is None:
-        sw, sh = int(W * .86), int(H * .25)
-        img = np.zeros((sh, sw, 3), np.float32) + np.float32([250, 243, 248])     # the app's own soft off-white
-        r = subprocess.run(['ffmpeg', '-loglevel', 'error', '-ss', '0.5', '-i', REC, '-frames:v', '1', '-vf', 'crop=864:1020:0:110,scale=-1:%d' % int(sh * .92),
+        sw = int(W * .22); sh = int(sw * 1920 / 864)
+        r = subprocess.run(['ffmpeg', '-loglevel', 'error', '-ss', '0.5', '-i', REC, '-frames:v', '1', '-vf', f'scale={sw}:{sh}',
                             '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-'], capture_output=True).stdout
-        dh = int(sh * .92); dw = len(r) // (dh * 3)
-        dash = screen_grade(np.frombuffer(r, np.uint8).reshape(dh, dw, 3)).astype(np.float32)
-        x0 = sw - dw - int(sh * .06); y0 = (sh - dh) // 2
-        img[y0:y0 + dh, x0:x0 + dw] = dash
-        trgb, ta = text_img('Family Link', int(sh * .125), bold=True, colour=(60, 64, 67), icon=gicon())
-        tw = min(ta.shape[1], x0 - int(sh * .08)); th = ta.shape[0]; ty = (sh - th) // 2; tx = int(sh * .06)
-        a = ta[:, :tw, None]; img[ty:ty + th, tx:tx + tw] = img[ty:ty + th, tx:tx + tw] * (1 - a) + trgb[:, :tw] * a
-        bez = max(2, int(W * .008)); pw, ph = sw + 2 * bez, sh + 2 * bez
-        body = np.full((ph, pw, 3), 25., np.float32)
-        m = rounded(sw, sh, int(sh * .05))[..., None]; body[bez:bez + sh, bez:bez + sw] = img * m + 25 * (1 - m)
-        _WS = (body, rounded(pw, ph, int(ph * .06)))
+        img = screen_grade(np.frombuffer(r, np.uint8).reshape(sh, sw, 3)).astype(np.float32)
+        hb = int(sh * .085)                                   # cover the phone's own top bar with a clean title
+        img[:hb] = np.float32([250, 243, 248])
+        trgb, ta = text_img('Family Link', int(hb * .42), bold=True, colour=(60, 64, 67), icon=gicon())
+        tw = min(ta.shape[1], sw); th = min(ta.shape[0], hb); tx = (sw - tw) // 2; ty = (hb - th) // 2 + int(hb * .1)
+        a = ta[:th, :tw, None]; img[ty:ty + th, tx:tx + tw] = img[ty:ty + th, tx:tx + tw] * (1 - a) + trgb[:th, :tw] * a
+        bez = max(2, int(sw * .035)); pw, ph = sw + 2 * bez, sh + 2 * bez
+        body = np.full((ph, pw, 3), 22., np.float32)
+        m = rounded(sw, sh, int(sw * .07))[..., None]; body[bez:bez + sh, bez:bez + sw] = img * m + 22 * (1 - m)
+        _WS = (body, rounded(pw, ph, int(pw * .1)))
     return _WS
 
 def wall_screen(out, t, base):
@@ -383,7 +380,7 @@ def wall_screen(out, t, base):
     if not WALL_T0 <= t < WALL_T1: return
     k = easeOut(clamp((t - WALL_T0) / .5)); ko = easeIn(clamp((t - (WALL_T1 - .25)) / .25))
     body, a = wall_screen_img()
-    place(out, body, a, W * .5, H * (.165 + .01 * (1 - k)), sc=.97 + .03 * k, vis=k * (1 - ko), shadow=.3)
+    place(out, body, a, W * .30, H * (.16 + .01 * (1 - k)), sc=.97 + .03 * k, vis=k * (1 - ko), shadow=.3)
     m = person_mask(base); out[:] = out * (1 - m) + base.astype(np.float32) * m
 
 def frame(img, t):
@@ -391,7 +388,7 @@ def frame(img, t):
     base = fb if fb is not None else apply_panel(push(img, t), t)
     out = base.astype(np.float32)
     behind = False
-    if CT[10] <= t < CT[11]:   # the curtain shot was only for the voice: the phone sits on its own backdrop
+    if CT[9] <= t < CT[11]:   # the curtain shot was only for the voice: the phone sits on its own backdrop
         out = phone_bg(PHONE_BG)
     phone(out, t)
     wall_screen(out, t, base)
