@@ -33,12 +33,11 @@ for a, b in edit.REMOVE: keep.append((t, a)); t = b
 keep.append((t, 60.2))
 parts = ''.join(f'[0:a]atrim={a}:{b},asetpts=PTS-STARTPTS[k{i}];' for i, (a, b) in enumerate(keep))
 voice = parts + ''.join(f'[k{i}]' for i in range(len(keep))) + f'concat=n={len(keep)}:v=0:a=1,' \
-    'highpass=f=80,afftdn=nf=-28,acompressor=threshold=-20dB:ratio=3:attack=8:release=200:makeup=2,' \
-    'loudnorm=I=-14:TP=-1.5:LRA=7,aresample=48000,asplit=2[v][vr];' \
+    'aresample=48000,asplit=2[v][vr];' \
     '[vr]atrim=0:2.75,asetpts=PTS-STARTPTS,apad=pad_dur=1.2,aecho=0.0:1.0:70|140|230|350|500:0.40|0.32|0.24|0.16|0.10,highpass=f=180,volume=0.8[rv];'   # reverb on Mummy ji's opening line
 fx = ''.join(f'[{i + 1}:a]aresample=48000,volume={v},adelay={int(out_t(s) * 1000)}|{int(out_t(s) * 1000)}[f{i}];' for i, (_, s, v) in enumerate(EFFECTS))
 end = out_t(60.2)
-mix = '[v][rv]' + ''.join(f'[f{i}]' for i in range(len(EFFECTS))) + f'amix=inputs={len(EFFECTS) + 2}:normalize=0:duration=first,alimiter=limit=0.84:level=false,' \
+mix = '[v][rv]' + ''.join(f'[f{i}]' for i in range(len(EFFECTS))) + f'amix=inputs={len(EFFECTS) + 2}:normalize=0:duration=first,alimiter=limit=0.98:level=false,' \
     f'apad=pad_dur={edit.TAIL},afade=t=out:st={end - .2}:d={edit.TAIL + .2}[a]'
 cmd = ['ffmpeg', '-loglevel', 'error', '-y', '-i', SRC] + sum([['-i', f] for f, _, _ in EFFECTS], []) + \
       ['-filter_complex', voice + fx + mix, '-map', '[a]', '-ac', '2', 'out/audio.wav']
