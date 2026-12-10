@@ -41,8 +41,8 @@ while True:
     if not TF <= t <= TT: continue
     def clean(jj):   # our clean rebuild at graded frame jj: no captions, no stickers, no outfit change
         jj = max(min(jj, gi), min(GB)); ss = s + (jj - j) / E.FPS
-        E.caption = lambda o, t: None; E.STICKERS = False; E.tone_outfit = lambda x: x
-        r = E.frame(GB[jj].copy(), ss); E.caption, E.tone_outfit = caption, tone; return r
+        E.caption = lambda o, t: None; E.STICKERS = False; E.tone_outfit = lambda x: x; L_ = E.LOCKUPS; E.LOCKUPS = []
+        r = E.frame(GB[jj].copy(), ss); E.caption, E.tone_outfit, E.LOCKUPS = caption, tone, L_; return r
     mine = clean(j)
     hf, mf = cv2.GaussianBlur(her.astype(np.float32), (0, 0), 1.5), cv2.GaussianBlur(mine.astype(np.float32), (0, 0), 1.5)
     d = np.abs(hf - mf).max(2); hl, ml = hf.mean(2), mf.mean(2)
@@ -105,6 +105,7 @@ while True:
     out = comp.astype(np.float32)
     if E.os.environ.get('STICKERS') == '1': E.STICKERS = True; stickers(out, s, comp)
     caption(out, s)
+    for t0_, t1_, sm_l, bg_l, x_, y_, ic_ in E.LOCKUPS: E.lockup(out, s, t0_, t1_, sm_l, bg_l, x_, y_, False)   # the title drawn whole on top (its 'g' was clipped to the patch)
     fr_ = np.clip(out, 0, 255).astype(np.uint8)
     if (i - 1) in HOLD and LAST[0] is not None: fr_ = LAST[0]
     LAST[0] = fr_
