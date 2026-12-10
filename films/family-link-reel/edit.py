@@ -307,7 +307,7 @@ def lockup(out, t, t0, t1, small, big, x, y, icon=False):
     k = clamp((t - t0) / .25); ko = clamp((t - (t1 - .15)) / .15)
     sc = .85 + .15 * backOut(k); vis = clamp(k * 2) * (1 - ko)
     rb, ab = text_img(big, int(W * .085), bold=True)
-    rs, as_ = text_img(small, int(W * .042), icon=gicon() if icon else None, isc=2.3)
+    rs, as_ = text_img(small, int(W * .042), bold=CAPTIONS, icon=gicon() if icon else None, isc=2.3)   # captions cut: bolder (the user)
     for rgb, a, yy in ((rb, ab, y * H), (rs, as_, y * H - W * (.095 if icon else .075))):
         sh = cv2.GaussianBlur(a, (0, 0), W * .007)
         place(out, np.zeros_like(rgb), np.clip(sh * .75, 0, 1), x * W, yy + W * .003, sc=sc, vis=vis, shadow=0)
@@ -441,11 +441,7 @@ def wall_screen(out, t, base):
     """scene 9 ('this is Google Family Link'): the screen fades in on the wall behind them; they stay in front"""
     if not WALL_T0 <= t < WALL_T1: return
     k = easeOut(clamp((t - WALL_T0) / .5)); ko = easeIn(clamp((t - (WALL_T1 - .25)) / .25))
-    if CAPTIONS:   # the user: no phone, no Google logo there, just 'Family Link' on the wall between them
-        rgb, a = text_img('Family Link', int(W * .085), bold=True, colour=(60, 64, 67))
-        place(out, rgb, a, W * .565, H * (.17 + .01 * (1 - k)), sc=.95 + .05 * k, vis=k * (1 - ko), shadow=0)
-        m = person_mask(base); out[:] = out * (1 - m) + base.astype(np.float32) * m
-        return
+    if CAPTIONS: return   # the user: no phone on the wall there; the 'Google / Family Link' title is enough
     body, a = wall_screen_img()
     place(out, body, a, W * .565, H * (.155 + .01 * (1 - k)), sc=.97 + .03 * k, vis=k * (1 - ko), shadow=.3)
     m = person_mask(base); out[:] = out * (1 - m) + base.astype(np.float32) * m
@@ -510,15 +506,17 @@ def frame(img, t):
         out = phone_bg(PHONE_BG)
     phone(out, t)
     wall_screen(out, t, base)
-    if not CAPTIONS:
-        for t0, t1, small, big, x, y, ic in LOCKUPS: lockup(out, t, t0, t1, small, big, x, y, ic)
+    for t0, t1, small, big, x, y, ic in LOCKUPS: lockup(out, t, t0, t1, small, big, x, y, ic and not CAPTIONS)
     qr(out, t)
-    if CAPTIONS: caption(out, t)
-    else: scan_word(out, t); sub(out, t)
+    scan_word(out, t)
+    if not CAPTIONS: sub(out, t)
     sx = hook_title(out, t)
     img = np.clip(out, 0, 255).astype(np.uint8)
     if sx: img = cv2.warpAffine(img, np.float32([[1, 0, sx], [0, 1, sx * .4]]), (W, H), borderMode=cv2.BORDER_REFLECT)
-    return transition(img, t)
+    img = transition(img, t)
+    if CAPTIONS:   # on top of the transitions, so a whip or blur never smears the words
+        o = img.astype(np.float32); caption(o, t); img = np.clip(o, 0, 255).astype(np.uint8)
+    return img
 
 # ---------------- running English captions (the user's re-cut, 2026-12-10) ----------------
 # Times are in HER video's timeline: she cut our output 2.80-5.56 s, so her t = ours (t<2.8) or ours-2.76.
@@ -552,6 +550,7 @@ def her_time(t):
 
 def caption(out, t):
     """running English captions: white Google Sans, small, soft letter shadow, no box"""
+    if any(a <= t < b for a, b, *_ in LOCKUPS) or t >= 57.75: return   # the title and SCAN speak for themselves
     h = her_time(t)
     for t0, t1, text in CAPS:
         if not t0 <= h < t1: continue
