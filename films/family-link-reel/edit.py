@@ -566,18 +566,17 @@ def caption(out, t):
 # ---------------- 3D stickers on the wall (the user's reference reel): groups pop in one by one, float, leave one by one ----------------
 from PIL import Image as _PImg
 STICKERS = os.environ.get('STICKERS') == '1'
-STK = [  # (her from, her to, [(sticker, x, y, width share, tilt)])
-    (2.55, 4.85, [('selfie', .82, .17, .30, -8), ('phone-arrow', .15, .2, .2, 8), ('chat', .72, .33, .15, 5)]),
-    (4.95, 6.95, [('teacher', .17, .17, .26, 6), ('laptop', .83, .18, .26, -6), ('search', .82, .36, .16, 8)]),
-    (19.95, 22.3, [('student', .5, .25, .17, 0), ('bulb', .1, .31, .15, 8), ('play', .91, .29, .12, -6)]),
-    (25.8, 31.45, [('shield', .12, .31, .18, 8), ('lock', .91, .3, .14, -8), ('check', .6, .225, .11, 0)]),
-    (45.95, 48.45, [('family', .2, .19, .3, -5), ('phone', .84, .2, .2, 8), ('shield', .8, .36, .15, -6)]),
+STK = [  # (her from, her to, [(sticker, x, y, width share, tilt)]): real devices with real screens (the user: no cartoons)
+    (2.85, 4.85, [('phone-draw', .83, .2, .2, -8), ('tablet-teacher', .17, .17, .3, 6)]),
+    (4.95, 6.95, [('tablet-call', .2, .19, .26, 6), ('tablet-teacher', .82, .17, .28, -6), ('phone-draw', .84, .36, .14, 8)]),
+    (25.8, 31.45, [('phone-fl-limits', .11, .3, .15, 8), ('phone-fl-blocked', .91, .29, .14, -8)]),
+    (45.95, 48.45, [('phone-fl-home', .18, .21, .2, 7), ('phone-fl-activity', .83, .22, .2, -7)]),
 ]
 _STK = {}
 def _sticker(name, w):
     k = (name, w)
     if k not in _STK:
-        im = _PImg.open(f'raw/stickers/{name}.png').resize((w, w), _PImg.LANCZOS)
+        im = _PImg.open(f'raw/stickers/{name}.png'); im = im.resize((w, int(w * im.height / im.width)), _PImg.LANCZOS)
         a = np.asarray(im, np.float32)
         _STK[k] = (a[..., 2::-1].copy(), a[..., 3] / 255.)
     return _STK[k]
