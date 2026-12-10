@@ -200,8 +200,8 @@ def worry_cards(out, t, base):
 # (only here), and the most beautiful one, the homework shot, full screen as B-roll in between. No stock clips.
 SON = STT + 'raw/video-output-1B6DA2D3-28E1-46B7-AD1B-AD364503CFA6-1.mov'
 TV = STT + 'raw/user-laptop-replacement.mp4'
-PANEL = [(SON, 0.0, 16.8, 19.3), (TV, 0.0, 21.4, CT[5])]      # (clip, start in clip, from, to)
-FULL = [(SON, 3.45, 19.3, 21.4)]                                 # full-screen B-roll
+PANEL = [(SON, 0.0, 16.8, 19.3)]      # (clip, start in clip, from, to); the TV clip was removed (the user)
+FULL = [(SON, 3.45, 19.3, 21.2)]                                 # full-screen B-roll
 PANEL_H, PANEL_PUSH = .42, .20
 def top_panel(t):
     """returns (panel frame, how far in 0..1) or None"""
@@ -342,7 +342,7 @@ def frame(img, t):
 # ---------------- storyboard ----------------
 BOARD = [(1.2, 'Hook: Mummy ji\'s worries float up'), (3.8, 'Worries over the paintings'), (5.25, 'Whip pan into your answer'),
          (8.0, 'Plain cuts, slow push-in'), (12.5, 'Mummy ji close-up'), (17.6, 'Top panel: Udvir on the phone'), (20.3, 'Full screen: homework'),
-         (22.3, 'Top panel: drawing on TV'), (25.8, 'Soft blur cut: "don\'t worry"'), (31.0, 'Two-shot, plain cut'),
+         (22.3, 'Back to you: "he teaches us"'), (25.8, 'Soft blur cut: "don\'t worry"'), (31.0, 'Two-shot, plain cut'),
          (34.86, 'Flash cut into Family Link'), (36.3, 'Callout + Google G'), (39.5, 'Set screen time'),
          (44.1, 'Phone: Instagram blocked'), (46.0, 'Phone: online activity'), (48.6, 'Worries solved (ticks)'),
          (49.55, 'Zoom-out punch'), (52.0, 'Talking to parents'), (55.15, 'Light-leak sweep'), (56.3, 'Comment "SAFE"'),
