@@ -139,7 +139,7 @@ def card_img(text, size, tick=False, icon=None, bold=False):
     # the pill is frosted glass (a_shape); a faint white edge and the text are drawn on it (fg)
     edge = np.clip(a_shape - cv2.erode(a_shape, np.ones((3, 3), np.uint8)), 0, 1) * .35
     rgb = rgb * ta[..., None] + 255 * (1 - ta[..., None])
-    return rgb, a_shape, np.maximum(ta, edge)
+    return rgb, a_shape, ta
 
 # ---------------- the edit ----------------
 WORRIES = ['Too much screen time?', 'Unsafe apps?', 'What is he watching?']
@@ -186,31 +186,39 @@ def worry_cards(out, t, base):
             k = clamp((lt - .55 * j) / .5)
             if k <= 0: continue
             kout = easeIn(clamp((t - 4.85) / .4))
-            rgb, a, fg = card_img(txt, size); ph = 2 * math.pi * (lt / 3 + j * .3)
-            place(out, rgb, a, x * W + W * .006 * math.cos(ph), y * H + (1 - easeOut(k)) * H * .03 + H * .003 * math.sin(ph) - kout * H * .03,
-                  sc=.9 + .1 * backOut(k), vis=clamp(k * 2) * (1 - kout), shadow=.25, glass=True, fg=fg)
+            rgb, a = text_img(txt, int(size * 1.1), bold=True)
+            soft_text(out, rgb, a, x * W, y * H + (1 - easeOut(k)) * H * .02 - kout * H * .02, clamp(k * 2) * (1 - kout))
     if CT[11] <= t < CT[12]:
         lt = t - CT[11]; pos = [(.30, .06), (.30, .125), (.30, .19)]
         for j, (txt, (x, y)) in enumerate(zip(SOLVED, pos)):
             k = clamp((lt - .25 * j) / .4)
             if k <= 0: continue
-            rgb, a, fg = card_img(txt, size, tick=True)
-            place(out, rgb, a, x * W, y * H + (1 - easeOut(k)) * H * .02, sc=.9 + .1 * backOut(k), vis=clamp(k * 2), shadow=.25, glass=True, fg=fg)
+            rgb, a, fg = card_img(txt, int(size * 1.1), tick=True, bold=True)
+            soft_text(out, rgb * fg[..., None] + 0, fg, x * W, y * H + (1 - easeOut(k)) * H * .02, clamp(k * 2))
 
-PANEL = [  # Udvir's learning clips in a top panel over the wall in scene 5 (as in the Google reel with Gagan):
-    # the clip fills the top of the frame with a long smooth feather, the picture is pushed down, she stays in front
-    (STT + 'raw/video-output-1B6DA2D3-28E1-46B7-AD1B-AD364503CFA6-1.mov', 3.45, 16.8, 19.1),   # homework with the phone
-    (STT + 'raw/user-laptop-replacement.mp4', 0.0, 19.1, 21.1),                                 # drawing along on the TV
-    (STT + 'raw/canva/learn-4.mp4', 0.0, 21.1, 23.2),                                            # on the laptop
-]
+# Udvir's own clips in scene 5 (the user's notes): the phone clip and the TV clip in a top panel with a long feather
+# (only here), and the most beautiful one, the homework shot, full screen as B-roll in between. No stock clips.
+SON = STT + 'raw/video-output-1B6DA2D3-28E1-46B7-AD1B-AD364503CFA6-1.mov'
+TV = STT + 'raw/user-laptop-replacement.mp4'
+PANEL = [(SON, 0.0, 16.8, 19.3), (TV, 0.0, 21.4, CT[5])]      # (clip, start in clip, from, to)
+FULL = [(SON, 3.45, 19.3, 21.4)]                                 # full-screen B-roll
 PANEL_H, PANEL_PUSH = .42, .20
 def top_panel(t):
     """returns (panel frame, how far in 0..1) or None"""
     for src, ss, t0, t1 in PANEL:
         if t0 <= t < t1:
-            fr = at(clip(('panel', src), src, ss, ss + (t1 - t0) + .2, W, int(H * PANEL_H), crop=None), t - t0)
-            p = easeOut((t - PANEL[0][2]) / .45) * (1 - ease((t - (PANEL[-1][3] - .4)) / .4))
+            fr = at(clip(('panel', src, ss), src, ss, ss + (t1 - t0) + .2, W, int(H * PANEL_H)), t - t0)
+            p = easeOut((t - t0) / .45) * (1 - ease((t - (t1 - .35)) / .35))
             return fr, p
+    return None
+
+def full_broll(t):
+    for src, ss, t0, t1 in FULL:
+        if t0 <= t < t1:
+            fr = at(clip(('full', src, ss), src, ss, ss + (t1 - t0) + .2, W, H), t - t0)
+            z = 1 + .05 * ease((t - t0) / (t1 - t0))
+            M = np.float32([[z, 0, W / 2 - z * W / 2], [0, z, H / 2 - z * H / 2]])
+            return cv2.warpAffine(fr, M, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
     return None
 
 def apply_panel(img, t):
@@ -229,12 +237,18 @@ def apply_panel(img, t):
     m = person_mask(moved); out = out * (1 - m) + moved.astype(np.float32) * m
     return out.astype(np.uint8)
 
-def callout(out, t, t0, t1, text, x, y, icon=None, size=.036, bold=False):
-    """small white Google Sans words on a frosted-glass pill that rise in and fade out"""
+def soft_text(out, rgb, a, x, y, vis):
+    """white text with a soft, wide shadow so it reads on light walls without a box"""
+    sh = cv2.GaussianBlur(a, (0, 0), W * .006)
+    place(out, np.zeros_like(rgb), np.clip(sh * .7, 0, 1), x, y + W * .002, vis=vis, shadow=0)
+    place(out, rgb, a, x, y, vis=vis, shadow=0)
+
+def callout(out, t, t0, t1, text, x, y, icon=None, size=.04, bold=False):
+    """small white Google Sans words that rise in and fade out"""
     if not t0 <= t < t1: return
     k = easeOut(clamp((t - t0) / .35)); ko = easeIn(clamp((t - (t1 - .3)) / .3))
-    rgb, a, fg = card_img(text, int(W * size), icon=icon, bold=bold)
-    place(out, rgb, a, x * W, y * H + (1 - k) * H * .015, sc=.92 + .08 * k, vis=k * (1 - ko), shadow=.25, glass=True, fg=fg)
+    rgb, a = text_img(text, int(W * size), bold, icon=icon)
+    soft_text(out, rgb, a, x * W, y * H + (1 - k) * H * .012, k * (1 - ko))
 
 _ICON = None
 def gicon():
@@ -242,8 +256,8 @@ def gicon():
     if _ICON is None: _ICON = cv2.imread(GLOGO, cv2.IMREAD_UNCHANGED)
     return _ICON
 
-PHONE_W = .46
-PHONE_BG = os.environ.get('PHONE_BG', 'studio')
+PHONE_W = .60
+PHONE_BG = os.environ.get('PHONE_BG', 'room')
 _BG = {}
 def phone_bg(kind):
     if kind not in _BG:
@@ -266,7 +280,7 @@ def phone(out, t):
     if not t0 <= t < t1: return False
     sw = int(W * PHONE_W); sh = int(sw * 1920 / 864)
     lt = t - t0; split = 44.55
-    if t < split: fr = at(clip('apps', REC, 27.6, 33.6, 432, 960), lt, 6 / (split - t0)); keys = ((0, 1, .5, .5), (1, 1.12, .5, .7))
+    if t < split: fr = at(clip('apps', REC, 27.6, 33.6, 432, 960), lt, 6 / (split - t0)); keys = ((0, 1, .5, .5), (1, 1.0, .5, .5))
     else:         fr = at(clip('act', REC, 40.0, 43.5, 432, 960), t - split, 1.0); keys = ((0, 1, .5, .5), (1, 1.12, .5, .3))
     k = ease(clamp((t - (t0 if t < split else split)) / 1.6))
     z, fx, fy = [u + (v - u) * k for u, v in zip(keys[0][1:], keys[1][1:])]
@@ -276,10 +290,8 @@ def phone(out, t):
     fr = cv2.resize(fr, (sw, sh), interpolation=cv2.INTER_AREA)
     bez = int(sw * .035); pw, ph_ = sw + 2 * bez, sh + 2 * bez
     body = np.full((ph_, pw, 3), 22., np.float32); body[bez:bez + sh, bez:bez + sw] = fr * rounded(sw, sh, int(sw * .07))[..., None] + 22 * (1 - rounded(sw, sh, int(sw * .07))[..., None])
-    kin = backOut(clamp(lt / .55)); kout = easeIn(clamp((t - (t1 - .35)) / .35))
-    ph = 2 * math.pi * lt / 4
-    place(out, body, rounded(pw, ph_, int(pw * .1)), W * .5 + W * .005 * math.cos(ph),
-          H * .5 + (1 - kin) * H * .6 + kout * H * .6 + H * .004 * math.sin(ph), ang=-3 + 4 * ease(lt / (t1 - t0)), sc=1, vis=1, shadow=.5)
+    kin = easeOut(clamp(lt / .3))   # a quick, calm fade in; it stays still, straight and centred
+    place(out, body, rounded(pw, ph_, int(pw * .1)), W * .5, H * .53, sc=.97 + .03 * kin, vis=kin, shadow=.35)
     return True
 
 DEPTH = 'SAFE'
@@ -311,7 +323,8 @@ def qr(out, t):
               ang=rot * (1 + 2 * (1 - e)), sc=.8 + .2 * e, vis=clamp(k * 4), shadow=.4)
 
 def frame(img, t):
-    base = apply_panel(push(img, t), t)
+    fb = full_broll(t)
+    base = fb if fb is not None else apply_panel(push(img, t), t)
     out = base.astype(np.float32)
     behind = False
     if CT[10] <= t < CT[11]:   # the curtain shot was only for the voice: the phone sits on its own backdrop
@@ -328,8 +341,8 @@ def frame(img, t):
 
 # ---------------- storyboard ----------------
 BOARD = [(1.2, 'Hook: Mummy ji\'s worries float up'), (3.8, 'Worries over the paintings'), (5.25, 'Whip pan into your answer'),
-         (8.0, 'Plain cuts, slow push-in'), (12.5, 'Mummy ji close-up'), (17.4, 'Panel drops in (feathered)'), (20.0, 'Panel: drawing clip'),
-         (22.2, 'Panel: laptop clip'), (25.8, 'Soft blur cut: "don\'t worry"'), (31.0, 'Two-shot, plain cut'),
+         (8.0, 'Plain cuts, slow push-in'), (12.5, 'Mummy ji close-up'), (17.6, 'Top panel: Udvir on the phone'), (20.3, 'Full screen: homework'),
+         (22.3, 'Top panel: drawing on TV'), (25.8, 'Soft blur cut: "don\'t worry"'), (31.0, 'Two-shot, plain cut'),
          (34.86, 'Flash cut into Family Link'), (36.3, 'Callout + Google G'), (39.5, 'Set screen time'),
          (44.1, 'Phone: Instagram blocked'), (46.0, 'Phone: online activity'), (48.6, 'Worries solved (ticks)'),
          (49.55, 'Zoom-out punch'), (52.0, 'Talking to parents'), (55.15, 'Light-leak sweep'), (56.3, 'Comment "SAFE"'),
