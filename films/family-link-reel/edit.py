@@ -497,7 +497,18 @@ def scan_word(out, t):
     place(out, np.zeros_like(rgb), np.clip(sh * 1.1, 0, 1), W * .5, H * .80 + W * .004, sc=sc, vis=clamp(k * 3), shadow=0)
     place(out, rgb, a, W * .5, H * .80, sc=sc, vis=clamp(k * 3), shadow=0)
 
+def tone_outfit(img):
+    """the user: Mummy ji's orange-brown dupatta and suit look too bright: calm them (less saturation, a touch darker),
+    keeping them brown. Skin is less saturated (S ~110-150) than the outfit (S ~165-205), so it is left alone; no white is added."""
+    hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV).astype(np.float32)
+    H, S, V = hsv[..., 0], hsv[..., 1], hsv[..., 2]
+    m = np.clip((S - 152) / 20, 0, 1) * np.clip((H - 9) / 1.5, 0, 1) * np.clip((17 - H) / 2, 0, 1)
+    m = cv2.GaussianBlur(m, (0, 0), 2)
+    hsv[..., 1] = S * (1 - .22 * m); hsv[..., 2] = V * (1 - .06 * m)
+    return cv2.cvtColor(hsv.astype(np.uint8), cv2.COLOR_HSV2BGR)
+
 def frame(img, t):
+    if CAPTIONS: img = tone_outfit(img)
     fb = full_broll(t)
     base = fb if fb is not None else apply_panel(push(img, t), t)
     out = base.astype(np.float32)
