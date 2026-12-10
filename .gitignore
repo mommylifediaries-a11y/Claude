@@ -5,3 +5,5 @@ node_modules/
 frames/
 __pycache__/
 .DS_Store
+# over 100 MB: rebuilt with grade.py final
+films/sofa-chat-grade/sofa-chat-graded.mp4
