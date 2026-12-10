@@ -48,7 +48,9 @@ while True:
     t1_ = E.transition(np.clip(c1, 0, 255).astype(np.uint8), s).astype(np.float32); t0_ = E.transition(c0.astype(np.uint8), s).astype(np.float32)
     m0 = (np.abs(t1_ - t0_).max(2) > 2).astype(np.uint8)
     if 31.5 <= t <= 35.6:   # the floating phone she asked to remove (top of the frame only)
-        ph = (((d > 45) & (hl > ml + 35)) | (d > 90)).astype(np.uint8); ph[int(H * .32):] = 0; m0 |= ph
+        ph = (((d > 45) & (hl > ml + 35)) | (d > 90)).astype(np.uint8); box = np.zeros_like(ph)
+        box[:int(H * .3), int(W * .4):int(W * .72)] = 1; m0 |= ph & box          # only where the phone itself was
+        g = ((d > 25) & (sh > sm_ + 60)).astype(np.uint8); g[:int(H * .6)] = 0; g[int(H * .86):] = 0; m0 |= g   # the coloured G
     cov.append(m0.mean())
     m = cv2.GaussianBlur(cv2.dilate(m0, ker).astype(np.float32), (0, 0), sig)[..., None]
     comp = (her * (1 - m) + mine * m).astype(np.uint8)
