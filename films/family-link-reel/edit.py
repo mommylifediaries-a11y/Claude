@@ -197,24 +197,37 @@ def worry_cards(out, t, base):
             rgb, a, fg = card_img(txt, size, tick=True)
             place(out, rgb, a, x * W, y * H + (1 - easeOut(k)) * H * .02, sc=.9 + .1 * backOut(k), vis=clamp(k * 2), shadow=.25, glass=True, fg=fg)
 
-LEARN = [  # Udvir's learning clips on floating cards over the wall in scene 5 (the people stay in front)
-    dict(src=STT + 'raw/video-output-1B6DA2D3-28E1-46B7-AD1B-AD364503CFA6-1.mov', ss=3.45, x=.20, y=.20, rot=-4, delay=.3, frm=-1),
-    dict(src=STT + 'raw/user-laptop-replacement.mp4', ss=0., x=.82, y=.22, rot=4, delay=.8, frm=1),
-    dict(src=STT + 'raw/canva/learn-4.mp4', ss=0., x=.84, y=.47, rot=3, delay=3.4, frm=1),
+PANEL = [  # Udvir's learning clips in a top panel over the wall in scene 5 (as in the Google reel with Gagan):
+    # the clip fills the top of the frame with a long smooth feather, the picture is pushed down, she stays in front
+    (STT + 'raw/video-output-1B6DA2D3-28E1-46B7-AD1B-AD364503CFA6-1.mov', 3.45, 16.8, 19.1),   # homework with the phone
+    (STT + 'raw/user-laptop-replacement.mp4', 0.0, 19.1, 21.1),                                 # drawing along on the TV
+    (STT + 'raw/canva/learn-4.mp4', 0.0, 21.1, 23.2),                                            # on the laptop
 ]
-def learning_cards(out, t, base):
-    t0, t1 = 16.8, CT[5] - .05
-    if not t0 <= t < t1: return False
-    lt = t - t0; cw, ch = int(W * .26), int(W * .26 * 1.3)
-    for j, c in enumerate(LEARN):
-        kin = backOut(clamp((lt - c['delay']) / .5)); kout = easeIn(clamp((t - (t1 - .4)) / .4))
-        if kin <= 0: continue
-        fr = at(clip(('learn', j), c['src'], c['ss'], c['ss'] + 7, cw, ch), lt - c['delay'])
-        ph = 2 * math.pi * (lt / 3.2 + j * .27); far = (1 - kin) + kout * 1.2
-        place(out, fr.astype(np.float32), rounded(cw, ch, int(W * .02)),
-              c['x'] * W + c['frm'] * far * W * .5 + W * .006 * math.cos(ph), c['y'] * H + H * .004 * math.sin(ph),
-              ang=c['rot'] + 1.2 * math.sin(ph * .8), sc=.75 + .25 * min(kin, 1.05), vis=clamp(kin * 3) * (1 - kout))
-    return True
+PANEL_H, PANEL_PUSH = .42, .20
+def top_panel(t):
+    """returns (panel frame, how far in 0..1) or None"""
+    for src, ss, t0, t1 in PANEL:
+        if t0 <= t < t1:
+            fr = at(clip(('panel', src), src, ss, ss + (t1 - t0) + .2, W, int(H * PANEL_H), crop=None), t - t0)
+            p = easeOut((t - PANEL[0][2]) / .45) * (1 - ease((t - (PANEL[-1][3] - .4)) / .4))
+            return fr, p
+    return None
+
+def apply_panel(img, t):
+    """push the picture down and lay the panel over the top with a long smooth feather; the person stays in front"""
+    tp = top_panel(t)
+    if tp is None: return img
+    fr, p = tp; push = int(PANEL_PUSH * H * p)
+    M = np.float32([[1, 0, 0], [0, 1, push]])
+    moved = cv2.warpAffine(img, M, (W, H), borderMode=cv2.BORDER_REFLECT)
+    ph = fr.shape[0]; vis = int(ph * p)
+    if vis <= 1: return moved
+    out = moved.astype(np.float32); pan = fr[ph - vis:].astype(np.float32)
+    al = np.ones((vis, 1, 1), np.float32); fe = min(vis, int(ph * .34))
+    r = np.linspace(0, 1, fe); al[-fe:, 0, 0] = 1 - r * r * r * (r * (6 * r - 15) + 10)
+    out[:vis] = out[:vis] * (1 - al) + pan * al
+    m = person_mask(moved); out = out * (1 - m) + moved.astype(np.float32) * m
+    return out.astype(np.uint8)
 
 def callout(out, t, t0, t1, text, x, y, icon=None, size=.036, bold=False):
     """small white Google Sans words on a frosted-glass pill that rise in and fade out"""
@@ -229,7 +242,24 @@ def gicon():
     if _ICON is None: _ICON = cv2.imread(GLOGO, cv2.IMREAD_UNCHANGED)
     return _ICON
 
-PHONE_W = .46   # phone width as a fraction of the frame in the curtain shot
+PHONE_W = .46
+PHONE_BG = os.environ.get('PHONE_BG', 'studio')
+_BG = {}
+def phone_bg(kind):
+    if kind not in _BG:
+        if kind == 'room':     # their own sofa room, deep out of focus
+            r = subprocess.run(['ffmpeg', '-loglevel', 'error', '-ss', '31.0', '-i', GRADED, '-frames:v', '1', '-vf', f'scale={W}:{H}',
+                                '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-'], capture_output=True).stdout
+            img = np.frombuffer(r, np.uint8).reshape(H, W, 3).astype(np.float32)
+            _BG[kind] = cv2.GaussianBlur(img, (0, 0), W * .045) * .92
+        else:                  # studio: warm off-white with very soft Google-colour glows
+            yy, xx = np.mgrid[0:H, 0:W].astype(np.float32); yy /= H; xx /= W
+            bg = np.zeros((H, W, 3), np.float32) + np.float32([236, 241, 245]) - 22 * yy[..., None]
+            for (cx, cy, col, r) in [(.15, .18, (244, 133, 66), .35), (.88, .30, (53, 67, 234), .30), (.80, .85, (83, 168, 52), .32), (.12, .80, (5, 188, 251), .28)]:
+                g = np.exp(-((xx - cx) ** 2 + ((yy - cy) * H / W) ** 2) / (2 * r * r))[..., None] * .16
+                bg = bg * (1 - g) + np.float32(col) * g
+            _BG[kind] = bg
+    return _BG[kind].copy()   # phone width as a fraction of the frame in the curtain shot
 def phone(out, t):
     """scene 11 (the empty curtain shot): a floating phone shows App limits (Instagram -> Blocked), then Activity"""
     t0, t1 = CT[10], CT[11]
@@ -281,14 +311,11 @@ def qr(out, t):
               ang=rot * (1 + 2 * (1 - e)), sc=.8 + .2 * e, vis=clamp(k * 4), shadow=.4)
 
 def frame(img, t):
-    base = push(img, t)
+    base = apply_panel(push(img, t), t)
     out = base.astype(np.float32)
     behind = False
-    if CT[10] <= t < CT[11]:   # curtain shot: soft background so the phone is the hero
-        out = cv2.GaussianBlur(out, (0, 0), W * .012) * .9
-    behind |= learning_cards(out, t, base)
-    if behind:                 # the people stay in front of the cards and the big word
-        m = person_mask(base); out = out * (1 - m) + base.astype(np.float32) * m
+    if CT[10] <= t < CT[11]:   # the curtain shot was only for the voice: the phone sits on its own backdrop
+        out = phone_bg(PHONE_BG)
     worry_cards(out, t, base)
     phone(out, t)
     callout(out, t, 35.6, CT[9], 'Google Family Link', .50, .09, icon=gicon())
@@ -301,8 +328,8 @@ def frame(img, t):
 
 # ---------------- storyboard ----------------
 BOARD = [(1.2, 'Hook: Mummy ji\'s worries float up'), (3.8, 'Worries over the paintings'), (5.25, 'Whip pan into your answer'),
-         (8.0, 'Plain cuts, slow push-in'), (12.5, 'Mummy ji close-up'), (18.0, 'Udvir\'s learning clips float in'),
-         (21.5, 'Third clip joins'), (25.8, 'Soft blur cut: "don\'t worry"'), (31.0, 'Two-shot, plain cut'),
+         (8.0, 'Plain cuts, slow push-in'), (12.5, 'Mummy ji close-up'), (17.4, 'Panel drops in (feathered)'), (20.0, 'Panel: drawing clip'),
+         (22.2, 'Panel: laptop clip'), (25.8, 'Soft blur cut: "don\'t worry"'), (31.0, 'Two-shot, plain cut'),
          (34.86, 'Flash cut into Family Link'), (36.3, 'Callout + Google G'), (39.5, 'Set screen time'),
          (44.1, 'Phone: Instagram blocked'), (46.0, 'Phone: online activity'), (48.6, 'Worries solved (ticks)'),
          (49.55, 'Zoom-out punch'), (52.0, 'Talking to parents'), (55.15, 'Light-leak sweep'), (56.3, 'Comment "SAFE"'),
