@@ -21,7 +21,7 @@ CT = [c / FPS for c in CUTS]
 FOCUS = {1: (.55, .40), 2: (.55, .30), 3: (.55, .25), 4: (.55, .38), 5: (.55, .30), 6: (.55, .38), 7: (.55, .30),
          8: (.55, .38), 9: (.50, .35), 10: (.50, .38), 11: (.5, .5), 12: (.65, .35), 13: (.55, .25), 14: (.50, .50)}
 # transitions at camera cuts (only five in the whole film; every other cut is a plain cut)
-TRANS = {CT[1]: 'whip', CT[6]: 'blur', CT[8]: 'flash', CT[9]: 'blur', CT[11]: 'blur', CT[12]: 'punch', CT[13]: 'leak'}
+TRANS = {CT[1]: 'whip', CT[2]: 'whip', CT[6]: 'blur', CT[8]: 'flash', CT[9]: 'blur', CT[11]: 'blur', CT[12]: 'punch', CT[13]: 'leak'}
 
 def clamp(x, a=0., b=1.): return max(a, min(b, x))
 def ease(k): k = clamp(k); return 2 * k * k if k < .5 else 1 - (-2 * k + 2) ** 2 / 2
@@ -432,9 +432,44 @@ def wall_title(img, t):
     m = person_mask(img); out = out * (1 - m) + img.astype(np.float32) * m
     return out.astype(np.uint8)
 
+# opening hook: word by word, each one stamps in fast like an emboss (big -> settles with a press), top centre inside
+# Instagram's safe area; "A Phone?" lands hardest with a tiny shake
+HOOK = [('Should', .60, 0), ('Kids', .82, 0), ('Have', 1.04, 0), ('A Phone?', 1.30, 1)]
+HOOK_END = 5.0
+def stamp(k):   # 0..1 -> scale: starts 1.8x, presses slightly under 1, settles at 1
+    k = clamp(k)
+    return 1.8 - .86 * (k / .55) if k < .55 else .94 + .06 * ease((k - .55) / .45)
+def hook_title(out, t):
+    if not HOOK[0][1] <= t < HOOK_END: return 0.
+    ko = clamp((t - (HOOK_END - .25)) / .25)
+    f0 = int(W * .075); f1 = int(W * .15)
+    words = [text_img(w, f0 if big == 0 else f1, bold=True) for w, _, big in HOOK]
+    gap = -f0 * .72; line = [wd for wd, (_, _, b) in zip(words, HOOK) if b == 0]
+    lw = sum(a.shape[1] for _, a in line) + gap * (len(line) - 1); x = W / 2 - lw / 2; shake = 0.
+    for (rgb, a), (w, t0, big) in zip(words, HOOK):
+        if big == 0: cx = x + a.shape[1] / 2; x += a.shape[1] + gap; cy = H * .175
+        else: cx, cy = W / 2, H * .245
+        if t < t0: continue
+        k = (t - t0) / .16; vis = clamp(k * 3) * (1 - ko)
+        if big and k < 1.6: shake = (1 - clamp(k / 1.6)) * W * .006 * math.sin(k * 40)
+        sh = cv2.GaussianBlur(a, (0, 0), W * .006)
+        place(out, np.zeros_like(rgb), np.clip(sh * 1.1, 0, 1), cx, cy + W * .004, sc=stamp(k), vis=vis, shadow=0)
+        place(out, rgb, a, cx, cy, sc=stamp(k), vis=vis, shadow=0)
+    return shake
+
+def scan_word(out, t):
+    """'Scan' pops in low in the frame when she says scan the QR code, then gently pulses (blows up) to stay highlighted"""
+    t0 = 57.75
+    if t < t0: return
+    k = (t - t0) / .22; sc = (stamp(k) if k < 1 else 1 + .07 * (.5 - .5 * math.cos((t - t0 - .22) * 2 * math.pi / .9)))
+    rgb, a = text_img('Scan', int(W * .15), bold=True)
+    sh = cv2.GaussianBlur(a, (0, 0), W * .006)
+    place(out, np.zeros_like(rgb), np.clip(sh * 1.1, 0, 1), W * .5, H * .80 + W * .004, sc=sc, vis=clamp(k * 3), shadow=0)
+    place(out, rgb, a, W * .5, H * .80, sc=sc, vis=clamp(k * 3), shadow=0)
+
 def frame(img, t):
     fb = full_broll(t)
-    base = fb if fb is not None else apply_panel(push(wall_title(img, t), t), t)
+    base = fb if fb is not None else apply_panel(push(img, t), t)
     out = base.astype(np.float32)
     behind = False
     if CT[9] <= t < CT[11]:   # the curtain shot was only for the voice: the phone sits on its own backdrop
@@ -443,7 +478,11 @@ def frame(img, t):
     wall_screen(out, t, base)
     for t0, t1, small, big, x, y, ic in LOCKUPS: lockup(out, t, t0, t1, small, big, x, y, ic)
     qr(out, t)
-    return transition(np.clip(out, 0, 255).astype(np.uint8), t)
+    scan_word(out, t)
+    sx = hook_title(out, t)
+    img = np.clip(out, 0, 255).astype(np.uint8)
+    if sx: img = cv2.warpAffine(img, np.float32([[1, 0, sx], [0, 1, sx * .4]]), (W, H), borderMode=cv2.BORDER_REFLECT)
+    return transition(img, t)
 
 # ---------------- storyboard ----------------
 BOARD = [(1.2, 'Hook title pops in'), (3.8, 'Eases closer to you'), (5.25, 'Whip pan into your answer'),

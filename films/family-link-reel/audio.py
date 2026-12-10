@@ -7,6 +7,9 @@ SFX = '../screen-time-talk/raw/sfx/'; PACK = '../../my-styles/reel-moves/sfx/sou
 def out_t(t): return t - sum(min(b, max(a, t)) - a for a, b in edit.REMOVE)
 EFFECTS = [  # (file, source time it lands on, how loud) - soft, premium, never loud
     (SFX + 'swoosh.mp3', edit.CT[1] - .15, .35),       # the whip pan into her answer
+    (SFX + 'swoosh.mp3', edit.CT[2] - .15, .30),       # whip pan from her to Mummy ji
+    (PACK + 'punch.wav', 1.30, .22),                    # 'A Phone?' stamps in
+    (PACK + 'pop.wav', 57.75, .25),                     # 'Scan' pops in
     (PACK + 'swipe.wav', 16.8, .22),                    # Udvir's clip drops in at the top
     (PACK + 'whoosh-fast.wav', 19.25, .18),             # full-screen homework B-roll
     (PACK + 'reverse-whoosh.wav', edit.CT[6] - .35, .20),  # soft blur cut into "don't worry"
