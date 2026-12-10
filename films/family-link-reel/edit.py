@@ -600,11 +600,9 @@ def caption(out, t):
 # ---------------- 3D stickers on the wall (the user's reference reel): groups pop in one by one, float, leave one by one ----------------
 from PIL import Image as _PImg
 STICKERS = os.environ.get('STICKERS') == '1'
-STK = [  # (her from, her to, [(sticker, x, y, width share, tilt)]): real devices with real screens (the user: no cartoons)
-    (2.85, 4.85, [('phone-draw', .83, .2, .2, -8), ('tablet-teacher', .17, .17, .3, 6)]),
-    (4.95, 6.95, [('tablet-call', .2, .19, .26, 6), ('tablet-teacher', .82, .17, .28, -6), ('phone-draw', .84, .36, .14, 8)]),
-    (25.8, 31.45, [('phone-fl-limits', .11, .3, .15, 8), ('phone-fl-blocked', .91, .29, .14, -8)]),
-    (45.95, 48.45, [('phone-fl-home', .18, .21, .2, 7), ('phone-fl-activity', .83, .22, .2, -7)]),
+STK = [  # (her from, her to, [(sticker, x, y, width share, tilt)]): the user's own sticker sheet, only 2 moments
+    (4.85, 6.8, [('u-laptop-teacher', .19, .16, .28, -5), ('u-hand-phone-read', .84, .15, .26, 6), ('u-phone-chat', .12, .36, .17, 4)]),
+    (18.3, 20.1, [('u-boy-desk-tablet', .17, .18, .27, -4), ('u-boy-sit-tablet', .84, .18, .25, 5)]),
 ]
 _STK = {}
 def _sticker(name, w):
