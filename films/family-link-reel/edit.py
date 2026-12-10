@@ -332,6 +332,17 @@ def steps(key, lt, dur):
             cv2.circle(fr, c, r, (120, 120, 120), 2, cv2.LINE_AA)
     return fr
 
+def tap_times():
+    """film times (source clock) of every tap on the phone, for the click sounds"""
+    win = {'time': (CT[9], CT[10]), 'apps': (CT[10], 44.6), 'act': (44.6, CT[11])}; res = []
+    for key, segs in STEPS.items():
+        t0, t1 = win[key]; total = sum(b - a for a, b in segs); acc = 0.
+        for a, b in segs:
+            for tt, _, _ in TAPS:
+                if a <= tt < b: res.append(t0 + (acc + tt - a) / total * (t1 - t0))
+            acc += b - a
+    return sorted(res)
+
 def phone(out, t):
     """scenes 10-11: the phone fills the frame on the blurred room: Time limits (1h -> 2h), App limits (Instagram blocked), Activity"""
     t0, t1 = CT[9], CT[11]

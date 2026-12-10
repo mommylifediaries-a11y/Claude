@@ -5,12 +5,19 @@ import subprocess, edit
 SRC = edit.GRADED if len(__import__('sys').argv) < 2 else __import__('sys').argv[1]
 SFX = '../screen-time-talk/raw/sfx/'; PACK = '../../my-styles/reel-moves/sfx/sounds/'
 def out_t(t): return t - sum(min(b, max(a, t)) - a for a, b in edit.REMOVE)
-EFFECTS = [  # (file, source time it lands on, how loud, start offset: negative = ends on the moment)
-    (SFX + 'swoosh.mp3', edit.CT[1] - .15, .35),      # the whip pan into her answer
-    (SFX + 'riser.mp3', edit.CT[8] - 1.0, .30),        # rises into the flash cut to Family Link
-    (SFX + 'click.mp3', edit.CT[10] + .02, .40),       # the phone screen appears
-    (PACK + 'sparkle.wav', 57.55, .30),                # the QR codes come in
-]
+EFFECTS = [  # (file, source time it lands on, how loud) - soft, premium, never loud
+    (SFX + 'swoosh.mp3', edit.CT[1] - .15, .35),       # the whip pan into her answer
+    (PACK + 'swipe.wav', 16.8, .22),                    # Udvir's clip drops in at the top
+    (PACK + 'whoosh-fast.wav', 19.25, .18),             # full-screen homework B-roll
+    (PACK + 'reverse-whoosh.wav', edit.CT[6] - .35, .20),  # soft blur cut into "don't worry"
+    (SFX + 'riser.mp3', edit.CT[8] - 1.0, .30),         # rises into the flash cut to Family Link
+    (PACK + 'pop.wav', edit.WALL_T0 + .05, .22),        # the Family Link screen appears behind them
+    (PACK + 'whoosh-deep.wav', edit.CT[9] - .2, .22),   # into the phone screens
+    (PACK + 'whoosh-deep.wav', edit.CT[11] - .2, .18),  # back out to the room
+    (PACK + 'impact.wav', edit.CT[12], .18),            # zoom-out punch
+    (PACK + 'whoosh-fast.wav', edit.CT[13] - .15, .16), # light-leak sweep
+    (PACK + 'sparkle.wav', 57.55, .30),                 # the QR codes come in
+] + [(SFX + 'click.mp3', t, .35) for t in edit.tap_times()]   # every button press on the phone
 keep, t = [], 0.
 for a, b in edit.REMOVE: keep.append((t, a)); t = b
 keep.append((t, 60.2))
