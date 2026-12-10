@@ -147,7 +147,7 @@ SOLVED = ['Screen time', 'App limits', 'Online activity']
 
 # gentle reframes on the long single shots (the user's notes): at a new sentence the framing eases closer over 0.9 s,
 # slow enough to feel like a camera move, never a jolt. (scene: (time, zoom, focus x, focus y))
-REFRAME = {1: (2.75, 1.22, .30, .42), 2: (7.8, 1.15, .55, .30), 8: (32.2, 1.15, .45, .40), 13: (51.8, 1.22, .55, .28)}
+REFRAME = {1: (2.75, 1.22, .30, .42), 2: (7.8, 1.15, .55, .30), 8: (32.2, 1.15, .45, .40), 13: (51.8, 1.07, .55, .30)}
 # silent gaps trimmed (the voice is already tight; only these two pauses are shortened, so the film keeps its breathing)
 REMOVE = [(21.15, 21.40), (37.55, 37.75)]
 TAIL = .5   # the last frame held and faded out softly
@@ -314,7 +314,7 @@ def phone(out, t):
     sw = int(W * PHONE_W); sh = int(sw * 1920 / 864)
     lt = t - t0; split = 44.55
     if t < split: fr = at(clip('apps', REC, 30.0, 35.4, 432, 960), lt, 5.4 / (split - t0)); keys = ((0, 1, .5, .5), (1, 1.0, .5, .5))
-    else:         fr = at(clip('act', REC, 40.0, 43.5, 432, 960), t - split, 1.0); keys = ((0, 1, .5, .5), (1, 1.12, .5, .3))
+    else:         fr = at(clip('act', REC, 40.0, 43.5, 432, 960), t - split, 1.0); keys = ((0, 1, .5, .5), (1, 1.0, .5, .5))
     k = ease(clamp((t - (t0 if t < split else split)) / 1.6))
     z, fx, fy = [u + (v - u) * k for u, v in zip(keys[0][1:], keys[1][1:])]
     fr = screen_grade(fr); h0, w0 = fr.shape[:2]
@@ -355,6 +355,37 @@ def qr(out, t):
         place(out, card, a, x * W + W * .004 * math.cos(ph), .215 * H - (1 - e) * H * .3 + H * .003 * math.sin(ph),
               ang=rot * (1 + 2 * (1 - e)), sc=.8 + .2 * e, vis=clamp(k * 4), shadow=.4)
 
+WALL_T0, WALL_T1 = CT[8] + .15, CT[9]
+_WS = None
+def wall_screen_img():
+    """a wide screen: Google G + 'Family Link' on the left, the real Family Link dashboard on the right"""
+    global _WS
+    if _WS is None:
+        sw, sh = int(W * .86), int(H * .25)
+        img = np.zeros((sh, sw, 3), np.float32) + np.float32([250, 243, 248])     # the app's own soft off-white
+        r = subprocess.run(['ffmpeg', '-loglevel', 'error', '-ss', '0.5', '-i', REC, '-frames:v', '1', '-vf', 'crop=864:1020:0:110,scale=-1:%d' % int(sh * .92),
+                            '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-'], capture_output=True).stdout
+        dh = int(sh * .92); dw = len(r) // (dh * 3)
+        dash = screen_grade(np.frombuffer(r, np.uint8).reshape(dh, dw, 3)).astype(np.float32)
+        x0 = sw - dw - int(sh * .06); y0 = (sh - dh) // 2
+        img[y0:y0 + dh, x0:x0 + dw] = dash
+        trgb, ta = text_img('Family Link', int(sh * .125), bold=True, colour=(60, 64, 67), icon=gicon())
+        tw = min(ta.shape[1], x0 - int(sh * .08)); th = ta.shape[0]; ty = (sh - th) // 2; tx = int(sh * .06)
+        a = ta[:, :tw, None]; img[ty:ty + th, tx:tx + tw] = img[ty:ty + th, tx:tx + tw] * (1 - a) + trgb[:, :tw] * a
+        bez = max(2, int(W * .008)); pw, ph = sw + 2 * bez, sh + 2 * bez
+        body = np.full((ph, pw, 3), 25., np.float32)
+        m = rounded(sw, sh, int(sh * .05))[..., None]; body[bez:bez + sh, bez:bez + sw] = img * m + 25 * (1 - m)
+        _WS = (body, rounded(pw, ph, int(ph * .06)))
+    return _WS
+
+def wall_screen(out, t, base):
+    """scene 9 ('this is Google Family Link'): the screen fades in on the wall behind them; they stay in front"""
+    if not WALL_T0 <= t < WALL_T1: return
+    k = easeOut(clamp((t - WALL_T0) / .5)); ko = easeIn(clamp((t - (WALL_T1 - .25)) / .25))
+    body, a = wall_screen_img()
+    place(out, body, a, W * .5, H * (.165 + .01 * (1 - k)), sc=.97 + .03 * k, vis=k * (1 - ko), shadow=.3)
+    m = person_mask(base); out[:] = out * (1 - m) + base.astype(np.float32) * m
+
 def frame(img, t):
     fb = full_broll(t)
     base = fb if fb is not None else apply_panel(push(img, t), t)
@@ -363,6 +394,7 @@ def frame(img, t):
     if CT[10] <= t < CT[11]:   # the curtain shot was only for the voice: the phone sits on its own backdrop
         out = phone_bg(PHONE_BG)
     phone(out, t)
+    wall_screen(out, t, base)
     for t0, t1, small, big, x, y, ic in LOCKUPS: lockup(out, t, t0, t1, small, big, x, y, ic)
     qr(out, t)
     return transition(np.clip(out, 0, 255).astype(np.uint8), t)
@@ -371,7 +403,7 @@ def frame(img, t):
 BOARD = [(1.2, 'Hook title pops in'), (3.8, 'Eases closer to you'), (5.25, 'Whip pan into your answer'),
          (9.0, 'Eases closer at new line'), (12.5, 'Mummy ji close-up'), (17.6, 'Top panel: Udvir on the phone'), (20.3, 'Full screen: homework'),
          (22.3, 'Back to you: "he teaches us"'), (25.8, 'Soft blur cut: "don\'t worry"'), (33.5, 'Two-shot eases closer'),
-         (34.86, 'Flash cut into Family Link'), (36.3, 'Callout + Google G'), (39.5, 'Set screen time'),
+         (34.86, 'Flash cut into Family Link'), (36.3, 'Family Link screen behind you'), (39.5, 'Set screen time'),
          (44.1, 'Phone: Instagram blocked'), (46.0, 'Phone: online activity'), (48.6, 'Mummy ji, no text'),
          (49.55, 'Zoom-out punch'), (53.0, 'Medium to closer'), (55.15, 'Light-leak sweep'), (56.3, 'Comment "SAFE"'),
          (59.3, 'QR cards')]
