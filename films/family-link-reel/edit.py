@@ -145,10 +145,21 @@ def card_img(text, size, tick=False, icon=None, bold=False):
 WORRIES = ['Too much screen time?', 'Unsafe apps?', 'What is he watching?']
 SOLVED = ['Screen time', 'App limits', 'Online activity']
 
+# gentle reframes on the long single shots (the user's notes): at a new sentence the framing eases closer over 0.9 s,
+# slow enough to feel like a camera move, never a jolt. (scene: (time, zoom, focus x, focus y))
+REFRAME = {1: (2.75, 1.22, .30, .42), 2: (7.8, 1.15, .55, .30), 8: (32.2, 1.15, .45, .40), 13: (51.8, 1.22, .55, .28)}
+# silent gaps trimmed (the voice is already tight; only these two pauses are shortened, so the film keeps its breathing)
+REMOVE = [(21.15, 21.40), (37.55, 37.75)]
+TAIL = .5   # the last frame held and faded out softly
+
 def push(img, t):
-    """slow push-in through every shot (1.0 -> 1.04), centred on the faces; no jolts"""
+    """slow push-in through every shot (1.0 -> 1.04), plus the gentle reframes; centred on the faces; no jolts"""
     s = scene_of(t); k = (t - CT[s - 1]) / (CT[s] - CT[s - 1]); z = 1 + .04 * ease(k)
-    fx, fy = FOCUS[s]; px, py = fx * W, fy * H
+    fx, fy = FOCUS[s]
+    if s in REFRAME:
+        tr, z2, rx, ry = REFRAME[s]; e = ease((t - tr) / .9)
+        z *= 1 + (z2 - 1) * e; fx += (rx - fx) * e; fy += (ry - fy) * e
+    px, py = fx * W, fy * H
     M = np.float32([[z, 0, px - z * px], [0, z, py - z * py]])
     return cv2.warpAffine(img, M, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
 
@@ -302,7 +313,7 @@ def phone(out, t):
     if not t0 <= t < t1: return False
     sw = int(W * PHONE_W); sh = int(sw * 1920 / 864)
     lt = t - t0; split = 44.55
-    if t < split: fr = at(clip('apps', REC, 27.6, 33.6, 432, 960), lt, 6 / (split - t0)); keys = ((0, 1, .5, .5), (1, 1.0, .5, .5))
+    if t < split: fr = at(clip('apps', REC, 30.0, 35.4, 432, 960), lt, 5.4 / (split - t0)); keys = ((0, 1, .5, .5), (1, 1.0, .5, .5))
     else:         fr = at(clip('act', REC, 40.0, 43.5, 432, 960), t - split, 1.0); keys = ((0, 1, .5, .5), (1, 1.12, .5, .3))
     k = ease(clamp((t - (t0 if t < split else split)) / 1.6))
     z, fx, fy = [u + (v - u) * k for u, v in zip(keys[0][1:], keys[1][1:])]
@@ -357,12 +368,12 @@ def frame(img, t):
     return transition(np.clip(out, 0, 255).astype(np.uint8), t)
 
 # ---------------- storyboard ----------------
-BOARD = [(1.2, 'Hook title pops in'), (3.8, 'Hook title'), (5.25, 'Whip pan into your answer'),
-         (8.0, 'Plain cuts, slow push-in'), (12.5, 'Mummy ji close-up'), (17.6, 'Top panel: Udvir on the phone'), (20.3, 'Full screen: homework'),
-         (22.3, 'Back to you: "he teaches us"'), (25.8, 'Soft blur cut: "don\'t worry"'), (31.0, 'Two-shot, plain cut'),
+BOARD = [(1.2, 'Hook title pops in'), (3.8, 'Eases closer to you'), (5.25, 'Whip pan into your answer'),
+         (9.0, 'Eases closer at new line'), (12.5, 'Mummy ji close-up'), (17.6, 'Top panel: Udvir on the phone'), (20.3, 'Full screen: homework'),
+         (22.3, 'Back to you: "he teaches us"'), (25.8, 'Soft blur cut: "don\'t worry"'), (33.5, 'Two-shot eases closer'),
          (34.86, 'Flash cut into Family Link'), (36.3, 'Callout + Google G'), (39.5, 'Set screen time'),
          (44.1, 'Phone: Instagram blocked'), (46.0, 'Phone: online activity'), (48.6, 'Mummy ji, no text'),
-         (49.55, 'Zoom-out punch'), (52.0, 'Talking to parents'), (55.15, 'Light-leak sweep'), (56.3, 'Comment "SAFE"'),
+         (49.55, 'Zoom-out punch'), (53.0, 'Medium to closer'), (55.15, 'Light-leak sweep'), (56.3, 'Comment "SAFE"'),
          (59.3, 'QR cards')]
 def board():
     global W, H
@@ -389,12 +400,16 @@ def render(src, dst):
     enc = ['-c:v', 'libx264', '-crf', '20', '-preset', 'medium'] if W <= 1080 else ['-c:v', 'libx265', '-crf', '20', '-preset', 'medium', '-tag:v', 'hvc1']
     wr = subprocess.Popen(['ffmpeg', '-loglevel', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-',
                            *enc, '-pix_fmt', 'yuv420p', dst], stdin=subprocess.PIPE)
-    n = 0
+    n = 0; last = None
     while True:
         b = rd.stdout.read(W * H * 3)
         if len(b) < W * H * 3: break
-        wr.stdin.write(frame(np.frombuffer(b, np.uint8).reshape(H, W, 3).copy(), n / FPS).tobytes()); n += 1
-        if n % 150 == 0: print(f'{n / FPS:.0f}s', flush=True)
+        t = n / FPS; n += 1
+        if any(a <= t < b_ for a, b_ in REMOVE): continue          # the trimmed pauses
+        last = frame(np.frombuffer(b, np.uint8).reshape(H, W, 3).copy(), t); wr.stdin.write(last.tobytes())
+        if n % 150 == 0: print(f'{t:.0f}s', flush=True)
+    for i in range(int(TAIL * FPS)):                                 # hold the last frame, soft fade to black
+        wr.stdin.write((last * (1 - ease((i + 1) / (TAIL * FPS)))).astype(np.uint8).tobytes())
     wr.stdin.close(); wr.wait(); print('wrote', dst)
 
 if __name__ == '__main__':
