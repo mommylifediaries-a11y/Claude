@@ -600,9 +600,10 @@ def caption(out, t):
 # ---------------- 3D stickers on the wall (the user's reference reel): groups pop in one by one, float, leave one by one ----------------
 from PIL import Image as _PImg
 STICKERS = os.environ.get('STICKERS') == '1'
-STK = [  # (her from, her to, [(sticker, x, y, width share, tilt)]): the user's own sticker sheet, only 2 moments
-    (4.85, 6.72, [('u-hand-phone-read', 0, .17, .3, 0), ('u-laptop-teacher', .81, .16, .28, 5), ('u-phone-chat', .87, .35, .17, -4)]),
-    (18.3, 20.02, [('u-boy-desk-tablet', .17, .18, .27, -4), ('u-boy-sit-tablet', .84, .18, .25, 5)]),
+STK = [  # (her from, her to, [(sticker, x, y, width share, tilt)]): the user's sticker sheets; like her reference,
+         # big and close around the head (partly behind her), hands come in from the frame edge
+    (4.85, 6.72, [('u-hand-phone-read', 0, .2, .4, 0), ('u-hand-phone-pink', 1, .12, .3, 0), ('u-laptop-teacher', .76, .29, .34, 5), ('u-phone-chat', .47, .075, .18, -5)]),
+    (18.3, 20.02, [('u-boy-desk-tablet', .22, .2, .38, -4), ('u-boy-sit-tablet', .79, .2, .34, 5)]),
     (20.25, 22.4, [('u-boy-laptop', .1, .355, .18, -4), ('u-brain-bulb', .9, .272, .15, 5)]),
 ]
 _STK = {}
@@ -628,8 +629,9 @@ def stickers(out, t, base):
             fl = math.sin((h - t0) * 2.2 + i * 1.7)          # gentle float
             rgb, a = _sticker(name, int(W * ws))
             if 'hand' in name:   # the user: a hand never floats in the air; its arm comes in from the frame edge and slides in/out
-                sl = (1 - easeOut(clamp(ki))) + easeIn(clamp(ko))
-                place(out, rgb, a, W * ws / 2 - W * .012 - sl * W * ws, H * y + W * .004 * fl, ang=0, sc=1, vis=1, shadow=.35)
+                sl = (1 - easeOut(clamp(ki))) + easeIn(clamp(ko)); half = a.shape[1] / 2
+                cx = (half - W * .012 - sl * 2 * half) if x < .5 else (W - half + W * .012 + sl * 2 * half)
+                place(out, rgb, a, cx, H * y + W * .004 * fl, ang=0, sc=1, vis=1, shadow=.35)
             else:
                 place(out, rgb, a, W * x, H * y + W * .006 * fl, ang=tilt + 2 * fl, sc=sc, vis=clamp(ki * 2), shadow=.35)
             hit = True
