@@ -505,14 +505,58 @@ def frame(img, t):
         out = phone_bg(PHONE_BG)
     phone(out, t)
     wall_screen(out, t, base)
-    for t0, t1, small, big, x, y, ic in LOCKUPS: lockup(out, t, t0, t1, small, big, x, y, ic)
+    if not CAPTIONS:
+        for t0, t1, small, big, x, y, ic in LOCKUPS: lockup(out, t, t0, t1, small, big, x, y, ic)
     qr(out, t)
-    scan_word(out, t)
-    sub(out, t)
+    if CAPTIONS: caption(out, t)
+    else: scan_word(out, t); sub(out, t)
     sx = hook_title(out, t)
     img = np.clip(out, 0, 255).astype(np.uint8)
     if sx: img = cv2.warpAffine(img, np.float32([[1, 0, sx], [0, 1, sx * .4]]), (W, H), borderMode=cv2.BORDER_REFLECT)
     return transition(img, t)
+
+# ---------------- running English captions (the user's re-cut, 2026-12-10) ----------------
+# Times are in HER video's timeline: she cut our output 2.80-5.56 s, so her t = ours (t<2.8) or ours-2.76.
+CAPTIONS = os.environ.get('CAPTIONS') == '1'
+CUT_AT, CUT_LEN = 2.80, 2.76
+CAPS = [
+    (0.00, 1.30, 'Beta, is it necessary'), (1.30, 2.45, 'to give Udvir a phone?'),
+    (2.50, 3.55, 'A phone has become'), (3.55, 4.80, 'a necessity nowadays.'),
+    (4.88, 6.10, 'Online classes,'), (6.10, 6.80, 'research,'), (6.80, 8.45, 'everything is on the phone.'),
+    (8.66, 9.70, 'We gave you a phone'), (9.70, 10.60, 'only in college.'),
+    (10.74, 12.95, 'Mom, times have changed now.'),
+    (13.36, 14.62, 'Did you notice one thing?'),
+    (14.66, 15.34, 'Udvir keeps learning'), (15.34, 17.20, 'from new videos,'),
+    (17.94, 19.60, 'and teaches us too.'),
+    (19.94, 20.74, 'His knowledge'), (20.74, 22.00, 'has grown so much.'),
+    (22.50, 23.95, 'Your worry is genuine.'), (24.20, 25.50, "But don't worry."),
+    (25.78, 26.88, 'I recently found out'), (26.88, 27.96, 'about a few tools'), (27.96, 29.00, 'and features'),
+    (29.00, 29.82, 'that actually'), (29.82, 31.40, 'keep kids safe online.'),
+    (31.64, 32.80, 'For example, look at this.'), (32.80, 34.40, 'This is Google Family Link.'),
+    (34.48, 35.58, 'With this, we can'), (35.58, 37.30, "set Udvir's screen time"), (37.30, 38.60, 'as we want.'),
+    (38.72, 39.42, 'We can block any app'), (39.42, 40.80, 'or website.'),
+    (41.16, 41.60, 'We can keep an eye'), (41.60, 43.40, 'on all his online activity.'),
+    (44.24, 45.80, 'So, are you satisfied now?'),
+    (45.90, 46.98, 'So parents,'), (46.98, 48.40, 'use Google Family Link'),
+    (48.44, 49.46, "and make your child's"), (49.46, 51.40, 'digital experience safer.'),
+    (51.72, 53.10, 'Comment "SAFE"'), (53.10, 54.48, 'for more such info,'), (54.48, 56.40, 'or scan the QR code.'),
+]
+def her_time(t):
+    o = t - sum(max(0., min(t, b) - a) for a, b in REMOVE)
+    return o if o < CUT_AT else o - CUT_LEN
+
+def caption(out, t):
+    """running English captions: white Google Sans, small, soft letter shadow, no box"""
+    h = her_time(t)
+    for t0, t1, text in CAPS:
+        if not t0 <= h < t1: continue
+        y = .09 if CT[9] <= t < CT[11] else .80
+        k = clamp((h - t0) / .12); ko = clamp((h - (t1 - .08)) / .08)
+        rgb, a = text_img(text, int(W * .052), bold=True)
+        fit = min(1., W * .86 / a.shape[1]); vis = k * (1 - ko)
+        sh = cv2.GaussianBlur(a, (0, 0), W * .005)
+        place(out, np.zeros_like(rgb), np.clip(sh * 1.1, 0, 1), W / 2, H * y + W * .003, sc=fit, vis=vis, shadow=0)
+        place(out, rgb, a, W / 2, H * y, sc=fit, vis=vis, shadow=0)
 
 # ---------------- storyboard ----------------
 BOARD = [(1.2, 'Hook title pops in'), (3.8, 'Eases closer to you'), (5.25, 'Whip pan into your answer'),
