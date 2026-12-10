@@ -601,7 +601,7 @@ def caption(out, t):
 from PIL import Image as _PImg
 STICKERS = os.environ.get('STICKERS') == '1'
 STK = [  # (her from, her to, [(sticker, x, y, width share, tilt)]): the user's own sticker sheet, only 2 moments
-    (4.85, 6.72, [('u-laptop-teacher', .19, .16, .28, -5), ('u-hand-phone-read', .84, .15, .26, 6), ('u-phone-chat', .12, .36, .17, 4)]),
+    (4.85, 6.72, [('u-hand-phone-read', 0, .17, .3, 0), ('u-laptop-teacher', .81, .16, .28, 5), ('u-phone-chat', .87, .35, .17, -4)]),
     (18.3, 20.02, [('u-boy-desk-tablet', .17, .18, .27, -4), ('u-boy-sit-tablet', .84, .18, .25, 5)]),
     (20.25, 22.4, [('u-boy-laptop', .1, .355, .18, -4), ('u-brain-bulb', .915, .36, .15, 5)]),
 ]
@@ -627,7 +627,11 @@ def stickers(out, t, base):
             if sc <= .01: continue
             fl = math.sin((h - t0) * 2.2 + i * 1.7)          # gentle float
             rgb, a = _sticker(name, int(W * ws))
-            place(out, rgb, a, W * x, H * y + W * .006 * fl, ang=tilt + 2 * fl, sc=sc, vis=clamp(ki * 2), shadow=.35)
+            if 'hand' in name:   # the user: a hand never floats in the air; its arm comes in from the frame edge and slides in/out
+                sl = (1 - easeOut(clamp(ki))) + easeIn(clamp(ko))
+                place(out, rgb, a, W * ws / 2 - W * .012 - sl * W * ws, H * y + W * .004 * fl, ang=0, sc=1, vis=1, shadow=.35)
+            else:
+                place(out, rgb, a, W * x, H * y + W * .006 * fl, ang=tilt + 2 * fl, sc=sc, vis=clamp(ki * 2), shadow=.35)
             hit = True
     if hit:
         m = person_mask(base); out[:] = out * (1 - m) + base.astype(np.float32) * m
