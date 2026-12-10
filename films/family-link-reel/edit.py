@@ -539,7 +539,7 @@ CAPS = [
     (34.48, 35.58, 'With this, we can'), (35.58, 37.30, "set Udvir's screen time"), (37.30, 38.60, 'as we want.'),
     (38.72, 39.42, 'We can block any app'), (39.42, 40.80, 'or website.'),
     (41.16, 41.60, 'We can keep an eye'), (41.60, 43.40, 'on all his online activity.'),
-    (44.24, 45.80, 'So, are you satisfied now?'),
+    (44.24, 45.80, 'Beta, now I am satisfied.'),
     (45.90, 46.98, 'So parents,'), (46.98, 48.40, 'use Google Family Link'),
     (48.44, 49.46, "and make your child's"), (49.46, 51.40, 'digital experience safer.'),
     (51.72, 53.10, 'Comment "SAFE"'), (53.10, 54.48, 'for more such info,'), (54.48, 56.40, 'or scan the QR code.'),
