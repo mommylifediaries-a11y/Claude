@@ -278,8 +278,8 @@ def lockup(out, t, t0, t1, small, big, x, y, icon=False):
     k = clamp((t - t0) / .25); ko = clamp((t - (t1 - .15)) / .15)
     sc = .85 + .15 * backOut(k); vis = clamp(k * 2) * (1 - ko)
     rb, ab = text_img(big, int(W * .085), bold=True)
-    rs, as_ = text_img(small, int(W * .042), icon=gicon() if icon else None, isc=1.7)
-    for rgb, a, yy in ((rb, ab, y * H), (rs, as_, y * H - W * (.085 if icon else .075))):
+    rs, as_ = text_img(small, int(W * .042), icon=gicon() if icon else None, isc=2.3)
+    for rgb, a, yy in ((rb, ab, y * H), (rs, as_, y * H - W * (.095 if icon else .075))):
         sh = cv2.GaussianBlur(a, (0, 0), W * .007)
         place(out, np.zeros_like(rgb), np.clip(sh * .75, 0, 1), x * W, yy + W * .003, sc=sc, vis=vis, shadow=0)
         place(out, rgb, a, x * W, yy, sc=sc, vis=vis, shadow=0)
@@ -425,9 +425,9 @@ def wall_title(img, t):
     out = img.astype(np.float32)
     rb, ab = text_img('A Phone?', int(W * .145), bold=True)
     rs, as_ = text_img('Should Kids Have', int(W * .058))
-    for rgb, a, yy in ((rs, as_, H * .265), (rb, ab, H * .335)):
-        sh = cv2.GaussianBlur(a, (0, 0), W * .01)
-        place(out, np.zeros_like(rgb), np.clip(sh * .55, 0, 1), W * .45, yy + W * .004, sc=sc, vis=vis, shadow=0)
+    for rgb, a, yy in ((rs, as_, H * .283), (rb, ab, H * .335)):
+        sh = cv2.GaussianBlur(a, (0, 0), W * .006)
+        place(out, np.zeros_like(rgb), np.clip(sh * 1.1, 0, 1), W * .45, yy + W * .003, sc=sc, vis=vis, shadow=0)
         place(out, rgb, a, W * .45, yy, sc=sc, vis=vis, shadow=0)
     m = person_mask(img); out = out * (1 - m) + img.astype(np.float32) * m
     return out.astype(np.uint8)
