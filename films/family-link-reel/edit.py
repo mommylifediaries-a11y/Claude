@@ -219,7 +219,7 @@ def worry_cards(out, t, base):
 SON = STT + 'raw/video-output-1B6DA2D3-28E1-46B7-AD1B-AD364503CFA6-1.mov'
 TV = STT + 'raw/user-laptop-replacement.mp4'
 PANEL = [(SON, 0.0, 16.8, 19.3)]      # (clip, start in clip, from, to); the TV clip was removed (the user)
-FULL = [(SON, 3.45, 19.3, 21.2)]                                 # full-screen B-roll
+FULL = [(SON, 3.45, 19.3, 21.2), ('raw/phone-class.mp4', 0.0, 9.75, 11.0)]   # + the user's clip on "everything is online"                                 # full-screen B-roll
 PANEL_H, PANEL_PUSH = .42, .20
 def top_panel(t):
     """returns (panel frame, how far in 0..1) or None"""
