@@ -17,7 +17,7 @@ wr = subprocess.Popen(['ffmpeg', '-loglevel', 'error', '-y', '-f', 'rawvideo', '
                        '-i', her_path, '-map', '0:v', '-map', '1:a', '-c:v', 'libx264', '-crf', '18', '-preset', 'medium', '-pix_fmt', 'yuv420p',
                        '-c:a', 'copy', '-shortest', dst], stdin=subprocess.PIPE)
 sz = W * H * 3; gi = -1; g = None
-k = int(W * .012) * 2 + 1; ker = np.ones((k, k), np.uint8); sig = W * .006
+k = int(W * .006) * 2 + 1; ker = np.ones((k, k), np.uint8); sig = W * .006
 i = 0; cov = []
 while True:
     b = rh.stdout.read(sz)
@@ -38,10 +38,17 @@ while True:
     hf, mf = cv2.GaussianBlur(her.astype(np.float32), (0, 0), 1.5), cv2.GaussianBlur(mine.astype(np.float32), (0, 0), 1.5)
     d = np.abs(hf - mf).max(2); hl, ml = hf.mean(2), mf.mean(2)
     sh = cv2.cvtColor(her, cv2.COLOR_BGR2HSV)[..., 1].astype(np.float32); sm_ = cv2.cvtColor(mine, cv2.COLOR_BGR2HSV)[..., 1].astype(np.float32)
-    # only text-like changes (bright letters, the coloured G logo), and only in the bands where her old text sat;
-    # a whole-picture difference (a zoom step a frame apart) must never swap in our picture, or the video jumps
-    m0 = (((d > 45) & (hl > ml + 35)) | ((d > 25) & (sh > sm_ + 60))).astype(np.uint8)
-    m0[int(H * .32):int(H * .68)] = 0; m0[int(H * .92):] = 0
+    # exact mask of her old text: draw the old text lines (and the old Google-G title) the way her video had them,
+    # on a plain grey card, through the same transition, and see which pixels they touch
+    E.CAPTIONS = False
+    c1 = np.full((H, W, 3), 128, np.float32); c0 = c1.copy()
+    E.sub(c1, s)
+    for L in E.LOCKUPS: E.lockup(c1, s, *L)
+    E.CAPTIONS = True
+    t1_ = E.transition(np.clip(c1, 0, 255).astype(np.uint8), s).astype(np.float32); t0_ = E.transition(c0.astype(np.uint8), s).astype(np.float32)
+    m0 = (np.abs(t1_ - t0_).max(2) > 2).astype(np.uint8)
+    if 31.5 <= t <= 35.6:   # the floating phone she asked to remove (top of the frame only)
+        ph = (((d > 45) & (hl > ml + 35)) | (d > 90)).astype(np.uint8); ph[int(H * .32):] = 0; m0 |= ph
     cov.append(m0.mean())
     m = cv2.GaussianBlur(cv2.dilate(m0, ker).astype(np.float32), (0, 0), sig)[..., None]
     comp = (her * (1 - m) + mine * m).astype(np.uint8)
