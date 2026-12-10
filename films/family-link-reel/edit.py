@@ -564,8 +564,7 @@ CAPS = [  # timed to her voice (word timings from the speech model on her video'
     (0.21, 1.35, 'Beta, is it necessary'), (1.35, 2.49, 'to give Udvir a phone?'),
     (2.49, 3.60, 'A phone has become'), (3.60, 4.81, 'a necessity nowadays.'),
     (4.81, 5.70, 'Online classes,'), (5.70, 6.55, 'research,'), (6.55, 8.63, 'everything is on the phone.'),
-    (8.63, 9.80, 'We gave you a phone'), (9.80, 11.03, 'only in college.'),
-    (11.03, 13.41, 'Mom, times have changed now.'),
+    (8.63, 9.80, 'We gave you a phone'), (9.80, 11.36, 'only in college.'),   # the user cut her line 'Mom, times have changed now' (her 11.36-13.56)
     (13.41, 14.77, 'Did you notice one thing?'),
     (14.77, 16.69, 'Udvir, watching new videos,'), (16.69, 18.17, 'keeps learning something,'),
     (18.17, 20.13, 'and teaches us too.'),
