@@ -46,6 +46,11 @@ def apply(rgb, p):
     x = np.clip(rgb, 0, 1)
     g = np.array([np.exp(p['wb']), np.exp(-p.get('tint', 0)), np.exp(-p['wb'])]); g /= lum(g[None])[0]
     lin = x ** 2.2 * g; x = np.clip(lin, 0, None) ** (1 / 2.2)          # white balance in linear light
+    if p.get('wwb') or p.get('wtint'):                                                       # wall-only colour: bright, colourless pixels
+        Yw = lum(np.clip(x, 0, 1))[..., None]; c = (x.max(-1) - x.min(-1))[..., None]          # (the wall, white cardigan) move to cream;
+        k = np.clip((Yw - .5) / .2, 0, 1) ** 2 * np.clip(1 - c / .25, 0, 1)                   # skin, hair and clothes are left alone
+        gw = np.array([np.exp(p.get('wwb', 0)), np.exp(-p.get('wtint', 0)), np.exp(-p.get('wwb', 0))]); gw /= lum(gw[None])[0]
+        x = x * (1 + k * (gw - 1))
     x = np.clip((x - p['bp']) / (1 - p['bp']), 0, None)                                     # black point (only hazy shots)
     xc = np.clip(x, 0, 1)                                                                    # mid-tone lift per channel: skin keeps its colour,
     bump = xc * (1 - xc) ** 1.4 / .1858                                                      # peaks at ~0.42, almost nothing on shine/highlights
