@@ -18,7 +18,7 @@ wr = subprocess.Popen(['ffmpeg', '-loglevel', 'error', '-y', '-f', 'rawvideo', '
                        '-c:a', 'copy', '-shortest', dst], stdin=subprocess.PIPE)
 sz = W * H * 3; gi = -1; g = None
 k = int(W * .006) * 2 + 1; ker = np.ones((k, k), np.uint8); sig = W * .006
-i = 0; cov = []
+i = 0; cov = []; errs = []
 while True:
     b = rh.stdout.read(sz)
     if len(b) < sz: break
@@ -53,11 +53,17 @@ while True:
         g = ((d > 25) & (sh > sm_ + 60)).astype(np.uint8); g[:int(H * .6)] = 0; g[int(H * .86):] = 0; m0 |= g   # the coloured G
     cov.append(m0.mean())
     m = cv2.GaussianBlur(cv2.dilate(m0, ker).astype(np.float32), (0, 0), sig)[..., None]
-    comp = (her * (1 - m) + mine * m).astype(np.uint8)
+    # use our clean picture only where it lines up with hers (checked on a ring around the text);
+    # in transition frames (blur, flash, zoom steps) it does not, so the text is filled from her own frame instead
+    md = cv2.dilate(m0, ker); ring = (cv2.dilate(m0, np.ones((k * 4, k * 4), np.uint8)) > 0) & (md == 0)
+    err = float(d[ring].mean()) if ring.any() else 0.
+    src_fill = mine if err < 8 else cv2.inpaint(her, md, 7, cv2.INPAINT_TELEA)
+    errs.append(err)
+    comp = (her * (1 - m) + src_fill * m).astype(np.uint8)
     comp = tone(comp)
     out = comp.astype(np.float32)
     if E.os.environ.get('STICKERS') == '1': E.STICKERS = True; stickers(out, s, comp)
     caption(out, s)
     wr.stdin.write(np.clip(out, 0, 255).astype(np.uint8).tobytes())
     if i % 125 == 0: print(f'{t:.0f}s', flush=True)
-wr.stdin.close(); wr.wait(); print('wrote', dst, 'max patch share %.3f, frames over 3%%: %d' % (max(cov), sum(c > .03 for c in cov)))
+wr.stdin.close(); wr.wait(); print('wrote', dst, 'max patch share %.3f, frames over 3%%: %d' % (max(cov), sum(c > .03 for c in cov)), 'frames filled from her own frame: %d' % sum(e >= 8 for e in errs))
