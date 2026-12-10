@@ -544,7 +544,7 @@ def render(src, dst):
     global W, H
     W, H = [int(v) for v in subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'v', '-show_entries', 'stream=width,height', '-of', 'csv=p=0', src], capture_output=True, text=True).stdout.strip().split(',')]
     rd = subprocess.Popen(['ffmpeg', '-loglevel', 'error', '-i', src, '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-'], stdout=subprocess.PIPE)
-    enc = ['-c:v', 'libx264', '-crf', '20', '-preset', 'medium'] if W <= 1080 else ['-c:v', 'libx265', '-crf', '20', '-preset', 'medium', '-tag:v', 'hvc1']
+    enc = ['-c:v', 'libx264', '-crf', '20', '-preset', 'medium'] if W <= 1080 else ['-c:v', 'libx264', '-crf', '19', '-preset', 'veryfast']
     wr = subprocess.Popen(['ffmpeg', '-loglevel', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-',
                            *enc, '-pix_fmt', 'yuv420p', dst], stdin=subprocess.PIPE)
     n = 0; last = None
