@@ -510,9 +510,13 @@ def tone_outfit(img):
     p = _TO_PREV
     if p is not None and p.shape == m.shape and float(np.abs(p - m).mean()) < .03: m = .6 * p + .4 * m   # same shot: ease over frames
     _TO_PREV = m
-    hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV).astype(np.float32)
-    hsv[..., 1] *= 1 - .32 * m; hsv[..., 2] = np.minimum(hsv[..., 2] * (1 + .06 * m), 255)
-    conv = cv2.cvtColor(np.round(hsv).astype(np.uint8), cv2.COLOR_HSV2BGR)
+    # smooth float maths (no 8-bit colour steps, so no grain): a little less orange, and the folds lifted
+    # (a gentle gamma lift, strongest in the shadows) so the calmer colour never turns into a grey "shadow"
+    x = img.astype(np.float32) / 255; mm = m[..., None]
+    Y = x @ np.array([.114, .587, .299], np.float32)
+    x = Y[..., None] + (x - Y[..., None]) * (1 - .24 * mm)
+    x = np.power(np.clip(x, 1e-4, 1), 1 - .16 * mm)
+    conv = x * 255
     w = np.clip(m / .05, 0, 1)[..., None]
     return (img * (1 - w) + conv * w + .5).astype(np.uint8)
 _TO_PREV = None
