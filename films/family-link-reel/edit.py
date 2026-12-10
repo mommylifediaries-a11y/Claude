@@ -516,6 +516,8 @@ def tone_outfit(img):
     Y = x @ np.array([.114, .587, .299], np.float32)
     ds, lift = .24, .16
     if any(a <= TONE_T < b for a, b in TONE_YELLOW): ds, lift = TONE_YELLOW_K   # scenes filmed more orange: calm them to match (the user)
+    if any(a <= TONE_T < b for a, b in TONE_EDGE): ds, lift = TONE_EDGE_K
+    if any(a <= TONE_T < b for a, b in TONE_EDGE2): ds, lift = TONE_EDGE2_K
     x = Y[..., None] + (x - Y[..., None]) * (1 - ds * mm)
     x = np.power(np.clip(x, 1e-4, 1), 1 - lift * mm)
     conv = x * 255
@@ -525,6 +527,10 @@ _TO_PREV = None
 _CMAP = None
 TONE_T = -1.0   # her video's time of the frame being toned (set by compose.py)
 TONE_YELLOW = [(11.36, 13.56), (22.84, 34.60), (44.52, 46.24)]   # her shots where the suit came out more yellow-orange
+TONE_EDGE = [(2.80, 7.04)]   # her close-up where only the dupatta edge shows, deeper orange (0:04, 0:06)
+TONE_EDGE2 = [(13.56, 14.08), (18.44, 20.24)]   # same, deeper still (0:13, 0:19)
+TONE_EDGE2_K = (.56, .20)
+TONE_EDGE_K = (.45, .16)
 TONE_YELLOW_K = (.40, .10)
 
 def her_colours(img):
