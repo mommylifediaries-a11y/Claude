@@ -270,8 +270,8 @@ LOCKUPS = [  # (from, to, small line, big line, x, y of the big line, Google G i
     (0.6, 5.0, 'Should Kids Have', 'A Phone?', .5, .80, False),
     (35.6, CT[9], 'Google', 'Family Link', .5, .80, True),
     (CT[9] + .3, CT[10], 'Set', 'Screen Time', .5, .09, False),
-    (CT[10] + .3, 44.5, 'Block', 'Any App', .5, .09, False),
-    (44.7, CT[11] - .05, 'See', 'Online Activity', .5, .09, False),
+    (CT[10] + .3, 44.55, 'Block', 'Any App', .5, .09, False),
+    (44.75, CT[11] - .05, 'See', 'Online Activity', .5, .09, False),
     (CT[13] + .3, 57.3, 'Comment', '“SAFE”', .5, .80, False),
 ]
 def lockup(out, t, t0, t1, small, big, x, y, icon=False):
@@ -309,15 +309,38 @@ def phone_bg(kind):
                 bg = bg * (1 - g) + np.float32(col) * g
             _BG[kind] = bg
     return _BG[kind].copy()   # phone width as a fraction of the frame in the curtain shot
+# each phone part shows every step from the dashboard: which button is pressed, then the result.
+# (recording from, to) pieces, played back to back; taps: (recording time, x, y) where a soft ring marks the press
+STEPS = {
+    'time': [(5.9, 6.9), (7.0, 7.8), (11.8, 12.9), (16.9, 18.3)],    # dashboard -> Time limits -> daily limit 1h ... 2h
+    'apps': [(25.9, 26.6), (27.3, 28.5), (30.2, 31.1)],                # Time limits -> App limits -> Instagram -> Blocked
+    'act':  [(54.0, 54.75), (54.9, 57.0)],                             # dashboard -> tap "8 min" -> Activity
+}
+TAPS = [(6.75, .33, .61), (17.2, .87, .76), (26.45, .30, .645), (27.85, .40, .46), (30.45, .85, .66), (54.55, .25, .22)]
+def steps(key, lt, dur):
+    segs = STEPS[key]; total = sum(b - a for a, b in segs); rt = clamp(lt / dur) * total
+    for i, (a, b) in enumerate(segs):
+        if rt < b - a or i == len(segs) - 1: break
+        rt -= b - a
+    rt = min(rt, b - a - 1 / FPS); fr = at(clip((key, i), REC, a, b, 432, 960), rt).copy(); rec_t = a + rt
+    for tt, x, y in TAPS:                      # soft press ring: grows and fades around the tap
+        d = rec_t - tt
+        if -.3 <= d <= .2:
+            k = clamp((d + .3) / .5); r = int(432 * (.05 + .04 * k)); al = .45 * (1 - k * .7)
+            ov = fr.copy(); c = (int(x * 432), int(y * 960))
+            cv2.circle(ov, c, r, (200, 200, 200), -1, cv2.LINE_AA); fr = cv2.addWeighted(ov, al, fr, 1 - al, 0)
+            cv2.circle(fr, c, r, (120, 120, 120), 2, cv2.LINE_AA)
+    return fr
+
 def phone(out, t):
     """scenes 10-11: the phone fills the frame on the blurred room: Time limits (1h -> 2h), App limits (Instagram blocked), Activity"""
     t0, t1 = CT[9], CT[11]
     if not t0 <= t < t1: return False
     sw = int(W * PHONE_W); sh = int(sw * 1920 / 864)
-    lt = t - t0; split = 44.55
-    if t < CT[10]: fr = at(clip('time', REC, 11.6, 18.3, 432, 960), t - CT[9], 6.7 / (CT[10] - CT[9]))
-    elif t < split: fr = at(clip('apps', REC, 30.0, 35.4, 432, 960), t - CT[10], 5.4 / (split - CT[10]))
-    else: fr = at(clip('act', REC, 40.0, 43.5, 432, 960), t - split, 1.0)
+    lt = t - t0; split = 44.6
+    if t < CT[10]: fr = steps('time', t - CT[9], CT[10] - CT[9])
+    elif t < split: fr = steps('apps', t - CT[10], split - CT[10])
+    else: fr = steps('act', t - split, CT[11] - split)
     fr = cv2.resize(screen_grade(fr), (sw, sh), interpolation=cv2.INTER_AREA)   # full screen, no zoom
     bez = int(sw * .035); pw, ph_ = sw + 2 * bez, sh + 2 * bez
     rr = rounded(sw, sh, int(sw * .07))[..., None]
