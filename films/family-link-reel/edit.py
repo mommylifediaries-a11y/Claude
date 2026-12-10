@@ -603,7 +603,7 @@ STICKERS = os.environ.get('STICKERS') == '1'
 STK = [  # (her from, her to, [(sticker, x, y, width share, tilt)]): the user's own sticker sheet, only 2 moments
     (4.85, 6.72, [('u-hand-phone-read', 0, .17, .3, 0), ('u-laptop-teacher', .81, .16, .28, 5), ('u-phone-chat', .87, .35, .17, -4)]),
     (18.3, 20.02, [('u-boy-desk-tablet', .17, .18, .27, -4), ('u-boy-sit-tablet', .84, .18, .25, 5)]),
-    (20.25, 22.4, [('u-boy-laptop', .1, .355, .18, -4), ('u-brain-bulb', .915, .36, .15, 5)]),
+    (20.25, 22.4, [('u-boy-laptop', .1, .355, .18, -4), ('u-brain-bulb', .9, .272, .15, 5)]),
 ]
 _STK = {}
 def _sticker(name, w):
