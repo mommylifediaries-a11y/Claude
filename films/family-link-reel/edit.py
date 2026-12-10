@@ -531,7 +531,7 @@ def her_colours(img):
     return (y[..., ::-1] * 255 + .5).astype(np.uint8)
 
 def frame(img, t):
-    if CAPTIONS: img = tone_outfit(img)
+    # outfit toning removed: her skin and outfit share one colour, so it greyed her neck and flickered
     fb = full_broll(t)
     base = fb if fb is not None else apply_panel(push(img, t), t)
     out = base.astype(np.float32)
