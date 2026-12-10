@@ -441,6 +441,11 @@ def wall_screen(out, t, base):
     """scene 9 ('this is Google Family Link'): the screen fades in on the wall behind them; they stay in front"""
     if not WALL_T0 <= t < WALL_T1: return
     k = easeOut(clamp((t - WALL_T0) / .5)); ko = easeIn(clamp((t - (WALL_T1 - .25)) / .25))
+    if CAPTIONS:   # the user: no phone, no Google logo there, just 'Family Link' on the wall between them
+        rgb, a = text_img('Family Link', int(W * .085), bold=True, colour=(60, 64, 67))
+        place(out, rgb, a, W * .565, H * (.17 + .01 * (1 - k)), sc=.95 + .05 * k, vis=k * (1 - ko), shadow=0)
+        m = person_mask(base); out[:] = out * (1 - m) + base.astype(np.float32) * m
+        return
     body, a = wall_screen_img()
     place(out, body, a, W * .565, H * (.155 + .01 * (1 - k)), sc=.97 + .03 * k, vis=k * (1 - ko), shadow=.3)
     m = person_mask(base); out[:] = out * (1 - m) + base.astype(np.float32) * m
