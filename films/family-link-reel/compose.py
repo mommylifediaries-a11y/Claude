@@ -15,6 +15,8 @@ def reader(p, vf=''):
 rh, rg = reader(her_path), reader(E.GRADED)
 GB = {}
 PREV = [None]
+HOLD = {460}   # her frame 0:18.40: the last homework B-roll frame still carries her old title; repeat the frame before it
+LAST = [None]
 TF, TT = float(E.os.environ.get('TEST_FROM', -1)), float(E.os.environ.get('TEST_TO', 1e9))
 wr = subprocess.Popen(['ffmpeg', '-loglevel', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r', str(FPS_HER), '-i', '-',
                        '-i', her_path, '-map', '0:v', '-map', '1:a', '-c:v', 'libx264', '-crf', '18', '-preset', 'medium', '-pix_fmt', 'yuv420p',
@@ -84,6 +86,9 @@ while True:
     out = comp.astype(np.float32)
     if E.os.environ.get('STICKERS') == '1': E.STICKERS = True; stickers(out, s, comp)
     caption(out, s)
-    wr.stdin.write(np.clip(out, 0, 255).astype(np.uint8).tobytes())
+    fr_ = np.clip(out, 0, 255).astype(np.uint8)
+    if (i - 1) in HOLD and LAST[0] is not None: fr_ = LAST[0]
+    LAST[0] = fr_
+    wr.stdin.write(fr_.tobytes())
     if i % 125 == 0: print(f'{t:.0f}s', flush=True)
 wr.stdin.close(); wr.wait(); print('wrote', dst, 'max patch share %.3f, frames over 3%%: %d' % (max(cov), sum(c > .03 for c in cov)), 'frames filled from her own frame: %d' % sum(e >= 14 for e in errs))
