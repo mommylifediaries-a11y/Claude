@@ -606,7 +606,7 @@ STICKERS = os.environ.get('STICKERS') == '1'
 STK = [  # (her from, her to, [(sticker, x, y, width share, tilt)]): the user's sticker sheets; like her reference,
          # big and close around the head (partly behind her), hands come in from the frame edge
     (4.85, 6.72, [('u-hand-phone-read', 0, .2, .4, 0), ('u-hand-phone-pink', 1, .12, .3, 0), ('u-laptop-teacher', .76, .29, .34, 5)]),
-    (18.3, 20.02, [('u-mom-kid-laptop', .2, .515, .40, 0)]),   # rises from behind the sofa on her back side (left), clear of her moving hand
+    (18.55, 20.02, [('u-mom-kid-laptop', .15, .405, .30, 0)]),   # rises from behind the sofa on her back side (left), clear of her moving hand
     (20.25, 22.4, [('u-boy-laptop', .1, .355, .18, -4), ('u-brain-bulb', .86, .255, .25, 5)]),
 ]
 _STK = {}
