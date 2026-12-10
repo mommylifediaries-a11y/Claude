@@ -529,8 +529,8 @@ TONE_T = -1.0   # her video's time of the frame being toned (set by compose.py)
 TONE_YELLOW = [(11.36, 13.56), (22.84, 34.60), (44.52, 46.24)]   # her shots where the suit came out more yellow-orange
 TONE_EDGE = [(2.80, 7.04)]   # her close-up where only the dupatta edge shows, deeper orange (0:04, 0:06)
 TONE_EDGE2 = [(13.56, 14.08), (18.44, 20.24)]   # same, deeper still (0:13, 0:19)
-TONE_EDGE2_K = (.56, .20)
-TONE_EDGE_K = (.45, .16)
+TONE_EDGE2_K = (.34, .26)
+TONE_EDGE_K = (.30, .16)
 TONE_YELLOW_K = (.40, .10)
 
 def her_colours(img):
