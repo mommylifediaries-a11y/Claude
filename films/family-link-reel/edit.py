@@ -148,7 +148,7 @@ SOLVED = ['Screen time', 'App limits', 'Online activity']
 # gentle reframes on the long single shots (the user's notes): at a new sentence the framing eases closer over 0.9 s,
 # slow enough to feel like a camera move, never a jolt. (scene: (time, zoom, focus x, focus y))
 START = {8: (1.08, .45, .38), 10: (1.14, .42, .36)}   # (zoom, focus x, focus y) held from the first frame of the scene
-REFRAME = {1: (2.75, 1.22, .30, .42), 2: (7.8, 1.15, .55, .30), 8: (32.2, 1.07, .45, .40), 13: (51.8, 1.07, .55, .30)}
+REFRAME = {1: (2.75, 1.12, .30, .42), 2: (7.8, 1.15, .55, .30), 8: (32.2, 1.07, .45, .40), 13: (51.8, 1.07, .55, .30)}
 # silent gaps trimmed (the voice is already tight; only these two pauses are shortened, so the film keeps its breathing)
 REMOVE = [(21.15, 21.40), (37.55, 37.75)]
 TAIL = .5   # the last frame held and faded out softly
@@ -159,7 +159,7 @@ def push(img, t):
     fx, fy = FOCUS[s]
     if s in START: z0, fx, fy = START[s]; z *= z0
     if s in REFRAME:
-        tr, z2, rx, ry = REFRAME[s]; e = ease((t - tr) / .9)
+        tr, z2, rx, ry = REFRAME[s]; e = ease((t - tr) / (1.8 if s == 1 else .9))   # scene 1: slow, no jerk
         z *= 1 + (z2 - 1) * e; fx += (rx - fx) * e; fy += (ry - fy) * e
     px, py = fx * W, fy * H
     M = np.float32([[z, 0, px - z * px], [0, z, py - z * py]])
