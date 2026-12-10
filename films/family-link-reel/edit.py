@@ -503,9 +503,12 @@ def tone_outfit(img):
     hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV).astype(np.float32)
     H, S = hsv[..., 0], hsv[..., 1]
     sm = lambda x: (lambda c: c * c * (3 - 2 * c))(np.clip(x, 0, 1))
-    m = sm((S - 150) / 60) * sm((H - 6) / 3) * sm((20 - H) / 3)
+    Hb, Sb = cv2.GaussianBlur(H, (0, 0), 3), cv2.GaussianBlur(S, (0, 0), 3)   # judged on a softened copy: single noisy pixels never switch
+    m = sm((Sb - 195) / 35) * sm((Hb - 11.5) / 2) * sm((20 - Hb) / 3)   # only the strong orange of the outfit: skin (jaw, neck) stays below S 180
     hsv[..., 1] = S * (1 - .3 * m); hsv[..., 2] = np.minimum(hsv[..., 2] * (1 + .03 * m), 255)
-    return cv2.cvtColor(hsv.astype(np.uint8), cv2.COLOR_HSV2BGR)
+    conv = cv2.cvtColor(np.round(hsv).astype(np.uint8), cv2.COLOR_HSV2BGR)
+    w = np.clip(m / .05, 0, 1)[..., None]   # every other pixel (faces, skin, walls) is left exactly as it was
+    return (img * (1 - w) + conv * w + .5).astype(np.uint8)
 
 _CMAP = None
 def her_colours(img):
