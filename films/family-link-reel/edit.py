@@ -8,7 +8,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 HERE = os.path.dirname(os.path.abspath(__file__)); os.chdir(HERE)
 STT = '../screen-time-talk/'
-GRADED = '../sofa-chat-grade/out/low.mp4'
+GRADED = os.environ.get('GRADED', '../sofa-chat-grade/out/low.mp4')
 REC = '../sofa-chat-grade/raw/family-link-recording.mp4'
 FONT_M, FONT_B = STT + 'fonts/GoogleSans-500.ttf', STT + 'fonts/GoogleSans-700.ttf'
 GLOGO = '../sofa-chat-grade/logos/google-g.png'
@@ -219,7 +219,7 @@ def worry_cards(out, t, base):
 SON = STT + 'raw/video-output-1B6DA2D3-28E1-46B7-AD1B-AD364503CFA6-1.mov'
 TV = STT + 'raw/user-laptop-replacement.mp4'
 PANEL = [(SON, 0.0, 16.8, 19.3)]      # (clip, start in clip, from, to); the TV clip was removed (the user)
-FULL = [(SON, 3.45, 19.3, 21.2), ('raw/phone-class.mp4', 0.0, 9.75, 11.0)]   # + the user's clip on "everything is online"                                 # full-screen B-roll
+FULL = [(SON, 3.45, 19.3, 21.2), ('raw/phone-class-stable.mp4', 0.0, 9.75, 11.0)]   # + the user's clip on "everything is online"                                 # full-screen B-roll
 PANEL_H, PANEL_PUSH = .42, .20
 def top_panel(t):
     """returns (panel frame, how far in 0..1) or None"""
@@ -350,12 +350,12 @@ def steps(key, lt, dur):
     for i, (a, b) in enumerate(segs):
         if rt < b - a or i == len(segs) - 1: break
         rt -= b - a
-    rt = min(rt, b - a - 1 / FPS); fr = at(clip((key, i), REC, a, b, 432, 960), rt).copy(); rec_t = a + rt
+    rt = min(rt, b - a - 1 / FPS); fr = at(clip((key, i), REC, a, b, int(W * .8) // 2 * 2, int(W * .8 * 1920 / 864) // 2 * 2), rt).copy(); rec_t = a + rt
     for tt, x, y in TAPS:                      # soft press ring: grows and fades around the tap
         d = rec_t - tt
         if -.3 <= d <= .2:
-            k = clamp((d + .3) / .5); r = int(432 * (.05 + .04 * k)); al = .45 * (1 - k * .7)
-            ov = fr.copy(); c = (int(x * 432), int(y * 960))
+            k = clamp((d + .3) / .5); r = int(fr.shape[1] * (.05 + .04 * k)); al = .45 * (1 - k * .7)
+            ov = fr.copy(); c = (int(x * fr.shape[1]), int(y * fr.shape[0]))
             cv2.circle(ov, c, r, (200, 200, 200), -1, cv2.LINE_AA); fr = cv2.addWeighted(ov, al, fr, 1 - al, 0)
             cv2.circle(fr, c, r, (120, 120, 120), 2, cv2.LINE_AA)
     return fr
