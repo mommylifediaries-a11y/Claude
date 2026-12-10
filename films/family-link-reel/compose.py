@@ -8,6 +8,7 @@ import edit as E
 her_path, W, H, dst = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), sys.argv[4]
 E.W, E.H = W, H
 caption, stickers, tone = E.caption, E.stickers, E.tone_outfit
+if E.os.environ.get("NO_OUTFIT") == "1": tone = lambda x: x   # the user asked once for a version with her mother's outfit exactly as filmed
 FPS_HER = 25
 
 def reader(p, vf=''):
