@@ -498,14 +498,37 @@ def scan_word(out, t):
     place(out, rgb, a, W * .5, H * .80, sc=sc, vis=clamp(k * 3), shadow=0)
 
 def tone_outfit(img):
-    """the user: Mummy ji's orange-brown dupatta and suit look too bright: calm them (less saturation, a touch darker),
-    keeping them brown. Skin is less saturated (S ~110-150) than the outfit (S ~165-205), so it is left alone; no white is added."""
+    """the user: Mummy ji's orange-brown dupatta and suit look too bright: make them lighter and softer, still brown.
+    Only big connected outfit areas are touched, so cheeks, necks and small orange objects never flicker."""
     hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV).astype(np.float32)
     H, S, V = hsv[..., 0], hsv[..., 1], hsv[..., 2]
-    m = np.clip((S - 152) / 20, 0, 1) * np.clip((H - 9) / 1.5, 0, 1) * np.clip((17 - H) / 2, 0, 1)
+    small = cv2.resize(hsv, (img.shape[1] // 4, img.shape[0] // 4), interpolation=cv2.INTER_AREA)
+    hs, ss = small[..., 0], small[..., 1]
+    core = ((ss > 150) & (hs > 9) & (hs < 17)).astype(np.uint8)
+    core = cv2.morphologyEx(core, cv2.MORPH_OPEN, np.ones((5, 5), np.uint8))
+    n, lab, st, _ = cv2.connectedComponentsWithStats(core, 8)
+    big = np.zeros_like(core)
+    for i in range(1, n):
+        if st[i, cv2.CC_STAT_AREA] > core.size * .01: big[lab == i] = 1
+    region = cv2.resize(cv2.GaussianBlur(cv2.dilate(big, np.ones((5, 5), np.uint8)).astype(np.float32), (0, 0), 3),
+                        (img.shape[1], img.shape[0]))
+    m = region * np.clip((S - 145) / 20, 0, 1) * np.clip((H - 8.5) / 1.5, 0, 1) * np.clip((17 - H) / 2, 0, 1)
     m = cv2.GaussianBlur(m, (0, 0), 2)
     hsv[..., 1] = S * (1 - .32 * m); hsv[..., 2] = V * (1 + .02 * m)
     return cv2.cvtColor(hsv.astype(np.uint8), cv2.COLOR_HSV2BGR)
+
+
+_CMAP = None
+def her_colours(img):
+    """the user's re-cut has her own colour correction (less yellow, brighter): match it with the mapping
+    fitted from our render to her video (raw/her-colour-map.npy, RGB 0-1, quadratic)."""
+    global _CMAP
+    if _CMAP is None: _CMAP = np.load(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'raw/her-colour-map.npy')).astype(np.float32)
+    x = img[..., ::-1].astype(np.float32) / 255
+    r, g, b = x[..., 0], x[..., 1], x[..., 2]
+    F = np.stack([r, g, b, r * r, g * g, b * b, r * g, g * b, r * b, np.ones_like(r)], -1)
+    y = np.clip(F @ _CMAP, 0, 1)
+    return (y[..., ::-1] * 255 + .5).astype(np.uint8)
 
 def frame(img, t):
     if CAPTIONS: img = tone_outfit(img)
@@ -527,7 +550,7 @@ def frame(img, t):
     if sx: img = cv2.warpAffine(img, np.float32([[1, 0, sx], [0, 1, sx * .4]]), (W, H), borderMode=cv2.BORDER_REFLECT)
     img = transition(img, t)
     if CAPTIONS:   # on top of the transitions, so a whip or blur never smears the words
-        o = img.astype(np.float32); caption(o, t); img = np.clip(o, 0, 255).astype(np.uint8)
+        img = her_colours(img); o = img.astype(np.float32); caption(o, t); img = np.clip(o, 0, 255).astype(np.uint8)
     return img
 
 # ---------------- running English captions (the user's re-cut, 2026-12-10) ----------------
