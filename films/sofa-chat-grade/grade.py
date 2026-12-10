@@ -59,6 +59,18 @@ def apply(rgb, p):
         Yf = np.maximum(lum(x)[..., None], 1e-4); t = np.clip((Yf - .12) / .56, 0, 1)       # the bright wall above 0.68 does not move;
         x = x * (Yf + p['flift'] * np.sin(np.pi * t) ** 2) / Yf                              # same ratio on R, G, B keeps the skin colour
     Y = lum(x)[..., None]; x = Y + (x - Y) * p['sat']                                        # saturation
+    if any(p.get(k) for k in ('skY', 'skW', 'skS', 'shine')):                              # skin-only touch: warm hues of skin saturation;
+        xc = np.clip(x, 0, 1); mx, mn = xc.max(-1), xc.min(-1); sat = (mx - mn) / np.maximum(mx, 1e-4)   # wall (too pale), dupatta (too vivid),
+        hue = (xc[..., 1] - xc[..., 2]) / np.maximum(xc[..., 0] - xc[..., 2], 1e-4)        # sofa and top (not warm) are left alone
+        Ys = lum(xc)
+        k = ((xc[..., 0] > xc[..., 1]) & (xc[..., 1] > xc[..., 2])) * np.clip((sat - .2) / .08, 0, 1) * np.clip((.68 - sat) / .08, 0, 1) \
+            * np.clip(1 - np.abs(hue - .45) / .35, 0, 1) * np.clip((Ys - .12) / .1, 0, 1)
+        k = k[..., None]; Y = lum(x)[..., None]
+        if p.get('shine'):                                                                   # soften shine: bright skin pulled down
+            hi = np.clip((Y - .62) / .3, 0, 1); Y2 = Y - p['shine'] * hi ** 2 * (Y - .62); x = x * (1 + k * (Y2 / np.maximum(Y, 1e-4) - 1)); Y = lum(x)[..., None]
+        if p.get('skS'): x = x + k * (x - Y) * (p['skS'] - 1)
+        if p.get('skW'): x = x * (1 + k * np.array([p['skW'], 0, -p['skW']]))
+        if p.get('skY'): x = x * (1 + k * p['skY'])
     x = scurve(x)                                                                            # gentle cinematic contrast
     x = shoulder(x)                                                                          # protect highlights (paintings, white table)
     return np.clip(x, 0, 1)
