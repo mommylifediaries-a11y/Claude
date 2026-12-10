@@ -577,7 +577,7 @@ CAPS = [  # timed to her voice (word timings from the speech model on her video'
     (34.52, 35.38, 'With this, we can'), (35.38, 37.60, "set Udvir's screen time"), (37.60, 38.60, 'as we want.'),
     (38.80, 39.90, 'We can block any app'), (39.90, 41.10, 'or website.'),
     (41.30, 42.00, 'We can keep an eye'), (42.00, 44.00, 'on all his online activity.'),
-    (44.36, 45.70, 'Beta, now I am relieved.'),
+    (44.56, 45.70, 'Beta, now I am relieved.'),   # only once the picture is on Mummy ji (cut at 44.52)
     (45.73, 46.98, 'So parents,'), (46.98, 48.65, 'use Google Family Link'),
     (48.65, 49.90, "and make your child's"), (49.90, 51.63, 'digital experience safer.'),
     (51.63, 53.00, 'Comment "SAFE"'), (53.00, 54.43, 'for more such info,'), (54.43, 56.59, 'or scan the QR code.'),
@@ -606,7 +606,6 @@ STICKERS = os.environ.get('STICKERS') == '1'
 STK = [  # (her from, her to, [(sticker, x, y, width share, tilt)]): the user's sticker sheets; like her reference,
          # big and close around the head (partly behind her), hands come in from the frame edge
     (4.85, 6.72, [('u-hand-phone-read', 0, .2, .4, 0), ('u-hand-phone-pink', 1, .12, .3, 0), ('u-laptop-teacher', .76, .29, .34, 5)]),
-    (18.55, 20.02, [('u-mom-kid-laptop', .15, .405, .30, 0)]),   # rises from behind the sofa on her back side (left), clear of her moving hand
     (20.25, 22.4, [('u-boy-laptop', .1, .355, .18, -4), ('u-brain-bulb', .86, .255, .25, 5)]),
 ]
 _STK = {}

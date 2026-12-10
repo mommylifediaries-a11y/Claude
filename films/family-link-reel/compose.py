@@ -60,7 +60,7 @@ while True:
         E.CAPTIONS = True
         t1_ = E.transition(np.clip(c1, 0, 255).astype(np.uint8), ss).astype(np.float32); t0_ = E.transition(c0.astype(np.uint8), ss).astype(np.float32)
         m0 = (np.abs(t1_ - t0_).max(2) > 10).astype(np.uint8)
-        if E.WALL_T0 - .1 <= ss < E.WALL_T1 + .2:   # the old phone: catch its faint edges too, with a wider margin
+        if E.WALL_T1 - .15 <= ss < E.WALL_T1 + .2:   # the old phone leaving: catch its faint edges too, with a wider margin
             m0 |= cv2.dilate((np.abs(t1_ - t0_).max(2) > 3).astype(np.uint8), np.ones((k * 3, k * 3), np.uint8))
         return m0
     m0 = np.zeros((H, W), np.uint8)
@@ -76,6 +76,23 @@ while True:
     if err >= 6 and m0.any():   # her editor's frame timing can sit a frame off ours: pick the nearest matching frame
         for off in (-1, 1, -2, 2):
             cand = clean(j + off); e2 = ring_err(cand)
+            if e2 < err: mine, err = cand, e2
+    if E.WALL_T0 - .1 <= s < E.WALL_T1 + .2 and m0.any():
+        # our footage runs at 30 frames a second, hers at 25: blend the two nearest of ours to her exact moment,
+        # so the hair under the old phone moves smoothly with hers instead of stepping
+        f_ = s * E.FPS; j0_ = int(np.floor(f_)); w_ = f_ - j0_
+        mine = ((1 - w_) * clean(j0_).astype(np.float32) + w_ * clean(j0_ + 1).astype(np.float32) + .5).astype(np.uint8)
+        err = ring_err(mine)
+        # the old phone sits over Mummy ji's hair: line our frame up with hers to the pixel, so the hair never jumps
+        ys_, xs_ = np.nonzero(cv2.dilate(m0, np.ones((k * 8, k * 8), np.uint8)))
+        y0_, y1_, x0_, x1_ = ys_.min(), ys_.max() + 1, xs_.min(), xs_.max() + 1
+        a_ = hf[y0_:y1_, x0_:x1_].mean(2); b_ = cv2.GaussianBlur(mine.astype(np.float32), (0, 0), 1.5)[y0_:y1_, x0_:x1_].mean(2)
+        mk_ = md[y0_:y1_, x0_:x1_] > 0; a_ = np.where(mk_, b_, a_)
+        win_ = cv2.createHanningWindow((x1_ - x0_, y1_ - y0_), cv2.CV_32F)
+        (dx_, dy_), resp_ = cv2.phaseCorrelate(b_.astype(np.float32), a_.astype(np.float32), win_)
+        if abs(dx_) < W * .02 and abs(dy_) < W * .02:
+            cand = cv2.warpAffine(mine, np.float32([[1, 0, dx_], [0, 1, dy_]]), (W, H), borderMode=cv2.BORDER_REPLICATE)
+            e2 = ring_err(cand)
             if e2 < err: mine, err = cand, e2
     src_fill = mine   # the nearest lined-up frame of our clean rebuild
     if err >= 14 and PREV[0] is not None: src_fill = PREV[0]   # a cut frame nothing lines up with: carry the last clean fill
