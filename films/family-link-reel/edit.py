@@ -516,6 +516,7 @@ def tone_outfit(img):
     w = np.clip(m / .05, 0, 1)[..., None]
     return (img * (1 - w) + conv * w + .5).astype(np.uint8)
 _TO_PREV = None
+_CMAP = None
 
 def her_colours(img):
     """the user's re-cut has her own colour correction (less yellow, brighter): match it with the mapping
