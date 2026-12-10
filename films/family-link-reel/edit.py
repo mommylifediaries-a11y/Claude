@@ -163,8 +163,8 @@ def push(img, t):
         z *= 1 + (z2 - 1) * e; fx += (rx - fx) * e; fy += (ry - fy) * e
     starts = [a for a, _, _ in SUBS if CT[s - 1] + .3 <= a <= t + 1e-6]
     if starts:
-        n = len(starts); e = ease((t - starts[-1]) / .14)
-        tgt = lambda i: 1.10 if i % 2 else 1.0
+        n = len(starts); e = ease((t - starts[-1]) / .14)   # step by step: each new line goes a little closer
+        tgt = lambda i: min(1.20, 1 + .065 * i)
         z *= tgt(n - 1) + (tgt(n) - tgt(n - 1)) * e
     px, py = fx * W, fy * H
     M = np.float32([[z, 0, px - z * px], [0, z, py - z * py]])
