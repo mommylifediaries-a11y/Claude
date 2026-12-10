@@ -267,12 +267,27 @@ def callout(out, t, t0, t1, text, x, y, icon=None, size=.04, bold=False):
 # line, all white with a soft shadow, no box; pops in with a quick grow and a tiny overshoot (0.25 s), fades out (0.15 s).
 # Smaller than last time (the user).
 LOCKUPS = [  # (from, to, small line, big line, x, y of the big line, Google G in front of the small line)
-    (35.6, CT[9], 'Google', 'Family Link', .5, .80, True),
-    (CT[9] + .3, CT[10], 'Set', 'Screen Time', .5, .09, False),
-    (CT[10] + .3, 44.55, 'Block', 'Any App', .5, .09, False),
-    (44.75, CT[11] - .05, 'See', 'Online Activity', .5, .09, False),
-    (CT[13] + .3, 57.3, 'Comment', '“SAFE”', .5, .80, False),
+    (35.4, CT[9], 'Google', 'Family Link', .5, .78, True),
 ]
+# the user's own text lines, timed to the words she says (white Google Sans, one line, no box); over the phone they sit on top
+SUBS = [
+    (0.2, 2.6, 'Giving phone to kids?'), (5.3, 7.6, 'Phone: A Necessity'), (7.6, 8.95, 'Online Classes'),
+    (8.95, 9.65, 'Research'), (9.65, 11.3, 'Everything on Phone'), (13.7, 15.9, 'Time has Changed Now'),
+    (17.1, 21.2, 'Learns New Things'), (23.2, 25.4, 'Gain More Knowledge'), (29.0, 31.8, 'Features and Tools'),
+    (31.8, 34.6, 'Keep Kids Safe Online'), (CT[9] + .25, CT[10], 'Set screen time'), (CT[10] + .1, 44.55, 'Block Apps & Websites'),
+    (44.7, CT[11] - .05, 'Check Overall Activity'), (50.3, 51.9, 'Use Google Family Link'), (52.0, 54.95, 'Safe Digital Experience'),
+    (CT[13] + .1, 57.5, 'Comment SAFE'),
+]
+def sub(out, t):
+    for t0, t1, text in SUBS:
+        if not t0 <= t < t1: continue
+        y = .09 if CT[9] <= t < CT[11] else .78
+        k = clamp((t - t0) / .22); ko = clamp((t - (t1 - .12)) / .12)
+        rgb, a = text_img(text, int(W * .075), bold=True)
+        fit = min(1., W * .88 / a.shape[1]); sc = fit * (.85 + .15 * backOut(k)); vis = clamp(k * 2) * (1 - ko)
+        sh = cv2.GaussianBlur(a, (0, 0), W * .006)
+        place(out, np.zeros_like(rgb), np.clip(sh * 1.1, 0, 1), W * .5, H * y + W * .003, sc=sc, vis=vis, shadow=0)
+        place(out, rgb, a, W * .5, H * y, sc=sc, vis=vis, shadow=0)
 def lockup(out, t, t0, t1, small, big, x, y, icon=False):
     if not t0 <= t < t1: return
     k = clamp((t - t0) / .25); ko = clamp((t - (t1 - .15)) / .15)
@@ -462,7 +477,7 @@ def scan_word(out, t):
     t0 = 57.75
     if t < t0: return
     k = (t - t0) / .22; sc = (stamp(k) if k < 1 else 1 + .07 * (.5 - .5 * math.cos((t - t0 - .22) * 2 * math.pi / .9)))
-    rgb, a = text_img('Scan', int(W * .15), bold=True)
+    rgb, a = text_img('SCAN', int(W * .15), bold=True)
     sh = cv2.GaussianBlur(a, (0, 0), W * .006)
     place(out, np.zeros_like(rgb), np.clip(sh * 1.1, 0, 1), W * .5, H * .80 + W * .004, sc=sc, vis=clamp(k * 3), shadow=0)
     place(out, rgb, a, W * .5, H * .80, sc=sc, vis=clamp(k * 3), shadow=0)
@@ -479,6 +494,7 @@ def frame(img, t):
     for t0, t1, small, big, x, y, ic in LOCKUPS: lockup(out, t, t0, t1, small, big, x, y, ic)
     qr(out, t)
     scan_word(out, t)
+    sub(out, t)
     sx = hook_title(out, t)
     img = np.clip(out, 0, 255).astype(np.uint8)
     if sx: img = cv2.warpAffine(img, np.float32([[1, 0, sx], [0, 1, sx * .4]]), (W, H), borderMode=cv2.BORDER_REFLECT)
