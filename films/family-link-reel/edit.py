@@ -101,16 +101,16 @@ def place(out, rgb, a, cx, cy, ang=0., sc=1., vis=1., shadow=.45, glass=False, f
     if fg is not None: al = cv2.warpAffine(fg, M2, sz, flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT)
     al = (al * vis)[..., None]; reg[:] = reg * (1 - al) + c * al
 
-def text_img(text, size, bold=False, colour=(255, 255, 255), icon=None):
+def text_img(text, size, bold=False, colour=(255, 255, 255), icon=None, isc=.95):
     """white Google Sans text (with an optional icon in front) as BGR + alpha, with a soft dark shadow baked in"""
     f = ImageFont.truetype(FONT_B if bold else FONT_M, size)
     tw = int(ImageDraw.Draw(Image.new('L', (1, 1))).textlength(text, font=f))
-    iw = int(size * 1.15) if icon is not None else 0
-    w, h = tw + iw + size, int(size * 1.9)
+    iw = int(size * (isc + .2)) if icon is not None else 0
+    w, h = tw + iw + size, int(size * max(1.9, isc + .5))
     im = Image.new('RGBA', (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
     if icon is not None:
-        ic = Image.fromarray(cv2.cvtColor(icon, cv2.COLOR_BGRA2RGBA)).resize((int(size * .95), int(size * .95)), Image.LANCZOS)
-        im.alpha_composite(ic, (size // 2, int((h - size * .95) / 2)))
+        ic = Image.fromarray(cv2.cvtColor(icon, cv2.COLOR_BGRA2RGBA)).resize((int(size * isc), int(size * isc)), Image.LANCZOS)
+        im.alpha_composite(ic, (size // 2, int((h - size * isc) / 2)))
     d.text((size // 2 + iw, h / 2), text, font=f, fill=colour + (255,), anchor='lm')
     arr = np.asarray(im).astype(np.float32)
     rgb = arr[..., 2::-1].copy(); a = arr[..., 3] / 255
@@ -267,7 +267,6 @@ def callout(out, t, t0, t1, text, x, y, icon=None, size=.04, bold=False):
 # line, all white with a soft shadow, no box; pops in with a quick grow and a tiny overshoot (0.25 s), fades out (0.15 s).
 # Smaller than last time (the user).
 LOCKUPS = [  # (from, to, small line, big line, x, y of the big line, Google G in front of the small line)
-    (0.6, 5.0, 'Should Kids Have', 'A Phone?', .5, .80, False),
     (35.6, CT[9], 'Google', 'Family Link', .5, .80, True),
     (CT[9] + .3, CT[10], 'Set', 'Screen Time', .5, .09, False),
     (CT[10] + .3, 44.55, 'Block', 'Any App', .5, .09, False),
@@ -279,8 +278,8 @@ def lockup(out, t, t0, t1, small, big, x, y, icon=False):
     k = clamp((t - t0) / .25); ko = clamp((t - (t1 - .15)) / .15)
     sc = .85 + .15 * backOut(k); vis = clamp(k * 2) * (1 - ko)
     rb, ab = text_img(big, int(W * .085), bold=True)
-    rs, as_ = text_img(small, int(W * .042), icon=gicon() if icon else None)
-    for rgb, a, yy in ((rb, ab, y * H), (rs, as_, y * H - W * .075)):
+    rs, as_ = text_img(small, int(W * .042), icon=gicon() if icon else None, isc=1.7)
+    for rgb, a, yy in ((rb, ab, y * H), (rs, as_, y * H - W * (.085 if icon else .075))):
         sh = cv2.GaussianBlur(a, (0, 0), W * .007)
         place(out, np.zeros_like(rgb), np.clip(sh * .75, 0, 1), x * W, yy + W * .003, sc=sc, vis=vis, shadow=0)
         place(out, rgb, a, x * W, yy, sc=sc, vis=vis, shadow=0)
@@ -417,9 +416,25 @@ def wall_screen(out, t, base):
     place(out, body, a, W * .565, H * (.155 + .01 * (1 - k)), sc=.97 + .03 * k, vis=k * (1 - ko), shadow=.3)
     m = person_mask(base); out[:] = out * (1 - m) + base.astype(np.float32) * m
 
+def wall_title(img, t):
+    """opening: 'Should Kids Have / A Phone?' large on the wall behind them; they stay in front"""
+    t0, t1 = 0.6, 5.0
+    if not t0 <= t < t1: return img
+    k = clamp((t - t0) / .35); ko = clamp((t - (t1 - .3)) / .3)
+    sc = .9 + .1 * easeOut(k); vis = clamp(k * 1.5) * (1 - ko)
+    out = img.astype(np.float32)
+    rb, ab = text_img('A Phone?', int(W * .145), bold=True)
+    rs, as_ = text_img('Should Kids Have', int(W * .058))
+    for rgb, a, yy in ((rs, as_, H * .265), (rb, ab, H * .335)):
+        sh = cv2.GaussianBlur(a, (0, 0), W * .01)
+        place(out, np.zeros_like(rgb), np.clip(sh * .55, 0, 1), W * .45, yy + W * .004, sc=sc, vis=vis, shadow=0)
+        place(out, rgb, a, W * .45, yy, sc=sc, vis=vis, shadow=0)
+    m = person_mask(img); out = out * (1 - m) + img.astype(np.float32) * m
+    return out.astype(np.uint8)
+
 def frame(img, t):
     fb = full_broll(t)
-    base = fb if fb is not None else apply_panel(push(img, t), t)
+    base = fb if fb is not None else apply_panel(push(wall_title(img, t), t), t)
     out = base.astype(np.float32)
     behind = False
     if CT[9] <= t < CT[11]:   # the curtain shot was only for the voice: the phone sits on its own backdrop
