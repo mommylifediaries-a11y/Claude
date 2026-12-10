@@ -101,7 +101,7 @@ while True:
     PREV[0] = src_fill
     errs.append(err)
     comp = (her * (1 - m) + src_fill * m).astype(np.uint8)
-    comp = tone(comp)
+    E.TONE_T = t; comp = tone(comp)
     out = comp.astype(np.float32)
     if E.os.environ.get('STICKERS') == '1': E.STICKERS = True; stickers(out, s, comp)
     caption(out, s)

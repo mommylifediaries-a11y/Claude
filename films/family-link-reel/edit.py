@@ -514,13 +514,18 @@ def tone_outfit(img):
     # (a gentle gamma lift, strongest in the shadows) so the calmer colour never turns into a grey "shadow"
     x = img.astype(np.float32) / 255; mm = m[..., None]
     Y = x @ np.array([.114, .587, .299], np.float32)
-    x = Y[..., None] + (x - Y[..., None]) * (1 - .24 * mm)
-    x = np.power(np.clip(x, 1e-4, 1), 1 - .16 * mm)
+    ds, lift = .24, .16
+    if any(a <= TONE_T < b for a, b in TONE_YELLOW): ds, lift = TONE_YELLOW_K   # scenes filmed more orange: calm them to match (the user)
+    x = Y[..., None] + (x - Y[..., None]) * (1 - ds * mm)
+    x = np.power(np.clip(x, 1e-4, 1), 1 - lift * mm)
     conv = x * 255
     w = np.clip(m / .05, 0, 1)[..., None]
     return (img * (1 - w) + conv * w + .5).astype(np.uint8)
 _TO_PREV = None
 _CMAP = None
+TONE_T = -1.0   # her video's time of the frame being toned (set by compose.py)
+TONE_YELLOW = [(11.36, 13.56), (22.84, 34.60), (44.52, 46.24)]   # her shots where the suit came out more yellow-orange
+TONE_YELLOW_K = (.40, .10)
 
 def her_colours(img):
     """the user's re-cut has her own colour correction (less yellow, brighter): match it with the mapping
