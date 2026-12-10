@@ -5,22 +5,28 @@ import subprocess, edit
 SRC = edit.GRADED if len(__import__('sys').argv) < 2 else __import__('sys').argv[1]
 SFX = '../screen-time-talk/raw/sfx/'; PACK = '../../my-styles/reel-moves/sfx/sounds/'
 def out_t(t): return t - sum(min(b, max(a, t)) - a for a, b in edit.REMOVE)
-EFFECTS = [  # (file, source time it lands on, how loud) - soft, premium, never loud
-    (SFX + 'swoosh.mp3', edit.CT[1] - .15, .35),       # the whip pan into her answer
-    (SFX + 'swoosh.mp3', edit.CT[2] - .15, .30),       # whip pan from her to Mummy ji
-    (PACK + 'punch.wav', 1.30, .22),                    # 'A Phone?' stamps in
-    (PACK + 'pop.wav', 57.75, .25),                     # 'Scan' pops in
-    (PACK + 'swipe.wav', 16.8, .22),                    # Udvir's clip drops in at the top
-    (PACK + 'whoosh-fast.wav', 19.25, .18),             # full-screen homework B-roll
-    (PACK + 'reverse-whoosh.wav', edit.CT[6] - .35, .20),  # soft blur cut into "don't worry"
-    (SFX + 'riser.mp3', edit.CT[8] - 1.0, .30),         # rises into the flash cut to Family Link
-    (PACK + 'pop.wav', edit.WALL_T0 + .05, .22),        # the Family Link screen appears behind them
-    (PACK + 'whoosh-deep.wav', edit.CT[9] - .2, .22),   # into the phone screens
-    (PACK + 'whoosh-deep.wav', edit.CT[11] - .2, .18),  # back out to the room
-    (PACK + 'impact.wav', edit.CT[12], .18),            # zoom-out punch
-    (PACK + 'whoosh-fast.wav', edit.CT[13] - .15, .16), # light-leak sweep
-    (PACK + 'sparkle.wav', 57.55, .30),                 # the QR codes come in
-] + [(SFX + 'click.mp3', t, .35) for t in edit.tap_times()]   # every button press on the phone
+# each effect's loudest point lands exactly on its moment (PEAK = where the file is loudest)
+PEAK = {'swoosh.mp3': .49, 'riser.mp3': 2.12, 'click.mp3': 1.05, 'swipe.wav': .07, 'whoosh-fast.wav': .12,
+        'whoosh-deep.wav': .31, 'reverse-whoosh.wav': .34, 'pop.wav': .01, 'impact.wav': .02, 'punch.wav': .01, 'sparkle.wav': .11}
+W_ = lambda n: (SFX if n.endswith('.mp3') else PACK) + n
+EFFECTS = [  # (file, moment on the source clock, how loud)
+    ('swoosh.mp3', edit.CT[1], .75),            # whip pan into her answer
+    ('swoosh.mp3', edit.CT[2], .75),            # whip pan to Mummy ji
+    ('whoosh-fast.wav', 16.85, .55),            # Udvir's clip drops in at the top
+    ('whoosh-deep.wav', 19.3, .50),             # full-screen homework B-roll
+    ('whoosh-fast.wav', 21.2, .45),             # back to her
+    ('reverse-whoosh.wav', edit.CT[6], .55),    # soft blur cut into "don't worry"
+    ('riser.mp3', edit.CT[8], .60),             # rises into the flash cut to Family Link
+    ('pop.wav', edit.WALL_T0 + .1, .45),        # the Family Link screen appears behind them
+    ('whoosh-deep.wav', edit.CT[9], .60),       # into the phone screens
+    ('whoosh-deep.wav', edit.CT[11], .55),      # back out to the room
+    ('impact.wav', edit.CT[12], .40),           # zoom-out punch
+    ('whoosh-fast.wav', edit.CT[13], .50),      # light-leak sweep
+    ('swipe.wav', 57.6, .45),                   # the QR codes drop in
+    ('sparkle.wav', 57.9, .45),
+    ('pop.wav', 57.75, .45),                    # 'Scan' pops in
+] + [('click.mp3', t, .70) for t in edit.tap_times()]   # every button press on the phone
+EFFECTS = [(W_(n), max(0., s - PEAK[n]), v) for n, s, v in EFFECTS]
 keep, t = [], 0.
 for a, b in edit.REMOVE: keep.append((t, a)); t = b
 keep.append((t, 60.2))
@@ -30,7 +36,7 @@ voice = parts + ''.join(f'[k{i}]' for i in range(len(keep))) + f'concat=n={len(k
     'loudnorm=I=-14:TP=-1.5:LRA=7,aresample=48000[v];'
 fx = ''.join(f'[{i + 1}:a]aresample=48000,volume={v},adelay={int(out_t(s) * 1000)}|{int(out_t(s) * 1000)}[f{i}];' for i, (_, s, v) in enumerate(EFFECTS))
 end = out_t(60.2)
-mix = '[v]' + ''.join(f'[f{i}]' for i in range(len(EFFECTS))) + f'amix=inputs={len(EFFECTS) + 1}:normalize=0:duration=first,' \
+mix = '[v]' + ''.join(f'[f{i}]' for i in range(len(EFFECTS))) + f'amix=inputs={len(EFFECTS) + 1}:normalize=0:duration=first,alimiter=limit=0.84:level=false,' \
     f'apad=pad_dur={edit.TAIL},afade=t=out:st={end - .2}:d={edit.TAIL + .2}[a]'
 cmd = ['ffmpeg', '-loglevel', 'error', '-y', '-i', SRC] + sum([['-i', f] for f, _, _ in EFFECTS], []) + \
       ['-filter_complex', voice + fx + mix, '-map', '[a]', '-ac', '2', 'out/audio.wav']

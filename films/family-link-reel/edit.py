@@ -435,7 +435,7 @@ def wall_title(img, t):
 # opening hook: word by word, each one stamps in fast like an emboss (big -> settles with a press), top centre inside
 # Instagram's safe area; "A Phone?" lands hardest with a tiny shake
 HOOK = [('Should', .60, 0), ('Kids', .82, 0), ('Have', 1.04, 0), ('A Phone?', 1.30, 1)]
-HOOK_END = 5.0
+HOOK_END = 0.0   # the opening title was removed (the user)
 def stamp(k):   # 0..1 -> scale: starts 1.8x, presses slightly under 1, settles at 1
     k = clamp(k)
     return 1.8 - .86 * (k / .55) if k < .55 else .94 + .06 * ease((k - .55) / .45)
