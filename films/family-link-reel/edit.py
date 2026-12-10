@@ -250,6 +250,28 @@ def callout(out, t, t0, t1, text, x, y, icon=None, size=.04, bold=False):
     rgb, a = text_img(text, int(W * size), bold, icon=icon)
     soft_text(out, rgb, a, x * W, y * H + (1 - k) * H * .012, k * (1 - ko))
 
+# the same callouts as the Google reel with Gagan (the user's style): a small Google Sans line over a bold Google Sans
+# line, all white with a soft shadow, no box; pops in with a quick grow and a tiny overshoot (0.25 s), fades out (0.15 s).
+# Smaller than last time (the user).
+LOCKUPS = [  # (from, to, small line, big line, x, y of the big line, Google G in front of the small line)
+    (0.6, 5.0, 'Should Kids Have', 'A Phone?', .5, .80, False),
+    (35.6, CT[9], 'Google', 'Family Link', .5, .80, True),
+    (CT[9] + .25, CT[10], 'Set', 'Screen Time', .5, .80, False),
+    (CT[10] + .3, 44.5, 'Block', 'Any App', .5, .09, False),
+    (44.7, CT[11] - .05, 'See', 'Online Activity', .5, .09, False),
+    (CT[13] + .3, 57.3, 'Comment', '“SAFE”', .5, .80, False),
+]
+def lockup(out, t, t0, t1, small, big, x, y, icon=False):
+    if not t0 <= t < t1: return
+    k = clamp((t - t0) / .25); ko = clamp((t - (t1 - .15)) / .15)
+    sc = .85 + .15 * backOut(k); vis = clamp(k * 2) * (1 - ko)
+    rb, ab = text_img(big, int(W * .085), bold=True)
+    rs, as_ = text_img(small, int(W * .042), icon=gicon() if icon else None)
+    for rgb, a, yy in ((rb, ab, y * H), (rs, as_, y * H - W * .075)):
+        sh = cv2.GaussianBlur(a, (0, 0), W * .007)
+        place(out, np.zeros_like(rgb), np.clip(sh * .75, 0, 1), x * W, yy + W * .003, sc=sc, vis=vis, shadow=0)
+        place(out, rgb, a, x * W, yy, sc=sc, vis=vis, shadow=0)
+
 _ICON = None
 def gicon():
     global _ICON
@@ -291,7 +313,7 @@ def phone(out, t):
     bez = int(sw * .035); pw, ph_ = sw + 2 * bez, sh + 2 * bez
     body = np.full((ph_, pw, 3), 22., np.float32); body[bez:bez + sh, bez:bez + sw] = fr * rounded(sw, sh, int(sw * .07))[..., None] + 22 * (1 - rounded(sw, sh, int(sw * .07))[..., None])
     kin = easeOut(clamp(lt / .3))   # a quick, calm fade in; it stays still, straight and centred
-    place(out, body, rounded(pw, ph_, int(pw * .1)), W * .5, H * .53, sc=.97 + .03 * kin, vis=kin, shadow=.35)
+    place(out, body, rounded(pw, ph_, int(pw * .1)), W * .5, H * .57, sc=.97 + .03 * kin, vis=kin, shadow=.35)
     return True
 
 DEPTH = 'SAFE'
@@ -329,22 +351,17 @@ def frame(img, t):
     behind = False
     if CT[10] <= t < CT[11]:   # the curtain shot was only for the voice: the phone sits on its own backdrop
         out = phone_bg(PHONE_BG)
-    worry_cards(out, t, base)
     phone(out, t)
-    callout(out, t, 35.6, CT[9], 'Google Family Link', .50, .09, icon=gicon())
-    callout(out, t, CT[9] + .2, CT[10], 'Set screen time', .50, .09)
-    callout(out, t, CT[10] + .35, 44.5, 'Block any app', .50, .085)
-    callout(out, t, 44.75, CT[11] - .1, 'See online activity', .50, .085)
-    callout(out, t, CT[13] + .4, 57.4, 'Comment “SAFE”', .70, .12, bold=True)
+    for t0, t1, small, big, x, y, ic in LOCKUPS: lockup(out, t, t0, t1, small, big, x, y, ic)
     qr(out, t)
     return transition(np.clip(out, 0, 255).astype(np.uint8), t)
 
 # ---------------- storyboard ----------------
-BOARD = [(1.2, 'Hook: Mummy ji\'s worries float up'), (3.8, 'Worries over the paintings'), (5.25, 'Whip pan into your answer'),
+BOARD = [(1.2, 'Hook title pops in'), (3.8, 'Hook title'), (5.25, 'Whip pan into your answer'),
          (8.0, 'Plain cuts, slow push-in'), (12.5, 'Mummy ji close-up'), (17.6, 'Top panel: Udvir on the phone'), (20.3, 'Full screen: homework'),
          (22.3, 'Back to you: "he teaches us"'), (25.8, 'Soft blur cut: "don\'t worry"'), (31.0, 'Two-shot, plain cut'),
          (34.86, 'Flash cut into Family Link'), (36.3, 'Callout + Google G'), (39.5, 'Set screen time'),
-         (44.1, 'Phone: Instagram blocked'), (46.0, 'Phone: online activity'), (48.6, 'Worries solved (ticks)'),
+         (44.1, 'Phone: Instagram blocked'), (46.0, 'Phone: online activity'), (48.6, 'Mummy ji, no text'),
          (49.55, 'Zoom-out punch'), (52.0, 'Talking to parents'), (55.15, 'Light-leak sweep'), (56.3, 'Comment "SAFE"'),
          (59.3, 'QR cards')]
 def board():
