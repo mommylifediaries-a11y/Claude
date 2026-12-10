@@ -161,6 +161,11 @@ def push(img, t):
     if s in REFRAME:
         tr, z2, rx, ry = REFRAME[s]; e = ease((t - tr) / (1.8 if s == 1 else .9))   # scene 1: slow, no jerk
         z *= 1 + (z2 - 1) * e; fx += (rx - fx) * e; fy += (ry - fy) * e
+    starts = [a for a, _, _ in SUBS if CT[s - 1] + .3 <= a <= t + 1e-6]
+    if starts:
+        n = len(starts); e = ease((t - starts[-1]) / .14)
+        tgt = lambda i: 1.10 if i % 2 else 1.0
+        z *= tgt(n - 1) + (tgt(n) - tgt(n - 1)) * e
     px, py = fx * W, fy * H
     M = np.float32([[z, 0, px - z * px], [0, z, py - z * py]])
     return cv2.warpAffine(img, M, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
@@ -279,15 +284,24 @@ SUBS = [
     (CT[13] + .1, 57.5, 'Comment SAFE'),
 ]
 def sub(out, t):
+    """the user's lines: word by word, each word stamps in (big -> settles) 0.07 s apart; white, no box"""
     for t0, t1, text in SUBS:
         if not t0 <= t < t1: continue
         y = .09 if CT[9] <= t < CT[11] else .78
-        k = clamp((t - t0) / .22); ko = clamp((t - (t1 - .12)) / .12)
-        rgb, a = text_img(text, int(W * .075), bold=True)
-        fit = min(1., W * .88 / a.shape[1]); sc = fit * (.85 + .15 * backOut(k)); vis = clamp(k * 2) * (1 - ko)
-        sh = cv2.GaussianBlur(a, (0, 0), W * .006)
-        place(out, np.zeros_like(rgb), np.clip(sh * 1.1, 0, 1), W * .5, H * y + W * .003, sc=sc, vis=vis, shadow=0)
-        place(out, rgb, a, W * .5, H * y, sc=sc, vis=vis, shadow=0)
+        ko = clamp((t - (t1 - .12)) / .12); f = int(W * .075)
+        words = [text_img(w, f, bold=True) for w in text.split()]
+        gap = -f * .72; lw = sum(a.shape[1] for _, a in words) + gap * (len(words) - 1)
+        fit = min(1., W * .88 / lw); x = W / 2 - lw * fit / 2
+        for i, (rgb, a) in enumerate(words):
+            cx = x + a.shape[1] * fit / 2; x += (a.shape[1] + gap) * fit
+            k = (t - t0 - .07 * i) / .16
+            if k <= 0: continue
+            sc = fit * stamp(k); vis = clamp(k * 3) * (1 - ko)
+            sh = cv2.GaussianBlur(a, (0, 0), W * .006)
+            place(out, np.zeros_like(rgb), np.clip(sh * 1.1, 0, 1), cx, H * y + W * .003, sc=sc, vis=vis, shadow=0)
+            place(out, rgb, a, cx, H * y, sc=sc, vis=vis, shadow=0)
+
+
 def lockup(out, t, t0, t1, small, big, x, y, icon=False):
     if not t0 <= t < t1: return
     k = clamp((t - t0) / .25); ko = clamp((t - (t1 - .15)) / .15)

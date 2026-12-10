@@ -25,7 +25,8 @@ EFFECTS = [  # (file, moment on the source clock, how loud)
     ('swipe.wav', 57.6, .45),                   # the QR codes drop in
     ('sparkle.wav', 57.9, .45),
     ('pop.wav', 57.75, .45),                    # 'Scan' pops in
-] + [('click.mp3', t, .70) for t in edit.tap_times()]   # every button press on the phone
+] + [('click.mp3', t, .70) for t in edit.tap_times()] \
+  + [('whoosh-fast.wav', s0, .28) for s0, _, _ in edit.SUBS if not edit.CT[9] <= s0 < edit.CT[11] and any(edit.CT[i - 1] + .3 <= s0 for i in [edit.scene_of(s0)])]   # light whoosh on each zoom punch
 EFFECTS = [(W_(n), max(0., s - PEAK[n]), v) for n, s, v in EFFECTS]
 keep, t = [], 0.
 for a, b in edit.REMOVE: keep.append((t, a)); t = b
