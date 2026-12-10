@@ -498,24 +498,25 @@ def scan_word(out, t):
     place(out, rgb, a, W * .5, H * .80, sc=sc, vis=clamp(k * 3), shadow=0)
 
 def tone_outfit(img):
-    """the user: calm Mummy ji's orange-brown outfit. A pure colour curve (same on every pixel, no cut-out), so it can
-    never flicker; it only touches strong orange (hue 11-17, high saturation) and only a little, so skin keeps its colour."""
-    hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV).astype(np.float32)
-    H, S = hsv[..., 0], hsv[..., 1]
+    """the user: Mummy ji's orange-brown dupatta, suit and salwar calmer and lighter, still brown; skin untouched; no flicker.
+    The area is judged on a strongly softened copy (so the dupatta's texture gives one even area, not blotches),
+    by hue AND saturation (skin, neck and hands are less saturated), then softened again and eased over frames."""
+    global _TO_PREV
+    W_ = img.shape[1]
     sm = lambda x: (lambda c: c * c * (3 - 2 * c))(np.clip(x, 0, 1))
-    Hb, Sb = cv2.GaussianBlur(H, (0, 0), 3), cv2.GaussianBlur(S, (0, 0), 3)   # judged on a softened copy: single noisy pixels never switch
-    m = sm((Hb - 12.2) / 1.3) * sm((22 - Hb) / 3) * sm((Sb - 70) / 40)   # the whole orange-brown outfit (hue 13-20); skin, jaw and neck sit at hue 8-12
-    kk = max(3, int(img.shape[1] * .018) | 1)   # drop thin lines (hair and face edges): only broad cloth areas stay
-    m = cv2.morphologyEx(m.astype(np.float32), cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (kk, kk)))
-    n, lab, st, _ = cv2.connectedComponentsWithStats((m > .02).astype(np.uint8))   # small specks (painting frames) fade out by size
-    A0 = m.size * .004
-    m = m * np.concatenate([[0], np.clip((st[1:, 4] - A0) / A0, 0, 1)]).astype(np.float32)[lab]
-    hsv[..., 1] = S * (1 - .32 * m); hsv[..., 2] = np.minimum(hsv[..., 2] * (1 + .06 * m), 255)
+    hb = cv2.cvtColor(cv2.GaussianBlur(img, (0, 0), W_ * .012), cv2.COLOR_BGR2HSV).astype(np.float32)
+    m = sm((hb[..., 0] - 10.5) / 2) * sm((24 - hb[..., 0]) / 3) * sm((hb[..., 1] - 135) / 35)
+    m = cv2.GaussianBlur(m, (0, 0), W_ * .012)
+    p = _TO_PREV
+    if p is not None and p.shape == m.shape and float(np.abs(p - m).mean()) < .03: m = .6 * p + .4 * m   # same shot: ease over frames
+    _TO_PREV = m
+    hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV).astype(np.float32)
+    hsv[..., 1] *= 1 - .32 * m; hsv[..., 2] = np.minimum(hsv[..., 2] * (1 + .06 * m), 255)
     conv = cv2.cvtColor(np.round(hsv).astype(np.uint8), cv2.COLOR_HSV2BGR)
-    w = np.clip(m / .05, 0, 1)[..., None]   # every other pixel (faces, skin, walls) is left exactly as it was
+    w = np.clip(m / .05, 0, 1)[..., None]
     return (img * (1 - w) + conv * w + .5).astype(np.uint8)
+_TO_PREV = None
 
-_CMAP = None
 def her_colours(img):
     """the user's re-cut has her own colour correction (less yellow, brighter): match it with the mapping
     fitted from our render to her video (raw/her-colour-map.npy, RGB 0-1, quadratic)."""
