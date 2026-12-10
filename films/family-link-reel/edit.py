@@ -1,0 +1,345 @@
+# Family Link reel: the user's sofa-chat video (graded "Even Faces") edited in a premium Google-brand style.
+# Input: the graded video from ../sofa-chat-grade (out/low.mp4 for previews, the 4K grade for the final).
+# Everything is sized from the frame width, so the same code makes the 540p storyboard and the 4K film.
+# Usage: python edit.py board            -> storyboard.jpg (key frames)
+#        python edit.py render IN OUT    -> silent edited video (sound added by build.sh)
+import math, os, subprocess, sys, numpy as np, cv2
+from PIL import Image, ImageDraw, ImageFont
+
+HERE = os.path.dirname(os.path.abspath(__file__)); os.chdir(HERE)
+STT = '../screen-time-talk/'
+GRADED = '../sofa-chat-grade/out/low.mp4'
+REC = '../sofa-chat-grade/raw/family-link-recording.mp4'
+FONT_M, FONT_B = STT + 'fonts/GoogleSans-500.ttf', STT + 'fonts/GoogleSans-700.ttf'
+GLOGO = '../sofa-chat-grade/logos/google-g.png'
+FPS = 30
+W = H = None  # set from the input
+
+# scene starts (s) in the graded video, and where each scene's faces are (for the slow push-in)
+CUTS = [0, 159, 349, 423, 489, 696, 774, 873, 1045, 1131, 1266, 1431, 1483, 1653, 1806]
+CT = [c / FPS for c in CUTS]
+FOCUS = {1: (.55, .40), 2: (.55, .30), 3: (.55, .25), 4: (.55, .38), 5: (.55, .30), 6: (.55, .38), 7: (.55, .30),
+         8: (.55, .38), 9: (.50, .35), 10: (.50, .38), 11: (.5, .5), 12: (.65, .35), 13: (.55, .25), 14: (.50, .50)}
+# transitions at camera cuts (only five in the whole film; every other cut is a plain cut)
+TRANS = {CT[1]: 'whip', CT[6]: 'blur', CT[8]: 'flash', CT[12]: 'punch', CT[13]: 'leak'}
+
+def clamp(x, a=0., b=1.): return max(a, min(b, x))
+def ease(k): k = clamp(k); return 2 * k * k if k < .5 else 1 - (-2 * k + 2) ** 2 / 2
+def easeOut(k): k = clamp(k); return 1 - (1 - k) ** 3
+def easeIn(k): k = clamp(k); return k ** 3
+def backOut(k): k = clamp(k); c = 1.5; return 1 + (c + 1) * (k - 1) ** 3 + c * (k - 1) ** 2
+def scene_of(t): return max(i for i in range(1, 15) if CT[i - 1] <= t + 1e-6)
+
+# ---------------- media ----------------
+def read_frames(path, t0, t1, w, h, fps=None, crop=None):
+    vf = (f'crop={crop},' if crop else '') + f'scale={w}:{h}:force_original_aspect_ratio=increase,crop={w}:{h}' + (f',fps={fps}' if fps else '')
+    r = subprocess.run(['ffmpeg', '-loglevel', 'error', '-ss', str(t0), '-t', str(t1 - t0), '-i', path, '-vf', vf,
+                        '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-'], capture_output=True).stdout
+    return list(np.frombuffer(r, np.uint8).reshape(-1, h, w, 3))
+
+_CACHE = {}
+def clip(key, path, t0, t1, w, h, crop=None, fps=FPS):
+    if key not in _CACHE: _CACHE[key] = read_frames(path, t0, t1, w, h, fps, crop)
+    return _CACHE[key]
+def at(frames, lt, speed=1.):
+    return frames[min(len(frames) - 1, max(0, int(lt * speed * FPS)))]
+
+_SESS = None
+def person_mask(img):
+    """soft mask (h, w, 1) of the people (U2-Net small), so cards and words can pass behind them"""
+    global _SESS
+    import onnxruntime as ort
+    if _SESS is None: _SESS = ort.InferenceSession(STT + 'tools/u2netp.onnx', providers=['CPUExecutionProvider'])
+    x = cv2.resize(img[..., ::-1], (320, 320)).astype(np.float32) / 255
+    x = ((x - [.485, .456, .406]) / [.229, .224, .225]).transpose(2, 0, 1)[None].astype(np.float32)
+    m = _SESS.run(None, {_SESS.get_inputs()[0].name: x})[0][0, 0]
+    m = (m - m.min()) / (m.max() - m.min() + 1e-6); m = np.clip((m - .3) / .3, 0, 1).astype(np.float32)
+    return cv2.GaussianBlur(cv2.resize(m, (img.shape[1], img.shape[0])), (0, 0), W / 900)[..., None]
+
+def screen_grade(img):
+    """phone screen recording: the pink cast off the white UI, cleaner whites, crisper text (as in the last reel)"""
+    sm = lambda x: (lambda c: c * c * (3 - 2 * c))(np.clip(x, 0, 1))
+    lab = cv2.cvtColor(img, cv2.COLOR_BGR2LAB).astype(np.float32)
+    L, a, b = lab[..., 0], lab[..., 1] - 128, lab[..., 2] - 128
+    m = sm((a - 1) / 9) * sm((10 - b) / 10) * sm((L - 95) / 45)
+    m = cv2.GaussianBlur(m, (0, 0), 3)
+    w = sm((L - 105) / 55)
+    L2 = 128 + (L + m * (w * (255 - L) * .55 - (1 - w) * 25) - 128) * 1.05
+    out = cv2.cvtColor(np.dstack([np.clip(L2, 0, 255), a * (1 - .8 * m) + 128, b * (1 - .8 * m) + 128]).astype(np.uint8), cv2.COLOR_LAB2BGR)
+    return cv2.addWeighted(out, 1.25, cv2.GaussianBlur(out, (0, 0), 1.5), -.25, 0)
+
+# ---------------- drawing helpers ----------------
+_RR = {}
+def rounded(w, h, r):
+    if (w, h, r) not in _RR:
+        m = np.zeros((h * 4, w * 4), np.uint8); R = r * 4
+        cv2.rectangle(m, (R, 0), (w * 4 - R, h * 4), 255, -1); cv2.rectangle(m, (0, R), (w * 4, h * 4 - R), 255, -1)
+        for cx, cy in [(R, R), (w * 4 - R, R), (R, h * 4 - R), (w * 4 - R, h * 4 - R)]: cv2.circle(m, (cx, cy), R, 255, -1)
+        _RR[(w, h, r)] = cv2.resize(m, (w, h), interpolation=cv2.INTER_AREA).astype(np.float32) / 255
+    return _RR[(w, h, r)]
+
+def place(out, rgb, a, cx, cy, ang=0., sc=1., vis=1., shadow=.45, glass=False, fg=None):
+    """paste rgb (with alpha a) at centre (cx, cy), rotated and scaled, soft shadow; glass = frosted backdrop"""
+    h, w = a.shape
+    M = cv2.getRotationMatrix2D((w / 2, h / 2), -ang, sc); M[0, 2] += cx - w / 2; M[1, 2] += cy - h / 2
+    pts = cv2.transform(np.array([[[0, 0], [w, 0], [0, h], [w, h]]], np.float32), M)[0]
+    pad = int(W * .05)
+    x0, y0 = np.floor(pts.min(0)).astype(int) - pad; x1, y1 = np.ceil(pts.max(0)).astype(int) + pad
+    X0, Y0, X1, Y1 = max(0, x0), max(0, y0), min(W, x1), min(H, y1)
+    if X1 <= X0 or Y1 <= Y0 or vis <= 0: return
+    M2 = M.copy(); M2[0, 2] -= X0; M2[1, 2] -= Y0; sz = (X1 - X0, Y1 - Y0)
+    c = cv2.warpAffine(rgb, M2, sz, flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT).astype(np.float32)
+    al = cv2.warpAffine(a, M2, sz, flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT)
+    reg = out[Y0:Y1, X0:X1]
+    if shadow:
+        Ms = M2.copy(); Ms[1, 2] += W * .008
+        sh = cv2.GaussianBlur(cv2.warpAffine(a, Ms, sz, borderMode=cv2.BORDER_CONSTANT), (0, 0), W * .012) * shadow
+        reg *= (1 - sh * vis)[..., None]
+    if glass:   # frosted glass: the picture behind, blurred and darkened, then the card on top
+        fr = cv2.GaussianBlur(reg, (0, 0), W * .012) * .62
+        ag = (al * vis)[..., None]; reg[:] = reg * (1 - ag) + fr * ag
+    if fg is not None: al = cv2.warpAffine(fg, M2, sz, flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT)
+    al = (al * vis)[..., None]; reg[:] = reg * (1 - al) + c * al
+
+def text_img(text, size, bold=False, colour=(255, 255, 255), icon=None):
+    """white Google Sans text (with an optional icon in front) as BGR + alpha, with a soft dark shadow baked in"""
+    f = ImageFont.truetype(FONT_B if bold else FONT_M, size)
+    tw = int(ImageDraw.Draw(Image.new('L', (1, 1))).textlength(text, font=f))
+    iw = int(size * 1.15) if icon is not None else 0
+    w, h = tw + iw + size, int(size * 1.9)
+    im = Image.new('RGBA', (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    if icon is not None:
+        ic = Image.fromarray(cv2.cvtColor(icon, cv2.COLOR_BGRA2RGBA)).resize((int(size * .95), int(size * .95)), Image.LANCZOS)
+        im.alpha_composite(ic, (size // 2, int((h - size * .95) / 2)))
+    d.text((size // 2 + iw, h / 2), text, font=f, fill=colour + (255,), anchor='lm')
+    arr = np.asarray(im).astype(np.float32)
+    rgb = arr[..., 2::-1].copy(); a = arr[..., 3] / 255
+    return rgb, a
+
+def card_img(text, size, tick=False, icon=None, bold=False):
+    """a small frosted-glass pill with white text; tick = a Google-green circle with a white check in front"""
+    f = ImageFont.truetype(FONT_B if bold else FONT_M, size)
+    tw = int(ImageDraw.Draw(Image.new('L', (1, 1))).textlength(text, font=f))
+    ic = int(size * 1.25) if (tick or icon is not None) else 0
+    w, h = tw + ic + int(size * 1.6), int(size * 2.2)
+    im = Image.new('RGBA', (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    x = int(size * .8)
+    if tick:
+        r = size * .52; cx, cy = x + r, h / 2
+        d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=(52, 168, 83, 255))
+        d.line([(cx - r * .45, cy), (cx - r * .1, cy + r * .38), (cx + r * .5, cy - r * .35)], fill=(255, 255, 255, 255), width=max(2, int(size * .11)), joint='curve')
+        x += ic
+    if icon is not None:
+        g = Image.fromarray(cv2.cvtColor(icon, cv2.COLOR_BGRA2RGBA)).resize((int(size * 1.0), int(size * 1.0)), Image.LANCZOS)
+        im.alpha_composite(g, (x, int((h - size) / 2))); x += ic
+    d.text((x, h / 2), text, font=f, fill=(255, 255, 255, 255), anchor='lm')
+    arr = np.asarray(im).astype(np.float32)
+    a_shape = rounded(w, h, h // 2)
+    rgb = arr[..., 2::-1].copy(); ta = arr[..., 3] / 255
+    # the pill is frosted glass (a_shape); a faint white edge and the text are drawn on it (fg)
+    edge = np.clip(a_shape - cv2.erode(a_shape, np.ones((3, 3), np.uint8)), 0, 1) * .35
+    rgb = rgb * ta[..., None] + 255 * (1 - ta[..., None])
+    return rgb, a_shape, np.maximum(ta, edge)
+
+# ---------------- the edit ----------------
+WORRIES = ['Too much screen time?', 'Unsafe apps?', 'What is he watching?']
+SOLVED = ['Screen time', 'App limits', 'Online activity']
+
+def push(img, t):
+    """slow push-in through every shot (1.0 -> 1.04), centred on the faces; no jolts"""
+    s = scene_of(t); k = (t - CT[s - 1]) / (CT[s] - CT[s - 1]); z = 1 + .04 * ease(k)
+    fx, fy = FOCUS[s]; px, py = fx * W, fy * H
+    M = np.float32([[z, 0, px - z * px], [0, z, py - z * py]])
+    return cv2.warpAffine(img, M, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
+
+def transition(img, t):
+    for c, kind in TRANS.items():
+        d = t - c
+        if kind == 'whip' and -.15 <= d < .15:          # fast flicked pan, out then in
+            k = (d + .15) / .3; off = (ease(k) - (0 if k < .5 else 1)) * W * .9
+            px = int(W * .25 * math.sin(math.pi * k)) * 2 + 1
+            img = np.roll(img, -int(off), axis=1); img = cv2.blur(img, (px, 1))
+        elif kind == 'blur' and -.25 <= d < .3:         # soft defocus through the cut
+            s = W * .02 * (1 - abs(d) / (.25 if d < 0 else .3)); img = cv2.GaussianBlur(img, (0, 0), max(.1, s))
+        elif kind == 'flash' and -.07 <= d < .35:       # soft white camera flash
+            a = .88 * (clamp((d + .07) / .07) if d < 0 else 1 - easeOut(d / .35))
+            img = (img * (1 - a) + 255 * a).astype(np.uint8)
+        elif kind == 'punch' and 0 <= d < .4:            # lands 18 % zoomed in, settles with a small bounce
+            z = 1 + .18 * (1 - backOut(d / .4))
+            M = np.float32([[z, 0, W / 2 - z * W / 2], [0, z, H / 2 - z * H / 2]])
+            img = cv2.warpAffine(img, M, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
+        elif kind == 'leak' and -.3 <= d < .35:          # a warm band of light sweeps across
+            k = (d + .3) / .65; yy, xx = np.mgrid[0:H:8, 0:W:8].astype(np.float32)
+            pos = (xx / W * .7 + yy / H * .3) - (k * 1.6 - .3)
+            band = np.exp(-pos * pos / (2 * .16 ** 2)) * math.sin(math.pi * k) * .42
+            band = cv2.resize(band, (W, H))[..., None]
+            col = np.float32([170, 205, 255])   # BGR warm peach-white
+            img = (img * (1 - band) + col * band).astype(np.uint8)
+    return img
+
+def worry_cards(out, t, base):
+    """scene 1: Mummy ji's worries float up over the paintings; scene 12: the same three come back solved (ticks)"""
+    size = int(W * .036)
+    if 0.5 <= t < 5.25:
+        lt = t - .5; pos = [(.27, .11), (.70, .17), (.40, .245)]
+        for j, (txt, (x, y)) in enumerate(zip(WORRIES, pos)):
+            k = clamp((lt - .55 * j) / .5)
+            if k <= 0: continue
+            kout = easeIn(clamp((t - 4.85) / .4))
+            rgb, a, fg = card_img(txt, size); ph = 2 * math.pi * (lt / 3 + j * .3)
+            place(out, rgb, a, x * W + W * .006 * math.cos(ph), y * H + (1 - easeOut(k)) * H * .03 + H * .003 * math.sin(ph) - kout * H * .03,
+                  sc=.9 + .1 * backOut(k), vis=clamp(k * 2) * (1 - kout), shadow=.25, glass=True, fg=fg)
+    if CT[11] <= t < CT[12]:
+        lt = t - CT[11]; pos = [(.30, .06), (.30, .125), (.30, .19)]
+        for j, (txt, (x, y)) in enumerate(zip(SOLVED, pos)):
+            k = clamp((lt - .25 * j) / .4)
+            if k <= 0: continue
+            rgb, a, fg = card_img(txt, size, tick=True)
+            place(out, rgb, a, x * W, y * H + (1 - easeOut(k)) * H * .02, sc=.9 + .1 * backOut(k), vis=clamp(k * 2), shadow=.25, glass=True, fg=fg)
+
+LEARN = [  # Udvir's learning clips on floating cards over the wall in scene 5 (the people stay in front)
+    dict(src=STT + 'raw/video-output-1B6DA2D3-28E1-46B7-AD1B-AD364503CFA6-1.mov', ss=3.45, x=.20, y=.20, rot=-4, delay=.3, frm=-1),
+    dict(src=STT + 'raw/user-laptop-replacement.mp4', ss=0., x=.82, y=.22, rot=4, delay=.8, frm=1),
+    dict(src=STT + 'raw/canva/learn-4.mp4', ss=0., x=.84, y=.47, rot=3, delay=3.4, frm=1),
+]
+def learning_cards(out, t, base):
+    t0, t1 = 16.8, CT[5] - .05
+    if not t0 <= t < t1: return False
+    lt = t - t0; cw, ch = int(W * .26), int(W * .26 * 1.3)
+    for j, c in enumerate(LEARN):
+        kin = backOut(clamp((lt - c['delay']) / .5)); kout = easeIn(clamp((t - (t1 - .4)) / .4))
+        if kin <= 0: continue
+        fr = at(clip(('learn', j), c['src'], c['ss'], c['ss'] + 7, cw, ch), lt - c['delay'])
+        ph = 2 * math.pi * (lt / 3.2 + j * .27); far = (1 - kin) + kout * 1.2
+        place(out, fr.astype(np.float32), rounded(cw, ch, int(W * .02)),
+              c['x'] * W + c['frm'] * far * W * .5 + W * .006 * math.cos(ph), c['y'] * H + H * .004 * math.sin(ph),
+              ang=c['rot'] + 1.2 * math.sin(ph * .8), sc=.75 + .25 * min(kin, 1.05), vis=clamp(kin * 3) * (1 - kout))
+    return True
+
+def callout(out, t, t0, t1, text, x, y, icon=None, size=.036, bold=False):
+    """small white Google Sans words on a frosted-glass pill that rise in and fade out"""
+    if not t0 <= t < t1: return
+    k = easeOut(clamp((t - t0) / .35)); ko = easeIn(clamp((t - (t1 - .3)) / .3))
+    rgb, a, fg = card_img(text, int(W * size), icon=icon, bold=bold)
+    place(out, rgb, a, x * W, y * H + (1 - k) * H * .015, sc=.92 + .08 * k, vis=k * (1 - ko), shadow=.25, glass=True, fg=fg)
+
+_ICON = None
+def gicon():
+    global _ICON
+    if _ICON is None: _ICON = cv2.imread(GLOGO, cv2.IMREAD_UNCHANGED)
+    return _ICON
+
+PHONE_W = .46   # phone width as a fraction of the frame in the curtain shot
+def phone(out, t):
+    """scene 11 (the empty curtain shot): a floating phone shows App limits (Instagram -> Blocked), then Activity"""
+    t0, t1 = CT[10], CT[11]
+    if not t0 <= t < t1: return False
+    sw = int(W * PHONE_W); sh = int(sw * 1920 / 864)
+    lt = t - t0; split = 44.55
+    if t < split: fr = at(clip('apps', REC, 27.6, 33.6, 432, 960), lt, 6 / (split - t0)); keys = ((0, 1, .5, .5), (1, 1.12, .5, .7))
+    else:         fr = at(clip('act', REC, 40.0, 43.5, 432, 960), t - split, 1.0); keys = ((0, 1, .5, .5), (1, 1.12, .5, .3))
+    k = ease(clamp((t - (t0 if t < split else split)) / 1.6))
+    z, fx, fy = [u + (v - u) * k for u, v in zip(keys[0][1:], keys[1][1:])]
+    fr = screen_grade(fr); h0, w0 = fr.shape[:2]
+    M = np.float32([[z, 0, w0 / 2 - z * fx * w0], [0, z, h0 / 2 - z * fy * h0]])   # step zoom inside the screen
+    fr = cv2.warpAffine(fr, M, (w0, h0), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
+    fr = cv2.resize(fr, (sw, sh), interpolation=cv2.INTER_AREA)
+    bez = int(sw * .035); pw, ph_ = sw + 2 * bez, sh + 2 * bez
+    body = np.full((ph_, pw, 3), 22., np.float32); body[bez:bez + sh, bez:bez + sw] = fr * rounded(sw, sh, int(sw * .07))[..., None] + 22 * (1 - rounded(sw, sh, int(sw * .07))[..., None])
+    kin = backOut(clamp(lt / .55)); kout = easeIn(clamp((t - (t1 - .35)) / .35))
+    ph = 2 * math.pi * lt / 4
+    place(out, body, rounded(pw, ph_, int(pw * .1)), W * .5 + W * .005 * math.cos(ph),
+          H * .5 + (1 - kin) * H * .6 + kout * H * .6 + H * .004 * math.sin(ph), ang=-3 + 4 * ease(lt / (t1 - t0)), sc=1, vis=1, shadow=.5)
+    return True
+
+DEPTH = 'SAFE'
+def depth_word(out, t, base):
+    """scene 13: a large soft word on the wall behind her (she stays in front)"""
+    t0, t1 = CT[12] + .35, CT[13]
+    if not t0 <= t < t1: return False
+    k = easeOut(clamp((t - t0) / .9)); ko = easeIn(clamp((t - (t1 - .3)) / .3))
+    rgb, a = text_img(DEPTH, int(W * .30), bold=True)
+    place(out, rgb, a * .9, W * .5, H * (.20 - .01 * k), sc=.94 + .06 * k, vis=k * (1 - ko), shadow=.18)
+    return True
+
+def qr_card(path, label):
+    w, h = int(W * .34), int(W * .395)
+    q = cv2.resize(cv2.imread(path), (int(w * .875), int(w * .875)), interpolation=cv2.INTER_AREA)
+    card = np.full((h, w, 3), 255, np.uint8); m = (w - q.shape[1]) // 2; card[m:m + q.shape[0], m:m + q.shape[1]] = q
+    f = ImageFont.truetype(FONT_B, int(W * .032)); im = Image.fromarray(card[..., ::-1]); d = ImageDraw.Draw(im)
+    d.text((w / 2, m + q.shape[0] + (h - m - q.shape[0]) / 2), label, font=f, fill=(60, 64, 67), anchor='mm')
+    return np.asarray(im)[..., ::-1].astype(np.float32), rounded(w, h, int(W * .025))
+
+def qr(out, t):
+    t0 = 57.5
+    if t < t0: return
+    for j, (path, label, x, rot) in enumerate([(STT + 'raw/qr-hindi.jpg', 'HINDI', .25, -3), (STT + 'raw/qr-english.jpg', 'ENGLISH', .75, 3)]):
+        k = clamp((t - t0 - .3 * j) / .6)
+        if k <= 0: continue
+        card, a = qr_card(path, label); e = backOut(k); ph = 2 * math.pi * ((t - t0) / 2.6 + j * .4)
+        place(out, card, a, x * W + W * .004 * math.cos(ph), .215 * H - (1 - e) * H * .3 + H * .003 * math.sin(ph),
+              ang=rot * (1 + 2 * (1 - e)), sc=.8 + .2 * e, vis=clamp(k * 4), shadow=.4)
+
+def frame(img, t):
+    base = push(img, t)
+    out = base.astype(np.float32)
+    behind = False
+    if CT[10] <= t < CT[11]:   # curtain shot: soft background so the phone is the hero
+        out = cv2.GaussianBlur(out, (0, 0), W * .012) * .9
+    behind |= learning_cards(out, t, base)
+    if behind:                 # the people stay in front of the cards and the big word
+        m = person_mask(base); out = out * (1 - m) + base.astype(np.float32) * m
+    worry_cards(out, t, base)
+    phone(out, t)
+    callout(out, t, 35.6, CT[9], 'Google Family Link', .50, .09, icon=gicon())
+    callout(out, t, CT[9] + .2, CT[10], 'Set screen time', .50, .09)
+    callout(out, t, CT[10] + .35, 44.5, 'Block any app', .50, .085)
+    callout(out, t, 44.75, CT[11] - .1, 'See online activity', .50, .085)
+    callout(out, t, CT[13] + .4, 57.4, 'Comment “SAFE”', .70, .12, bold=True)
+    qr(out, t)
+    return transition(np.clip(out, 0, 255).astype(np.uint8), t)
+
+# ---------------- storyboard ----------------
+BOARD = [(1.2, 'Hook: Mummy ji\'s worries float up'), (3.8, 'Worries over the paintings'), (5.25, 'Whip pan into your answer'),
+         (8.0, 'Plain cuts, slow push-in'), (12.5, 'Mummy ji close-up'), (18.0, 'Udvir\'s learning clips float in'),
+         (21.5, 'Third clip joins'), (25.8, 'Soft blur cut: "don\'t worry"'), (31.0, 'Two-shot, plain cut'),
+         (34.86, 'Flash cut into Family Link'), (36.3, 'Callout + Google G'), (39.5, 'Set screen time'),
+         (44.1, 'Phone: Instagram blocked'), (46.0, 'Phone: online activity'), (48.6, 'Worries solved (ticks)'),
+         (49.55, 'Zoom-out punch'), (52.0, 'Talking to parents'), (55.15, 'Light-leak sweep'), (56.3, 'Comment "SAFE"'),
+         (59.3, 'QR cards')]
+def board():
+    global W, H
+    tiles = []
+    for t, label in BOARD:
+        r = subprocess.run(['ffmpeg', '-loglevel', 'error', '-ss', f'{t:.3f}', '-i', GRADED, '-frames:v', '1', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-'], capture_output=True).stdout
+        if W is None:
+            W, H = [int(v) for v in subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'v', '-show_entries', 'stream=width,height', '-of', 'csv=p=0', GRADED], capture_output=True, text=True).stdout.strip().split(',')]
+        img = np.frombuffer(r, np.uint8).reshape(H, W, 3)
+        f = frame(img.copy(), t)
+        tile = np.full((H + 70, W, 3), 255, np.uint8); tile[:H] = f
+        im = Image.fromarray(tile[..., ::-1]); d = ImageDraw.Draw(im)
+        d.text((10, H + 8), f'{int(t // 60)}:{t % 60:04.1f}', font=ImageFont.truetype(FONT_B, 24), fill=(20, 20, 20))
+        d.text((10, H + 38), label, font=ImageFont.truetype(FONT_M, 21), fill=(60, 60, 60))
+        tiles.append(np.asarray(im)[..., ::-1]); print(f'{t:5.1f} {label}', flush=True)
+    rows = [np.hstack(tiles[i:i + 5] + [np.full_like(tiles[0], 255)] * (5 - len(tiles[i:i + 5]))) for i in range(0, len(tiles), 5)]
+    for i in range(0, len(rows), 2):
+        cv2.imwrite(f'storyboard-{i // 2 + 1}.jpg', np.vstack(rows[i:i + 2]), [cv2.IMWRITE_JPEG_QUALITY, 88])
+
+def render(src, dst):
+    global W, H
+    W, H = [int(v) for v in subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'v', '-show_entries', 'stream=width,height', '-of', 'csv=p=0', src], capture_output=True, text=True).stdout.strip().split(',')]
+    rd = subprocess.Popen(['ffmpeg', '-loglevel', 'error', '-i', src, '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-'], stdout=subprocess.PIPE)
+    enc = ['-c:v', 'libx264', '-crf', '20', '-preset', 'medium'] if W <= 1080 else ['-c:v', 'libx265', '-crf', '20', '-preset', 'medium', '-tag:v', 'hvc1']
+    wr = subprocess.Popen(['ffmpeg', '-loglevel', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-',
+                           *enc, '-pix_fmt', 'yuv420p', dst], stdin=subprocess.PIPE)
+    n = 0
+    while True:
+        b = rd.stdout.read(W * H * 3)
+        if len(b) < W * H * 3: break
+        wr.stdin.write(frame(np.frombuffer(b, np.uint8).reshape(H, W, 3).copy(), n / FPS).tobytes()); n += 1
+        if n % 150 == 0: print(f'{n / FPS:.0f}s', flush=True)
+    wr.stdin.close(); wr.wait(); print('wrote', dst)
+
+if __name__ == '__main__':
+    if sys.argv[1] == 'board': board()
+    else: render(sys.argv[2], sys.argv[3])
