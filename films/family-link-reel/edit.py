@@ -380,7 +380,7 @@ def wall_screen(out, t, base):
     if not WALL_T0 <= t < WALL_T1: return
     k = easeOut(clamp((t - WALL_T0) / .5)); ko = easeIn(clamp((t - (WALL_T1 - .25)) / .25))
     body, a = wall_screen_img()
-    place(out, body, a, W * .30, H * (.16 + .01 * (1 - k)), sc=.97 + .03 * k, vis=k * (1 - ko), shadow=.3)
+    place(out, body, a, W * .565, H * (.155 + .01 * (1 - k)), sc=.97 + .03 * k, vis=k * (1 - ko), shadow=.3)
     m = person_mask(base); out[:] = out * (1 - m) + base.astype(np.float32) * m
 
 def frame(img, t):
