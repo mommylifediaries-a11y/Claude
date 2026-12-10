@@ -504,8 +504,13 @@ def tone_outfit(img):
     H, S = hsv[..., 0], hsv[..., 1]
     sm = lambda x: (lambda c: c * c * (3 - 2 * c))(np.clip(x, 0, 1))
     Hb, Sb = cv2.GaussianBlur(H, (0, 0), 3), cv2.GaussianBlur(S, (0, 0), 3)   # judged on a softened copy: single noisy pixels never switch
-    m = sm((Sb - 195) / 35) * sm((Hb - 11.5) / 2) * sm((20 - Hb) / 3)   # only the strong orange of the outfit: skin (jaw, neck) stays below S 180
-    hsv[..., 1] = S * (1 - .3 * m); hsv[..., 2] = np.minimum(hsv[..., 2] * (1 + .03 * m), 255)
+    m = sm((Hb - 12.2) / 1.3) * sm((22 - Hb) / 3) * sm((Sb - 70) / 40)   # the whole orange-brown outfit (hue 13-20); skin, jaw and neck sit at hue 8-12
+    kk = max(3, int(img.shape[1] * .018) | 1)   # drop thin lines (hair and face edges): only broad cloth areas stay
+    m = cv2.morphologyEx(m.astype(np.float32), cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (kk, kk)))
+    n, lab, st, _ = cv2.connectedComponentsWithStats((m > .02).astype(np.uint8))   # small specks (painting frames) fade out by size
+    A0 = m.size * .004
+    m = m * np.concatenate([[0], np.clip((st[1:, 4] - A0) / A0, 0, 1)]).astype(np.float32)[lab]
+    hsv[..., 1] = S * (1 - .32 * m); hsv[..., 2] = np.minimum(hsv[..., 2] * (1 + .06 * m), 255)
     conv = cv2.cvtColor(np.round(hsv).astype(np.uint8), cv2.COLOR_HSV2BGR)
     w = np.clip(m / .05, 0, 1)[..., None]   # every other pixel (faces, skin, walls) is left exactly as it was
     return (img * (1 - w) + conv * w + .5).astype(np.uint8)

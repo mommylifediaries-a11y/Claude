@@ -58,6 +58,8 @@ while True:
         E.CAPTIONS = True
         t1_ = E.transition(np.clip(c1, 0, 255).astype(np.uint8), ss).astype(np.float32); t0_ = E.transition(c0.astype(np.uint8), ss).astype(np.float32)
         m0 = (np.abs(t1_ - t0_).max(2) > 10).astype(np.uint8)
+        if E.WALL_T0 - .1 <= ss < E.WALL_T1 + .2:   # the old phone: catch its faint edges too, with a wider margin
+            m0 |= cv2.dilate((np.abs(t1_ - t0_).max(2) > 3).astype(np.uint8), np.ones((k * 3, k * 3), np.uint8))
         return m0
     m0 = np.zeros((H, W), np.uint8)
     for off in range(-5, 3): m0 |= old_mask(s + off / E.FPS)   # her editor's timing can sit a frame or two off ours
