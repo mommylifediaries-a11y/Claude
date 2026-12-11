@@ -61,7 +61,31 @@ def title(f, i):
     if STYLE in ('card', 'frost', 'tag', 'cardsoft'): ly0 -= int(h_ * .32 * .4) + max(3, int(8 * k))   # lift the logo so its card sits clear above 'Family Link'
     if STYLE != 'none':
         pad = int(h_ * .32); X0, Y0, X1, Y1 = lx0 - int(pad * .55), ly0 - int(pad * .4), lx0 + lw + int(pad * .55), min(ly0 + lh + int(pad * .4), G['flt'] - max(3, int(8 * k)))
-        if STYLE == 'frost':     # frosted glass: the picture behind is blurred and lightened
+        if STYLE == 'lockup':    # one white card behind both lines, 'Family Link' turned Google grey (the classic Google lockup)
+            fx0, fx1 = G['flx0'], G['flx1']; pw_ = int(h_ * .45)
+            CX0, CX1 = min(fx0, lx0) - pw_, max(fx1, lx0 + lw) + pw_; CY0, CY1 = ly0 - int(pw_ * .7), G['flb'] + int(pw_ * .7)
+            w_, hh = CX1 - CX0, CY1 - CY0; card = rounded(w_, hh, h_ * .45)[..., None] * vis
+            reg = f[CY0:CY1, CX0:CX1].astype(np.float32); f[CY0:CY1, CX0:CX1] = (reg * (1 - card) + 255 * card).astype(np.uint8)
+            rgb, al = E.text_img('Family Link', 200, bold=True, colour=(60, 64, 67))
+            ys_, xs_ = np.nonzero(al > .5); rgb, al = rgb[ys_.min():ys_.max() + 1, xs_.min():xs_.max() + 1], al[ys_.min():ys_.max() + 1, xs_.min():xs_.max() + 1]
+            tw, th = fx1 - fx0 + 1, G['flb'] - G['flt'] + 1
+            rgb = cv2.resize(rgb.astype(np.float32), (tw, th), interpolation=cv2.INTER_AREA); al = cv2.resize(al.astype(np.float32), (tw, th), interpolation=cv2.INTER_AREA)[..., None] * vis
+            reg = f[G['flt']:G['flb'] + 1, fx0:fx1 + 1].astype(np.float32)
+            f[G['flt']:G['flb'] + 1, fx0:fx1 + 1] = (reg * (1 - al) + rgb * al).astype(np.uint8)
+        elif STYLE == 'band':    # a soft light band across the frame behind the title, fading out at the edges
+            by0_, by1_ = ly0 - int(h_ * .5), G['flb'] + int(h_ * .5); yy = np.linspace(0, 1, by1_ - by0_)[:, None]
+            xx = np.linspace(0, 1, W)[None, :]
+            al = (np.sin(np.pi * yy) ** .6 * np.clip(np.sin(np.pi * xx) * 1.6, 0, 1) * .55)[..., None] * vis
+            reg = f[by0_:by1_].astype(np.float32); f[by0_:by1_] = (reg * (1 - al) + 255 * al).astype(np.uint8)
+        elif STYLE == 'blur':    # only the picture behind the title goes soft (no colour added), so the logo pops
+            by0_, by1_, bx0_, bx1_ = ly0 - int(h_ * .6), G['flb'] + int(h_ * .6), G['flx0'] - int(h_ * .8), G['flx1'] + int(h_ * .8)
+            reg = f[by0_:by1_, bx0_:bx1_].astype(np.float32); bl = cv2.GaussianBlur(reg, (0, 0), h_ * .2)
+            ww, hh = bx1_ - bx0_, by1_ - by0_; e = int(h_ * .4); inner = np.zeros((hh, ww), np.float32); inner[e:-e, e:-e] = rounded(ww - 2 * e, hh - 2 * e, h_ * .4)
+            mk = cv2.GaussianBlur(inner, (0, 0), h_ * .2)
+            txt = cv2.dilate(white(f, by0_, by1_, bx0_, bx1_).astype(np.uint8), np.ones((5, 5), np.uint8)).astype(np.float32)   # keep 'Family Link' sharp
+            mk = (mk * (1 - cv2.GaussianBlur(txt, (0, 0), 1.5)))[..., None] * vis
+            f[by0_:by1_, bx0_:bx1_] = (reg * (1 - mk) + (bl * .85 + 255 * .15) * mk).astype(np.uint8)
+        elif STYLE == 'frost':     # frosted glass: the picture behind is blurred and lightened
             w_, hh = X1 - X0, Y1 - Y0; mk = rounded(w_, hh, hh * .5)[..., None] * vis
             reg = f[Y0:Y1, X0:X1].astype(np.float32); bl = cv2.GaussianBlur(reg, (0, 0), h_ * .25) * .45 + 255 * .55
             f[Y0:Y1, X0:X1] = (reg * (1 - mk) + bl * mk).astype(np.uint8)
