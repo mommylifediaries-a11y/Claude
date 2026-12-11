@@ -101,7 +101,7 @@ while True:
     PREV[0] = src_fill
     errs.append(err)
     comp = (her * (1 - m) + src_fill * m).astype(np.uint8)
-    if E.CT[10] + .04 <= s < 44.6 - .04: comp = clean(j)   # the user (2026-12-11): the 'block apps' phone part redrawn whole, with the Candy Crush recording
+    if E.CT[10] + .04 <= s < 44.75: comp = clean(j)   # the user (2026-12-11): the 'block apps' phone part redrawn whole, with the Candy Crush recording
     E.TONE_T = t; comp = tone(comp)
     out = comp.astype(np.float32)
     if E.os.environ.get('STICKERS') == '1': E.STICKERS = True; stickers(out, s, comp)
