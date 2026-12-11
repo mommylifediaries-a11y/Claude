@@ -31,24 +31,48 @@ def geometry():
     f = np.frombuffer(r, np.uint8).reshape(H, W, 3)
     y0, y1, x0, x1 = int(2700 * k), int(3150 * k), int(450 * k), int(1710 * k)
     m = white(f, y0, y1, x0, x1); rows = np.nonzero(m.sum(1) > max(1, 3 * k))[0]
-    g = np.argmax(np.diff(rows)); top, bot = rows[:g + 1], rows[g + 1:]
-    cfl = np.nonzero(m[bot[0]:bot[-1] + 1].any(0))[0]; cg = np.nonzero(m[top[0]:top[-1] + 1].any(0))[0]
-    return dict(flt=y0 + bot[0], flb=y0 + bot[-1], flx0=x0 + cfl.min(), flx1=x0 + cfl.max(),
-                gy0=y0 + top[0], gy1=y0 + top[-1], gx0=x0 + cg.min(), gx1=x0 + cg.max())
+    # 'Family Link' = the lowest run of text rows
+    br = [rows[-1]]
+    for r in rows[::-1][1:]:
+        if br[-1] - r <= max(2, 3 * k): br.append(r)
+        else: break
+    ft, fb = min(br), max(br); cfl = np.nonzero(m[ft:fb + 1].any(0))[0]
+    flt, flb, flx0, flx1 = y0 + ft, y0 + fb, x0 + cfl.min(), x0 + cfl.max(); hh = fb - ft + 1
+    # the old small word: white pixels in the box just above it, within its width
+    sy0, sy1 = flt - int(hh * .9), flt - 1
+    mm = white(f, sy0, sy1, flx0, flx1 + 1); ys, xs = np.nonzero(mm)
+    return dict(flt=flt, flb=flb, flx0=flx0, flx1=flx1, gy0=sy0 + ys.min(), gy1=sy0 + ys.max(), gx0=flx0 + xs.min(), gx1=flx0 + xs.max())
 G = geometry(); print('title', G)
 VIS = {977: .35, 978: .7}
 h_ = G['flb'] - G['flt'] + 1; lw_ = int(round(logo.shape[1] * h_ / logo.shape[0]))
 LOGO = cv2.resize(logo, (lw_, h_), interpolation=cv2.INTER_AREA).astype(np.float32)
 def title(f, i):
     vis = VIS.get(i, 1.)
-    # 1) remove the old word and its soft shadow
-    ph = int((G['gy1'] - G['gy0']) * .7 + 6 * k)
-    by0, by1, bx0, bx1 = G['gy0'] - ph, G['gy1'] + ph, G['gx0'] - ph, G['gx1'] + ph
-    crop = f[by0 - 8:by1 + 8, bx0 - 8:bx1 + 8].copy(); mk = np.zeros(crop.shape[:2], np.uint8); mk[8:-8, 8:-8] = 255
-    f[by0 - 8:by1 + 8, bx0 - 8:bx1 + 8] = cv2.inpaint(crop, mk, 5, cv2.INPAINT_TELEA)
+    # 1) remove the old word and its soft shadow (only those pixels; never touch 'Family Link' below it)
+    ph = int((G['gy1'] - G['gy0']) * .45 + 3 * k)
+    by0, by1, bx0, bx1 = G['gy0'] - ph, min(G['gy1'] + ph, G['flt'] - max(2, int(3 * k))), G['gx0'] - ph, G['gx1'] + ph
+    p = 10
+    crop = f[by0 - p:by1 + p, bx0 - p:bx1 + p].copy(); mk = np.zeros(crop.shape[:2], np.uint8); mk[p:-p, p:-p] = 255
+    f[by0 - p:by1 + p, bx0 - p:bx1 + p] = cv2.inpaint(crop, mk, 5, cv2.INPAINT_TELEA)
     # 2) the Google logo: exactly as tall as 'Family Link', centred over it, a small gap above
     lh, lw = LOGO.shape[:2]; cx = (G['flx0'] + G['flx1']) / 2
     ly0 = int(G['flt'] - .09 * h_) - lh; lx0 = int(round(cx - lw / 2))
+    STYLE = E.os.environ.get('LOGO_STYLE', 'none')
+    if STYLE != 'none':
+        pad = int(h_ * .32); X0, Y0, X1, Y1 = lx0 - pad, ly0 - int(pad * .5), lx0 + lw + pad, min(ly0 + lh + int(pad * .5), G['flt'] - max(2, int(4 * k)))
+        if STYLE == 'card':      # a small white rounded card behind the logo
+            w_, hh = X1 - X0, Y1 - Y0; card = rounded(w_, hh, hh * .5)[..., None] * .96 * vis
+            reg = f[Y0:Y1, X0:X1].astype(np.float32); f[Y0:Y1, X0:X1] = (reg * (1 - card) + 255 * card).astype(np.uint8)
+        elif STYLE == 'glow':    # a soft white glow behind the letters
+            gp = int(h_ * .6); al = np.zeros((lh + 2 * gp, lw + 2 * gp), np.float32); al[gp:gp + lh, gp:gp + lw] = LOGO[..., 3] / 255
+            al = np.clip(cv2.GaussianBlur(cv2.dilate(al, np.ones((int(h_ * .12) | 1,) * 2, np.uint8)), (0, 0), h_ * .18) * 1.6, 0, .9)[..., None] * vis
+            reg = f[ly0 - gp:ly0 + lh + gp, lx0 - gp:lx0 + lw + gp].astype(np.float32)
+            f[ly0 - gp:ly0 + lh + gp, lx0 - gp:lx0 + lw + gp] = (reg * (1 - al) + 255 * al).astype(np.uint8)
+        elif STYLE == 'outline': # a thin white outline around each letter
+            op = int(h_ * .1) + 2; al = np.zeros((lh + 2 * op, lw + 2 * op), np.float32); al[op:op + lh, op:op + lw] = LOGO[..., 3] / 255
+            r_ = max(2, int(h_ * .075)) * 2 + 1; al = cv2.GaussianBlur(cv2.dilate(al, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (r_, r_))), (0, 0), 1)[..., None] * vis
+            reg = f[ly0 - op:ly0 + lh + op, lx0 - op:lx0 + lw + op].astype(np.float32)
+            f[ly0 - op:ly0 + lh + op, lx0 - op:lx0 + lw + op] = (reg * (1 - al) + 255 * al).astype(np.uint8)
     a = LOGO[..., 3:] / 255 * vis
     reg = f[ly0:ly0 + lh, lx0:lx0 + lw].astype(np.float32)
     f[ly0:ly0 + lh, lx0:lx0 + lw] = (reg * (1 - a) + LOGO[..., :3] * a).astype(np.uint8)
@@ -67,20 +91,24 @@ def apps(f, i):
     f[y0:y0 + h, x0:x0 + w] = (fr * scr_mask + reg * (1 - scr_mask)).astype(np.uint8)
     return f
 
-rd = subprocess.Popen(['ffmpeg', '-loglevel', 'error', '-i', src, '-vf', f'scale={W}:{H}:flags=lanczos', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-'], stdout=subprocess.PIPE)
-fs = int(W * .036); mg = int(W * .055); o = max(1, W // 540)
-ad = (f"drawtext=fontfile={FONT}:text='#Ad':fontsize={fs}:fontcolor=black@0.35:x=w-tw-{mg}+{o}:y=h*0.045+{o},"
-      f"drawtext=fontfile={FONT}:text='#Ad':fontsize={fs}:fontcolor=white:x=w-tw-{mg}:y=h*0.045")
-crf = '16' if W >= 2000 else '20'
-wr = subprocess.Popen(['ffmpeg', '-loglevel', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r', '30', '-i', '-',
-                       '-i', src, '-map', '0:v', '-map', '1:a?', '-vf', ad, '-c:v', 'libx264', '-crf', crf, '-preset', 'veryfast',
-                       '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '256k', '-shortest', dst], stdin=subprocess.PIPE)
-sz = W * H * 3; i = 0
-while True:
-    b = rd.stdout.read(sz)
-    if len(b) < sz: break
-    f = np.frombuffer(b, np.uint8).reshape(H, W, 3).copy()
-    if TITLE[0] <= i <= TITLE[1]: f = title(f, i)
-    if APPS[0] <= i <= APPS[1]: f = apps(f, i)
-    wr.stdin.write(f.tobytes()); i += 1
-wr.stdin.close(); wr.wait(); print('frames', i)
+def main():
+    rd = subprocess.Popen(['ffmpeg', '-loglevel', 'error', '-i', src, '-vf', f'scale={W}:{H}:flags=lanczos', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-'], stdout=subprocess.PIPE)
+    fs = int(W * .036); mg = int(W * .055); o = max(1, W // 540)
+    ad = (f"drawtext=fontfile={FONT}:text='#Ad':fontsize={fs}:fontcolor=black@0.35:x=w-tw-{mg}+{o}:y=h*0.045+{o},"
+          f"drawtext=fontfile={FONT}:text='#Ad':fontsize={fs}:fontcolor=white:x=w-tw-{mg}:y=h*0.045")
+    crf = '16' if W >= 2000 else '20'
+    wr = subprocess.Popen(['ffmpeg', '-loglevel', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r', '30', '-i', '-',
+                           '-i', src, '-map', '0:v', '-map', '1:a?', '-vf', ad, '-c:v', 'libx264', '-crf', crf, '-preset', 'veryfast',
+                           '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '256k', '-shortest', dst], stdin=subprocess.PIPE)
+    sz = W * H * 3; i = 0
+    while True:
+        b = rd.stdout.read(sz)
+        if len(b) < sz: break
+        f = np.frombuffer(b, np.uint8).reshape(H, W, 3).copy()
+        if TITLE[0] <= i <= TITLE[1]: f = title(f, i)
+        if APPS[0] <= i <= APPS[1]: f = apps(f, i)
+        wr.stdin.write(f.tobytes()); i += 1
+    wr.stdin.close(); wr.wait(); print('frames', i)
+
+
+if __name__ == '__main__': main()
