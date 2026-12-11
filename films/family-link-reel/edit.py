@@ -307,17 +307,27 @@ def lockup(out, t, t0, t1, small, big, x, y, icon=False, newlogo=True):
     k = clamp((t - t0) / .25); ko = clamp((t - (t1 - .15)) / .15)
     sc = .85 + .15 * backOut(k); vis = clamp(k * 2) * (1 - ko)
     rb, ab = text_img(big, int(W * .085), bold=True)
-    if icon and newlogo:   # the user (2026-12-11): no word 'Google' -- the Family Link logo sits above 'Family Link'
-        lg = fllogo(); s_ = W * .15 / lg.shape[0]
+    if icon and newlogo:   # the user (2026-12-11): the Google logo above 'Family Link', its letters exactly as tall as 'Family Link'
+        lg = glogo(); fa = text_img('F', int(W * .085), bold=True)[1]; fr_ = np.nonzero((fa > .5).any(1))[0]
+        cap = fr_.max() - fr_.min() + 1; s_ = cap / GW_G
         rs = cv2.resize(lg[..., :3], None, fx=s_, fy=s_, interpolation=cv2.INTER_AREA).astype(np.float32)
         as_ = cv2.resize(lg[..., 3], None, fx=s_, fy=s_, interpolation=cv2.INTER_AREA).astype(np.float32) / 255
-        ys = y * H - W * .135
+        cap_top = y * H - fa.shape[0] / 2 + fr_.min(); g_bottom = cap_top - cap * .42
+        ys = g_bottom - GW_G * s_ + as_.shape[0] / 2
     else:   # newlogo=False: the old 'G Google' line exactly as her video had it (used to find and remove it)
         rs, as_ = text_img(small, int(W * .042), bold=CAPTIONS, icon=gicon() if icon else None, isc=2.3); ys = y * H - W * (.095 if icon else .075)
-    for rgb, a, yy in ((rb, ab, y * H), (rs, as_, ys)):
-        sh = cv2.GaussianBlur(a, (0, 0), W * .007)
-        place(out, np.zeros_like(rgb), np.clip(sh * .75, 0, 1), x * W, yy + W * .003, sc=sc, vis=vis, shadow=0)
+    for n_, (rgb, a, yy) in enumerate(((rb, ab, y * H), (rs, as_, ys))):
+        if not (n_ == 1 and icon and newlogo):   # the user: no shadow around the Google logo
+            sh = cv2.GaussianBlur(a, (0, 0), W * .007)
+            place(out, np.zeros_like(rgb), np.clip(sh * .75, 0, 1), x * W, yy + W * .003, sc=sc, vis=vis, shadow=0)
         place(out, rgb, a, x * W, yy, sc=sc, vis=vis, shadow=0)
+
+GW_G = 811   # height of the 'G' in the cropped Google logo (pixels)
+_GW = None
+def glogo():
+    global _GW
+    if _GW is None: _GW = cv2.imread('../sofa-chat-grade/logos/google-wordmark.png', cv2.IMREAD_UNCHANGED)
+    return _GW
 
 _FL = None
 def fllogo():
@@ -355,17 +365,19 @@ def phone_bg(kind):
 # (recording from, to) pieces, played back to back; taps: (recording time, x, y) where a soft ring marks the press
 STEPS = {
     'time': [(5.9, 6.9), (7.0, 7.8), (11.8, 12.9), (16.9, 18.3)],    # dashboard -> Time limits -> daily limit 1h ... 2h
-    'apps': [(25.9, 26.6), (27.3, 28.5), (30.2, 31.1)],                # Time limits -> App limits -> Instagram -> Blocked
+    'apps': [(2.4, 3.3), (3.4, 4.95), (5.0, 6.35), (6.4, 7.75), (9.9, 11.0)],   # the user's new recording: Time limits -> App limits -> Candy Crush -> Blocked -> Done
     'act':  [(54.0, 54.75), (54.9, 57.0)],                             # dashboard -> tap "8 min" -> Activity
 }
 TAPS = [(6.75, .33, .61), (17.2, .87, .76), (26.45, .30, .645), (27.85, .40, .46), (30.45, .85, .66), (54.55, .25, .22)]
+STEP_REC = {'apps': '../sofa-chat-grade/raw/family-link-candy-crush.mp4'}   # the user (2026-12-11): show Candy Crush being blocked
+STEP_TAPS = {'apps': [(3.1, .69, .66), (4.85, .30, .35), (6.25, .84, .49), (7.6, .65, .94)]}
 def steps(key, lt, dur):
     segs = STEPS[key]; total = sum(b - a for a, b in segs); rt = clamp(lt / dur) * total
     for i, (a, b) in enumerate(segs):
         if rt < b - a or i == len(segs) - 1: break
         rt -= b - a
-    rt = min(rt, b - a - 1 / FPS); fr = at(clip((key, i), REC, a, b, int(W * .8) // 2 * 2, int(W * .8 * 1920 / 864) // 2 * 2), rt).copy(); rec_t = a + rt
-    for tt, x, y in TAPS:                      # soft press ring: grows and fades around the tap
+    rt = min(rt, b - a - 1 / FPS); fr = at(clip((key, i), STEP_REC.get(key, REC), a, b, int(W * .8) // 2 * 2, int(W * .8 * 1920 / 864) // 2 * 2), rt).copy(); rec_t = a + rt
+    for tt, x, y in STEP_TAPS.get(key, TAPS):  # soft press ring: grows and fades around the tap
         d = rec_t - tt
         if -.3 <= d <= .2:
             k = clamp((d + .3) / .5); r = int(fr.shape[1] * (.05 + .04 * k)); al = .45 * (1 - k * .7)
@@ -380,7 +392,7 @@ def tap_times():
     for key, segs in STEPS.items():
         t0, t1 = win[key]; total = sum(b - a for a, b in segs); acc = 0.
         for a, b in segs:
-            for tt, _, _ in TAPS:
+            for tt, _, _ in STEP_TAPS.get(key, TAPS):
                 if a <= tt < b: res.append(t0 + (acc + tt - a) / total * (t1 - t0))
             acc += b - a
     return sorted(res)
