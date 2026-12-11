@@ -58,8 +58,9 @@ def title(f, i):
     lh, lw = LOGO.shape[:2]; cx = (G['flx0'] + G['flx1']) / 2
     ly0 = int(G['flt'] - .09 * h_) - lh; lx0 = int(round(cx - lw / 2))
     STYLE = E.os.environ.get('LOGO_STYLE', 'none')
+    if STYLE == 'card': ly0 -= int(h_ * .32 * .4) + max(3, int(8 * k))   # lift the logo so its card sits clear above 'Family Link'
     if STYLE != 'none':
-        pad = int(h_ * .32); X0, Y0, X1, Y1 = lx0 - pad, ly0 - int(pad * .5), lx0 + lw + pad, min(ly0 + lh + int(pad * .5), G['flt'] - max(2, int(4 * k)))
+        pad = int(h_ * .32); X0, Y0, X1, Y1 = lx0 - int(pad * .55), ly0 - int(pad * .4), lx0 + lw + int(pad * .55), min(ly0 + lh + int(pad * .4), G['flt'] - max(3, int(8 * k)))
         if STYLE == 'card':      # a small white rounded card behind the logo
             w_, hh = X1 - X0, Y1 - Y0; card = rounded(w_, hh, hh * .5)[..., None] * .96 * vis
             reg = f[Y0:Y1, X0:X1].astype(np.float32); f[Y0:Y1, X0:X1] = (reg * (1 - card) + 255 * card).astype(np.uint8)
