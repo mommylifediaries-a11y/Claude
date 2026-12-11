@@ -313,7 +313,7 @@ def lockup(out, t, t0, t1, small, big, x, y, icon=False, newlogo=True):
         by = np.nonzero((ab > .5).any(1))[0]; s_ = (by.max() - by.min() + 1) / lg.shape[0]   # the user: Google exactly as tall as 'Family Link' (top of F to bottom of y = top of G to bottom of g)
         rs = cv2.resize(lg[..., :3], None, fx=s_, fy=s_, interpolation=cv2.INTER_AREA).astype(np.float32)
         as_ = cv2.resize(lg[..., 3], None, fx=s_, fy=s_, interpolation=cv2.INTER_AREA).astype(np.float32) / 255
-        cap_top = y * H - fa.shape[0] / 2 + fr_.min(); g_bottom = cap_top - (lg.shape[0] - GW_G) * s_ - cap * .3   # clear of the g tail
+        cap_top = y * H - fa.shape[0] / 2 + fr_.min(); g_bottom = cap_top - (lg.shape[0] - GW_G) * s_ - cap * .12   # just clear of the g tail (the user: a little less space)
         ys = g_bottom - GW_G * s_ + as_.shape[0] / 2
     else:   # newlogo=False: the old 'G Google' line exactly as her video had it (used to find and remove it)
         rs, as_ = text_img(small, int(W * .042), bold=CAPTIONS, icon=gicon() if icon else None, isc=2.3); ys = y * H - W * (.095 if icon else .075)
