@@ -58,10 +58,20 @@ def title(f, i):
     lh, lw = LOGO.shape[:2]; cx = (G['flx0'] + G['flx1']) / 2
     ly0 = int(G['flt'] - .09 * h_) - lh; lx0 = int(round(cx - lw / 2))
     STYLE = E.os.environ.get('LOGO_STYLE', 'none')
-    if STYLE == 'card': ly0 -= int(h_ * .32 * .4) + max(3, int(8 * k))   # lift the logo so its card sits clear above 'Family Link'
+    if STYLE in ('card', 'frost', 'tag', 'cardsoft'): ly0 -= int(h_ * .32 * .4) + max(3, int(8 * k))   # lift the logo so its card sits clear above 'Family Link'
     if STYLE != 'none':
         pad = int(h_ * .32); X0, Y0, X1, Y1 = lx0 - int(pad * .55), ly0 - int(pad * .4), lx0 + lw + int(pad * .55), min(ly0 + lh + int(pad * .4), G['flt'] - max(3, int(8 * k)))
-        if STYLE == 'card':      # a small white rounded card behind the logo
+        if STYLE == 'frost':     # frosted glass: the picture behind is blurred and lightened
+            w_, hh = X1 - X0, Y1 - Y0; mk = rounded(w_, hh, hh * .5)[..., None] * vis
+            reg = f[Y0:Y1, X0:X1].astype(np.float32); bl = cv2.GaussianBlur(reg, (0, 0), h_ * .25) * .45 + 255 * .55
+            f[Y0:Y1, X0:X1] = (reg * (1 - mk) + bl * mk).astype(np.uint8)
+        elif STYLE == 'tag':     # a crisp white label with small rounded corners
+            w_, hh = X1 - X0, Y1 - Y0; card = rounded(w_, hh, hh * .18)[..., None] * vis
+            reg = f[Y0:Y1, X0:X1].astype(np.float32); f[Y0:Y1, X0:X1] = (reg * (1 - card) + 255 * card).astype(np.uint8)
+        elif STYLE == 'cardsoft':  # the white card, slightly see-through, with soft edges
+            w_, hh = X1 - X0, Y1 - Y0; card = cv2.GaussianBlur(rounded(w_, hh, hh * .5), (0, 0), max(1, h_ * .03))[..., None] * .82 * vis
+            reg = f[Y0:Y1, X0:X1].astype(np.float32); f[Y0:Y1, X0:X1] = (reg * (1 - card) + 255 * card).astype(np.uint8)
+        elif STYLE == 'card':      # a small white rounded card behind the logo
             w_, hh = X1 - X0, Y1 - Y0; card = rounded(w_, hh, hh * .5)[..., None] * .96 * vis
             reg = f[Y0:Y1, X0:X1].astype(np.float32); f[Y0:Y1, X0:X1] = (reg * (1 - card) + 255 * card).astype(np.uint8)
         elif STYLE == 'glow':    # a soft white glow behind the letters
