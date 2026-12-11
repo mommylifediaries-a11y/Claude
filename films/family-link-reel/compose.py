@@ -53,7 +53,7 @@ while True:
         E.CAPTIONS = False
         c1 = np.full((H, W, 3), 128, np.float32); c0 = c1.copy()
         E.sub(c1, ss)
-        for L in E.LOCKUPS: E.lockup(c1, ss, *L)
+        for L in E.LOCKUPS: E.lockup(c1, ss, *L, newlogo=False)
         if E.WALL_T0 <= ss < E.WALL_T1:   # the floating phone on the wall she asked to remove, drawn exactly as it was
             k_ = E.easeOut(E.clamp((ss - E.WALL_T0) / .5)); ko_ = E.easeIn(E.clamp((ss - (E.WALL_T1 - .25)) / .25))
             body, a_ = E.wall_screen_img()
@@ -105,7 +105,7 @@ while True:
     out = comp.astype(np.float32)
     if E.os.environ.get('STICKERS') == '1': E.STICKERS = True; stickers(out, s, comp)
     caption(out, s)
-    for t0_, t1_, sm_l, bg_l, x_, y_, ic_ in E.LOCKUPS: E.lockup(out, s, t0_, t1_, sm_l, bg_l, x_, y_, False)   # the title drawn whole on top (its 'g' was clipped to the patch)
+    for t0_, t1_, sm_l, bg_l, x_, y_, ic_ in E.LOCKUPS: E.lockup(out, s, t0_, t1_, sm_l, bg_l, x_, y_, ic_)   # the title drawn whole on top: Family Link logo + 'Family Link' (the user, 2026-12-11)
     fr_ = np.clip(out, 0, 255).astype(np.uint8)
     if (i - 1) in HOLD and LAST[0] is not None: fr_ = LAST[0]
     LAST[0] = fr_

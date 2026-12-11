@@ -302,16 +302,30 @@ def sub(out, t):
             place(out, rgb, a, cx, H * y, sc=sc, vis=vis, shadow=0)
 
 
-def lockup(out, t, t0, t1, small, big, x, y, icon=False):
+def lockup(out, t, t0, t1, small, big, x, y, icon=False, newlogo=True):
     if not t0 <= t < t1: return
     k = clamp((t - t0) / .25); ko = clamp((t - (t1 - .15)) / .15)
     sc = .85 + .15 * backOut(k); vis = clamp(k * 2) * (1 - ko)
     rb, ab = text_img(big, int(W * .085), bold=True)
-    rs, as_ = text_img(small, int(W * .042), bold=CAPTIONS, icon=gicon() if icon else None, isc=2.3)   # captions cut: bolder (the user)
-    for rgb, a, yy in ((rb, ab, y * H), (rs, as_, y * H - W * (.095 if icon else .075))):
+    if icon and newlogo:   # the user (2026-12-11): no word 'Google' -- the Family Link logo sits above 'Family Link'
+        lg = fllogo(); s_ = W * .15 / lg.shape[0]
+        rs = cv2.resize(lg[..., :3], None, fx=s_, fy=s_, interpolation=cv2.INTER_AREA).astype(np.float32)
+        as_ = cv2.resize(lg[..., 3], None, fx=s_, fy=s_, interpolation=cv2.INTER_AREA).astype(np.float32) / 255
+        ys = y * H - W * .135
+    else:   # newlogo=False: the old 'G Google' line exactly as her video had it (used to find and remove it)
+        rs, as_ = text_img(small, int(W * .042), bold=CAPTIONS, icon=gicon() if icon else None, isc=2.3); ys = y * H - W * (.095 if icon else .075)
+    for rgb, a, yy in ((rb, ab, y * H), (rs, as_, ys)):
         sh = cv2.GaussianBlur(a, (0, 0), W * .007)
         place(out, np.zeros_like(rgb), np.clip(sh * .75, 0, 1), x * W, yy + W * .003, sc=sc, vis=vis, shadow=0)
         place(out, rgb, a, x * W, yy, sc=sc, vis=vis, shadow=0)
+
+_FL = None
+def fllogo():
+    global _FL
+    if _FL is None:
+        im = cv2.imread('../sofa-chat-grade/logos/family-link.png', cv2.IMREAD_UNCHANGED)
+        ys, xs = np.nonzero(im[..., 3] > 8); _FL = im[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+    return _FL
 
 _ICON = None
 def gicon():
