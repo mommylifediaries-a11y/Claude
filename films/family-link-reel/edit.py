@@ -310,7 +310,7 @@ def lockup(out, t, t0, t1, small, big, x, y, icon=False, newlogo=True):
     if icon and newlogo:   # the user (2026-12-11): the Google logo above 'Family Link', its letters exactly as tall as 'Family Link'
         lg = glogo(); fa = text_img('F', int(W * .085), bold=True)[1]; fr_ = np.nonzero((fa > .5).any(1))[0]
         cap = fr_.max() - fr_.min() + 1
-        bx = np.nonzero((ab > .5).any(0))[0]; s_ = (bx.max() - bx.min() + 1) / lg.shape[1]   # the user: Google as wide as 'Family Link'
+        by = np.nonzero((ab > .5).any(1))[0]; s_ = (by.max() - by.min() + 1) / lg.shape[0]   # the user: Google exactly as tall as 'Family Link' (top of F to bottom of y = top of G to bottom of g)
         rs = cv2.resize(lg[..., :3], None, fx=s_, fy=s_, interpolation=cv2.INTER_AREA).astype(np.float32)
         as_ = cv2.resize(lg[..., 3], None, fx=s_, fy=s_, interpolation=cv2.INTER_AREA).astype(np.float32) / 255
         cap_top = y * H - fa.shape[0] / 2 + fr_.min(); g_bottom = cap_top - (lg.shape[0] - GW_G) * s_ - cap * .3   # clear of the g tail
