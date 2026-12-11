@@ -309,10 +309,11 @@ def lockup(out, t, t0, t1, small, big, x, y, icon=False, newlogo=True):
     rb, ab = text_img(big, int(W * .085), bold=True)
     if icon and newlogo:   # the user (2026-12-11): the Google logo above 'Family Link', its letters exactly as tall as 'Family Link'
         lg = glogo(); fa = text_img('F', int(W * .085), bold=True)[1]; fr_ = np.nonzero((fa > .5).any(1))[0]
-        cap = fr_.max() - fr_.min() + 1; s_ = cap / GW_G
+        cap = fr_.max() - fr_.min() + 1
+        bx = np.nonzero((ab > .5).any(0))[0]; s_ = (bx.max() - bx.min() + 1) / lg.shape[1]   # the user: Google as wide as 'Family Link'
         rs = cv2.resize(lg[..., :3], None, fx=s_, fy=s_, interpolation=cv2.INTER_AREA).astype(np.float32)
         as_ = cv2.resize(lg[..., 3], None, fx=s_, fy=s_, interpolation=cv2.INTER_AREA).astype(np.float32) / 255
-        cap_top = y * H - fa.shape[0] / 2 + fr_.min(); g_bottom = cap_top - cap * .42
+        cap_top = y * H - fa.shape[0] / 2 + fr_.min(); g_bottom = cap_top - (lg.shape[0] - GW_G) * s_ - cap * .3   # clear of the g tail
         ys = g_bottom - GW_G * s_ + as_.shape[0] / 2
     else:   # newlogo=False: the old 'G Google' line exactly as her video had it (used to find and remove it)
         rs, as_ = text_img(small, int(W * .042), bold=CAPTIONS, icon=gicon() if icon else None, isc=2.3); ys = y * H - W * (.095 if icon else .075)
