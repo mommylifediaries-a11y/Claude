@@ -107,20 +107,22 @@ def dot(f,i):                                   # red cut near the ear removed
         pt=np.asarray(_Im.open(fp).convert('RGB').resize((_dx1-_dx0,_dy1-_dy0),_Im.LANCZOS)).astype(np.float32)
         f=f.copy(); f[_dy0:_dy1,_dx0:_dx1]=pt
     return f
-CLOSE=[(795,813,.50,.42,1.8),(897,935,.50,.38,1.7)]   # punch-in close-ups on the shaving
+CLOSE=[(575,617,.47,.47,1.6),(618,660,.52,.60,1.35),(795,813,.50,.42,1.8),(897,935,.50,.38,1.7)]   # punch-in close-ups on the shaving
 def _cap_masks():
     out=[]
     for a,b,px,py,z in CLOSE:
         r=subprocess.run(['/usr/local/bin/ffmpeg','-v','error','-i',os.path.join(ROOT,'source','carmesi-reference-1080p.mp4'),'-vf',f"select='between(n\\,{a}\\,{b})',crop=1080:480:0:0",'-fps_mode','passthrough','-f','rawvideo','-pix_fmt','rgb24','-'],capture_output=True).stdout
         F=np.frombuffer(r,np.uint8).reshape(-1,480,1080,3).astype(np.int16)
-        cm=((F[...,1]>=F[...,0]-8)&(F[...,2]>=F[...,0]-40)&(F.max(3)>120)).any(0).astype(np.uint8)   # every caption letter seen in this shot
-        cm=cv2.morphologyEx(cm,cv2.MORPH_OPEN,np.ones((2,2),np.uint8))
+        cm=((F[...,1]>=F[...,0]-8)&(F[...,2]>=F[...,0]-40)&(F.max(3)>70)).any(0).astype(np.uint8)   # every caption letter seen in this shot
+        pass
         bw=int(.25*H)
         ov=cv2.resize(cv2.GaussianBlur(cv2.dilate(cm,np.ones((7,7),np.uint8)).astype(np.float32),(0,0),1.5),(W,bw))
         ip=(cv2.resize(cv2.dilate(cm,np.ones((25,25),np.uint8)),(W,bw),interpolation=cv2.INTER_NEAREST)*255).astype(np.uint8)
         out.append((ov[...,None],ip))
     return out
 _CAPM=_cap_masks()
+for _k in range(len(CLOSE)-1):                       # back-to-back close-ups: each also hides the next shot's caption as it fades in
+    if CLOSE[_k+1][0]==CLOSE[_k][1]+1: _CAPM[_k]=(_CAPM[_k][0],np.maximum(_CAPM[_k][1],_CAPM[_k+1][1]))
 def closeup(f,i):
     for k,(a,b,px,py,z) in enumerate(CLOSE):
         if a<=i<=b:
