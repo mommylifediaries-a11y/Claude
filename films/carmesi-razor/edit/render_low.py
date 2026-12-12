@@ -25,7 +25,7 @@ for sh in _SH:                                   # one fixed glow position per s
     CENTERS[sh['n']]=(cx,max(H*.18,top+H*.06))
 def shot_of(i): return next((sh['n'] for sh in _SH if sh['in']*FPS-1<=i<sh['out']*FPS-.5),34)
 GMAP={n:np.exp(-(((XX-cx)/(W*.62))**2+((YY-cy)/(H*.33))**2)*1.3) for n,(cx,cy) in CENTERS.items()}
-LIGHT_SHOTS={1,4,6,8,9,10,18,20,21,22,25,30,31,33}   # shots with clear wall space and a steady cut-out
+LIGHT_SHOTS=set()                               # lighting removed (user, Dec 2026)
 def _steady(a,b):
     m=(MASKS[a:b+1].astype(np.float32)/255>.3).astype(np.float32)
     m=ndi.median_filter(m,size=(9,1,1),mode='nearest')
