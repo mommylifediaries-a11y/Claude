@@ -12,7 +12,19 @@ MASKS=np.load(os.path.join(ROOT,'out','masks.npy'))
 SUN=np.array([1.0,.80,.55],np.float32)
 BEAM=(R.beam(H,W)*.9+.25).astype(np.float32); VF=R.vfall(H,W).astype(np.float32)
 PAD=40; LEAF=R.leaves(H+2*PAD,W+2*PAD).astype(np.float32)
-NO_LEAF=[(257,298),(1025,1072),(1298,10**6)]       # product pop-out, 2x2 grid, end card
+import json
+_SH={x['n']:x for x in json.load(open(os.path.join(ROOT,'storyboard','shots.json')))}
+LEAF_SHOTS=[1,4,6,20,22,31]                          # wide desk shots only: steady cut-out, lots of background
+LEAF_RANGES=[(int(round(_SH[n]['in']*FPS))+2,int(round(_SH[n]['out']*FPS))-2) for n in LEAF_SHOTS]
+def shot_masks(a,b):
+    # steady mask per shot: threshold, 7-frame median, grown away from her edges, feathered
+    m=(MASKS[a:b+1].astype(np.float32)/255>.35).astype(np.float32)
+    m=ndi.median_filter(m,size=(7,1,1),mode='nearest')
+    m=np.stack([ndi.gaussian_filter(ndi.grey_dilation(x,size=9),2.5) for x in m])
+    return np.clip(m*1.3,0,1)
+SM={}
+for a,b in LEAF_RANGES:
+    for k,x in enumerate(shot_masks(a,b)): SM[a+k]=x
 CUTS={'scroll':181,'zoom':361,'board':1025,'sparkle':1298}
 WIN={'scroll':(174,189),'zoom':(355,368),'board':(1024,1047),'sparkle':(1289,1308)}
 def leaf_light(im,m,t,txt):
@@ -20,7 +32,7 @@ def leaf_light(im,m,t,txt):
     sh=LEAF[dy:dy+H,dx:dx+W]
     L=BEAM*(1-sh*.85)*VF
     bg=im*(1+L[...,None]*2.0*SUN)+L[...,None]*.05*SUN
-    person=im*(1+ndi.gaussian_filter(L,12)[...,None]*.18*SUN)
+    person=im                                   # never light her
     out=bg*(1-m[...,None])+person*m[...,None]
     return np.clip(out*(1-txt[...,None])+im*txt[...,None],0,1)
 def text_mask(im):
@@ -29,19 +41,15 @@ def text_mask(im):
     return np.clip(ndi.gaussian_filter(ndi.grey_dilation(t,size=5),1)*2,0,1)
 p=subprocess.Popen([FF,'-v','error','-i',SRC,'-vf',f'scale={W}:{H}','-f','rawvideo','-pix_fmt','rgb24','-'],stdout=subprocess.PIPE)
 enc=subprocess.Popen([FF,'-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-c:v','libx264','-crf','23','-preset','fast','-pix_fmt','yuv420p',os.path.join(ROOT,'out','low_v.mp4')],stdin=subprocess.PIPE)
-prev_m=None; prev_im=None; buf=[]; bufname=None; i=0
+buf=[]; bufname=None; i=0
 def emit(f): enc.stdin.write(np.clip(f,0,255).astype(np.uint8).tobytes())
 while True:
     b=p.stdout.read(W*H*3)
     if len(b)<W*H*3: break
     im=np.frombuffer(b,np.uint8).reshape(H,W,3).astype(np.float32)/255
-    m=np.asarray(Image.fromarray(MASKS[min(i,len(MASKS)-1)]).resize((W,H),Image.BILINEAR)).astype(np.float32)/255
-    m=np.clip((m-.3)/.4,0,1)
-    cut=prev_im is None or np.abs(im[::8,::8]-prev_im[::8,::8]).mean()>.08
-    if not cut: m=.6*m+.4*prev_m
-    prev_m=m; prev_im=im
-    if not any(a<=i<=b_ for a,b_ in NO_LEAF):
-        mm=ndi.gaussian_filter(m,1.5); out=leaf_light(im,mm,i/FPS,text_mask(im))
+    if i in SM:
+        m=np.asarray(Image.fromarray((SM[i]*255).astype(np.uint8)).resize((W,H),Image.BILINEAR)).astype(np.float32)/255
+        out=leaf_light(im,m,i/FPS,text_mask(im))
     else: out=im
     f=out*255
     name=next((n for n,(a,b_) in WIN.items() if a<=i<=b_),None)
