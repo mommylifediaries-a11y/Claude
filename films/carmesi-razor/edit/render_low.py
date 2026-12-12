@@ -65,7 +65,7 @@ enc=subprocess.Popen([FF,'-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-
 # ---- v5 additions: chin grey softened, slow zooms, 3 Razors 3D, myth circle + cross ----
 import cv2, json as _json, captions as CAP, razor3d as R3, skin as SK
 from PIL import Image as _Im, ImageDraw as _Dr
-_CM=_json.load(open(os.path.join(HERE,'chinhair','meta.json'))); _cx0,_cy0,_cx1,_cy1=[v//4 for v in _CM['inner_4k']]
+_CM=_json.load(open(os.path.join(HERE,'chinhair','meta.json'))); _cx0,_cy0,_cx1,_cy1=[int(round(v*W/2160)) for v in _CM['inner_4k']]
 def chin(f,i):
     fp=os.path.join(HERE,'chinhair',f'{i:04d}.png')
     if str(i) in _CM['frames'] and os.path.exists(fp):
