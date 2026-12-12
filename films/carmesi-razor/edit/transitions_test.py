@@ -137,42 +137,43 @@ def t_sparkle(fr,c):                        # 8. sparkle sweep
             reg=out[y0:y0+sz,x0:x0+sz]; out[y0:y0+sz,x0:x0+sz]=reg+(255-reg)*spr[...,None]
         fr[i]=out
 
-SEGS=[(151,211,[('scroll',181)]),(227,287,[('flare',257)]),(304,392,[('focus',334),('zoom',362)]),
-      (399,459,[('peel',429)]),(795,890,[('flash',[814,824,840,850,869])]),(996,1068,[('board',1026)]),(1269,1340,[('sparkle',1299)])]
-FN={'scroll':t_scroll,'flare':t_flare,'focus':t_focus,'zoom':t_zoom,'peel':t_peel,'flash':t_flash,'board':t_board,'sparkle':t_sparkle}
-# audio
-p=subprocess.run([FF,'-v','error','-i',SRC,'-f','f32le','-ac','2','-ar',str(SR),'-'],capture_output=True,check=True)
-AUD=np.frombuffer(p.stdout,np.float32).reshape(-1,2)
-OUT=os.path.join(ROOT,'out'); os.makedirs(OUT,exist_ok=True)
-vid=subprocess.Popen([FF,'-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-c:v','libx264','-crf','19','-preset','medium','-pix_fmt','yuv420p',os.path.join(OUT,'trans_v.mp4')],stdin=subprocess.PIPE)
-voice=[]; fx=np.zeros(int(30*SR)); tpos=0.0
-def put(sig,t,g=1):
-    i=int(t*SR); fx[i:i+len(sig)]+=sig[:len(fx)-i]*g
-for a,b,ts in SEGS:
-    fr=list(read(a,b)); off=lambda f: tpos+(f-a)/FPS
-    def snap(c):   # exact cut = biggest picture change within 4 frames of the planned cut
-        k=c-a; rng_=range(max(1,k-4),min(len(fr),k+5))
-        return a+max(rng_,key=lambda j:np.abs(fr[j][::8,::8]-fr[j-1][::8,::8]).mean())
-    ts=[(n,[snap(x) for x in c] if isinstance(c,list) else snap(c)) for n,c in ts]
-    print(a,ts)
-    for name,c in ts:
-        if name=='flash':
-            FN[name](fr,[x-a for x in c]); [put(sfx.shutter(),off(x),.7) for x in c]
-        else:
-            FN[name](fr,c-a)
-            if name=='scroll': put(sfx.swipe(),off(c-7),.5)
-            if name=='flare': put(sfx.whoosh(.5),off(c-10),.3); put(sfx.chime(),off(c),.4)
-            if name=='focus': put(sfx.whoosh(.6,.01,.06),off(c-8),.35)
-            if name=='zoom': put(sfx.whoosh(.35,.03,.4),off(c-6),.4)
-            if name=='peel': put(sfx.peel(.6),off(c-3),.45)
-            if name=='board': [put(sfx.pop(),off(c+j*4),.45) for j in range(4)]
-            if name=='sparkle': put(sfx.twinkle(2093,6),off(c-9),.35); put(sfx.chime(1760),off(c),.25)
-    for f in fr: vid.stdin.write(np.clip(f,0,255).astype(np.uint8).tobytes())
-    seg=AUD[int(a/FPS*SR):int(b/FPS*SR)].copy(); fl=int(.012*SR); r=np.linspace(0,1,fl)[:,None]; seg[:fl]*=r; seg[-fl:]*=r[::-1]
-    voice.append(seg); tpos+=(b-a)/FPS
-vid.stdin.close(); vid.wait()
-v=np.concatenate(voice); mix=v+fx[:len(v),None]; mix=np.clip(mix,-1,1)
-with wave.open(os.path.join(OUT,'trans_a.wav'),'w') as w:
-    w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((mix*32767).astype('<i2').tobytes())
-subprocess.run([FF,'-v','error','-y','-i',os.path.join(OUT,'trans_v.mp4'),'-i',os.path.join(OUT,'trans_a.wav'),'-c:v','copy','-c:a','aac','-b:a','192k','-shortest',os.path.join(HERE,'test-transitions.mp4')],check=True)
-print('done',tpos)
+if __name__=='__main__':
+    SEGS=[(151,211,[('scroll',181)]),(227,287,[('flare',257)]),(304,392,[('focus',334),('zoom',362)]),
+          (399,459,[('peel',429)]),(795,890,[('flash',[814,824,840,850,869])]),(996,1068,[('board',1026)]),(1269,1340,[('sparkle',1299)])]
+    FN={'scroll':t_scroll,'flare':t_flare,'focus':t_focus,'zoom':t_zoom,'peel':t_peel,'flash':t_flash,'board':t_board,'sparkle':t_sparkle}
+    # audio
+    p=subprocess.run([FF,'-v','error','-i',SRC,'-f','f32le','-ac','2','-ar',str(SR),'-'],capture_output=True,check=True)
+    AUD=np.frombuffer(p.stdout,np.float32).reshape(-1,2)
+    OUT=os.path.join(ROOT,'out'); os.makedirs(OUT,exist_ok=True)
+    vid=subprocess.Popen([FF,'-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-c:v','libx264','-crf','19','-preset','medium','-pix_fmt','yuv420p',os.path.join(OUT,'trans_v.mp4')],stdin=subprocess.PIPE)
+    voice=[]; fx=np.zeros(int(30*SR)); tpos=0.0
+    def put(sig,t,g=1):
+        i=int(t*SR); fx[i:i+len(sig)]+=sig[:len(fx)-i]*g
+    for a,b,ts in SEGS:
+        fr=list(read(a,b)); off=lambda f: tpos+(f-a)/FPS
+        def snap(c):   # exact cut = biggest picture change within 4 frames of the planned cut
+            k=c-a; rng_=range(max(1,k-4),min(len(fr),k+5))
+            return a+max(rng_,key=lambda j:np.abs(fr[j][::8,::8]-fr[j-1][::8,::8]).mean())
+        ts=[(n,[snap(x) for x in c] if isinstance(c,list) else snap(c)) for n,c in ts]
+        print(a,ts)
+        for name,c in ts:
+            if name=='flash':
+                FN[name](fr,[x-a for x in c]); [put(sfx.shutter(),off(x),.7) for x in c]
+            else:
+                FN[name](fr,c-a)
+                if name=='scroll': put(sfx.swipe(),off(c-7),.5)
+                if name=='flare': put(sfx.whoosh(.5),off(c-10),.3); put(sfx.chime(),off(c),.4)
+                if name=='focus': put(sfx.whoosh(.6,.01,.06),off(c-8),.35)
+                if name=='zoom': put(sfx.whoosh(.35,.03,.4),off(c-6),.4)
+                if name=='peel': put(sfx.peel(.6),off(c-3),.45)
+                if name=='board': [put(sfx.pop(),off(c+j*4),.45) for j in range(4)]
+                if name=='sparkle': put(sfx.twinkle(2093,6),off(c-9),.35); put(sfx.chime(1760),off(c),.25)
+        for f in fr: vid.stdin.write(np.clip(f,0,255).astype(np.uint8).tobytes())
+        seg=AUD[int(a/FPS*SR):int(b/FPS*SR)].copy(); fl=int(.012*SR); r=np.linspace(0,1,fl)[:,None]; seg[:fl]*=r; seg[-fl:]*=r[::-1]
+        voice.append(seg); tpos+=(b-a)/FPS
+    vid.stdin.close(); vid.wait()
+    v=np.concatenate(voice); mix=v+fx[:len(v),None]; mix=np.clip(mix,-1,1)
+    with wave.open(os.path.join(OUT,'trans_a.wav'),'w') as w:
+        w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((mix*32767).astype('<i2').tobytes())
+    subprocess.run([FF,'-v','error','-y','-i',os.path.join(OUT,'trans_v.mp4'),'-i',os.path.join(OUT,'trans_a.wav'),'-c:v','copy','-c:a','aac','-b:a','192k','-shortest',os.path.join(HERE,'test-transitions.mp4')],check=True)
+    print('done',tpos)
