@@ -88,9 +88,11 @@ aud=np.frombuffer(pa.stdout,np.float32).reshape(-1,2).copy()
 fx=np.zeros(len(aud))
 def put(sig,t,g):
     k=int(t*SR); fx[k:k+len(sig)]+=sig[:len(fx)-k]*g
-put(sfx.swipe(),(181-7)/FPS,.5); put(sfx.whoosh(.35,.03,.4),(361-6)/FPS,.4)
-for j in range(4): put(sfx.pop(),(1025+4*j)/FPS,.45)
-put(sfx.twinkle(2093,6),(1298-9)/FPS,.35); put(sfx.chime(1760),1298/FPS,.25)
+def airy(x): return x-sfx.lowpass(x,np.full(len(x),.25))   # keep the sound above the voice range
+# transition sounds sit well under the voice (about a fifth of its level)
+put(airy(sfx.swipe()),(181-7)/FPS,.12); put(airy(sfx.whoosh(.35,.03,.4)),(361-6)/FPS,.10)
+for j in range(4): put(sfx.pop(),(1025+4*j)/FPS,.10)
+put(sfx.twinkle(2093,6),(1298-9)/FPS,.10); put(sfx.chime(1760),1298/FPS,.06)
 mix=np.clip(aud+fx[:,None],-1,1)
 with wave.open(os.path.join(ROOT,'out','low_a.wav'),'w') as w:
     w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((mix*32767).astype('<i2').tobytes())
