@@ -10,12 +10,6 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SR = 48000; DUR = 57.6; N = int(DUR * SR) + SR
 S.seed(7); rng = np.random.default_rng(7)
 
-# (start, end, beats, mood): ends are the edit's cuts
-SECT = [(0.00, 7.24, 15, 'lofi'), (7.24, 10.28, 6, 'build'), (10.28, 17.16, 14, 'pop'), (17.16, 32.56, 32, 'pop2'),
-        (32.56, 35.40, 6, 'hype'), (35.40, 48.88, 28, 'afro'), (48.88, 51.96, 6, 'quiz'), (51.96, 57.60, 12, 'outro')]
-# F major: Fmaj7 - Am7 - Dm7 - Bbmaj7, one chord per bar
-CH = [(41, [53, 57, 60, 64]), (45, [57, 60, 64, 67]), (38, [53, 57, 60, 62]), (46, [50, 53, 57, 62])]
-
 bufs = {k: np.zeros((N, 2), np.float32) for k in ['drums', 'bass', 'keys', 'top', 'fx']}
 def add(bus, sig, t, g=1.0, pan=0.0):
     i = int(t * SR)
@@ -71,69 +65,66 @@ def S_note(name, m, d, v=.6):
     try: return S.note(name, m, d, vel=v)
     except Exception: return np.zeros(1, np.float32)
 
-# ---- write the score
-bar = 0; KICKS = []
-for (a, b, nb, mood) in SECT:
-    bt = (b - a) / nb
-    for k in range(nb):
-        t = a + k * bt; beat = k % 4
-        if beat == 0 and k > 0: bar += 1
-        root, chord = CH[bar % 4]
-        last = (k == nb - 1)
-        if mood == 'lofi':
-            if beat == 0 and t > .7: [add('keys', keys(m, bt * 3.6, .16), t + .012 * j, 1, (j - 1.5) * .3) for j, m in enumerate(chord)]
-            if t > .7:
-                if beat in (0, 2): add('drums', kick(.55, True), t); KICKS.append(t)
-                if beat == 2: add('drums', kick(.35, True), t + bt * .75)
-                if beat in (1, 3): add('drums', S_hit('claps', 'solo', .35), t, .5, .1)
-                add('drums', S_hit('hihat', 'closed', .25), t + bt / 2, .35, .3)
-            if beat == 0: add('bass', bass(root, bt * 1.6, .35), t)
-        elif mood == 'build':
-            if k == 0: add('fx', noise_riser(b - a), t, .5)
-            sub = 2 if k < 2 else (4 if k < 4 else 8)              # snare roll speeding up
-            for s in range(sub):
-                add('drums', S_hit('snare', 'on', .25 + .5 * (t - a) / (b - a)), t + s * bt / sub, .35, 0)
-            add('keys', pluck(chord[0] + 12 + 2 * k, .18, 2500), t, 1, 0)
-        elif mood in ('pop', 'pop2', 'hype'):
-            add('drums', kick(.9), t); KICKS.append(t)
-            add('drums', S_hit('hihat', 'open' if mood != 'hype' else 'closed', .35), t + bt / 2, .3, .25)
-            if beat in (1, 3): add('drums', S_hit('claps', 'group', .6), t, .55, -.05)
-            if mood == 'hype':
-                for s in range(4): add('drums', S_hit('shaker', None, .5), t + s * bt / 4, .35, -.3)
-            for e8 in range(2):                                   # octave-bouncing bass on 8ths
-                add('bass', bass(root + 12 * e8, bt * .45, .45), t + e8 * bt / 2)
-            pat = [0, 2, 1, 3]                                    # chord pluck on the off-beats
-            add('keys', pluck(chord[pat[beat]] + 12, .22), t + bt / 2, 1, .25 * (1 if beat % 2 else -1))
-            if mood == 'pop2' and beat in (0, 2):                 # vibraphone hook
-                mel = [72, 69, 72, 74, 72, 67, 69, 65]
-                add('top', S_note('vibraphone', mel[(bar * 2 + beat // 2) % 8], bt * 1.8, .45), t, .55, .2)
-            if k == 0 and mood != 'hype': add('fx', S_hit('crash', None, .55), t, .35, 0)
-            if last: add('drums', S_hit('snare', 'on', .7), t + bt / 2, .3); add('drums', S_hit('snare', 'on', .8), t + bt * .75, .35)
-        elif mood == 'afro':
-            add('drums', kick(.8), t); KICKS.append(t)
-            for s, (v, var) in enumerate([(.5, None), (.35, None), (.6, None), (.3, None)]):
-                add('drums', S_hit('conga', s % 3, v), t + s * bt / 4, .45, .35 if s % 2 else -.35)
-            if beat in (1, 3): add('drums', S_hit('claves', None, .45), t + bt * .5, .3, .4)
-            add('drums', S_hit('shaker', None, .35), t + bt / 2, .25, -.3)
-            add('bass', bass(root, bt * .7, .5), t)
-            if beat in (0, 2):
-                arp = [chord[0], chord[2], chord[1], chord[3]]
-                for j in range(4): add('top', S_note('marimba', arp[j] + 12, bt * .5, .55), t + j * bt / 4, .45, (j - 1.5) * .2)
-            if k == 0: add('fx', S_hit('crash', None, .5), t, .3, 0)
-        elif mood == 'quiz':                                      # music steps back: tick-tock only, the "wrong answer" buzzer speaks
-            add('drums', S_hit('woodblock', None, .55 if beat % 2 == 0 else .4), t, .4, -.3 if beat % 2 == 0 else .3)
-            if beat == 0: add('bass', bass(38, bt * .5, .4), t)
-        elif mood == 'outro':
-            if k == 0:
-                add('fx', S_hit('crash', None, .5), t, .3, 0)
-                [add('keys', keys(m, 5.0, .2), t + .02 * j, 1, (j - 1.5) * .3) for j, m in enumerate([53, 57, 60, 64, 69])]
-                add('bass', bass(41, 5.0, .4), t)
-            if k < 8: add('drums', kick(.6, True), t) if beat in (0, 2) else add('drums', S_hit('claps', 'solo', .35), t, .45)
-            if k < 8: KICKS.append(t)
-            sp = [84, 81, 79, 77, 76, 72, 74, 72, 77, 76, 72, 69]
-            add('top', S_note('hand_chimes', sp[k], bt * 2, .5), t + bt / 2, .4, (k % 3 - 1) * .4)
-    if mood == 'lofi': add('fx', crackle(b - a + 1), a, .6)
-
+# ONE steady upbeat pop track at 126 BPM. The grid is set so the big cuts land on downbeats:
+# 0.76 (first cut), 10.27 (pack reveal), 48.86 (myth) and 52.15 (end card) are all bar starts.
+BPM = 126.0; BT = 60 / BPM; OFF = 0.27
+def tb(k): return OFF + k * BT                     # time of beat k (bars start at k = 1, 5, 9, ...)
+CH = [(41, [57, 60, 64, 65]), (36, [55, 60, 64, 67]), (38, [57, 62, 65, 69]), (34, [58, 62, 65, 70])]   # F  C  Dm  Bb
+MEL = [(0, 72), (1, 69), (1.5, 72), (2, 74), (3, 72), (4, 69), (5, 65), (5.5, 67), (6, 69), (7, None)]   # 2-bar hook (beats)
+CUTS = [0.76, 1.88, 3.52, 4.6, 7.24, 10.28, 11.92, 13.36, 14.48, 15.16, 17.16, 18.68, 20.04, 23.04, 24.76, 26.48, 28.4, 30.0,
+        31.36, 32.56, 35.4, 37.44, 38.8, 40.24, 41.04, 42.92, 44.04, 44.76, 45.72, 47.04, 48.88, 50.0, 51.96]
+KICKS = []
+DROP, BREAK, BACK, END = 21, 102, 109, 121          # beat numbers
+for k in range(0, END):
+    t = tb(k); beat = (k - 1) % 4; barn = (k - 1) // 4
+    root, chord = CH[barn % 4]
+    intro = k < DROP; brk = BREAK <= k < BACK
+    bri = 1400 if intro else 3800                   # intro is the same groove, just filtered and lighter
+    if t > DUR: break
+    if brk:                                          # myth: groove pauses, quiz tick-tock, the buzzer speaks
+        add('drums', S_hit('woodblock', None, .55 if beat % 2 == 0 else .4), t, .35, -.3 if beat % 2 == 0 else .3)
+        if beat == 0: add('bass', bass(root, BT * .4, .35), t)
+        if k == BACK - 1:                            # pickup back into the groove
+            for s in range(4): add('drums', S_hit('snare', 'on', .4 + .1 * s), t + s * BT / 4, .3)
+        continue
+    # drums
+    if k >= 1:
+        if intro: 
+            if beat in (0, 2): add('drums', kick(.55, True), t); KICKS.append(t)
+        else: add('drums', kick(.95), t); KICKS.append(t)
+        if beat in (1, 3): add('drums', S_hit('claps', 'group', .6 if not intro else .4), t, .5 if not intro else .35, -.05)
+        add('drums', S_hit('hihat', 'closed', .3), t + BT / 2, .28 if not intro else .2, .25)
+        if not intro and beat % 2 == 1: add('drums', S_hit('hihat', 'open', .25), t + BT / 2, .14, .3)
+        if 32.4 < t < 35.4:                          # fast montage: shaker 16ths lift the energy
+            for s in range(4): add('drums', S_hit('shaker', None, .5), t + s * BT / 4, .3, -.3)
+    # bass: bouncy octave 8ths after the drop
+    if k >= 1:
+        if intro:
+            if beat == 0: add('bass', bass(root, BT * 1.8, .35), t)
+        else:
+            for e8 in range(2): add('bass', bass(root + 12 * e8, BT * .42, .45), t + e8 * BT / 2)
+    # chords: off-beat plucks
+    if k >= 1:
+        pat = [0, 2, 1, 3]
+        add('keys', pluck(chord[pat[beat]], .2, bri), t + BT / 2, 1, .25 * (1 if beat % 2 else -1))
+        if beat == 0: add('keys', pluck(chord[0] - 12, .12, bri * .6, .5), t, 1, 0)
+    # hook melody after the drop (pluck + glockenspiel sparkle), every bar pair
+    if not intro and beat == 0 and barn % 2 == (((DROP - 1) // 4) % 2):
+        for off, m in MEL:
+            if m is None: continue
+            add('top', pluck(m, .22, 5000, .22), t + off * BT, 1, .15)
+            add('top', S_note('glockenspiel', m + 12, BT * .5, .35), t + off * BT, .25, -.2)
+    if k == DROP - 8: add('fx', noise_riser(8 * BT), t, .45)          # build into the drop
+    if DROP - 4 <= k < DROP:
+        for s in range(2 if k < DROP - 2 else 4): add('drums', S_hit('snare', 'on', .35 + .1 * (k - DROP + 4)), t + s * BT / (2 if k < DROP - 2 else 4), .3)
+    if k in (DROP, BACK): add('fx', S_hit('crash', None, .55), t, .35, 0)
+# accents on cuts that sit on the grid (within 2 frames): a light snap so the edit and the beat hit together
+for c in CUTS:
+    q = round((c - OFF) / (BT / 2)) * (BT / 2) + OFF
+    if abs(q - c) <= .08 and not (tb(BREAK) <= q < tb(BACK)): add('fx', S_hit('claps', 'solo', .45), q, .22, .2)
+# ending: a final chord on the last downbeat
+tE = tb(117)
+for j, m in enumerate([53, 57, 60, 65, 69]): add('keys', keys(m, 2.0, .2), tE + .01 * j, 1, (j - 2) * .25)
 # ---- mix: sidechain pump from the kick, gentle room, master
 pump = np.ones(N, np.float32)
 for t in KICKS:
