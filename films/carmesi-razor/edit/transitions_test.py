@@ -4,7 +4,7 @@ from PIL import Image, ImageDraw, ImageFilter
 import sfx
 HERE=os.path.dirname(os.path.abspath(__file__)); ROOT=os.path.dirname(HERE)
 SRC=os.path.join(ROOT,'source','carmesi-reference-1080p.mp4'); FF='/usr/local/bin/ffmpeg'
-W,H,FPS=540,960,25; SR=48000
+W,H,FPS=(1080,1920,25) if os.environ.get("HIRES") else (540,960,25); SR=48000
 CREAM=np.array([245,238,230],float)
 def read(a,b):
     p=subprocess.run([FF,'-v','error','-i',SRC,'-vf',f"select='between(n,{a},{b-1})',scale={W}:{H}",'-fps_mode','passthrough','-f','rawvideo','-pix_fmt','rgb24','-'],capture_output=True,check=True)

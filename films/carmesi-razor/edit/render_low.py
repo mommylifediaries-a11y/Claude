@@ -63,7 +63,7 @@ p=subprocess.Popen([FF,'-v','error','-i',SRC,'-vf',f'scale={W}:{H}','-f','rawvid
 enc=subprocess.Popen([FF,'-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-c:v','libx264','-crf','23','-preset','fast','-pix_fmt','yuv420p',os.path.join(ROOT,'out','low_v.mp4')],stdin=subprocess.PIPE)
 
 # ---- v5 additions: chin grey softened, slow zooms, 3 Razors 3D, myth circle + cross ----
-import cv2, json as _json, captions as CAP, razor3d as R3
+import cv2, json as _json, captions as CAP, razor3d as R3, skin as SK
 from PIL import Image as _Im, ImageDraw as _Dr
 _CM=_json.load(open(os.path.join(HERE,'chinhair','meta.json'))); _cx0,_cy0,_cx1,_cy1=[v//4 for v in _CM['inner_4k']]
 def chin(f,i):
@@ -107,7 +107,9 @@ while True:
     im=(HOOK[i] if i<len(HOOK) else np.frombuffer(b,np.uint8).reshape(H,W,3)).astype(np.float32)/255
     out=backlight(im,i)
     f=out*255
-    f=chin(f,i); f=zoom(f,i); f=myth(f,i)
+    f=chin(f,i)
+    if not (19<=i<=88): f=SK.smooth(f,W/1080)          # gentle skin smoothing (not on the jaw / chin box shots)
+    f=zoom(f,i); f=myth(f,i)
     if R3.FIRST<=i<=R3.LAST:
         RZ.append(f)
         if i==R3.LAST:
