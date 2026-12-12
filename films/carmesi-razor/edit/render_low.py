@@ -3,7 +3,7 @@ import numpy as np, subprocess, os, sys, math, wave
 from PIL import Image
 from scipy import ndimage as ndi
 HERE=os.path.dirname(os.path.abspath(__file__)); ROOT=os.path.dirname(HERE)
-sys.path.insert(0,os.path.join(ROOT,'relight'))
+sys.path[:0]=[HERE,os.path.join(ROOT,'relight')]
 import transitions_test as T, sfx, relight as R
 W,H,FPS,SR=T.W,T.H,25,48000
 FF='/usr/local/bin/ffmpeg'; SRC=os.path.join(ROOT,'source','carmesi-reference-1080p.mp4')
