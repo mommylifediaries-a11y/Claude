@@ -13,6 +13,10 @@ def skin_mask(f,s):
     m=m*(1-feat)
     return cv2.GaussianBlur(m.astype(np.float32),(0,0),max(1,3*s))
 def smooth(f,s,strength=.65,keep=None):
+    if s>1.2:                     # 4K: work at 1080 and add back the pore-softening only (fast)
+        sm=cv2.resize(f,(f.shape[1]//2,f.shape[0]//2),interpolation=cv2.INTER_AREA)
+        d=smooth(sm,s/2,strength,None)-sm
+        return f+cv2.resize(d,(f.shape[1],f.shape[0]),interpolation=cv2.INTER_CUBIC)
     """f float32 0-255 RGB at scale s (1.0=1080 wide). keep: optional float mask (1 = leave untouched)."""
     u8=np.clip(f,0,255).astype(np.uint8)
     d=max(5,int(11*s))|1

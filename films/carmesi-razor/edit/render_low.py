@@ -6,16 +6,14 @@ HERE=os.path.dirname(os.path.abspath(__file__)); ROOT=os.path.dirname(HERE)
 sys.path[:0]=[HERE,os.path.join(ROOT,'relight')]
 import transitions_test as T, sfx, relight as R
 W,H,FPS,SR=T.W,T.H,25,48000
-FF='/usr/local/bin/ffmpeg'; SRC=os.path.join(ROOT,'source','carmesi-reference-1080p.mp4')
+FF='/usr/local/bin/ffmpeg'; SRC=os.path.join(ROOT,'source','carmesi-original-4k.mp4' if W>1080 else 'carmesi-reference-1080p.mp4')
 OUTV=os.path.join(HERE,sys.argv[1] if len(sys.argv)>1 else 'carmesi-low-v1.mp4')
 MASKS=np.load(os.path.join(ROOT,'out','masks.npy'))
 SUN=np.array([1.0,.80,.55],np.float32)
-BEAM=(R.beam(H,W)*.9+.25).astype(np.float32); VF=R.vfall(H,W).astype(np.float32)
-PAD=40; LEAF=R.leaves(H+2*PAD,W+2*PAD).astype(np.float32)
+BEAM=VF=LEAF=None; PAD=40                       # leaf / beam lighting no longer used
 import json
 _SH=json.load(open(os.path.join(ROOT,'storyboard','shots.json')))
 GLOW=np.array([1.0,.66,.36],np.float32)        # warm amber practical light
-YY,XX=np.mgrid[0:H,0:W].astype(np.float32)
 CENTERS={}
 for sh in _SH:                                   # one fixed glow position per shot: just above/behind her head
     a_,b_=int(round(sh['in']*FPS)),int(round(sh['out']*FPS))
@@ -24,7 +22,7 @@ for sh in _SH:                                   # one fixed glow position per s
     cx=(xs.mean()/m.shape[1]*W) if len(xs) else W/2; top=(ys.min()/m.shape[0]*H) if len(ys) else H*.3
     CENTERS[sh['n']]=(cx,max(H*.18,top+H*.06))
 def shot_of(i): return next((sh['n'] for sh in _SH if sh['in']*FPS-1<=i<sh['out']*FPS-.5),34)
-GMAP={n:np.exp(-(((XX-cx)/(W*.62))**2+((YY-cy)/(H*.33))**2)*1.3) for n,(cx,cy) in CENTERS.items()}
+GMAP={}
 LIGHT_SHOTS=set()                               # lighting removed (user, Dec 2026)
 def _steady(a,b):
     m=(MASKS[a:b+1].astype(np.float32)/255>.3).astype(np.float32)
@@ -57,10 +55,10 @@ def text_mask(im):
     band=int(H*.25); lum=im[:band].mean(2); mint=(im[:band,:,1]-im[:band,:,0]>.12)&(im[:band,:,1]>.45)
     t=np.zeros((H,W),np.float32); t[:band]=((lum>.62)|mint)
     return np.clip(ndi.gaussian_filter(ndi.grey_dilation(t,size=5),1)*2,0,1)
-HOOK=subprocess.run([FF,'-v','error','-i',os.path.join(HERE,'test-hook.mp4'),'-frames:v','19','-vf',f'scale={W}:{H}','-f','rawvideo','-pix_fmt','rgb24','-'],capture_output=True,check=True).stdout
+HOOK=subprocess.run([FF,'-v','error','-i',os.path.join(HERE,'test-hook.mp4'),'-frames:v','19','-vf',f'scale={W}:{H}:flags=lanczos','-f','rawvideo','-pix_fmt','rgb24','-'],capture_output=True,check=True).stdout
 HOOK=np.frombuffer(HOOK,np.uint8).reshape(-1,H,W,3)
 p=subprocess.Popen([FF,'-v','error','-i',SRC,'-vf',f'scale={W}:{H}','-f','rawvideo','-pix_fmt','rgb24','-'],stdout=subprocess.PIPE)
-enc=subprocess.Popen([FF,'-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-c:v','libx264','-crf','23','-preset','fast','-pix_fmt','yuv420p',os.path.join(ROOT,'out','low_v.mp4')],stdin=subprocess.PIPE)
+enc=subprocess.Popen([FF,'-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-c:v','libx264',*(['-crf','18','-maxrate','12M','-bufsize','24M','-preset','medium'] if W>1080 else ['-crf','23','-preset','fast']),'-pix_fmt','yuv420p',os.path.join(ROOT,'out','low_v.mp4')],stdin=subprocess.PIPE)
 
 # ---- v5 additions: chin grey softened, slow zooms, 3 Razors 3D, myth circle + cross ----
 import cv2, json as _json, captions as CAP, razor3d as R3, skin as SK
@@ -156,10 +154,16 @@ for j in range(4): put(sfx.pop(),(1025+4*j)/FPS,.10)
 put(sfx.twinkle(2093,6),(1298-9)/FPS,.10); put(sfx.chime(1760),1298/FPS,.06)
 put(airy(sfx.whoosh(.3,.03,.35)),(R3.FIRST-2)/FPS,.09); put(sfx.chime(2093),(R3.FIRST+6)/FPS,.05)   # 3 Razors
 put(sfx.chime(1568),1260/FPS,.06)                                                                  # alert ding as the circle draws
-def buzz(d=.16):
-    t=np.arange(int(d*SR))/SR; x=np.sign(np.sin(2*np.pi*330*t))*.5+np.sin(2*np.pi*660*t)*.3
-    return sfx.lowpass(x,np.full(len(x),.35))*sfx.env(len(x),.004,.05)
-for fr_ in (1268,1276): put(buzz(),fr_/FPS,.05)                                                  # soft "no" buzz on thick / dark
+def wrong(d=.55):
+    # quiz-show "wrong answer": two low buzzy notes stepping down
+    out=np.zeros(int(d*SR))
+    for k,(f0,a,b_) in enumerate(((233,0,.22),(185,.24,.55))):
+        n0,n1=int(a*SR),int(b_*SR); t=np.arange(n1-n0)/SR
+        x=np.sign(np.sin(2*np.pi*f0*t))*.6+np.sign(np.sin(2*np.pi*f0*1.01*t))*.4
+        x=sfx.lowpass(x,np.full(len(x),.18))*np.minimum(1,t/.006)*np.minimum(1,(t[-1]-t)/.03)
+        out[n0:n1]+=x
+    return out
+put(wrong(),1268/FPS,.11)                                                                         # "wrong answer" as the crosses land
 mix=np.clip(aud+fx[:,None],-1,1)
 with wave.open(os.path.join(ROOT,'out','low_a.wav'),'w') as w:
     w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((mix*32767).astype('<i2').tobytes())
