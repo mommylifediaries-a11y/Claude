@@ -214,7 +214,19 @@ def wrong(d=.55):
         out[n0:n1]+=x
     return out
 put(wrong(),1268/FPS,.11)                                                                         # "wrong answer" as the crosses land
-mix=np.clip(aud+fx[:,None],-1,1)
+# original score (edit/music.py, CC0 / synthesised), tucked under the voice and lifting between phrases
+MUS=os.path.join(HERE,'music.wav')
+if os.path.exists(MUS):
+    with wave.open(MUS) as _w: mu=np.frombuffer(_w.readframes(_w.getnframes()),'<i2').reshape(-1,2).astype(np.float32)/32768
+    mu=np.pad(mu,((0,max(0,len(aud)-len(mu))),(0,0)))[:len(aud)]
+    v=np.abs(aud).mean(1); hop=480; vv=np.sqrt((np.pad(v,(0,-len(v)%hop)).reshape(-1,hop)**2).mean(1))
+    act=np.clip((20*np.log10(vv+1e-6)+38)/10,0,1)                      # 0 = quiet, 1 = she is talking
+    sm=np.zeros_like(act); a_=0.0
+    for k_,x_ in enumerate(act): a_=x_ if x_>a_ else a_*.93+x_*.07; sm[k_]=a_   # fast duck, slow release
+    g=np.repeat(.26-.15*sm,hop)[:len(aud)]
+    mix_m=mu*g[:,None]
+else: mix_m=0
+mix=np.clip(aud+fx[:,None]+mix_m,-1,1)
 with wave.open(os.path.join(ROOT,'out','low_a.wav'),'w') as w:
     w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((mix*32767).astype('<i2').tobytes())
 subprocess.run([FF,'-v','error','-y','-i',os.path.join(ROOT,'out','low_v.mp4'),'-i',os.path.join(ROOT,'out','low_a.wav'),'-c:v','copy','-c:a','aac','-b:a','160k','-shortest',OUTV],check=True)
