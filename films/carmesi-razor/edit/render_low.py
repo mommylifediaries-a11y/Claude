@@ -123,7 +123,7 @@ while True:
     f=out*255
     f=chin(f,i); f=jaw(f,i)
     if not (19<=i<=88): f=SK.smooth(f,W/1080,.85)          # gentle skin smoothing (not on the jaw / chin box shots)
-    f=zoom(f,i); f=graded(f,i); f=myth(f,i)
+    f=zoom(f,i); f=graded(f,i) if i<1298 else f; f=myth(f,i)          # end card keeps its own colours
     if R3.FIRST<=i<=R3.LAST:
         RZ.append(f)
         if i==R3.LAST:
