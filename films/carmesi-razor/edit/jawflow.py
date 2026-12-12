@@ -4,7 +4,7 @@ import os,sys,json,subprocess,numpy as np,cv2
 HERE=os.path.dirname(os.path.abspath(__file__)); ROOT=os.path.dirname(HERE)
 SRC=os.path.join(ROOT,'source','carmesi-original-4k.mp4'); OUT=os.path.join(HERE,'jawfix')
 os.makedirs(OUT,exist_ok=True); [os.remove(os.path.join(OUT,f)) for f in os.listdir(OUT)]
-FF='/usr/local/bin/ffmpeg'; A,B=19,46; W,H=2160,3840
+FF='/usr/local/bin/ffmpeg'; A,B=19,47; W,H=2160,3840
 R=(440,2380,2000,3500); x0,y0,x1,y1=R
 DARK=float(os.environ.get('DARK','22'))       # a strand whose darkest point is above this is "thick" -> removed
 only=[int(a) for a in sys.argv[1:]]
@@ -36,14 +36,18 @@ def removal(k):
 KM=removal(KEY)
 GK=cv2.resize(cv2.cvtColor(fr[KEY][y0:y1,x0:x1],cv2.COLOR_RGB2GRAY),None,fx=.5,fy=.5)
 hh,ww=KM.shape; gx,gy=np.meshgrid(np.arange(ww,dtype=np.float32),np.arange(hh,dtype=np.float32))
+G=[cv2.resize(cv2.cvtColor(f[y0:y1,x0:x1],cv2.COLOR_RGB2GRAY),None,fx=.5,fy=.5) for f in fr]
+MKS={KEY:KM}
+def step(src,dst):
+    fl=cv2.resize(cv2.calcOpticalFlowFarneback(G[dst],G[src],None,.5,5,31,5,7,1.5,0),(ww,hh))*2
+    MKS[dst]=cv2.remap(MKS[src],gx+fl[...,0],gy+fl[...,1],cv2.INTER_LINEAR,borderValue=0)
+for k in range(KEY+1,len(fr)): step(k-1,k)
+for k in range(KEY-1,-1,-1): step(k+1,k)
 for k,f in enumerate(fr):
     n=A+k
     if only and n not in only: continue
     p=f[y0:y1,x0:x1].copy()
-    gi=cv2.resize(cv2.cvtColor(p,cv2.COLOR_RGB2GRAY),None,fx=.5,fy=.5)
-    fl=cv2.calcOpticalFlowFarneback(gi,GK,None,.5,5,31,5,7,1.5,0)
-    fl=cv2.resize(fl,(ww,hh))*2
-    MK=cv2.remap(KM,gx+fl[...,0],gy+fl[...,1],cv2.INTER_LINEAR,borderValue=0)
+    MK=MKS[k]
     line=(p.min(2)>200).astype(np.uint8)
     hull=hull_for(k)
     inside=np.zeros(line.shape,np.uint8); cv2.fillConvexPoly(inside,hull,1)
