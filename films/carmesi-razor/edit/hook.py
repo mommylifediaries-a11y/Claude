@@ -12,8 +12,13 @@ def fit_font(target_w):
     s=100
     while ImageFont.truetype(FONT,s).getlength(TEXT)<target_w: s+=2
     return ImageFont.truetype(FONT,s)
-F=fit_font(880); CY=330
-total=F.getlength(TEXT); X0=(W-total)/2
+# Instagram safe area (1080x1920): keep clear of the top 270 px (header), the right 120 px (buttons), 60 px on the left
+SAFE_TOP,SAFE_L,SAFE_R=270,60,120
+F=fit_font(820); total=F.getlength(TEXT)
+bb=F.getbbox(TEXT,anchor='ls')                     # (l, top, r, bottom) relative to baseline
+CY=430-bb[3]                                       # lowest stroke ends at y=430, just above her hair
+assert CY+bb[1]>=SAFE_TOP, (CY+bb[1])
+X0=SAFE_L+((W-SAFE_L-SAFE_R)-total)/2
 def letter_layer(k,sc,alpha):
     """letter k drawn at its place in the word, scaled about its own centre"""
     ch=TEXT[k]; x=X0+F.getlength(TEXT[:k]); w=F.getlength(ch)
@@ -35,7 +40,7 @@ def render(i,base,plate):
     band=Image.new('L',(W,H),0); ImageDraw.Draw(band).rounded_rectangle((300,190,780,310),40,fill=255)
     img.paste(Image.fromarray(plate),(0,0),band.filter(ImageFilter.GaussianBlur(14)))
     # 2) slow push-in on the whole shot (1.00 -> 1.07)
-    z=1+.07*(i/(HOOK_END-1)); cx,cy=W/2,H*.42
+    z=1+.07*(i/(HOOK_END-1)); cx,cy=W/2,450   # push in, anchored at the top of her head so it never rises into the text
     img=img.transform((W,H),Image.AFFINE,(1/z,0,cx-cx/z,0,1/z,cy-cy/z),Image.BICUBIC)
     # 3) letters: one per frame from frame 1, each pops in
     A=Image.new('L',(W,H),0)
@@ -60,13 +65,6 @@ def render(i,base,plate):
         xx=np.arange(W)[None,:]; band_=np.exp(-((xx-sx)/45)**2)*np.ones((H,1))
         sm=(np.asarray(A)/255*band_*200*out_fade).astype(np.uint8)
         wt=Image.new('RGBA',(W,H),(255,255,250,0)); wt.putalpha(Image.fromarray(sm)); rgba.alpha_composite(wt)
-    # sparkle on the question mark
-    qx=X0+F.getlength(TEXT[:-1])+F.getlength('?')*.9; qt=1+(len(TEXT)-1)*.85+1
-    if i>=qt:
-        age=i-qt; s=min(1,age/2)*(0.8+.2*math.sin(age*1.6))*out_fade
-        for spr,(dx,dy) in ((SP,(30,-F.size*.75)),(SP2,(75,-F.size*.35))):
-            sz=max(2,int(spr.width*s)); sp=spr.resize((sz,sz)).rotate(age*15)
-            c=Image.new('RGBA',sp.size,(255,252,240,0)); c.putalpha(sp); rgba.alpha_composite(c,(int(qx+dx-sz/2),int(CY+dy-sz/2)))
     return np.asarray(rgba.convert('RGB'))
 if __name__=='__main__':
     n=int(sys.argv[1]) if len(sys.argv)>1 else 47
