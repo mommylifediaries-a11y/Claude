@@ -11,7 +11,7 @@ def _split(x,sh,hi):                       # split-tone: colour into shadows / h
     return x+np.array(sh)*(1-l)**2+np.array(hi)*l**2
 LOOKS={
  # name: (lift,gamma,gain, scurve, sat, shadow tint, highlight tint, bg darken, bg blur, vignette)
- 'A Warm Film':   (.035,1.02,.985,.22,.92,(-.012,.004,.020),(.030,.012,-.022),.22,1.2,.18),
+ 'A Warm Film':   (.035,1.02,.985,.22,.92,(-.012,.004,.020),(.030,.012,-.022),.28,1.3,.18),
  'B Moody Cocoa': (.015,1.10,.965,.30,.88,(.010,-.004,-.012),(.026,.010,-.020),.38,1.8,.26),
  'C Soft Golden': (.025,.94,1.0, .14,.98,(.004,.000,-.006),(.040,.020,-.020),.16,1.0,.12),
 }

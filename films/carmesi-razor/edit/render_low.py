@@ -72,6 +72,20 @@ def chin(f,i):
         pt=np.asarray(_Im.open(fp).convert('RGB').resize((_cx1-_cx0,_cy1-_cy0),_Im.LANCZOS)).astype(np.float32)
         f=f.copy(); f[_cy0:_cy1,_cx0:_cx1]=pt
     return f
+_JM=_json.load(open(os.path.join(HERE,'jawfix','meta.json'))); _jx0,_jy0,_jx1,_jy1=[int(round(v*W/2160)) for v in _JM['region_4k']]
+def jaw(f,i):
+    fp=os.path.join(HERE,'jawfix',f'{i:04d}.png')
+    if str(i) in _JM['frames'] and os.path.exists(fp):
+        pt=np.asarray(_Im.open(fp).convert('RGB').resize((_jx1-_jx0,_jy1-_jy0),_Im.LANCZOS)).astype(np.float32)
+        f=f.copy(); f[_jy0:_jy1,_jx0:_jx1]=pt
+    return f
+import grade as GR
+def graded(f,i):
+    m=cv2.resize(MASKS[max(0,i-2):i+3].astype(np.float32).mean(0)/255,(W,H))
+    u8=np.clip(f,0,255).astype(np.uint8)
+    c=cv2.GaussianBlur(cv2.dilate(CAP.caption_mask(u8,W/1080).astype(np.uint8),np.ones((5,5),np.uint8)).astype(np.float32),(0,0),1.2)[...,None]
+    g=GR.apply(f,m,'A Warm Film',W/1080)
+    return g*(1-c)+f*c                      # captions keep their own colour
 def _ease(t): t=min(1,max(0,t)); return t*t*(3-2*t)
 ZOOMS=[(88,115,.50,.36),(190,256,.50,.36),(710,749,.48,.40),(1176,1221,.50,.33),(1250,1297,.50,.36)]   # gentle slow zooms
 def zoom(f,i):
@@ -107,9 +121,9 @@ while True:
     im=(HOOK[i] if i<len(HOOK) else np.frombuffer(b,np.uint8).reshape(H,W,3)).astype(np.float32)/255
     out=backlight(im,i)
     f=out*255
-    f=chin(f,i)
-    if not (19<=i<=88): f=SK.smooth(f,W/1080)          # gentle skin smoothing (not on the jaw / chin box shots)
-    f=zoom(f,i); f=myth(f,i)
+    f=chin(f,i); f=jaw(f,i)
+    if not (19<=i<=88): f=SK.smooth(f,W/1080,.85)          # gentle skin smoothing (not on the jaw / chin box shots)
+    f=zoom(f,i); f=graded(f,i); f=myth(f,i)
     if R3.FIRST<=i<=R3.LAST:
         RZ.append(f)
         if i==R3.LAST:
