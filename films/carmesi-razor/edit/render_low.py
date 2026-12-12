@@ -55,8 +55,8 @@ def text_mask(im):
     band=int(H*.25); lum=im[:band].mean(2); mint=(im[:band,:,1]-im[:band,:,0]>.12)&(im[:band,:,1]>.45)
     t=np.zeros((H,W),np.float32); t[:band]=((lum>.62)|mint)
     return np.clip(ndi.gaussian_filter(ndi.grey_dilation(t,size=5),1)*2,0,1)
-HOOK=subprocess.run([FF,'-v','error','-i',os.path.join(HERE,'test-hook.mp4'),'-frames:v','19','-vf',f'scale={W}:{H}:flags=lanczos','-f','rawvideo','-pix_fmt','rgb24','-'],capture_output=True,check=True).stdout
-HOOK=np.frombuffer(HOOK,np.uint8).reshape(-1,H,W,3)
+HOOK=np.zeros((0,1,1,3),np.uint8) if (os.environ.get('RANGE') and int(os.environ['RANGE'].split(',')[0])>=19) else subprocess.run([FF,'-v','error','-i',os.path.join(HERE,'test-hook.mp4'),'-frames:v','19','-vf',f'scale={W}:{H}:flags=lanczos','-f','rawvideo','-pix_fmt','rgb24','-'],capture_output=True,check=True).stdout
+HOOK=HOOK if isinstance(HOOK,np.ndarray) else np.frombuffer(HOOK,np.uint8).reshape(-1,H,W,3)
 RANGE=[int(v) for v in os.environ['RANGE'].split(',')] if os.environ.get('RANGE') else None   # render part of the reel (parallel 4K)
 _vf=f'scale={W}:{H}' if not RANGE else f"select='between(n\\,{RANGE[0]}\\,{RANGE[1]-1})',scale={W}:{H}"
 p=subprocess.Popen([FF,'-v','error','-i',SRC,'-vf',_vf,'-fps_mode','passthrough','-f','rawvideo','-pix_fmt','rgb24','-'],stdout=subprocess.PIPE)
