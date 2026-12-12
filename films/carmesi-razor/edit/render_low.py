@@ -153,7 +153,7 @@ put(airy(sfx.swipe()),(181-7)/FPS,.12); put(airy(sfx.whoosh(.35,.03,.4)),(361-6)
 for j in range(4): put(sfx.pop(),(1025+4*j)/FPS,.10)
 put(sfx.twinkle(2093,6),(1298-9)/FPS,.10); put(sfx.chime(1760),1298/FPS,.06)
 put(airy(sfx.whoosh(.3,.03,.35)),(R3.FIRST-2)/FPS,.09); put(sfx.chime(2093),(R3.FIRST+6)/FPS,.05)   # 3 Razors
-put(sfx.chime(1568),1260/FPS,.06)                                                                  # alert ding as the circle draws
+# (no ding on the circle: only the wrong-answer sound at this moment, per user)
 def wrong(d=.55):
     # quiz-show "wrong answer": two low buzzy notes stepping down
     out=np.zeros(int(d*SR))
