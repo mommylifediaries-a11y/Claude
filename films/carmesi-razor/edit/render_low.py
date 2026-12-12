@@ -13,18 +13,36 @@ SUN=np.array([1.0,.80,.55],np.float32)
 BEAM=(R.beam(H,W)*.9+.25).astype(np.float32); VF=R.vfall(H,W).astype(np.float32)
 PAD=40; LEAF=R.leaves(H+2*PAD,W+2*PAD).astype(np.float32)
 import json
-_SH={x['n']:x for x in json.load(open(os.path.join(ROOT,'storyboard','shots.json')))}
-LEAF_SHOTS=[1,4,6,20,22,31]                          # wide desk shots only: steady cut-out, lots of background
-LEAF_RANGES=[(int(round(_SH[n]['in']*FPS))+2,int(round(_SH[n]['out']*FPS))-2) for n in LEAF_SHOTS]
-def shot_masks(a,b):
-    # steady mask per shot: threshold, 7-frame median, grown away from her edges, feathered
-    m=(MASKS[a:b+1].astype(np.float32)/255>.35).astype(np.float32)
-    m=ndi.median_filter(m,size=(7,1,1),mode='nearest')
-    m=np.stack([ndi.gaussian_filter(ndi.grey_dilation(x,size=9),2.5) for x in m])
-    return np.clip(m*1.3,0,1)
-SM={}
-for a,b in LEAF_RANGES:
-    for k,x in enumerate(shot_masks(a,b)): SM[a+k]=x
+_SH=json.load(open(os.path.join(ROOT,'storyboard','shots.json')))
+GLOW=np.array([1.0,.66,.36],np.float32)        # warm amber practical light
+YY,XX=np.mgrid[0:H,0:W].astype(np.float32)
+CENTERS={}
+for sh in _SH:                                   # one fixed glow position per shot: just above/behind her head
+    a_,b_=int(round(sh['in']*FPS)),int(round(sh['out']*FPS))
+    m=MASKS[a_:b_].astype(np.float32).mean(0)/255
+    ys,xs=np.nonzero(m>.5)
+    cx=(xs.mean()/m.shape[1]*W) if len(xs) else W/2; top=(ys.min()/m.shape[0]*H) if len(ys) else H*.3
+    CENTERS[sh['n']]=(cx,max(H*.18,top+H*.06))
+def shot_of(i): return next((sh['n'] for sh in _SH if sh['in']*FPS-1<=i<sh['out']*FPS-.5),34)
+GMAP={n:np.exp(-(((XX-cx)/(W*.62))**2+((YY-cy)/(H*.33))**2)*1.3) for n,(cx,cy) in CENTERS.items()}
+LIGHT_SHOTS={1,4,6,8,9,10,18,20,21,22,25,30,31,33}   # shots with clear wall space and a steady cut-out
+def _steady(a,b):
+    m=(MASKS[a:b+1].astype(np.float32)/255>.3).astype(np.float32)
+    m=ndi.median_filter(m,size=(9,1,1),mode='nearest')
+    return np.stack([ndi.gaussian_filter(ndi.grey_dilation(x,size=7),6) for x in m])   # keep ~40px clear of her at 540 wide
+AWAY={}
+for sh in _SH:
+    if sh['n'] in LIGHT_SHOTS:
+        a_,b_=int(round(sh['in']*FPS)),int(round(sh['out']*FPS))
+        for k,x in enumerate(_steady(a_,b_)): AWAY[a_+k]=np.clip(x*1.25,0,1)
+def backlight(im,i):
+    n=shot_of(i)
+    if n not in LIGHT_SHOTS or i not in AWAY: return im
+    lum=im.mean(2)
+    key=np.clip((.30-lum)/.20,0,1)               # only the dark wall/curtain picks up the light; skin and sweater are brighter
+    away=np.asarray(Image.fromarray((AWAY[i]*255).astype(np.uint8)).resize((W,H),Image.BILINEAR)).astype(np.float32)/255
+    G=(GMAP[n]*key*(1-away)*(1+.04*math.sin(i/FPS*1.3)))[...,None]
+    return np.clip(im*(1+G*1.6*GLOW)+G*.07*GLOW,0,1)
 CUTS={'scroll':181,'zoom':361,'board':1025,'sparkle':1298}
 WIN={'scroll':(174,189),'zoom':(355,368),'board':(1024,1047),'sparkle':(1289,1308)}
 def leaf_light(im,m,t,txt):
@@ -39,6 +57,8 @@ def text_mask(im):
     band=int(H*.25); lum=im[:band].mean(2); mint=(im[:band,:,1]-im[:band,:,0]>.12)&(im[:band,:,1]>.45)
     t=np.zeros((H,W),np.float32); t[:band]=((lum>.62)|mint)
     return np.clip(ndi.gaussian_filter(ndi.grey_dilation(t,size=5),1)*2,0,1)
+HOOK=subprocess.run([FF,'-v','error','-i',os.path.join(HERE,'test-hook.mp4'),'-frames:v','19','-vf',f'scale={W}:{H}','-f','rawvideo','-pix_fmt','rgb24','-'],capture_output=True,check=True).stdout
+HOOK=np.frombuffer(HOOK,np.uint8).reshape(-1,H,W,3)
 p=subprocess.Popen([FF,'-v','error','-i',SRC,'-vf',f'scale={W}:{H}','-f','rawvideo','-pix_fmt','rgb24','-'],stdout=subprocess.PIPE)
 enc=subprocess.Popen([FF,'-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-c:v','libx264','-crf','23','-preset','fast','-pix_fmt','yuv420p',os.path.join(ROOT,'out','low_v.mp4')],stdin=subprocess.PIPE)
 buf=[]; bufname=None; i=0
@@ -46,11 +66,8 @@ def emit(f): enc.stdin.write(np.clip(f,0,255).astype(np.uint8).tobytes())
 while True:
     b=p.stdout.read(W*H*3)
     if len(b)<W*H*3: break
-    im=np.frombuffer(b,np.uint8).reshape(H,W,3).astype(np.float32)/255
-    if i in SM:
-        m=np.asarray(Image.fromarray((SM[i]*255).astype(np.uint8)).resize((W,H),Image.BILINEAR)).astype(np.float32)/255
-        out=leaf_light(im,m,i/FPS,text_mask(im))
-    else: out=im
+    im=(HOOK[i] if i<len(HOOK) else np.frombuffer(b,np.uint8).reshape(H,W,3)).astype(np.float32)/255
+    out=backlight(im,i)
     f=out*255
     name=next((n for n,(a,b_) in WIN.items() if a<=i<=b_),None)
     if name:
