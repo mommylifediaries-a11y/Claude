@@ -61,7 +61,7 @@ RANGE=[int(v) for v in os.environ['RANGE'].split(',')] if os.environ.get('RANGE'
 _vf=f'scale={W}:{H}' if not RANGE else f"select='between(n\\,{RANGE[0]}\\,{RANGE[1]-1})',scale={W}:{H}"
 p=subprocess.Popen([FF,'-v','error','-i',SRC,'-vf',_vf,'-fps_mode','passthrough','-f','rawvideo','-pix_fmt','rgb24','-'],stdout=subprocess.PIPE)
 VOUT=os.path.join(ROOT,'out',f'part_{RANGE[0]:04d}.mp4' if RANGE else 'low_v.mp4')
-enc=subprocess.Popen([FF,'-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-c:v','libx264',*(['-crf','18','-maxrate','12M','-bufsize','24M','-preset','medium'] if W>1080 else ['-crf','23','-preset','fast']),'-pix_fmt','yuv420p',VOUT],stdin=subprocess.PIPE)
+enc=subprocess.Popen([FF,'-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-c:v','libx264',*(['-crf','18','-maxrate','12M','-bufsize','24M','-preset','veryfast'] if W>1080 else ['-crf','23','-preset','fast']),'-pix_fmt','yuv420p',VOUT],stdin=subprocess.PIPE)
 
 # ---- v5 additions: chin grey softened, slow zooms, 3 Razors 3D, myth circle + cross ----
 import cv2, json as _json, captions as CAP, razor3d as R3, skin as SK
