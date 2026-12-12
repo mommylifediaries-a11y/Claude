@@ -61,6 +61,44 @@ HOOK=subprocess.run([FF,'-v','error','-i',os.path.join(HERE,'test-hook.mp4'),'-f
 HOOK=np.frombuffer(HOOK,np.uint8).reshape(-1,H,W,3)
 p=subprocess.Popen([FF,'-v','error','-i',SRC,'-vf',f'scale={W}:{H}','-f','rawvideo','-pix_fmt','rgb24','-'],stdout=subprocess.PIPE)
 enc=subprocess.Popen([FF,'-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-c:v','libx264','-crf','23','-preset','fast','-pix_fmt','yuv420p',os.path.join(ROOT,'out','low_v.mp4')],stdin=subprocess.PIPE)
+
+# ---- v5 additions: chin grey softened, slow zooms, 3 Razors 3D, myth circle + cross ----
+import cv2, json as _json, captions as CAP, razor3d as R3
+from PIL import Image as _Im, ImageDraw as _Dr
+_CM=_json.load(open(os.path.join(HERE,'chinhair','meta.json'))); _cx0,_cy0,_cx1,_cy1=[v//4 for v in _CM['inner_4k']]
+def chin(f,i):
+    fp=os.path.join(HERE,'chinhair',f'{i:04d}.png')
+    if str(i) in _CM['frames'] and os.path.exists(fp):
+        pt=np.asarray(_Im.open(fp).convert('RGB').resize((_cx1-_cx0,_cy1-_cy0),_Im.LANCZOS)).astype(np.float32)
+        f=f.copy(); f[_cy0:_cy1,_cx0:_cx1]=pt
+    return f
+def _ease(t): t=min(1,max(0,t)); return t*t*(3-2*t)
+ZOOMS=[(88,115,.50,.36),(190,256,.50,.36),(710,749,.48,.40),(1176,1221,.50,.33),(1250,1297,.50,.36)]   # gentle slow zooms
+def zoom(f,i):
+    for a,b,ux,uy in ZOOMS:
+        if a<=i<=b:
+            z=1+.06*_ease((i-a)/(b-a)); cx,cy=ux*W,uy*H
+            u8=np.clip(f,0,255).astype(np.uint8)
+            c=cv2.dilate(CAP.caption_mask(u8,W/1080).astype(np.uint8),np.ones((5,5),np.uint8)).astype(np.float32)
+            c=cv2.GaussianBlur(c,(0,0),1.5)[...,None]
+            fi=cv2.inpaint(u8,(c[...,0]>.05).astype(np.uint8)*255,5,cv2.INPAINT_TELEA) if c.max()>0 else u8
+            M=np.float32([[z,0,cx-z*cx],[0,z,cy-z*cy]])
+            zz=cv2.warpAffine(fi,M,(W,H),flags=cv2.INTER_CUBIC,borderMode=cv2.BORDER_REFLECT).astype(np.float32)
+            return zz*(1-c)+f*c
+    return f
+_k=W/1080; CBOX=(150*_k,280*_k,937*_k,396*_k)
+def myth(f,i):
+    if not (1260<=i<=1295): return f
+    fade=1-_ease((i-1292)/3)
+    im=_Im.new('RGBA',(W,H),(0,0,0,0)); d=_Dr.Draw(im); x0,y0,x1,y1=CBOX; red=(232,38,52,int(255*fade)); lw=max(3,int(9*_k))
+    pc=_ease((i-1260)/6)                                  # circle draws itself
+    if pc>0: d.arc((x0,y0,x1,y1),start=200,end=200+360*pc,fill=red,width=lw)
+    for (a,b_,p0,p1) in ((1268,1271,(x0+40*_k,y0+30*_k),(x1-40*_k,y1-30*_k)),(1276,1279,(x0+40*_k,y1-30*_k),(x1-40*_k,y0+30*_k))):
+        t=_ease((i-a)/(b_-a))
+        if t>0: d.line((p0,(p0[0]+(p1[0]-p0[0])*t,p0[1]+(p1[1]-p0[1])*t)),fill=red,width=lw)
+    a=np.asarray(im).astype(np.float32); al=a[...,3:]/255
+    return f*(1-al)+a[...,:3]*al
+RZ=[]
 buf=[]; bufname=None; i=0
 def emit(f): enc.stdin.write(np.clip(f,0,255).astype(np.uint8).tobytes())
 while True:
@@ -69,6 +107,13 @@ while True:
     im=(HOOK[i] if i<len(HOOK) else np.frombuffer(b,np.uint8).reshape(H,W,3)).astype(np.float32)/255
     out=backlight(im,i)
     f=out*255
+    f=chin(f,i); f=zoom(f,i); f=myth(f,i)
+    if R3.FIRST<=i<=R3.LAST:
+        RZ.append(f)
+        if i==R3.LAST:
+            R3.apply(RZ,W/1080)
+            for x in RZ: emit(x)
+        i+=1; continue
     name=next((n for n,(a,b_) in WIN.items() if a<=i<=b_),None)
     if name:
         buf.append(f); bufname=name
@@ -93,6 +138,12 @@ def airy(x): return x-sfx.lowpass(x,np.full(len(x),.25))   # keep the sound abov
 put(airy(sfx.swipe()),(181-7)/FPS,.12); put(airy(sfx.whoosh(.35,.03,.4)),(361-6)/FPS,.10)
 for j in range(4): put(sfx.pop(),(1025+4*j)/FPS,.10)
 put(sfx.twinkle(2093,6),(1298-9)/FPS,.10); put(sfx.chime(1760),1298/FPS,.06)
+put(airy(sfx.whoosh(.3,.03,.35)),(R3.FIRST-2)/FPS,.09); put(sfx.chime(2093),(R3.FIRST+6)/FPS,.05)   # 3 Razors
+put(sfx.chime(1568),1260/FPS,.06)                                                                  # alert ding as the circle draws
+def buzz(d=.16):
+    t=np.arange(int(d*SR))/SR; x=np.sign(np.sin(2*np.pi*330*t))*.5+np.sin(2*np.pi*660*t)*.3
+    return sfx.lowpass(x,np.full(len(x),.35))*sfx.env(len(x),.004,.05)
+for fr_ in (1268,1276): put(buzz(),fr_/FPS,.05)                                                  # soft "no" buzz on thick / dark
 mix=np.clip(aud+fx[:,None],-1,1)
 with wave.open(os.path.join(ROOT,'out','low_a.wav'),'w') as w:
     w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((mix*32767).astype('<i2').tobytes())
