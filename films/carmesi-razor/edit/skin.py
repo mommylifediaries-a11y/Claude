@@ -12,6 +12,7 @@ def skin_mask(f,s):
     feat=cv2.dilate((bh>28).astype(np.uint8),np.ones((3,3),np.uint8))
     m=m*(1-feat)
     return cv2.GaussianBlur(m.astype(np.float32),(0,0),max(1,3*s))
+_PREV=None
 def smooth(f,s,strength=.65,keep=None):
     if s>1.2:                     # 4K: work at 1080 and add back the pore-softening only (fast)
         sm=cv2.resize(f,(f.shape[1]//2,f.shape[0]//2),interpolation=cv2.INTER_AREA)
@@ -24,6 +25,9 @@ def smooth(f,s,strength=.65,keep=None):
     sm=cv2.bilateralFilter(np.clip(sm,0,255).astype(np.uint8),d,16,6*s+2).astype(np.float32)
     fine=f-cv2.GaussianBlur(f,(0,0),max(.6,1.0*s))            # keep the finest texture so skin still looks real
     out=sm+.35*fine
-    m=skin_mask(f,s)*strength
+    global _PREV
+    m=skin_mask(f,s)
+    if _PREV is not None and _PREV.shape==m.shape and np.abs(_PREV-m).mean()<.08: m=.75*_PREV+.25*m   # steady from frame to frame
+    _PREV=m; m=m*strength
     if keep is not None: m=m*(1-keep)
     return f*(1-m[...,None])+out*m[...,None]

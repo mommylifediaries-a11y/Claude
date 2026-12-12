@@ -82,24 +82,15 @@ def jaw(f,i):
     return f
 import grade as GR
 def graded(f,i):
-    m=cv2.resize(MASKS[max(0,i-2):i+3].astype(np.float32).mean(0)/255,(W,H))
-    u8=np.clip(f,0,255).astype(np.uint8)
-    c=cv2.GaussianBlur(cv2.dilate(CAP.caption_mask(u8,W/1080).astype(np.uint8),np.ones((5,5),np.uint8)).astype(np.float32),(0,0),1.2)[...,None]
-    g=GR.apply(f,m,'A Warm Film',W/1080)
-    return g*(1-c)+f*c                      # captions keep their own colour
+    return GR.apply(f,None,'A Warm Film',W/1080)                      # captions keep their own colour
 def _ease(t): t=min(1,max(0,t)); return t*t*(3-2*t)
 ZOOMS=[(88,115,.50,.36),(190,256,.50,.36),(710,749,.48,.40),(1176,1221,.50,.33),(1250,1297,.50,.36)]   # gentle slow zooms
 def zoom(f,i):
     for a,b,ux,uy in ZOOMS:
         if a<=i<=b:
-            z=1+.06*_ease((i-a)/(b-a)); cx,cy=ux*W,uy*H
-            u8=np.clip(f,0,255).astype(np.uint8)
-            c=cv2.dilate(CAP.caption_mask(u8,W/1080).astype(np.uint8),np.ones((5,5),np.uint8)).astype(np.float32)
-            c=cv2.GaussianBlur(c,(0,0),1.5)[...,None]
-            fi=cv2.inpaint(u8,(c[...,0]>.05).astype(np.uint8)*255,5,cv2.INPAINT_TELEA) if c.max()>0 else u8
+            z=1+.04*_ease((i-a)/(b-a)); cx,cy=ux*W,uy*H
             M=np.float32([[z,0,cx-z*cx],[0,z,cy-z*cy]])
-            zz=cv2.warpAffine(fi,M,(W,H),flags=cv2.INTER_CUBIC,borderMode=cv2.BORDER_REFLECT).astype(np.float32)
-            return zz*(1-c)+f*c
+            return cv2.warpAffine(f,M,(W,H),flags=cv2.INTER_CUBIC,borderMode=cv2.BORDER_REFLECT)
     return f
 _k=W/1080; CBOX=(150*_k,280*_k,937*_k,396*_k)
 def myth(f,i):
@@ -123,7 +114,7 @@ while True:
     out=backlight(im,i)
     f=out*255
     f=chin(f,i); f=jaw(f,i)
-    if not (19<=i<=88): f=SK.smooth(f,W/1080,.85)          # gentle skin smoothing (not on the jaw / chin box shots)
+    # no skin smoothing (user: it made shots look blurred)
     f=zoom(f,i); f=graded(f,i) if i<1298 else f; f=myth(f,i)          # end card keeps its own colours
     if R3.FIRST<=i<=R3.LAST:
         RZ.append(f)
