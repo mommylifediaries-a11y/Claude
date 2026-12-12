@@ -99,6 +99,40 @@ def steady(f,i):
     y=np.arange(H,dtype=np.float32)[:,None,None]/(W/1080)
     a=np.clip((y-390)/50,0,1)                     # text band on top keeps its place, curtain blends, rest is steadied
     return f*(1-a)+st*a
+
+_DM=_json.load(open(os.path.join(HERE,'dotfix','meta.json'))); _dx0,_dy0,_dx1,_dy1=[int(round(v*W/2160)) for v in _DM['region_4k']]
+def dot(f,i):                                   # red cut near the ear removed
+    fp=os.path.join(HERE,'dotfix',f'{i:04d}.png')
+    if str(i) in _DM['frames'] and os.path.exists(fp):
+        pt=np.asarray(_Im.open(fp).convert('RGB').resize((_dx1-_dx0,_dy1-_dy0),_Im.LANCZOS)).astype(np.float32)
+        f=f.copy(); f[_dy0:_dy1,_dx0:_dx1]=pt
+    return f
+CLOSE=[(795,813,.50,.42,1.8),(897,935,.50,.38,1.7)]   # punch-in close-ups on the shaving
+def _cap_masks():
+    out=[]
+    for a,b,px,py,z in CLOSE:
+        r=subprocess.run(['/usr/local/bin/ffmpeg','-v','error','-i',os.path.join(ROOT,'source','carmesi-reference-1080p.mp4'),'-vf',f"select='between(n\\,{a}\\,{b})',crop=1080:480:0:0",'-fps_mode','passthrough','-f','rawvideo','-pix_fmt','rgb24','-'],capture_output=True).stdout
+        F=np.frombuffer(r,np.uint8).reshape(-1,480,1080,3).astype(np.int16)
+        cm=((F[...,1]>=F[...,0]-8)&(F[...,2]>=F[...,0]-40)&(F.max(3)>120)).any(0).astype(np.uint8)   # every caption letter seen in this shot
+        cm=cv2.morphologyEx(cm,cv2.MORPH_OPEN,np.ones((2,2),np.uint8))
+        bw=int(.25*H)
+        ov=cv2.resize(cv2.GaussianBlur(cv2.dilate(cm,np.ones((7,7),np.uint8)).astype(np.float32),(0,0),1.5),(W,bw))
+        ip=(cv2.resize(cv2.dilate(cm,np.ones((25,25),np.uint8)),(W,bw),interpolation=cv2.INTER_NEAREST)*255).astype(np.uint8)
+        out.append((ov[...,None],ip))
+    return out
+_CAPM=_cap_masks()
+def closeup(f,i):
+    for k,(a,b,px,py,z) in enumerate(CLOSE):
+        if a<=i<=b:
+            ov,ip=_CAPM[k]; band=ov.shape[0]
+            z=z*(1+.04*(i-a)/max(1,b-a)); cx,cy=px*W,py*H
+            u8=np.clip(f,0,255).astype(np.uint8); clean=u8.copy()
+            clean[:band]=cv2.inpaint(u8[:band],ip,7,cv2.INPAINT_TELEA)          # same caption area every frame -> steady
+            zz=cv2.warpAffine(clean.astype(np.float32),np.float32([[z,0,cx-z*cx],[0,z,cy-z*cy]]),(W,H),flags=cv2.INTER_CUBIC,borderMode=cv2.BORDER_REFLECT)
+            al=ov*np.clip((f[:band].max(2)-80)/80,0,1)[...,None]                 # letters only, never the dark curtain behind them
+            zz[:band]=zz[:band]*(1-al)+f[:band]*al                              # captions stay in place, unchanged
+            return zz
+    return f
 import grade as GR
 def graded(f,i):
     return GR.apply(f,None,'A Warm Film',W/1080)                      # captions keep their own colour
@@ -132,7 +166,7 @@ while True:
     im=(HOOK[i] if i<len(HOOK) else np.frombuffer(b,np.uint8).reshape(H,W,3)).astype(np.float32)/255
     out=backlight(im,i)
     f=out*255
-    f=steady(f,i); f=chin(f,i); f=jaw(f,i)
+    f=steady(f,i); f=chin(f,i); f=jaw(f,i); f=dot(f,i); f=closeup(f,i)
     # no skin smoothing (user: it made shots look blurred)
     f=zoom(f,i); f=graded(f,i) if i<1298 else f; f=myth(f,i)          # end card keeps its own colours
     if R3.FIRST<=i<=R3.LAST:
