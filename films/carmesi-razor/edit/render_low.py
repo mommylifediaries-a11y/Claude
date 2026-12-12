@@ -57,8 +57,11 @@ def text_mask(im):
     return np.clip(ndi.gaussian_filter(ndi.grey_dilation(t,size=5),1)*2,0,1)
 HOOK=subprocess.run([FF,'-v','error','-i',os.path.join(HERE,'test-hook.mp4'),'-frames:v','19','-vf',f'scale={W}:{H}:flags=lanczos','-f','rawvideo','-pix_fmt','rgb24','-'],capture_output=True,check=True).stdout
 HOOK=np.frombuffer(HOOK,np.uint8).reshape(-1,H,W,3)
-p=subprocess.Popen([FF,'-v','error','-i',SRC,'-vf',f'scale={W}:{H}','-f','rawvideo','-pix_fmt','rgb24','-'],stdout=subprocess.PIPE)
-enc=subprocess.Popen([FF,'-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-c:v','libx264',*(['-crf','18','-maxrate','12M','-bufsize','24M','-preset','medium'] if W>1080 else ['-crf','23','-preset','fast']),'-pix_fmt','yuv420p',os.path.join(ROOT,'out','low_v.mp4')],stdin=subprocess.PIPE)
+RANGE=[int(v) for v in os.environ['RANGE'].split(',')] if os.environ.get('RANGE') else None   # render part of the reel (parallel 4K)
+_vf=f'scale={W}:{H}' if not RANGE else f"select='between(n\\,{RANGE[0]}\\,{RANGE[1]-1})',scale={W}:{H}"
+p=subprocess.Popen([FF,'-v','error','-i',SRC,'-vf',_vf,'-fps_mode','passthrough','-f','rawvideo','-pix_fmt','rgb24','-'],stdout=subprocess.PIPE)
+VOUT=os.path.join(ROOT,'out',f'part_{RANGE[0]:04d}.mp4' if RANGE else 'low_v.mp4')
+enc=subprocess.Popen([FF,'-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-c:v','libx264',*(['-crf','18','-maxrate','12M','-bufsize','24M','-preset','medium'] if W>1080 else ['-crf','23','-preset','fast']),'-pix_fmt','yuv420p',VOUT],stdin=subprocess.PIPE)
 
 # ---- v5 additions: chin grey softened, slow zooms, 3 Razors 3D, myth circle + cross ----
 import cv2, json as _json, captions as CAP, razor3d as R3, skin as SK
@@ -111,7 +114,7 @@ def myth(f,i):
     a=np.asarray(im).astype(np.float32); al=a[...,3:]/255
     return f*(1-al)+a[...,:3]*al
 RZ=[]
-buf=[]; bufname=None; i=0
+buf=[]; bufname=None; i=RANGE[0] if RANGE else 0
 def emit(f): enc.stdin.write(np.clip(f,0,255).astype(np.uint8).tobytes())
 while True:
     b=p.stdout.read(W*H*3)
@@ -141,6 +144,7 @@ while True:
     if i%200==0: print(i,flush=True)
 for x in buf: emit(x)
 enc.stdin.close(); enc.wait()
+if RANGE: print('part done',i); sys.exit(0)
 # audio: original untouched + transition sounds
 pa=subprocess.run([FF,'-v','error','-i',SRC,'-f','f32le','-ac','2','-ar',str(SR),'-'],capture_output=True,check=True)
 aud=np.frombuffer(pa.stdout,np.float32).reshape(-1,2).copy()
