@@ -75,7 +75,7 @@ for k,f in enumerate(fr):
     L[...,0]+=np.maximum(ref[0]-3-low[...,0],0)*.45
     for ch in (1,2): L[...,ch]+=(ref[ch]-low[...,ch])*.45
     q=cv2.cvtColor(L,cv2.COLOR_LAB2RGB)*255
-    q=q*hair_ratio(*pos[k])
+    # (no added hair: user asked for the grey softening only)
     a=edge*ab
     out=q*a+p*(1-a)
     cv2.imwrite(f'{OUT}/{n_:04d}.png',cv2.cvtColor(np.clip(out,0,255).astype(np.uint8),cv2.COLOR_RGB2BGR)); meta[n_]=round(ab,2)
