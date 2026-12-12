@@ -80,6 +80,25 @@ def jaw(f,i):
         pt=np.asarray(_Im.open(fp).convert('RGB').resize((_jx1-_jx0,_jy1-_jy0),_Im.LANCZOS)).astype(np.float32)
         f=f.copy(); f[_jy0:_jy1,_jx0:_jx1]=pt
     return f
+
+# ---- steady the handheld "Protective Cap" shot (frames 970-1005); captions stay where they are
+_SA,_SB=970,1005
+def _stab_path():
+    r=subprocess.run(['/usr/local/bin/ffmpeg','-v','error','-i',os.path.join(ROOT,'source','carmesi-reference-1080p.mp4'),'-vf',f"select='between(n\\,{_SA}\\,{_SB})',scale=540:960",'-fps_mode','passthrough','-f','rawvideo','-pix_fmt','gray','-'],capture_output=True).stdout
+    F=np.frombuffer(r,np.uint8).reshape(-1,960,540).astype(np.float32)[:,300:,:]
+    pos=[np.zeros(2)]
+    for a,b in zip(F[:-1],F[1:]): pos.append(pos[-1]+np.array(cv2.phaseCorrelate(a,b)[0]))
+    pos=np.array(pos); from scipy.ndimage import gaussian_filter1d as g1
+    sm=np.stack([g1(pos[:,0],8,mode='nearest'),g1(pos[:,1],8,mode='nearest')],1)
+    return (sm-pos)*W/540
+_STAB=_stab_path()
+def steady(f,i):
+    if not (_SA<=i<=_SB): return f
+    dx,dy=_STAB[i-_SA]
+    st=cv2.warpAffine(f,np.float32([[1,0,dx],[0,1,dy]]),(W,H),flags=cv2.INTER_CUBIC,borderMode=cv2.BORDER_REFLECT)
+    y=np.arange(H,dtype=np.float32)[:,None,None]/(W/1080)
+    a=np.clip((y-390)/50,0,1)                     # text band on top keeps its place, curtain blends, rest is steadied
+    return f*(1-a)+st*a
 import grade as GR
 def graded(f,i):
     return GR.apply(f,None,'A Warm Film',W/1080)                      # captions keep their own colour
@@ -113,7 +132,7 @@ while True:
     im=(HOOK[i] if i<len(HOOK) else np.frombuffer(b,np.uint8).reshape(H,W,3)).astype(np.float32)/255
     out=backlight(im,i)
     f=out*255
-    f=chin(f,i); f=jaw(f,i)
+    f=steady(f,i); f=chin(f,i); f=jaw(f,i)
     # no skin smoothing (user: it made shots look blurred)
     f=zoom(f,i); f=graded(f,i) if i<1298 else f; f=myth(f,i)          # end card keeps its own colours
     if R3.FIRST<=i<=R3.LAST:
