@@ -149,12 +149,12 @@ def zoom(f,i):
     return f
 _k=W/1080; CBOX=(150*_k,280*_k,937*_k,396*_k)
 def myth(f,i):
-    if not (1260<=i<=1295): return f
-    fade=1-_ease((i-1292)/3)
+    if not (1260<=i<=1297): return f
+    fade=1-_ease((i-1294)/3)
     im=_Im.new('RGBA',(W,H),(0,0,0,0)); d=_Dr.Draw(im); x0,y0,x1,y1=CBOX; red=(232,38,52,int(255*fade)); lw=max(3,int(9*_k))
     pc=_ease((i-1260)/6)                                  # circle draws itself
     if pc>0: d.arc((x0,y0,x1,y1),start=200,end=200+360*pc,fill=red,width=lw)
-    for (a,b_,p0,p1) in ((1268,1271,(x0+40*_k,y0+30*_k),(x1-40*_k,y1-30*_k)),(1276,1279,(x0+40*_k,y1-30*_k),(x1-40*_k,y0+30*_k))):
+    for (a,b_,p0,p1) in ((1276,1278,(x0+40*_k,y0+30*_k),(x1-40*_k,y1-30*_k)),(1286,1288,(x0+40*_k,y1-30*_k),(x1-40*_k,y0+30*_k))):
         t=_ease((i-a)/(b_-a))
         if t>0: d.line((p0,(p0[0]+(p1[0]-p0[0])*t,p0[1]+(p1[1]-p0[1])*t)),fill=red,width=lw)
     a=np.asarray(im).astype(np.float32); al=a[...,3:]/255
@@ -213,7 +213,7 @@ def wrong(d=.55):
         x=sfx.lowpass(x,np.full(len(x),.18))*np.minimum(1,t/.006)*np.minimum(1,(t[-1]-t)/.03)
         out[n0:n1]+=x
     return out
-put(wrong(),1268/FPS,.11)                                                                         # "wrong answer" as the crosses land
+put(wrong(),51.02,.30)                                                                         # "wrong answer" as the crosses land
 # original score (edit/music.py, CC0 / synthesised), tucked under the voice and lifting between phrases
 MUS=os.path.join(HERE,'music.wav')
 if os.path.exists(MUS):
@@ -226,6 +226,11 @@ if os.path.exists(MUS):
     g=np.repeat(.26-.15*sm,hop)[:len(aud)]
     mix_m=mu*g[:,None]
 else: mix_m=0
+def mclick():                                                     # a crisp single mouse click
+    n=int(.03*SR); t=np.arange(n)/SR; r=np.random.default_rng(3)
+    x=r.normal(0,1,n)*np.exp(-t/.0015)+.8*np.sin(2*np.pi*3200*t)*np.exp(-t/.004)+.5*np.sin(2*np.pi*1800*t)*np.exp(-t/.006)
+    return x/np.abs(x).max()
+for fr_ in (813,823,839,849,868): put(mclick(),fr_/FPS,.35)                    # area montage: click on each body-area word
 mix=np.clip(aud+fx[:,None]+mix_m,-1,1)
 with wave.open(os.path.join(ROOT,'out','low_a.wav'),'w') as w:
     w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((mix*32767).astype('<i2').tobytes())
