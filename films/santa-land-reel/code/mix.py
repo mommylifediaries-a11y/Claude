@@ -33,8 +33,15 @@ line = [(a, b, t) for src, a, b, t in LIVE if src == '686A1110.mp4']
 if line:
     X = 0.03; t0 = line[0][2] - X; t1 = line[-1][2] + (line[-1][1] - line[-1][0]) + X
     buf = np.zeros((int((t1 - t0) * SR) + SR, 2), np.float32); f_ = int(2 * X * SR)
+    # her note: "If you're looking for" sounded low even at the same loudness: it was recorded muffled
+    # (its clear 1-8 kHz part ~14 dB weaker than her next words). Its tone is matched to her other phrases.
+    def match(x, a, b):                       # tone match: less boom (300-900 Hz -5 dB), more clarity (+12 dB above ~1.5 kHz)
+        n = len(x) + SR; f = np.fft.rfftfreq(n, 1 / SR); lf = np.log2(np.maximum(f, 1) / 520)
+        curve = 10 ** ((12 / (1 + (1500 / np.maximum(f, 1)) ** 2) - 5 * np.exp(-lf ** 2 / (2 * .7 ** 2))) / 20)
+        return np.stack([np.fft.irfft(np.fft.rfft(x[:, c], n) * curve, n)[:len(x)] for c in range(2)], 1).astype(np.float32)
     for a, b, t in line:
         x = load(f'{RAW}/686A1110.mp4', max(0, a - X), b + X).copy()
+        if (a, b) == (line[0][0], line[0][1]): x = match(x, a, b)
         x[:f_] *= np.linspace(0, 1, f_)[:, None]; x[-f_:] *= np.linspace(1, 0, f_)[:, None]
         i = int(round((t - X - t0) * SR)); buf[i:i + len(x)] += x
     w = 2400; n = len(buf) // w; fr = np.sqrt((buf[:n * w].reshape(n, w, 2) ** 2).mean(axis=(1, 2)))
@@ -52,7 +59,7 @@ if line:
     target = lufs(_v) + 1.3; pg = np.ones(len(buf)); r_ = int(.06 * SR)
     for a, b, t in line:
         i0 = int((t - t0) * SR); i1 = i0 + int((b - a) * SR)
-        pg[i0:i1] = 10 ** ((target - lufs(buf[i0:i1])) / 20)
+        pg[i0:i1] = 10 ** ((target + (2 if a == line[0][0] else 0) - lufs(buf[i0:i1])) / 20)   # first phrase +2 dB: her ear
     pg = np.convolve(np.pad(pg, 2 * r_, mode='edge'), np.ones(2 * r_) / (2 * r_), 'same')[2 * r_:-2 * r_]
     buf *= pg[:, None]; buf[-f_:] *= 0
     put(buf[:int((t1 - t0) * SR)], t0, mark=True)
