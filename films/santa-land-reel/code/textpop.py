@@ -7,7 +7,12 @@ n,lab,st,_=cv2.connectedComponentsWithStats((T[:,:,3]>40).astype(np.uint8))
 keep=np.isin(lab,[k for k in range(1,n) if st[k,4]>400]); T[:,:,3]*=cv2.dilate(keep.astype(np.uint8),np.ones((5,5),np.uint8))
 x0,y0=378-24,327-24; tw,th=T.shape[1]/4,T.shape[0]/4      # text crop box in ref pixels
 # board without its text (ref), for the hole the text leaves
-tmd=cv2.dilate(tm,np.ones((11,11),np.uint8)); board=cv2.inpaint(ref,tmd,9,cv2.INPAINT_TELEA)
+tmd=cv2.dilate(tm,np.ones((27,27),np.uint8))     # fix 4: wider, so no trace of the old letters or their glow is left
+_s=cv2.resize(ref,(W_//4,H_//4),interpolation=cv2.INTER_AREA); _m=cv2.resize(tmd,(W_//4,H_//4),interpolation=cv2.INTER_NEAREST)
+_f=cv2.inpaint(_s,cv2.dilate(_m,np.ones((3,3),np.uint8)),9,cv2.INPAINT_TELEA)
+_f=cv2.GaussianBlur(cv2.resize(_f,(W_,H_),interpolation=cv2.INTER_CUBIC),(0,0),6)
+_w=cv2.GaussianBlur(tmd.astype(np.float32)/255,(0,0),4)[:,:,None]
+board=np.clip(ref*(1-_w)+_f*_w,0,255).astype(np.uint8)   # plain board colour where the letters were
 # track the arch sign from the ref frame to every frame (SIFT + similarity)
 sift=cv2.SIFT_create(4000); roi=cv2.dilate(pm,np.ones((61,61),np.uint8))
 g=lambda f: cv2.cvtColor(f,cv2.COLOR_BGR2GRAY)
@@ -28,12 +33,12 @@ for k in range(len(F)):
     if p<=1e-4: out.append(F[k]); continue
     # board shows where the text left (fades in as the text lifts)
     bw=cv2.warpAffine(board,M,(W_,H_),flags=cv2.INTER_CUBIC).astype(np.float32)
-    hm=cv2.warpAffine(cv2.GaussianBlur(tmd.astype(np.float32)/255,(0,0),2),M,(W_,H_))[:,:,None]*min(1,p*3)
+    hm=cv2.warpAffine(cv2.GaussianBlur(tmd.astype(np.float32)/255,(0,0),2),M,(W_,H_))[:,:,None]*min(1,p*12)
     fr=fr*(1-hm)+bw*hm
     # text: from its place on the board, lifted towards the camera (bigger, lower, leaning back in 3D)
     sc=float(np.hypot(*M[0,:2]))
     c0=np.array([x0+tw/2,y0+th/2]); c=M[:,:2]@c0+M[:,2]
-    s_=sc*.25*(1+1.6*p); cx,cy=c[0],c[1]+H_*.16*p
+    s_=sc*.25*(1+1.6*p); cx,cy=c[0],c[1]+H_*.06*p      # fix 5: comes straight out of the board, towards the camera
     hw,hh=T.shape[1]/2*s_,T.shape[0]/2*s_; tilt=.22*p          # top edge narrower = leaning back
     src=np.float32([[0,0],[T.shape[1],0],[T.shape[1],T.shape[0]],[0,T.shape[0]]])
     dst=np.float32([[cx-hw*(1-tilt),cy-hh],[cx+hw*(1-tilt),cy-hh],[cx+hw,cy+hh],[cx-hw,cy+hh]])

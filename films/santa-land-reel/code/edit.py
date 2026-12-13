@@ -66,6 +66,8 @@ class Shot:
             v = 1.8 + (.5 - 1.8) * sm(tau / .3)
             v = v + (1.8 - .5) * sm((tau - .65) / .35)
             src = np.cumsum(v) / FPS
+            cap = {'686A1114.mp4': 1.72}.get(self.src)       # fix 7: end while she is still fully in the picture (inside her trim)
+            if cap and src[-1] > cap: src *= cap / src[-1]
             raw = decode(path, self.tin, int(src[-1] * 50) + 8, 1, rate=50)
             fr = []
             for i, x in enumerate(src):
@@ -402,7 +404,7 @@ def frame(i):
         if t0 <= t < t1:
             c, a = CUTS[name]; u = (t - t0) / (t1 - t0) if kind != 'drop' else min(1, (t - t0) / .32)   # drop: falls in 0.32 s, then stands
             if kind == 'rise': M = np.float32([[1, 0, 0], [0, 1, H * (1 - back(u, 1.1))]])
-            elif kind == 'drop': M = np.float32([[1, 0, 0], [0, 1, -H * (1 - back(u, 1.2))]])
+            elif kind == 'drop': M = np.float32([[1, 0, 0], [0, 1, -H * .4 * (1 - back(u, 1.2))]])   # fix 3: a shorter fall, so the empty spot behind the tree barely shows
             elif kind == 'fly':
                 k = .4 + .6 * back(u, 1.3); M = cv2.getRotationMatrix2D((W / 2, H * .3), 25 * (1 - ease(u)), k); M[0, 2] += W * (1 - ease(u)) * .8
             elif kind == 'left': M = np.float32([[1, 0, -W * (1 - back(u, 1.1))], [0, 1, 0]])

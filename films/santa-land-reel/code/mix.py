@@ -41,29 +41,9 @@ if line:
         return np.stack([np.fft.irfft(np.fft.rfft(x[:, c], n) * curve, n)[:len(x)] for c in range(2)], 1).astype(np.float32)
     for a, b, t in line:
         x = load(f'{RAW}/686A1110.mp4', max(0, a - X), b + X).copy()
-        if (a, b) == (line[0][0], line[0][1]): x = match(x, a, b)
+        # her choice (fix 10): volume only, no tone change to her voice
         x[:f_] *= np.linspace(0, 1, f_)[:, None]; x[-f_:] *= np.linspace(1, 0, f_)[:, None]
         i = int(round((t - X - t0) * SR)); buf[i:i + len(x)] += x
-    # her note (point 10): the on-camera mic sounds different from her voice-over mic -> the whole line's tone is matched
-    # to her voice-over (smooth third-octave curve, at most 6 dB either way); no noise removal, no compression
-    def bands(y):
-        f = np.fft.rfftfreq(len(y), 1 / SR); P = np.abs(np.fft.rfft(y.mean(1))) ** 2 / len(y)
-        return np.array([P[(f >= lo) & (f < lo * 1.26)].mean() + 1e-12 for lo in ED])
-    ED = 80 * 1.26 ** np.arange(22)                                          # 80 Hz - 13 kHz
-    vo_all = np.concatenate([load(voice, a, b) for a, b, t in VOICE_PIECES[:4]])
-    cdb = 10 * np.log10(bands(vo_all) / bands(buf)); cdb -= np.interp(1000, ED, cdb)
-    cdb = np.clip(np.convolve(np.pad(cdb, 1, mode='edge'), np.ones(3) / 3, 'valid'), -6, 6)
-    nn = len(buf); ff_ = np.fft.rfftfreq(nn, 1 / SR)
-    tc_ = 10 ** (np.interp(np.log(np.maximum(ff_, 1)), np.log(ED * 1.12), cdb) / 20)
-    buf = np.stack([np.fft.irfft(np.fft.rfft(buf[:, c]) * tc_, nn) for c in range(2)], 1).astype(np.float32)
-    print('line->VO tone dB', np.round(cdb).astype(int).tolist())
-    w = 2400; n = len(buf) // w; fr = np.sqrt((buf[:n * w].reshape(n, w, 2) ** 2).mean(axis=(1, 2)))
-    sp = fr > fr.max() * .12                                             # frames where she is speaking
-    gd = np.where(sp, _ref / np.maximum(fr, 1e-6), np.nan); gd = np.clip(gd, .5, 4.0)
-    idx = np.arange(n); gd = np.interp(idx, idx[sp], gd[sp])             # hold the knob between words
-    lg = np.log(gd); k = 7; lg = np.convolve(np.pad(lg, k, mode='edge'), np.ones(k) / k, 'same')[k:-k]
-    gs = np.exp(np.interp(np.arange(len(buf)) / w - .5, idx, lg))
-    buf *= gs[:, None]
     # then each phrase brought to her voice-over's loudness as the ear hears it (LUFS), joined with 0.12 s ramps
     def lufs(y):
         sf.write(f'{S}/out/_p.wav', y, SR)
