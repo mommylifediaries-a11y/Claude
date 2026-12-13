@@ -105,8 +105,8 @@ PLAN = [(TEXTPOP, 'cut'),   # fixes 1 and 6: clean cuts on the beat, no ghost bl
         (AIRIA, 'spin'), ('686A1042.mp4', 'cut'),   # train part: her notes -> clean cuts on the beat, no ghost blends, no blur
         ('686A1066.mp4', 'cut'), ('686A1068.mp4', 'cut'), ('santa-tree-4k.mp4', 'cut'), (VA, 'cut'), (SCREEN, 'cut'),   # fix 1: no ghost blends
         # toy factory, moves from the reference reels: R8 white flash + gold comet round the facade, R6 sign cut-out,
-        # R6 whip pan, R5 punch-in on the same action, R5 short dip, R4/R5 wide -> close-up, R8 gold streak out
-        ('686A1035.mp4', 'flash'), ('686A1036.mp4', 'cut'), ('686A1030.mp4', 'whip'), ('686A1031.mp4', 'cut'), ('686A1033.mp4', 'dip'),
+        # R6 push (no blur), R5 punch-in on the same action (her fix 6: no grey dip), R4/R5 wide -> close-up, R8 gold streak out
+        ('686A1035.mp4', 'flash'), ('686A1036.mp4', 'cut'), ('686A1030.mp4', 'whip'), ('686A1031.mp4', 'cut'), ('686A1033.mp4', 'cut'),
         ('686A1080.mp4', 'cut'), ('686A1085.mp4', 'cut'), ('686A1034.mp4', 'cut'), ('686A1088.mp4', 'cut'), ('686A1090.mp4', 'cut'),
         ('686A1043.mp4', 'cut'), (VB, 'whip'), (VC, 'dissolve'),
         ('686A1021.mov', 'xzoom'), ('686A1022.mp4', 'dissolve'), ('686A1092.mp4', 'whip'), ('686A1094.mp4', 'xzoom'), ('IMG_4174.MOV', 'dissolve'),

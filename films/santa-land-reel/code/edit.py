@@ -486,8 +486,8 @@ def frame(i):
         elif kind == 'ink': fr = ink(A, B, u)
         elif kind == 'dip': fr = (A if t < tc else B) * (.3 + .7 * (clamp((tc - t) / .2) if t < tc else clamp((t - tc) / .1)))   # dips to 30%, never a dead black
         elif kind == 'whip':
-            X = A if t < tc else B; sh = int((u - .5) * W * .9); kk = int(15 + 140 * math.sin(math.pi * u))
-            fr = cv2.blur(np.roll(X, -sh, 1), (kk, 1))
+            # her rule: nothing blurred -> a clean push: A slides out to the left, B slides in from the right, no blur
+            e_ = ease(u); sh = int(round(W * e_)); fr = np.concatenate([A[:, sh:], B[:, :sh]], 1) if sh > 0 else A
         elif kind == 'numbers': fr = numbers(fr, t, tc)
         elif kind == 'archfly':                      # R6 (16 s): the "Santa Land" sign board is cut out and flies up, the next shot
             global _ARCH                             # shows through its hole, then the rest of the arch shot slides away
