@@ -56,7 +56,9 @@ class Shot:
         if self.frames is None: self.load()
         k = int(round((t - self.t0) * FPS))
         if self.src in STACKS: return stack_frame(self.frames, k, t - self.t0)
-        return self.frames[min(max(k, 0), len(self.frames) - 1)].astype(np.float32)
+        fr = self.frames[min(max(k, 0), len(self.frames) - 1)].astype(np.float32)
+        if self.src.startswith('still:'): return fr
+        return zoom(fr, 1 + .05 * clamp((t - self.t0) / max(self.t1 - self.t0, .5)))   # slow push-in on every shot (smooth, cinematic)
     def free(self): self.frames = None
 
 def stack_frame(bands, k, u):
@@ -103,7 +105,7 @@ def over(base, c, a, M=None, shadow=True):
         c = cv2.warpAffine(c, M, (W, H)); a = cv2.warpAffine(a, M, (W, H))
     if a.ndim == 2: a = a[:, :, None]
     if shadow:
-        sh = cv2.GaussianBlur(a[:, :, 0], (0, 0), 18); sh = np.roll(sh, 18, 0)[:, :, None] * .5
+        sh = cv2.GaussianBlur(a[:, :, 0], (0, 0), 18); sh = np.roll(sh, 10, 0)[:, :, None] * .22
         base = base * (1 - sh)
     return base * (1 - a) + c * a
 
@@ -365,6 +367,9 @@ def frame(i):
             elif kind == 'left': M = np.float32([[1, 0, -W * (1 - back(u, 1.1))], [0, 1, 0]])
             elif kind == 'corner':                   # slides in from the bottom-right corner (its cropped edges stay off screen)
                 e_ = 1 - back(u, 1.15); M = cv2.getRotationMatrix2D((W, H), -8 * (1 - ease(u)), 1); M[0, 2] += W * .9 * e_; M[1, 2] += H * .6 * e_
+            elif kind == 'pop':                      # R6 gift box: pops up from small at its own place in the next shot
+                ys_, xs_ = np.where(a[:, :, 0] > .5); k = .05 + .95 * back(u, 1.6)
+                M = cv2.getRotationMatrix2D((float(xs_.mean()), float(ys_.max())), 0, k)
             else:
                 k = .15 + .85 * back(u, 1.2); M = cv2.getRotationMatrix2D((W / 2, H / 2), -14 * (1 - ease(u)), k)
             fr = over(fr, c, a, M)

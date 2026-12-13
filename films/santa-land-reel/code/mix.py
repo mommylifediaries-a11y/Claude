@@ -28,7 +28,7 @@ k = int(.35 * SR); env = np.convolve(talk, np.ones(k) / k, 'same')
 g = .62 - (.62 - .28) * np.clip(env * 1.6, 0, 1)
 fo = int(2.0 * SR); g[-fo:] *= np.linspace(1, 0, fo)
 mix += m * g[:, None]
-SFX = [(tc - .12, 'whoosh-fast', .18) for tc, k, d in TRANS if k == 'whip'] + [(tc - .1, 'zoom-in', .15) for tc, k, d in TRANS if k in ('punch', 'xzoom')]
+SFX = [(mv[0] + .05, 'pop' if mv[3] == 'pop' else 'whoosh-fast', .3) for mv in MOVES] + [(tc - .12, 'whoosh-fast', .18) for tc, k, d in TRANS if k == 'whip'] + [(tc - .1, 'zoom-in', .15) for tc, k, d in TRANS if k in ('punch', 'xzoom')]
 for t, n, gg in SFX: put(load(f'{REEL}/sfx/sounds/{n}.wav'), t, gg)
 peak = np.abs(mix).max()
 if peak > .97: mix *= .97 / peak          # only if it would clip
