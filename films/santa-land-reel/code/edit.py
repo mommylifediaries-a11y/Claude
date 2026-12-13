@@ -1,4 +1,4 @@
-"""Santa Land reel v4: picture (fast cuts, no text, no stacked screens). Timeline in timeline.py. Moves from R4, R5 and R6 (Reel Moves):
+"""Santa Land reel v5: picture (no text; her R7 effects: T36 sparkle comet, T37 sparkle streak, T38 defocus, T39 glow, T40 glitch, E45 gold dust). Timeline in timeline.py. Moves from R4, R5 and R6 (Reel Moves):
 T24 person on white, T25 next-shot cut-outs, T26 arch flies off, T27 band reveal, T28 ink splash, T30 big numbers,
 T31 cross-zoom, T34 dip, T35 gold bokeh, T19 light leaks, whip pans, E34 three stacked screens, E35 word-by-word
 captions, E36 bold block titles, E37 snow, E38 snowman sticker, E39 polaroid, E41 beat montage, E42 speed ramp, E43 end.
@@ -14,7 +14,7 @@ W, H, FPS = 1080, 1920, 25
 PREVIEW = 'preview' in sys.argv
 os.makedirs(OUT, exist_ok=True)
 sys.path.insert(0, HERE)
-from timeline import EDL, END, MOVES, BOY, POLA, ARCH, TRANS, SNOW, VOICE_PIECES, LIVE
+from timeline import EDL, END, MOVES, BOY, POLA, ARCH, TRANS, VOICE_PIECES, LIVE
 STACKS = {}
 
 ease = lambda x: 1 - (1 - min(max(x, 0), 1)) ** 3
@@ -253,6 +253,91 @@ def snowman(fr, t, t0, t1):
     sh = np.roll(cv2.GaussianBlur(a[:, :, 0], (0, 0), 8), 8, 0)[:, :, None] * .3
     return (fr * (1 - sh)) * (1 - a) + L[:, :, :3] * a
 
+# ---------------------------------------------------------------- R7 effects (her own edit)
+GOLD_BGR = np.array([90, 200, 255], np.float32)
+def soft(fr, sig):
+    if sig < .5: return fr
+    sm = cv2.resize(fr, (W // 4, H // 4), interpolation=cv2.INTER_AREA)
+    return cv2.resize(cv2.GaussianBlur(sm, (0, 0), sig / 4), (W, H), interpolation=cv2.INTER_LINEAR)
+def screen(fr, L, col):
+    return 255 - (255 - fr) * (1 - np.clip(L, 0, 1)[:, :, None] * col / 255)
+spk = np.random.default_rng(11)
+SPARK = spk.uniform(0, 1, (220, 4))                  # trail offsets for sparkles
+def sparkles(L, pts, r0, t):
+    """small twinkling sparkle dots and 4-point stars around the given points"""
+    for j, (x, y) in enumerate(pts):
+        a, b_, c, d = SPARK[j % len(SPARK)]
+        xx, yy = int(x + (a - .5) * r0 * 2), int(y + (b_ - .5) * r0 * 2); tw = .5 + .5 * math.sin(t * 20 + j)
+        if j % 5 == 0:
+            R_ = int(6 + 10 * c); cv2.line(L, (xx - R_, yy), (xx + R_, yy), tw, 2, cv2.LINE_AA); cv2.line(L, (xx, yy - R_), (xx, yy + R_), tw, 2, cv2.LINE_AA)
+        else: cv2.circle(L, (xx, yy), int(1 + 3 * d), tw, -1, cv2.LINE_AA)
+def comet(B, u, t):
+    """T36: black, a gold sparkle comet curls in; the shot is revealed through its glow"""
+    path = lambda v: (W * (.85 - .55 * v + .25 * math.sin(v * 5.5)), H * (1.0 - .75 * v + .12 * math.cos(v * 5.5)))
+    L = np.zeros((H, W), np.float32); pts = []
+    for q in np.linspace(max(0, u - .4), u, 40):
+        x, y = path(min(q / .75, 1)); w_ = (q - (u - .4)) / .4
+        cv2.circle(L, (int(x), int(y)), int(18 + 120 * w_), w_, -1, cv2.LINE_AA); pts.append((x, y))
+    L = cv2.GaussianBlur(L, (0, 0), 25) * 2.2
+    S_ = np.zeros((H, W), np.float32); sparkles(S_, pts * 4, 140, t); S_ = cv2.GaussianBlur(S_, (0, 0), 1.2)
+    rev = clamp((u - .45) / .55); rev = ease(rev)
+    hx, hy = path(min(u / .75, 1))
+    yy, xx = np.ogrid[:H, :W]; m = np.clip((rev * 1.5 * H - np.sqrt((xx - hx) ** 2 + (yy - hy) ** 2)) / 300, 0, 1).astype(np.float32)
+    m = np.maximum(m, np.clip(L, 0, 1) * .8)
+    fr = B * m[:, :, None]
+    fr = screen(fr, L * (1 - .7 * rev), GOLD_BGR)
+    return screen(fr, S_, np.array([200, 240, 255], np.float32))
+def streak(A, B, u, t):
+    """T37: a vertical gold streak of sparkles sweeps left to right; the next shot is behind it"""
+    x0 = -250 + (W + 500) * ease(u); xs = np.arange(W, dtype=np.float32)
+    m = np.clip((x0 - xs) / 160 + .5, 0, 1)[None, :, None]
+    fr = A * (1 - m) + B * m
+    g = np.exp(-((xs - x0) / 90) ** 2)[None, :] * np.ones((H, 1), np.float32)
+    wob = (np.sin(np.arange(H) / 60 + t * 9) * 40).astype(np.float32)[:, None]
+    g = np.exp(-((xs[None] - x0 - wob) / 70) ** 2)
+    S_ = np.zeros((H, W), np.float32); sparkles(S_, [(x0 + 60 * math.sin(k_), H * k_ / 120) for k_ in range(120)], 120, t)
+    fr = screen(fr, g * 1.1 * math.sin(math.pi * u), GOLD_BGR)
+    return screen(fr, cv2.GaussianBlur(S_, (0, 0), 1.2) * math.sin(math.pi * u), np.array([210, 245, 255], np.float32))
+BOK = [(bok.uniform(0, W), bok.uniform(0, H), bok.uniform(30, 80), bok.uniform(0, 1)) for _ in range(28)]
+def defocus(A, B, u):
+    """T38: the shot goes soft with round bokeh lights, the next comes in soft and sharpens"""
+    k = math.sin(math.pi * u); X = A if u < .5 else B
+    if .35 < u < .65: v = (u - .35) / .3; X = A * (1 - v) + B * v
+    fr = soft(X, 40 * k)
+    L = np.zeros((H, W), np.float32)
+    for x, y, r, c in BOK: cv2.circle(L, (int(x), int(y)), int(r), .5 + .5 * c, -1, cv2.LINE_AA)
+    return screen(fr, cv2.GaussianBlur(L, (0, 0), 4) * .55 * k, np.array([150, 210, 255], np.float32))
+def glow(A, B, u):
+    """T39: bloom to warm white with a soft flare, the next shot appears from the glow"""
+    k = math.sin(math.pi * u) ** 1.5; X = A * (1 - ease(u)) + B * ease(u)
+    fr = X + (soft(X, 30) * .4 + 60) * k
+    fr = fr + (255 - fr) * (.45 * k)
+    yy, xx = np.ogrid[:H, :W]; cx = W * (.2 + .6 * u)
+    fl = np.exp(-(((xx - cx) / 500) ** 2 + ((yy - H * .3) / 500) ** 2)).astype(np.float32) * k
+    return screen(fr, fl, np.array([120, 200, 255], np.float32))
+glr = np.random.default_rng(21); _xs = np.cumsum(glr.integers(50, 170, 20)); COLS = [0] + [int(x) for x in _xs if x < W] + [W]
+COL_T = glr.uniform(.15, .85, len(COLS)); COL_DY = glr.integers(-90, 90, len(COLS))
+def glitch(A, B, u):
+    """T40: the picture breaks into tall blocks that shift and swap to the next shot"""
+    fr = np.empty_like(A)
+    for j in range(len(COLS) - 1):
+        a, b_ = COLS[j], COLS[j + 1]; src = B if u > COL_T[j] else A
+        dy = int(COL_DY[j] * math.sin(math.pi * u)) if abs(u - COL_T[j]) < .3 else 0
+        fr[:, a:b_] = np.roll(src[:, a:b_], dy, 0)
+        if abs(u - COL_T[j]) < .12: fr[:, a:b_] = fr[:, a:b_] * .75 + 255 * .25
+    return fr
+gd = np.random.default_rng(31); ND = 160
+dust = dict(x=gd.uniform(0, W, ND), y=gd.uniform(0, H, ND), r=gd.uniform(1, 3.2, ND), vx=gd.uniform(-15, 15, ND), vy=gd.uniform(-35, -8, ND), ph=gd.uniform(0, 6, ND), f=gd.uniform(2, 6, ND))
+def gold_dust(fr, t):
+    """E45: fine gold glitter drifting up and twinkling"""
+    L = np.zeros((H, W), np.float32)
+    xs = (dust['x'] + dust['vx'] * t) % W; ys = (dust['y'] + dust['vy'] * t) % H
+    for x, y, r, ph, f in zip(xs, ys, dust['r'], dust['ph'], dust['f']):
+        a = max(0, math.sin(t * f + ph)) ** 2
+        if a > .05: cv2.circle(L, (int(x), int(y)), max(1, int(r)), a, -1, cv2.LINE_AA)
+    L = cv2.GaussianBlur(L, (0, 0), 1.0) * .9 + cv2.GaussianBlur(L, (0, 0), 6) * .8
+    return screen(fr, L, GOLD_BGR)
+
 # ---------------------------------------------------------------- frame
 def frame(i):
     t = i / FPS
@@ -306,7 +391,7 @@ def frame(i):
         if kind == 'flash':
             if tc <= t < tc + d: fr = fr + (255 - fr) * (.85 * math.exp(-(t - tc) / (d / 4)))
             continue
-        lo, hi = (tc, tc + d) if kind in ('band', 'ink') else (tc - .2, tc + .3) if kind == 'numbers' else \
+        lo, hi = (tc, tc + d) if kind in ('band', 'ink', 'comet') else (tc - .2, tc + .3) if kind == 'numbers' else \
                  (tc - .15, tc + .25) if kind == 'dip' else (tc - d / 2, tc + d / 2)
         if not lo <= t < hi: continue
         bi = shot_starting(tc); A = SHOTS[bi - 1].get(t); B = SHOTS[bi].get(t); u = (t - lo) / (hi - lo)
@@ -322,10 +407,16 @@ def frame(i):
             X = A if t < tc else B; sh = int((u - .5) * W * .9); kk = int(15 + 140 * math.sin(math.pi * u))
             fr = cv2.blur(np.roll(X, -sh, 1), (kk, 1))
         elif kind == 'numbers': fr = numbers(fr, t, tc)
+        elif kind == 'comet': fr = comet(B, u, t)
+        elif kind == 'streak': fr = streak(A, B, u, t)
+        elif kind == 'defocus': fr = defocus(A, B, u)
+        elif kind == 'glow': fr = glow(A, B, u)
+        elif kind == 'glitch': fr = glitch(A, B, u)
+        elif kind == 'dissolve': k = ease(u); fr = A * (1 - k) + B * k
         elif kind == 'punch':                        # zoom punch: push into A, land on B pulling out, with a zoom blur
             X = A if t < tc else B; k = 1 + .28 * math.sin(math.pi * u); fr = zoom(X, k)
             fr = fr * .55 + zoom(fr, 1.04) * .45
-    fr = add_snow(fr, t, SNOW)
+    fr = gold_dust(fr, t)
     if t > END - .9: fr = fr * max(0, (END - t) / .9)
     return np.clip(fr, 0, 255).astype(np.uint8)
 
