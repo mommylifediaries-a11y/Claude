@@ -1,4 +1,4 @@
-"""Santa Land reel v3: picture. Timeline in timeline.py. Moves from R4, R5 and R6 (Reel Moves):
+"""Santa Land reel v4: picture (fast cuts, no text, no stacked screens). Timeline in timeline.py. Moves from R4, R5 and R6 (Reel Moves):
 T24 person on white, T25 next-shot cut-outs, T26 arch flies off, T27 band reveal, T28 ink splash, T30 big numbers,
 T31 cross-zoom, T34 dip, T35 gold bokeh, T19 light leaks, whip pans, E34 three stacked screens, E35 word-by-word
 captions, E36 bold block titles, E37 snow, E38 snowman sticker, E39 polaroid, E41 beat montage, E42 speed ramp, E43 end.
@@ -14,8 +14,8 @@ W, H, FPS = 1080, 1920, 25
 PREVIEW = 'preview' in sys.argv
 os.makedirs(OUT, exist_ok=True)
 sys.path.insert(0, HERE)
-from timeline import (EDL, END, MOVES, BOY, POLA, ARCH, TRANS, TITLES, STICKER, END_CARD, SNOW_HEAVY, STACKS,
-                      VOICE_PIECES, LIVE)
+from timeline import EDL, END, MOVES, BOY, POLA, ARCH, TRANS, SNOW, VOICE_PIECES, LIVE
+STACKS = {}
 
 ease = lambda x: 1 - (1 - min(max(x, 0), 1)) ** 3
 def back(x, s=1.4):
@@ -94,7 +94,7 @@ def over(base, c, a, M=None, shadow=True):
         c = cv2.warpAffine(c, M, (W, H)); a = cv2.warpAffine(a, M, (W, H))
     if a.ndim == 2: a = a[:, :, None]
     if shadow:
-        sh = cv2.GaussianBlur(a[:, :, 0], (0, 0), 18); sh = np.roll(sh, 14, 0)[:, :, None] * .35
+        sh = cv2.GaussianBlur(a[:, :, 0], (0, 0), 18); sh = np.roll(sh, 18, 0)[:, :, None] * .5
         base = base * (1 - sh)
     return base * (1 - a) + c * a
 
@@ -268,13 +268,14 @@ def frame(i):
             elif kind == 'drop': M = np.float32([[1, 0, 0], [0, 1, -H * (1 - back(u, 1.2))]])
             elif kind == 'fly':
                 k = .4 + .6 * back(u, 1.3); M = cv2.getRotationMatrix2D((W / 2, H * .3), 25 * (1 - ease(u)), k); M[0, 2] += W * (1 - ease(u)) * .8
+            elif kind == 'left': M = np.float32([[1, 0, -W * (1 - back(u, 1.1))], [0, 1, 0]])
             elif kind == 'corner':                   # slides in from the bottom-right corner (its cropped edges stay off screen)
                 e_ = 1 - back(u, 1.15); M = cv2.getRotationMatrix2D((W, H), -8 * (1 - ease(u)), 1); M[0, 2] += W * .9 * e_; M[1, 2] += H * .6 * e_
             else:
                 k = .15 + .85 * back(u, 1.2); M = cv2.getRotationMatrix2D((W / 2, H / 2), -14 * (1 - ease(u)), k)
             fr = over(fr, c, a, M)
     # T26 the arch (and everything above its curve) flies up; the montage is underneath
-    if ARCH[0] <= t < ARCH[0] + ARCH[1]:
+    if ARCH and ARCH[0] <= t < ARCH[0] + ARCH[1]:
         u = (t - ARCH[0]) / ARCH[1]; A = SHOTS[shot_starting(ARCH[0]) - 1].get(ARCH[0] - .04)
         dy = -int(H * .45 * ease(u) ** 1.3); top = np.roll(A, dy, 0); m = np.roll(ARCH_MASK, dy, 0)
         if dy: m[dy:] = 0
@@ -321,20 +322,10 @@ def frame(i):
             X = A if t < tc else B; sh = int((u - .5) * W * .9); kk = int(15 + 140 * math.sin(math.pi * u))
             fr = cv2.blur(np.roll(X, -sh, 1), (kk, 1))
         elif kind == 'numbers': fr = numbers(fr, t, tc)
-    # text
-    items = []
-    for t0, t1, words, y in TITLES:
-        if t0 <= t < t1: items += block_title(t, t0, t1, words, y)
-    if t < END_CARD: items += caption_items(t, 330 if BOY[0] <= t < BOY[1] - .1 else 1470)
-    else:
-        u = t - END_CARD
-        def ln(tx, f, sz, col, y, dl): k = ease((u - dl) / .4); return (tx, f, sz, col, W / 2, y + 40 * (1 - k), k)
-        items += [ln('Santa Land', F_SCRIPT, 170, GOLD, 250, 0), ln('AIRIA MALL', F_BLOCK, 150, RED, 420, .2),
-                  ln('GURGAON', F_BLOCK, 150, WHITE, 575, .35), ln('Tickets live on BookMyShow & District', F_SANS, 44, WHITE, 690, .6)]
-    fr = put(fr, items)
-    for t0, t1 in STICKER:
-        if t0 <= t < t1: fr = snowman(fr, t, t0, t1)
-    fr = add_snow(fr, t, 1.0 if any(a <= t < b for a, b in SNOW_HEAVY) else .45)
+        elif kind == 'punch':                        # zoom punch: push into A, land on B pulling out, with a zoom blur
+            X = A if t < tc else B; k = 1 + .28 * math.sin(math.pi * u); fr = zoom(X, k)
+            fr = fr * .55 + zoom(fr, 1.04) * .45
+    fr = add_snow(fr, t, SNOW)
     if t > END - .9: fr = fr * max(0, (END - t) / .9)
     return np.clip(fr, 0, 255).astype(np.uint8)
 

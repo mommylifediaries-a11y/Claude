@@ -4,7 +4,7 @@ Usage: python mix.py video.mp4 voice.m4a music.mp3 out.mp4"""
 import sys, os, subprocess
 import numpy as np, soundfile as sf
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
-from timeline import END, LIVE, VOICE_PIECES, MOVES, BOY, POLA, END_CARD, R, ARCH, TRANS
+from timeline import END, LIVE, VOICE_PIECES, MOVES, BOY, POLA, R, TRANS
 S = os.environ.get('S', '/tmp/claude-0/s/682109485492/scratchpad'); RAW = f'{S}/raw'
 SR = 48000
 REEL = f'{HERE}/../../../my-styles/reel-moves'
@@ -20,17 +20,17 @@ def put(x, t, g=1.0, mark=False):
     if mark: talk[i:i + len(x)] = 1
 for a, b, t in VOICE_PIECES: put(load(voice, a, b), t, mark=True)
 for src, a, b, t in LIVE: put(load(f'{RAW}/{src}', a, b), t, mark=True)
-# music: full when nobody talks, about 13 dB lower under speech, smooth 0.35 s ramps, fade out at the end
+# music: full when nobody talks, about 7 dB lower under speech, smooth 0.35 s ramps, fade out at the end
 I = float(subprocess.run(['ffmpeg', '-hide_banner', '-i', music, '-af', 'ebur128', '-f', 'null', '-'], capture_output=True, text=True).stderr.split('I:')[-1].split('LUFS')[0])
 m = load(music)[:N] * 10 ** ((-13.6 - I) / 20);   # bring the track to the same loudness as the level settings below expect
 m = np.pad(m, ((0, N - len(m)), (0, 0)))
 k = int(.35 * SR); env = np.convolve(talk, np.ones(k) / k, 'same')
-g = .62 - (.62 - .14) * np.clip(env * 1.6, 0, 1)
+g = .62 - (.62 - .28) * np.clip(env * 1.6, 0, 1)
 fo = int(2.0 * SR); g[-fo:] *= np.linspace(1, 0, fo)
 mix += m * g[:, None]
 SFX = [(mv[0], 'whoosh-fast' if mv[3] != 'drop' else 'whoosh-deep', .45) for mv in MOVES] + \
-      [(BOY[0], 'pop', .35), (POLA[0], 'camera-shutter', .55), (END_CARD, 'sparkle', .35), (R(3.3), 'sparkle', .3), (ARCH[0], 'whoosh-deep', .45)] + \
-      [(tc - .1, 'swipe', .3) for tc, k, d in TRANS if k in ('whip', 'ink')] + [(tc - .05, 'sparkle', .2) for tc, k, d in TRANS if k == 'bokeh']
+      [(BOY[0], 'pop', .35), (POLA[0], 'camera-shutter', .55), (R(3.3), 'sparkle', .3)] + \
+      [(tc - .1, 'swipe', .18) for tc, k, d in TRANS if k in ('whip', 'ink')] + [(tc - .05, 'sparkle', .2) for tc, k, d in TRANS if k == 'bokeh']
 for t, n, gg in SFX: put(load(f'{REEL}/sfx/sounds/{n}.wav'), t, gg)
 peak = np.abs(mix).max()
 if peak > .97: mix *= .97 / peak          # only if it would clip
