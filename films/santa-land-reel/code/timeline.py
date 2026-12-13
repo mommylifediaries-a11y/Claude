@@ -28,6 +28,8 @@ OPEN = [('686A1110.mp4', LINE[0][0], 1.898),                     # her note: tre
         ('686A1108.mp4', 0.3, .875), ('686A1109.mp4', 0.3, .997, 'ramp'), ('686A1110.mp4', LINE[3][0], 1.878)]
 TREE = (0.95, 1.25)
 TEXTPOP = os.environ.get('S', '/tmp/claude-0/s/682109485492/scratchpad') + '/cut/1112_textpop.mkv'   # made by textpop.py
+_C = os.environ.get('S', '/tmp/claude-0/s/682109485492/scratchpad') + '/cut/'
+SANTA_HD, FACES, SCREEN = _C + 'santa_drive_hd.mp4', _C + 'train_faces.mp4', _C + 'train_screen.mp4'   # made by prep/ (see prep/train.sh)
 BLOCKS = [
     # her notes: entry shots were 4.85 s (too long), then 2.2 s (too fast) -> middle, about 3.5 s
     ('music', [(TEXTPOP, 0.0, 1.125)]),                          # her note: the Santa Land text comes out in 3D and goes back in
@@ -36,8 +38,8 @@ BLOCKS = [
     ('music', [(AIRIA, 1.15, 1.125)]),
     ('vo', 4.68, 11.97, [('686A1042.mp4', 0.3, 1.7), ('686A1066.mp4', 0.8, 1.8, 'ramp'), ('686A1068.mp4', 5.4, 2.0),   # walking to the train: fast-slow-fast like the entry
                         
-                         ('686A1071.mp4', 0.0, 1.8)]),                                            # B1 B2 B3 (wave) B6
-    ('music', [(VA, 0.0, 1.875), (VA, 2.6, 1.875)]),                                              # B4 happy, the screen
+                         (SANTA_HD, 0.0, 1.8)]),   # B6 sharpened (fix 2)                                            # B1 B2 B3 (wave) B6
+    ('music', [(FACES, 0.0, 1.875), (SCREEN, 0.0, 1.875)]),   # fix 7: closer on your faces, fix 6: on the screen (from the 4K clip)                                              # B4 happy, the screen
     ('vo', 11.97, 21.09, [('686A1053.mp4', 0.3, 1.5), ('686A1035.mp4', 0.2, 2.0), ('686A1030.mp4', 0.3, 1.9),
                           ('686A1033.mp4', 0.0, 1.6), ('686A1080.mp4', 2.0, 2.1)]),               # F9, C1 (sign pops in), C3, C6, C9
     ('music', [('686A1090.mp4', 3.0, 2.25)]),                                                     # C13 the hug
@@ -97,8 +99,8 @@ BOY = POLA = (-99, -98)                     # not used in this version
 # smooth transitions on the other cuts; a few cuts stay hard on the beat
 PLAN = [(TEXTPOP, 'cut'),   # fixes 1 and 6: clean cuts on the beat, no ghost blends, no grey dip
         ('686A1114.mp4', 'zoomthru'),
-        (AIRIA, 'spin'), ('686A1042.mp4', 'zoomthru'),   # train part: her notes -> clean cuts on the beat, no ghost blends, no blur
-        ('686A1066.mp4', 'cut'), ('686A1068.mp4', 'cut'), ('686A1071.mp4', 'zoomthru'), (VA, 'cut'), ((VA, 1), 'cut'), ('686A1053.mp4', 'xzoom'), ('686A1030.mp4', 'whip'), ('686A1033.mp4', 'dissolve'),
+        (AIRIA, 'spin'), ('686A1042.mp4', 'cut'),   # train part: her notes -> clean cuts on the beat, no ghost blends, no blur
+        ('686A1066.mp4', 'cut'), ('686A1068.mp4', 'cut'), (SANTA_HD, 'cut'), (FACES, 'cut'), (SCREEN, 'cut'),   # fix 1: no ghost blends ('686A1053.mp4', 'xzoom'), ('686A1030.mp4', 'whip'), ('686A1033.mp4', 'dissolve'),
         ('686A1080.mp4', 'xzoom'), ('686A1090.mp4', 'dissolve'), ('686A1043.mp4', 'xzoom'), (VB, 'whip'), (VC, 'dissolve'),
         ('686A1021.mov', 'xzoom'), ('686A1022.mp4', 'dissolve'), ('686A1092.mp4', 'whip'), ('686A1094.mp4', 'xzoom'), ('IMG_4174.MOV', 'dissolve'),
         ('686A1049.mp4', 'dissolve'), ('686A1039.mp4', 'xzoom'), ('686A1024.mp4', 'dissolve'), ('686A1048.mp4', 'dissolve'),

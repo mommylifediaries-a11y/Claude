@@ -64,7 +64,7 @@ m = load(music)[:N] * 10 ** ((-13.6 - I) / 20);   # bring the track to the same 
 m = np.pad(m, ((0, N - len(m)), (0, 0)))
 pad = int(.3 * SR); talk2 = np.convolve(talk, np.ones(2 * pad + 1), 'same') > 0     # duck a little before and after each line
 k = int(.3 * SR); env = np.convolve(np.pad(talk2.astype(np.float32), k, mode='edge'), np.ones(k) / k, 'same')[k:-k]   # edge-padded so the very start stays ducked
-g = .5 - (.5 - .1) * np.clip(env, 0, 1)                      # her note: music too loud over her voice -> about 14 dB under speech
+g = 1.0 - (1.0 - .1) * np.clip(env, 0, 1)   # fix 4 (train): the music comes up fully when nobody talks                      # her note: music too loud over her voice -> about 14 dB under speech
 fo = int(2.0 * SR); g[-fo:] *= np.linspace(1, 0, fo)
 sf.write(f'{S}/out/voice-stem.wav', mix, SR)
 mix += m * g[:, None]
