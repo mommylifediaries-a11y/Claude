@@ -42,8 +42,8 @@ BLOCKS = [
     ('music', [(AIRIA, 1.15, 1.125)]),
     # her note "reel too long": walking to the train and the bye wave play faster; your faces move under the voice
     ('vo', 4.68, 11.97, [('686A1042.mp4', 0.3, 1.6), ('686A1066.mp4', 0.8, 1.3, 1.4), ('686A1068.mp4', 5.4, 1.4, 1.3),
-                         ('santa-tree-4k.mp4', 0.0, 1.05), (VA, 0.0, 1.85) if not TRIAL else (SCREEN, 0.0, 1.85)]),
-    ('music', [(SCREEN, 0.0, 2.25)] if not TRIAL else [(VA, 0.0, 2.25)]),   # trial v2: the film first, then your faces (the lit part) watching it
+                         ('santa-tree-4k.mp4', 0.0, 1.05), (SCREEN, 0.0, 1.85)]),   # her approved train: the film first
+    ('music', [(VA, 0.0, 2.25)]),   # her approved train: then your faces (the lit part) watching it
     # toy factory, her order: C1 sign, C2 sign close on "Santa's toy factory"; C3 running, C4 excited on "fascinated";
     # C6 building, C9 colouring on "didn't want to leave"; then music: C7 hands, C10 colouring close, C12 stuffing, C13 the hug
     # her notes: the voice starts with the toy factory (leading pause trimmed); the kit hand-over much shorter
