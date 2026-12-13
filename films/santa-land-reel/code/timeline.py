@@ -113,6 +113,7 @@ for b in BLOCKS:
 END = t + TAIL
 
 VOICE_PIECES = [(v0, 24.02 if (V2 and v0 == 21.09) else v1, t) for v0, v1, t in VOICE_PIECES]   # her note: "factory" was cut short
+if V2: VOICE_PIECES.append((24.02, 28.30, [e[0] for e in EDL if e[1] == VB][0] + .3))   # her note 'the voice disappears after the donut': 'not going to lie, I was as excited as Udweer' back over the donut shots
 def R(vt):
     for v0, v1, at in VOICE_PIECES:
         if v0 - 1e-6 <= vt <= v1 + 1e-6: return at + vt - v0
