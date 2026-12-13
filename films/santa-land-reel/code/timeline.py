@@ -15,13 +15,13 @@ BEAT = 60 / BPM
 def snap(t): return PHASE + round((t - PHASE) / BEAT) * BEAT
 
 # her line (686A1110, live): "If you are looking for a Christmas plan (0-1.9) | that you and your kids will love (1.9-3.8) | I have found it"
-OPEN = [('686A1110.mp4', 0.0, 1.9), ('686A1109.mp4', 0.3, 2.35), ('686A1110.mp4', 4.25, 2.15)]
+OPEN = [('686A1110.mp4', 0.0, 1.9), ('686A1109.mp4', 0.3, 2.35, 'ramp'), ('686A1110.mp4', 4.25, 2.15)]
 BLOCKS = [
-    ('music', [('686A1112.mp4', 0.3, 2.25)]),                                                     # A2 following them in (R5 entrance)
-    ('vo', 1.30, 3.53, [('686A1114.mp4', 0.6, 1)]),                                       # A3 "And our adventure starts right here at"
+    ('music', [('686A1112.mp4', 0.0, 2.625, 'ramp')]),                                                     # A2 following them in (R5 entrance)
+    ('vo', 1.30, 3.53, [('686A1114.mp4', 0.2, 1, 'ramp')]),                                       # A3 "And our adventure starts right here at"
     ('vo', 3.53, 4.68, [(AIRIA, 0.0, 1)]),                                                        # "Aria Mall"
     ('music', [(AIRIA, 1.15, 1.125)]),
-    ('vo', 4.68, 11.97, [('686A1042.mp4', 0.3, 1.7), ('686A1066.mp4', 0.8, 1.8), ('686A1068.mp4', 5.4, 2.0),
+    ('vo', 4.68, 11.97, [('686A1042.mp4', 0.3, 1.7), ('686A1066.mp4', 0.3, 1.8, 'ramp'), ('686A1068.mp4', 4.6, 2.0, 'ramp'),
                          ('686A1071.mp4', 0.0, 1.8)]),                                            # B1 B2 B3 (wave) B6
     ('music', [(VA, 0.0, 1.875), (VA, 2.6, 1.875)]),                                              # B4 happy, the screen
     ('vo', 11.97, 21.09, [('686A1053.mp4', 0.3, 1.5), ('686A1035.mp4', 0.2, 2.0), ('686A1030.mp4', 0.3, 1.9),
@@ -45,7 +45,7 @@ TAIL = 1.4
 
 EDL, VOICE_PIECES, LIVE = [], [], [('686A1110.mp4', 0.0, 6.4, 0.0)]
 t = 0.0
-for c, tin, d in OPEN: EDL.append((round(t, 3), c, tin, 1)); t += d
+for c, tin, d, *sp in OPEN: EDL.append((round(t, 3), c, tin, sp[0] if sp else 1)); t += d
 for b in BLOCKS:
     if b[0] == 'live':
         for c, tin, d in b[1]: EDL.append((round(t, 3), c, tin, 1)); LIVE.append((c, tin, tin + d, t)); t += d

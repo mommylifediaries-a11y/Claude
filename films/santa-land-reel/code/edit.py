@@ -23,13 +23,13 @@ def back(x, s=1.4):
 clamp = lambda x: min(max(x, 0.0), 1.0)
 
 # ---------------------------------------------------------------- sources
-def decode(path, tin, n, speed=1, w=W, h=H):
+def decode(path, tin, n, speed=1, w=W, h=H, rate=FPS):
     pre = max(0, -tin); tin = max(0, tin)
-    vf = f'setpts={1/speed}*PTS,fps={FPS},scale={w}:{h}:force_original_aspect_ratio=increase,crop={w}:{h},setsar=1'
+    vf = f'setpts={1/speed}*PTS,fps={rate},scale={w}:{h}:force_original_aspect_ratio=increase,crop={w}:{h},setsar=1'
     p = subprocess.run(['ffmpeg', '-v', 'error', '-ss', str(tin), '-i', path, '-an', '-vf', vf, '-frames:v', str(n),
                         '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-'], capture_output=True)
     fr = list(np.frombuffer(p.stdout, np.uint8).reshape(-1, h, w, 3))
-    return [fr[0]] * int(round(pre * FPS)) + fr
+    return [fr[0]] * int(round(pre * rate)) + fr
 
 class Shot:
     def __init__(self, i):
@@ -42,14 +42,18 @@ class Shot:
         if self.src in STACKS:
             self.frames = [decode(f'{RAW}/{c}', tin, self.n, 1, W, H // 3 + 1) for c, tin in STACKS[self.src]]; return
         path = self.src if self.src.startswith('/') else f'{RAW}/{self.src}'
-        if self.speed == 'ramp':                     # E42 speed ramp: fast with motion blur, then smooth slow motion
+        if self.speed == 'ramp':                     # R5 speed ramp: in fast, slow motion in the middle, speeding up into the next cut
             D = self.t1 - self.t0; tau = np.arange(self.n) / FPS / D
-            v = np.where(tau < .3, 2.4, np.where(tau < .45, 2.4 + (.45 - 2.4) * (1 - (1 - np.clip((tau - .3) / .15, 0, 1)) ** 3), .45))
-            src = np.cumsum(v) / FPS; raw = decode(path, self.tin, int(src[-1] * FPS) + 4, 1)
+            sm = lambda x: 3 * np.clip(x, 0, 1) ** 2 - 2 * np.clip(x, 0, 1) ** 3
+            v = 2.2 + (.35 - 2.2) * sm(tau / .22)                      # 2.2x down to 0.35x slow motion
+            v = v + (2.3 - .35) * sm((tau - .72) / .28)                # back up to 2.3x at the cut
+            src = np.cumsum(v) / FPS
+            raw = decode(path, self.tin, int(src[-1] * 50) + 6, 1, rate=50)
             fr = []
             for i, x in enumerate(src):
-                k = min(int(x * FPS), len(raw) - 2)
-                fr.append(raw[k] if v[i] < 1.2 else ((raw[max(k - 1, 0)].astype(np.uint16) + raw[k] + raw[k + 1]) // 3).astype(np.uint8))
+                k = min(int(x * 50), len(raw) - 3)
+                if v[i] > 1.3: fr.append(((raw[k].astype(np.uint16) + raw[k + 1] + raw[k + 2]) // 3).astype(np.uint8))   # motion blur
+                else: fr.append(raw[k])
             self.frames = fr; return
         self.frames = decode(path, self.tin, self.n, self.speed)
     def get(self, t):
