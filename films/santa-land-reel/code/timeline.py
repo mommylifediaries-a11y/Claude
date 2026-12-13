@@ -24,8 +24,7 @@ for a_, b_ in LINE: _at.append(_at[-1] + b_ - a_)
 # (her voice keeps its own joins, LIVE below; the pictures cut on the beat around it)
 # her notes: "If you're looking for a" on camera; "Christmas plan" = the Christmas tree cut-out comes down;
 # "that you" = our Santa shot; "kids" = Udveer dancing; then her again for "I have found it"
-OPEN = [('686A1110.mp4', LINE[0][0], .95),                       # "If you're looking for a" on camera
-        ('still:tree_plate.png', 0, .30), ('686A1039.mp4', 0.3, .648),  # "Christmas plan": the tree comes down, then stays to be seen (fix 2)
+OPEN = [('686A1110.mp4', LINE[0][0], 1.898),                     # her note: tree shot removed -> "If you're looking for a Christmas plan" on camera
         ('686A1108.mp4', 0.3, .875), ('686A1109.mp4', 0.3, .997, 'ramp'), ('686A1110.mp4', LINE[3][0], 1.878)]
 TREE = (0.95, 1.25)
 TEXTPOP = os.environ.get('S', '/tmp/claude-0/s/682109485492/scratchpad') + '/cut/1112_textpop.mkv'   # made by textpop.py
@@ -93,7 +92,6 @@ for clip, cut, kind in [('686A1035.mp4', 'toy_cut.png', 'pop'), ('686A1081.mp4',
                         ('686A1076.mp4', 'sleigh_cut.png', 'left'),
                         ('686A1064.mp4', 'mom_cut.png', 'rise')]:
     s = start_of(clip); MOVES.append((s - .5, s, cut, kind))
-MOVES.insert(0, (TREE[0], TREE[1], 'tree_cut.png', 'drop'))
 BOY = POLA = (-99, -98)                     # not used in this version
 # smooth transitions on the other cuts; a few cuts stay hard on the beat
 PLAN = [(TEXTPOP, 'cut'),   # fixes 1 and 6: clean cuts on the beat, no ghost blends, no grey dip
@@ -102,7 +100,7 @@ PLAN = [(TEXTPOP, 'cut'),   # fixes 1 and 6: clean cuts on the beat, no ghost bl
         (VA, 'dissolve'), ((VA, 1), 'dissolve'), ('686A1053.mp4', 'xzoom'), ('686A1030.mp4', 'whip'), ('686A1033.mp4', 'dissolve'),
         ('686A1080.mp4', 'xzoom'), ('686A1090.mp4', 'dissolve'), ('686A1043.mp4', 'xzoom'), (VB, 'whip'), (VC, 'dissolve'),
         ('686A1021.mov', 'xzoom'), ('686A1022.mp4', 'dissolve'), ('686A1092.mp4', 'whip'), ('686A1094.mp4', 'xzoom'), ('IMG_4174.MOV', 'dissolve'),
-        ('686A1049.mp4', 'dissolve'), (('686A1039.mp4', 1), 'xzoom'), ('686A1024.mp4', 'dissolve'), ('686A1048.mp4', 'dissolve'),
+        ('686A1049.mp4', 'dissolve'), ('686A1039.mp4', 'xzoom'), ('686A1024.mp4', 'dissolve'), ('686A1048.mp4', 'dissolve'),
         ('686A1097.mp4', 'xzoom'), ('686A1099.mp4', 'dissolve'), ('686A1104.mp4', 'whip'), ('686A1107.mov', 'dissolve'),
         ('686A1077.mp4', 'dissolve'), ('686A1057.mp4', 'xzoom'), ('686A1096.mp4', 'dissolve'),
         ('686A1122.mp4', 'dissolve'), ('686A1123.mp4', 'dissolve'), ('686A1245.mp4', 'xzoom')]

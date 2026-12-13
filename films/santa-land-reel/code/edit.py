@@ -66,8 +66,6 @@ class Shot:
             v = 1.8 + (.5 - 1.8) * sm(tau / .3)
             v = v + (1.8 - .5) * sm((tau - .65) / .35)
             src = np.cumsum(v) / FPS
-            cap = {'686A1114.mp4': 1.72}.get(self.src)       # fix 7: end while she is still fully in the picture (inside her trim)
-            if cap and src[-1] > cap: src *= cap / src[-1]
             raw = decode(path, self.tin, int(src[-1] * 50) + 8, 1, rate=50)
             fr = []
             for i, x in enumerate(src):
