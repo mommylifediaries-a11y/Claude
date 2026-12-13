@@ -43,7 +43,18 @@ if line:
     idx = np.arange(n); gd = np.interp(idx, idx[sp], gd[sp])             # hold the knob between words
     lg = np.log(gd); k = 7; lg = np.convolve(np.pad(lg, k, mode='edge'), np.ones(k) / k, 'same')[k:-k]
     gs = np.exp(np.interp(np.arange(len(buf)) / w - .5, idx, lg))
-    buf *= gs[:, None]; buf[-f_:] *= 0
+    buf *= gs[:, None]
+    # then each phrase brought to her voice-over's loudness as the ear hears it (LUFS), joined with 0.12 s ramps
+    def lufs(y):
+        sf.write(f'{S}/out/_p.wav', y, SR)
+        e = subprocess.run(['ffmpeg', '-hide_banner', '-i', f'{S}/out/_p.wav', '-af', 'ebur128', '-f', 'null', '-'], capture_output=True, text=True).stderr
+        return float(e.split('I:')[-1].split('LUFS')[0])
+    target = lufs(_v) + 1.3; pg = np.ones(len(buf)); r_ = int(.06 * SR)
+    for a, b, t in line:
+        i0 = int((t - t0) * SR); i1 = i0 + int((b - a) * SR)
+        pg[i0:i1] = 10 ** ((target - lufs(buf[i0:i1])) / 20)
+    pg = np.convolve(np.pad(pg, 2 * r_, mode='edge'), np.ones(2 * r_) / (2 * r_), 'same')[2 * r_:-2 * r_]
+    buf *= pg[:, None]; buf[-f_:] *= 0
     put(buf[:int((t1 - t0) * SR)], t0, mark=True)
 for src, a, b, t in LIVE:
     if src != '686A1110.mp4': put(load(f'{RAW}/{src}', a, b), t, mark=True)
@@ -52,9 +63,10 @@ I = float(subprocess.run(['ffmpeg', '-hide_banner', '-i', music, '-af', 'ebur128
 m = load(music)[:N] * 10 ** ((-13.6 - I) / 20);   # bring the track to the same loudness as the level settings below expect
 m = np.pad(m, ((0, N - len(m)), (0, 0)))
 pad = int(.3 * SR); talk2 = np.convolve(talk, np.ones(2 * pad + 1), 'same') > 0     # duck a little before and after each line
-k = int(.3 * SR); env = np.convolve(talk2.astype(np.float32), np.ones(k) / k, 'same')
+k = int(.3 * SR); env = np.convolve(np.pad(talk2.astype(np.float32), k, mode='edge'), np.ones(k) / k, 'same')[k:-k]   # edge-padded so the very start stays ducked
 g = .5 - (.5 - .1) * np.clip(env, 0, 1)                      # her note: music too loud over her voice -> about 14 dB under speech
 fo = int(2.0 * SR); g[-fo:] *= np.linspace(1, 0, fo)
+sf.write(f'{S}/out/voice-stem.wav', mix, SR)
 mix += m * g[:, None]
 SFX = [(mv[0] + .05, 'pop' if mv[3] == 'pop' else 'whoosh-fast', .3) for mv in MOVES] + [(tc - .12, 'whoosh-fast', .18) for tc, k, d in TRANS if k == 'whip'] + [(tc - .1, 'zoom-in', .15) for tc, k, d in TRANS if k in ('punch', 'xzoom')]
 for t, n, gg in SFX: put(load(f'{REEL}/sfx/sounds/{n}.wav'), t, gg)
