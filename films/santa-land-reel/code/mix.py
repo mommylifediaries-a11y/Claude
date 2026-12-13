@@ -86,7 +86,7 @@ SFX = [(mv[0] + .05, 'pop' if mv[3] == 'pop' else 'whoosh-fast', .3) for mv in M
 from timeline import GOLDFX as _GF
 SFX += [(_GF['comet'] - .3, 'sparkle', .35), (_GF['streak'] - .3, 'sparkle', .3), (_GF['white'] - .25, 'whoosh-fast', .2), (_GF['comet2'], 'sparkle', .35), (_GF['comet3'], 'sparkle', .35)]   # her effects' sounds
 import timeline as _TL
-if _TL.TRIAL: SFX += [(_TL.start_of('still:pola.png') - .05, 'camera-shutter', .5), (_TL.start_of('still:santa_white.png') - .02, 'flash-hit', .3)]   # trial: the photo click; Santa on white
+if _TL.TRIAL: SFX += [(_TL.start_of('still:pola.png') - .05, 'camera-shutter', .5)]   # trial: the photo click; Santa on white
 for t, n, gg in SFX: put(load(f'{REEL}/sfx/sounds/{n}.wav'), t, gg)
 # master: the whole mix to Instagram loudness (-14 LUFS) with a plain volume change, peaks kept under -1 dB
 sf.write(f'{S}/out/premaster.wav', mix, SR)
