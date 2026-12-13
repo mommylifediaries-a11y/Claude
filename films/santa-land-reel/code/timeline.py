@@ -15,13 +15,18 @@ BEAT = 60 / BPM
 def snap(t): return PHASE + round((t - PHASE) / BEAT) * BEAT
 
 # her line (686A1110, live): "If you are looking for a Christmas plan (0-1.9) | that you and your kids will love (1.9-3.8) | I have found it"
-OPEN = [('686A1110.mp4', 0.0, 1.9), ('686A1108.mp4', 0.3, 1.15), ('686A1109.mp4', 0.3, 1.2, 'ramp'), ('686A1110.mp4', 4.25, 2.15)]   # her pick: with Santa, Udveer dancing
+# her note: no empty space inside the line -> the pauses are cut out (speech 0.18-1.50, 1.66-2.84, 3.00-4.06, 4.58-6.06)
+LINE = [(0.15, 1.53), (1.63, 2.87), (2.97, 4.12), (4.50, 6.12)]
+_at = [0.0]
+for a_, b_ in LINE: _at.append(_at[-1] + b_ - a_)
+OPEN = [('686A1110.mp4', LINE[0][0], _at[1]), ('686A1108.mp4', 0.3, _at[2] - _at[1]),            # B-roll (her pick): with Santa,
+        ('686A1109.mp4', 0.3, _at[3] - _at[2], 'ramp'), ('686A1110.mp4', LINE[3][0], _at[4] - _at[3])]   # Udveer dancing
 BLOCKS = [
     ('music', [('686A1112.mp4', 0.0, 2.625, 'ramp')]),                                                     # A2 following them in (R5 entrance)
     ('vo', 1.30, 3.53, [('686A1114.mp4', 0.2, 1, 'ramp')]),                                       # A3 "And our adventure starts right here at"
     ('vo', 3.53, 4.68, [(AIRIA, 0.0, 1)]),                                                        # "Aria Mall"
     ('music', [(AIRIA, 1.15, 1.125)]),
-    ('vo', 4.68, 11.97, [('686A1042.mp4', 0.3, 1.7), ('686A1066.mp4', 0.3, 1.8, 'ramp'), ('686A1068.mp4', 4.6, 2.0, 'ramp'),
+    ('vo', 4.68, 11.97, [('686A1042.mp4', 0.3, 1.7), ('686A1066.mp4', 0.8, 1.8), ('686A1068.mp4', 5.4, 2.0),
                          ('686A1071.mp4', 0.0, 1.8)]),                                            # B1 B2 B3 (wave) B6
     ('music', [(VA, 0.0, 1.875), (VA, 2.6, 1.875)]),                                              # B4 happy, the screen
     ('vo', 11.97, 21.09, [('686A1053.mp4', 0.3, 1.5), ('686A1035.mp4', 0.2, 2.0), ('686A1030.mp4', 0.3, 1.9),
@@ -43,9 +48,10 @@ BLOCKS = [
 ]
 TAIL = 1.4
 
-EDL, VOICE_PIECES, LIVE = [], [], [('686A1110.mp4', 0.0, 6.4, 0.0)]
+EDL, VOICE_PIECES, LIVE = [], [], [('686A1110.mp4', a_, b_, at) for (a_, b_), at in zip(LINE, _at)]
 t = 0.0
 for c, tin, d, *sp in OPEN: EDL.append((round(t, 3), c, tin, sp[0] if sp else 1)); t += d
+ENTRANCE_END = None
 for b in BLOCKS:
     if b[0] == 'live':
         for c, tin, d in b[1]: EDL.append((round(t, 3), c, tin, 1)); LIVE.append((c, tin, tin + d, t)); t += d
@@ -81,7 +87,7 @@ for clip, cut, kind in [('686A1035.mp4', 'toy_cut.png', 'pop'), ('686A1081.mp4',
 BOY = POLA = (-99, -98)                     # not used in this version
 # smooth transitions on the other cuts; a few cuts stay hard on the beat
 PLAN = [('686A1109.mp4', 'whip'), (('686A1110.mp4', 1), 'dissolve'), ('686A1112.mp4', 'dip'), ('686A1114.mp4', 'zoomthru'),
-        (AIRIA, 'spin'), ('686A1042.mp4', 'zoomthru'), ('686A1066.mp4', 'whip'), ('686A1068.mp4', 'dissolve'), ('686A1071.mp4', 'xzoom'),
+        (AIRIA, 'spin'), ('686A1066.mp4', 'whip'), ('686A1068.mp4', 'dissolve'), ('686A1071.mp4', 'xzoom'),
         (VA, 'dissolve'), ((VA, 1), 'dissolve'), ('686A1053.mp4', 'xzoom'), ('686A1030.mp4', 'whip'), ('686A1033.mp4', 'dissolve'),
         ('686A1080.mp4', 'xzoom'), ('686A1090.mp4', 'dissolve'), ('686A1043.mp4', 'xzoom'), (VB, 'whip'), (VC, 'dissolve'),
         ('686A1021.mov', 'xzoom'), ('686A1022.mp4', 'dissolve'), ('686A1092.mp4', 'whip'), ('686A1094.mp4', 'xzoom'), ('IMG_4174.MOV', 'dissolve'),
@@ -90,6 +96,7 @@ PLAN = [('686A1109.mp4', 'whip'), (('686A1110.mp4', 1), 'dissolve'), ('686A1112.
         ('686A1077.mp4', 'dissolve'), ('686A1057.mp4', 'xzoom'), ('686A1096.mp4', 'dissolve'),
         ('686A1122.mp4', 'dissolve'), ('686A1123.mp4', 'dissolve'), ('686A1245.mp4', 'xzoom')]
 LEN = {'whip': .3, 'xzoom': .5, 'dissolve': .5, 'dip': .5, 'zoomthru': .5, 'spin': .6}
+ENTRANCE_END = start_of('686A1042.mp4')                  # her note: the R5 entrance ends on "Aria Mall"; a cut, then other effects
 TRANS = sorted((start_of(*(c if isinstance(c, tuple) else (c,))), k, LEN[k]) for c, k in PLAN)
 ARCH = None
 
