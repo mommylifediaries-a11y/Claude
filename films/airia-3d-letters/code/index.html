@@ -32,7 +32,7 @@ const rim=new THREE.DirectionalLight(0x4f8dff,2.2); rim.position.set(6,8,-4); sc
 const fill=new THREE.PointLight(0x9fc4ff,30,0,2); fill.position.set(4,2,4); scene.add(fill);
 const json=await new Promise(r=>new TTFLoader().load('jost400.ttf',r));
 const font=new Font(json);
-const word='AIRIA', size=1/pose.capH;
+const word='AIRIA', size=1/pose.capH*0.72;
 const L=[]; let x=0;
 for(let i=0;i<5;i++){
   const g=new TextGeometry(word[i],{font,size,depth:0.1,curveSegments:10,bevelEnabled:true,bevelThickness:0.025,bevelSize:0.008,bevelSegments:3});
