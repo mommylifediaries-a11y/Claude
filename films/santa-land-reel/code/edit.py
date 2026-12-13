@@ -401,6 +401,7 @@ _BOKEH = G.Bokeh(GFX['bokeh']); _SPECKS = G.Specks(); _BOKEH2 = G.Bokeh(GFX['bok
 _COMET2 = G.Comet(GFX['comet2'] + .05, .8, G.ring_path(600, 880, 430, 250, 40, -360, 1100, 1750), seed=4)   # R8: comet circles the toy factory sign
 _COMET3 = G.Comet(GFX['comet3'] + .05, .8, G.ring_path(540, 840, 330, 190, 40, -360, 1100, 1750), seed=8)   # her donut edit: gold comet round the Donut Factory sign
 _BOKEH3 = G.Bokeh(GFX['bokeh3'], seed=9)   # approved bokeh burst into the decorating music
+_BOKEH6 = G.Bokeh(GFX['bokeh6'], seed=16); _BOKEH7 = G.Bokeh(GFX['bokeh7'], seed=17)
 _BOKEH4 = G.Bokeh(GFX['bokeh4'], seed=12); _BOKEH5 = G.Bokeh(GFX['bokeh5'], seed=13)
 def _spiral(s_):                                     # gold spiral up the Christmas tree, base to star
     r = 380 * (1 - s_) + 10; return 560 + r * math.sin(2 * math.pi * 2.5 * s_), 1760 - 1580 * s_
@@ -423,6 +424,7 @@ def gold_effects(fr, t):
     fr = _BOKEH2.draw(fr, t)
     fr = G.bloom(fr, t, GFX['white'], col=G.WHITE, peak=1.0, a=.3, b=.35, flare=False)
     if GFX['specks'][0] <= t <= GFX['specks'][1]: fr = _SPECKS.draw(fr, t, .8 * min(1, (t - GFX['specks'][0]) / .5))
+    fr = _BOKEH6.draw(fr, t); fr = _BOKEH7.draw(fr, t); fr = G.bloom(fr, t, GFX['bloom5'])
     fr = _BOKEH4.draw(fr, t); fr = _STREAK3.draw(fr, t)
     fr = G.bloom(fr, t, GFX['bloom4']); fr = _COMET4.draw(fr, t); fr = _BOKEH5.draw(fr, t)
     if GFX['specks2'][0] <= t: fr = _SPECKS.draw(fr, t, .8 * min(1, (t - GFX['specks2'][0]) / .5))
@@ -544,7 +546,7 @@ def frame(i):
     return np.clip(fr, 0, 255).astype(np.uint8)
 
 if __name__ == '__main__':
-    out = f'{OUT}/video.mp4'; sz = '540x960' if PREVIEW else ('2160x3840:flags=lanczos' if os.environ.get('K4') else f'{W}x{H}')
+    out = f"{OUT}/{os.environ.get('OUTNAME', 'video.mp4')}"; sz = '540x960' if PREVIEW else ('2160x3840:flags=lanczos' if os.environ.get('K4') else f'{W}x{H}')
     p = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-',
                           '-vf', f'scale={sz}:out_color_matrix=bt709:out_range=pc:flags=accurate_rnd+full_chroma_int', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'pc',   # her note 'shots became dark': saved full-range BT.709, exactly like her camera files
                           '-c:v', 'libx264', '-crf', '26' if PREVIEW else ('14' if os.environ.get('K4') else '10'), '-preset', 'medium', '-pix_fmt', 'yuv420p', out], stdin=subprocess.PIPE)

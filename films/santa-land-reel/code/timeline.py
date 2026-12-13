@@ -140,9 +140,11 @@ if __name__ == '__main__':
 # her own edit's effects (reference 0b462c6f), on the entrance and train part: where each one sits
 GOLDFX = {'comet': start_of(TEXTPOP), 'bloom': start_of('686A1042.mp4'), 'streak': start_of('686A1066.mp4'),
           'bokeh': start_of('686A1068.mp4'), 'white': start_of('santa-tree-4k.mp4'), 'blocks': -99,   # her note: block glitch removed (clean cut into the screen)
-          'specks': (start_of(TEXTPOP), start_of('686A1092.mp4')),
+          'specks': (start_of(TEXTPOP), 999),   # her note: effects kept even through the whole reel
           # toy factory: warm glow from the dark train into the bright toy factory; a bokeh burst into the making-toys music
           'bloom2': -99, 'comet2': start_of('686A1035.mp4'), 'bokeh2': start_of('686A1085.mp4'), 'streak2': -99, 'comet3': start_of('686A1081.mp4'), 'bokeh3': -99, 'bloom3': start_of('686A1016.mp4'),
           # ending: bokeh into the sleigh close-up, gold spiral up the tree, comet round the Santa Land sign at dusk, bokeh + sparkles to the end
           'bokeh4': -99, 'streak3': start_of('686A1039.mp4'), 'bloom4': start_of('686A1123.mp4'), 'comet4': start_of('686A1123.mp4'),
-          'bokeh5': start_of('686A1245.mp4'), 'specks2': (start_of('686A1122.mp4'), 999)}   # her edit: a warm light flare into the icing close-up   # her note: no gold streak over the hug
+          'bokeh5': start_of('686A1245.mp4'), 'specks2': (999, 999),
+          # phone + activities had no effects: a bokeh into the phone booth, a warm glow onto Santa, a bokeh into the Kids Activity Area
+          'bokeh6': start_of('686A1092.mp4'), 'bloom5': start_of('686A1115.mp4'), 'bokeh7': start_of('686A1097.mp4')}   # her edit: a warm light flare into the icing close-up   # her note: no gold streak over the hug

@@ -65,9 +65,20 @@ for src, a, b, t in LIVE:
 I = float(subprocess.run(['ffmpeg', '-hide_banner', '-i', music, '-af', 'ebur128', '-f', 'null', '-'], capture_output=True, text=True).stderr.split('I:')[-1].split('LUFS')[0])
 m = load(music)[:N] * 10 ** ((-13.6 - I) / 20);   # bring the track to the same loudness as the level settings below expect
 m = np.pad(m, ((0, N - len(m)), (0, 0)))
-pad = int(.3 * SR); talk2 = np.convolve(talk, np.ones(2 * pad + 1), 'same') > 0     # duck a little before and after each line
-k = int(.3 * SR); env = np.convolve(np.pad(talk2.astype(np.float32), k, mode='edge'), np.ones(k) / k, 'same')[k:-k]   # edge-padded so the very start stays ducked
-g = 1.0 - (1.0 - .1) * np.clip(env, 0, 1)   # fix 4 (train): the music comes up fully when nobody talks                      # her note: music too loud over her voice -> about 14 dB under speech
+# her note 'professional studio music': level the track itself (slow, +-6 dB) so its own quiet and loud passages sit even
+hop = int(.1 * SR); mm = m.mean(1); lv = np.array([np.sqrt((mm[i:i + 4 * hop] ** 2).mean()) + 1e-6 for i in range(0, N, hop)])
+lv = 20 * np.log10(lv); act = lv > lv.max() - 40; tgt = np.median(lv[act])
+lv_s = np.convolve(np.pad(lv, 10, mode='edge'), np.ones(21) / 21, 'same')[10:-10]         # 2 s smoothing
+gl = np.clip(tgt - lv_s, -6, 6); gl[~act] = 0
+m *= (10 ** (np.interp(np.arange(N), np.arange(len(gl)) * hop, gl) / 20))[:, None]
+# ducking: music sits about 12 dB under her voice (still heard, never dead), comes up fully when nobody talks;
+# it dips 0.15 s before each line and comes back 0.45 s after it, so short breaths inside a sentence stay ducked
+on = talk > 0
+pre, post = int(.15 * SR), int(.45 * SR)
+held = np.convolve(on.astype(np.float32), np.ones(pre + post + 1), 'same') > 0
+held = np.roll(held, (post - pre) // 2)
+k = int(.25 * SR); env = np.convolve(np.pad(held.astype(np.float32), k, mode='edge'), np.ones(k) / k, 'same')[k:-k]
+g = 1.0 - (1.0 - .25) * np.clip(env, 0, 1)
 fo = int(2.0 * SR); g[-fo:] *= np.linspace(1, 0, fo)
 sf.write(f'{S}/out/voice-stem.wav', mix, SR)
 mix += m * g[:, None]
@@ -75,8 +86,12 @@ SFX = [(mv[0] + .05, 'pop' if mv[3] == 'pop' else 'whoosh-fast', .3) for mv in M
 from timeline import GOLDFX as _GF
 SFX += [(_GF['comet'] - .3, 'sparkle', .35), (_GF['streak'] - .3, 'sparkle', .3), (_GF['white'] - .25, 'whoosh-fast', .2), (_GF['comet2'], 'sparkle', .35), (_GF['comet3'], 'sparkle', .35)]   # her effects' sounds
 for t, n, gg in SFX: put(load(f'{REEL}/sfx/sounds/{n}.wav'), t, gg)
+# master: the whole mix to Instagram loudness (-14 LUFS) with a plain volume change, peaks kept under -1 dB
+sf.write(f'{S}/out/premaster.wav', mix, SR)
+L = float(subprocess.run(['ffmpeg', '-hide_banner', '-i', f'{S}/out/premaster.wav', '-af', 'ebur128', '-f', 'null', '-'], capture_output=True, text=True).stderr.split('I:')[-1].split('LUFS')[0])
+mix *= 10 ** ((-14 - L) / 20)
 peak = np.abs(mix).max()
-if peak > .97: mix *= .97 / peak          # only if it would clip
+if peak > .89: mix *= .89 / peak          # only if it would clip
 sf.write(f'{S}/out/mix.wav', mix, SR)
 subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', video, '-ss', os.environ.get('FROM', '0'), '-i', f'{S}/out/mix.wav', '-map', '0:v', '-map', '1:a',
                 '-c:v', 'copy', '-bsf:v', 'h264_metadata=colour_primaries=1:transfer_characteristics=1:matrix_coefficients=1:video_full_range_flag=1', '-c:a', 'aac', '-b:a', '256k', '-shortest', out], check=True)
