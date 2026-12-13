@@ -20,12 +20,13 @@ def put(x, t, g=1.0, mark=False):
     if mark: talk[i:i + len(x)] = 1
 for a, b, t in VOICE_PIECES: put(load(voice, a, b), t, mark=True)
 for src, a, b, t in LIVE: put(load(f'{RAW}/{src}', a, b), t, mark=True)
-# music: full when nobody talks, about 7 dB lower under speech, smooth 0.35 s ramps, fade out at the end
+# music: full when nobody talks, about 14 dB lower under speech, smooth 0.35 s ramps, fade out at the end
 I = float(subprocess.run(['ffmpeg', '-hide_banner', '-i', music, '-af', 'ebur128', '-f', 'null', '-'], capture_output=True, text=True).stderr.split('I:')[-1].split('LUFS')[0])
 m = load(music)[:N] * 10 ** ((-13.6 - I) / 20);   # bring the track to the same loudness as the level settings below expect
 m = np.pad(m, ((0, N - len(m)), (0, 0)))
-k = int(.35 * SR); env = np.convolve(talk, np.ones(k) / k, 'same')
-g = .62 - (.62 - .28) * np.clip(env * 1.6, 0, 1)
+pad = int(.3 * SR); talk2 = np.convolve(talk, np.ones(2 * pad + 1), 'same') > 0     # duck a little before and after each line
+k = int(.3 * SR); env = np.convolve(talk2.astype(np.float32), np.ones(k) / k, 'same')
+g = .5 - (.5 - .1) * np.clip(env, 0, 1)                      # her note: music too loud over her voice -> about 14 dB under speech
 fo = int(2.0 * SR); g[-fo:] *= np.linspace(1, 0, fo)
 mix += m * g[:, None]
 SFX = [(mv[0] + .05, 'pop' if mv[3] == 'pop' else 'whoosh-fast', .3) for mv in MOVES] + [(tc - .12, 'whoosh-fast', .18) for tc, k, d in TRANS if k == 'whip'] + [(tc - .1, 'zoom-in', .15) for tc, k, d in TRANS if k in ('punch', 'xzoom')]
