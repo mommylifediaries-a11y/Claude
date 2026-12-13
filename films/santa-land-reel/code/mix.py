@@ -16,18 +16,37 @@ def load(path, a=0, b=None):
 
 N = int(END * SR); mix = np.zeros((N, 2), np.float32); talk = np.zeros(N, np.float32)
 def put(x, t, g=1.0, mark=False):
-    i = int(round(t * SR)); x = x[:max(0, N - i)]; mix[i:i + len(x)] += x * g
+    i = int(round(t * SR))
+    if i < 0: x = x[-i:]; i = 0
+    x = x[:max(0, N - i)]; mix[i:i + len(x)] += x * g
     if mark: talk[i:i + len(x)] = 1
 for a, b, t in VOICE_PIECES: put(load(voice, a, b), t, mark=True)
 # her note: in her on-camera line the first phrase was recorded ~6 dB quieter than the next. Only a plain volume
 # change per phrase (no compression, no clean-up) so every phrase sits at the same level as her voice-over.
-_v = load(voice, VOICE_PIECES[0][0], VOICE_PIECES[0][1]); _ref = np.sqrt((_v ** 2).mean())
+_v = load(voice, VOICE_PIECES[0][0], VOICE_PIECES[0][1])
+def _rms(x): return np.sqrt((x ** 2).mean())
+_vf = _v[:len(_v) // 2400 * 2400].reshape(-1, 2400, 2); _vr = np.sqrt((_vf ** 2).mean(axis=(1, 2)))
+_ref = np.sqrt((_vr[_vr > _vr.max() * .1] ** 2).mean())            # her voice-over's level while she speaks
+# her on-camera line: the phrases join with 60 ms crossfades (room sound never jumps), then a slow fader ride
+# (like moving the volume knob by hand, 0.35 s smooth, no compression, no clean-up) so every word sits at her VO level.
+line = [(a, b, t) for src, a, b, t in LIVE if src == '686A1110.mp4']
+if line:
+    X = 0.03; t0 = line[0][2] - X; t1 = line[-1][2] + (line[-1][1] - line[-1][0]) + X
+    buf = np.zeros((int((t1 - t0) * SR) + SR, 2), np.float32); f_ = int(2 * X * SR)
+    for a, b, t in line:
+        x = load(f'{RAW}/686A1110.mp4', max(0, a - X), b + X).copy()
+        x[:f_] *= np.linspace(0, 1, f_)[:, None]; x[-f_:] *= np.linspace(1, 0, f_)[:, None]
+        i = int(round((t - X - t0) * SR)); buf[i:i + len(x)] += x
+    w = 2400; n = len(buf) // w; fr = np.sqrt((buf[:n * w].reshape(n, w, 2) ** 2).mean(axis=(1, 2)))
+    sp = fr > fr.max() * .12                                             # frames where she is speaking
+    gd = np.where(sp, _ref / np.maximum(fr, 1e-6), np.nan); gd = np.clip(gd, .5, 4.0)
+    idx = np.arange(n); gd = np.interp(idx, idx[sp], gd[sp])             # hold the knob between words
+    lg = np.log(gd); k = 7; lg = np.convolve(np.pad(lg, k, mode='edge'), np.ones(k) / k, 'same')[k:-k]
+    gs = np.exp(np.interp(np.arange(len(buf)) / w - .5, idx, lg))
+    buf *= gs[:, None]; buf[-f_:] *= 0
+    put(buf[:int((t1 - t0) * SR)], t0, mark=True)
 for src, a, b, t in LIVE:
-    x = load(f'{RAW}/{src}', a, b)
-    if src == '686A1110.mp4':
-        g_ = _ref / max(np.sqrt((x ** 2).mean()), 1e-6); f_ = int(.02 * SR)
-        x = x * g_; x[:f_] *= np.linspace(0, 1, f_)[:, None]; x[-f_:] *= np.linspace(1, 0, f_)[:, None]
-    put(x, t, mark=True)
+    if src != '686A1110.mp4': put(load(f'{RAW}/{src}', a, b), t, mark=True)
 # music: full when nobody talks, about 14 dB lower under speech, smooth 0.35 s ramps, fade out at the end
 I = float(subprocess.run(['ffmpeg', '-hide_banner', '-i', music, '-af', 'ebur128', '-f', 'null', '-'], capture_output=True, text=True).stderr.split('I:')[-1].split('LUFS')[0])
 m = load(music)[:N] * 10 ** ((-13.6 - I) / 20);   # bring the track to the same loudness as the level settings below expect

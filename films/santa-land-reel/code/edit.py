@@ -441,12 +441,14 @@ def frame(i):
             X = A if t < tc else B; sh = int((u - .5) * W * .9); kk = int(15 + 140 * math.sin(math.pi * u))
             fr = cv2.blur(np.roll(X, -sh, 1), (kk, 1))
         elif kind == 'numbers': fr = numbers(fr, t, tc)
-        elif kind == 'zoomthru':                     # R5: push into the shot with a zoom blur, land on the next one settling back
-            if t < tc: v = ease(u / .5); fr = zblur(A, 1 + .7 * v ** 2, .25 * v)
-            else: v = 1 - ease((u - .5) / .5); fr = zblur(B, 1 + .5 * v, .2 * v)
-        elif kind == 'spin':                         # R5: whirl round with a spin blur into the next place
-            if t < tc: v = (u / .5) ** 2; fr = sblur(A, 90 * v, 1 + .35 * v, 40 * v)
-            else: v = (1 - (u - .5) / .5) ** 2; fr = sblur(B, -90 * v, 1 + .35 * v, -40 * v)
+        elif kind == 'zoomthru':                     # smooth push through: zoom + light zoom blur, soft blend in the middle
+            v = math.sin(math.pi * u); m = min(max((u - .35) / .3, 0), 1); m = m * m * (3 - 2 * m)
+            fA = zblur(A, 1 + .35 * ease(u), .08 * v); fB = zblur(B, 1 + .2 * (1 - ease(u)), .08 * v)
+            fr = fA * (1 - m) + fB * m
+        elif kind == 'spin':                         # gentle spin: small turn + zoom, light blur, soft blend in the middle
+            v = math.sin(math.pi * u); m = min(max((u - .35) / .3, 0), 1); m = m * m * (3 - 2 * m)
+            fA = sblur(A, 25 * ease(u), 1 + .15 * v, 8 * v); fB = sblur(B, -25 * (1 - ease(u)), 1 + .15 * v, 8 * v)
+            fr = fA * (1 - m) + fB * m
         elif kind == 'comet': fr = comet(B, u, t)
         elif kind == 'streak': fr = streak(A, B, u, t)
         elif kind == 'defocus': fr = defocus(A, B, u)

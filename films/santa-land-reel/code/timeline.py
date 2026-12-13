@@ -81,12 +81,12 @@ def start_of(clip, n=0): return [e[0] for e in EDL if e[1] == clip][n]
 # R6-style match-cut cut-outs: the next shot's subject appears at exactly its own place (0.5 s), then the cut
 MOVES = []
 for clip, cut, kind in [('686A1035.mp4', 'toy_cut.png', 'pop'), ('686A1081.mp4', 'donut_cut.png', 'pop'),
-                        ('686A1108.mp4', 'santa_cut.png', 'rise'), ('686A1076.mp4', 'sleigh_cut.png', 'left'),
+                        ('686A1076.mp4', 'sleigh_cut.png', 'left'),
                         ('686A1064.mp4', 'mom_cut.png', 'rise')]:
     s = start_of(clip); MOVES.append((s - .5, s, cut, kind))
 BOY = POLA = (-99, -98)                     # not used in this version
 # smooth transitions on the other cuts; a few cuts stay hard on the beat
-PLAN = [('686A1109.mp4', 'whip'), (('686A1110.mp4', 1), 'dissolve'), ('686A1112.mp4', 'dip'), ('686A1114.mp4', 'zoomthru'),
+PLAN = [('686A1108.mp4', 'dissolve'), ('686A1109.mp4', 'dissolve'), (('686A1110.mp4', 1), 'dissolve'), ('686A1112.mp4', 'dip'), ('686A1114.mp4', 'zoomthru'),
         (AIRIA, 'spin'), ('686A1066.mp4', 'whip'), ('686A1068.mp4', 'dissolve'), ('686A1071.mp4', 'xzoom'),
         (VA, 'dissolve'), ((VA, 1), 'dissolve'), ('686A1053.mp4', 'xzoom'), ('686A1030.mp4', 'whip'), ('686A1033.mp4', 'dissolve'),
         ('686A1080.mp4', 'xzoom'), ('686A1090.mp4', 'dissolve'), ('686A1043.mp4', 'xzoom'), (VB, 'whip'), (VC, 'dissolve'),
