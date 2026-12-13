@@ -32,6 +32,7 @@ TREE = (0.95, 1.25)
 TEXTPOP = os.environ.get('S', '/tmp/claude-0/s/682109485492/scratchpad') + '/cut/1112_textpop.mkv'   # made by textpop.py
 _C = os.environ.get('S', '/tmp/claude-0/s/682109485492/scratchpad') + '/cut/'
 SANTA_HD, FACES, SCREEN, ELF = _C + 'santa_drive_hd.mp4', _C + 'train_faces.mp4', _C + 'train_screen.mp4', _C + 'elf_src.mp4'   # her 720p clip as it is (no AI)   # made by prep/ (see prep/train.sh)
+V2 = os.environ.get('V2') == '1'   # trial cut (her shortening notes), not in the reel until she approves
 BLOCKS = [
     # her notes: entry shots were 4.85 s (too long), then 2.2 s (too fast) -> middle, about 3.5 s
     ('music', [(TEXTPOP, 0.0, 1.125)]),                          # her note: the Santa Land text comes out in 3D and goes back in
@@ -48,7 +49,7 @@ BLOCKS = [
     ('vo', 12.25, 21.09, [('686A1035.mp4', 0.1, 1.6), ('686A1030.mp4', 0.13, 1.05),   # her note: C2 sign close-up removed
                           ('686A1031.mp4', 0.57, 1.45),   # her note: match cut on the jump: C3 ends as his arms go up, C4 starts mid-jump
                           ('686A1032.mp4', 0.16, .9), ('686A1033.mp4', 0.0, 1.5, .82), ('686A1080.mp4', 1.5, 1.2)]),
-    ('music', [('686A1085.mp4', 0.8, 1.125), ('686A1088.mp4', 0.6, 1.125), ('686A1090.mp4', 0.0, 3.375)]),   # her note: the hug clip only until the elephant is in your hands and your expression,   # her note: the hug is an emotional moment -> the whole clip, no effect on it
+    ('music', [('686A1085.mp4', 0.8, 1.125), ('686A1088.mp4', 0.6, 1.125), ('686A1090.mp4', 0.0, 3.375) if not V2 else ('686A1090.mp4', 0.3, 2.25)]),   # her note: the hug clip only until the elephant is in your hands and your expression,   # her note: the hug is an emotional moment -> the whole clip, no effect on it
     # donut factory (R6 + her own donut edit): D1 facade with a gold comet round the sign on "donut factory"; D2 the whole
     # collect-the-box moment (R6 keeps it whole); D3 opening the box; D4 decorating together
     # her notes: show every emotion whole -> he rings the bell, the donut box comes out, his excitement (whole window clip);
@@ -56,11 +57,16 @@ BLOCKS = [
     # her storyboard notes: 1 ok; 2 (window) a little faster; 3 and 4 swapped, the decorating-together shot much shorter;
     # removed: sprinkles, smiling, the wave
     # her note "fast": the whole donut part quicker -> shorter shots, the window a bit faster again
-    ('vo', 21.09, 28.43, [('686A1081.mp4', 0.0, 1.5), (VB, 0.0, 3.0, 1.5), (VC, 0.2, 1.3), ('686A1017.mp4', 0.0, 1.4)]),
-    ('music', [('686A1016.mp4', 0.2, 1.125), ('686A1018.mp4', 0.2, 1.125), ('686A1023.mp4', 0.2, .75), ('686A1022.mp4', 1.1, 1.5)]),
+    *([('vo', 21.09, 28.43, [('686A1081.mp4', 0.0, 1.5), (VB, 0.0, 3.0, 1.5), (VC, 0.2, 1.3), ('686A1017.mp4', 0.0, 1.4)]),
+       ('music', [('686A1016.mp4', 0.2, 1.125), ('686A1018.mp4', 0.2, 1.125), ('686A1023.mp4', 0.2, .75), ('686A1022.mp4', 1.1, 1.5)])] if not V2 else
+      # trial: "not going to lie..." dropped; the donut shots run quicker on the music
+      [('vo', 21.09, 23.85, [('686A1081.mp4', 0.0, 2.7, .97)]),
+       ('music', [(VB, 0.0, 2.25, 1.6), (VC, 0.2, .75), ('686A1017.mp4', 0.0, .75), ('686A1016.mp4', 0.2, .75),
+                  ('686A1018.mp4', 0.2, .75), ('686A1023.mp4', 0.2, .75), ('686A1022.mp4', 1.1, 1.125)])]),
     # phone call (R4/R5/R6: the booth wide as they run in, then the close-up on the phone): E1 running into the booth,
     # E2 on the phone with you watching, E3 his close-up talking to Santa, then his own "Merry Christmas... Bye!"
-    ('vo', 28.43, 36.44, [('686A1092.mp4', 0.6, 2.7), ('686A1094.mp4', 3.3, 2.3), ('IMG_4174.MOV', 0, 3.0)]),  # E1 E2 E3
+    ('vo', 28.43, 36.44, [('686A1092.mp4', 0.6, 2.7), ('686A1094.mp4', 3.3, 2.3), ('IMG_4174.MOV', 0, 3.0)]) if not V2 else
+    ('vo', 32.0, 36.44, [('686A1092.mp4', 1.2, 1.4), ('686A1094.mp4', 3.3, 1.3), ('IMG_4174.MOV', 1.5, 1.7)]),   # trial: "But obviously... one important call" dropped
     ('live', [('IMG_4174.MOV', 3.2, 1.7)]),                                                       # "Merry Christmas. Bye!"
     # her note: Santa's mailbox not needed -> the phone part ends on his "Merry Christmas... Bye!"
     # her notes: no breaks inside a line; Santa on "Santa"; activities = drawing -> the lady -> he shows it, over two lines
