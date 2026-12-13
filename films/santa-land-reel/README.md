@@ -62,5 +62,6 @@ She asked for the voice to be cleaned this time. `code/mix.py` now runs every vo
 The live-sound clips (her on-camera line, the boy's call) get light mall-noise reduction (`afftdn` 12 dB).
 The voice-over itself was already quiet between words, so no denoise was needed there.
 The master is now -16 LUFS with peaks under -2 dB (it was -14 LUFS, peaks at -0.3 dB, which blasted in earphones).
+Music: 4 dB lower overall and about 15 dB down under speech, so her voice sits about 16 dB above it (her note: music was louder than her voice).
 Voice phrases now sit within about 3 dB of each other (before: 8.6 dB). `CLEAN=0` brings back the untouched voice.
 To re-run, the two live clips (686A1110.mp4, IMG_4174.MOV) must be in `$S/raw`.

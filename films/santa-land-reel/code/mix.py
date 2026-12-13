@@ -70,7 +70,7 @@ for src, a, b, t in LIVE:
     if src != '686A1110.mp4': put(load(live(src), a, b), t, mark=True)
 # music: full when nobody talks, about 14 dB lower under speech, smooth 0.35 s ramps, fade out at the end
 I = float(subprocess.run(['ffmpeg', '-hide_banner', '-i', music, '-af', 'ebur128', '-f', 'null', '-'], capture_output=True, text=True).stderr.split('I:')[-1].split('LUFS')[0])
-m = load(music)[:N] * 10 ** ((-13.6 - I) / 20);   # bring the track to the same loudness as the level settings below expect
+m = load(music)[:N] * 10 ** ((-17.6 - I) / 20);   # v4 her note 'music louder than my voice': whole track 4 dB lower,   # bring the track to the same loudness as the level settings below expect
 m = np.pad(m, ((0, N - len(m)), (0, 0)))
 # her note 'professional studio music': level the track itself (slow, +-6 dB) so its own quiet and loud passages sit even
 hop = int(.1 * SR); mm = m.mean(1); lv = np.array([np.sqrt((mm[i:i + 4 * hop] ** 2).mean()) + 1e-6 for i in range(0, N, hop)])
@@ -85,7 +85,7 @@ pre, post = int(.15 * SR), int(.45 * SR)
 held = np.convolve(on.astype(np.float32), np.ones(pre + post + 1), 'same') > 0
 held = np.roll(held, (post - pre) // 2)
 k = int(.25 * SR); env = np.convolve(np.pad(held.astype(np.float32), k, mode='edge'), np.ones(k) / k, 'same')[k:-k]
-g = 1.0 - (1.0 - .25) * np.clip(env, 0, 1)
+g = 1.0 - (1.0 - .18) * np.clip(env, 0, 1)   # v4: about 15 dB down under speech (was 12), so her voice sits ~16 dB above it
 fo = int(2.0 * SR); g[-fo:] *= np.linspace(1, 0, fo)
 sf.write(f'{S}/out/voice-stem.wav', mix, SR)
 # her note (v4, "smoother, professional, not too loud, it blasts in the ear"): she asked for her voice to be
@@ -101,6 +101,7 @@ if CLEAN:
     c = c[:N] if c.ndim == 2 else np.repeat(c[:N, None], 2, 1)
     c = np.pad(c, ((0, N - len(c)), (0, 0)))
     mix = c * (_rms(mix[talk > 0]) / max(_rms(c[talk > 0]), 1e-9))   # same speaking level as before, so the music balance stays
+sf.write(f'{S}/out/music-stem.wav', m * g[:, None], SR)
 mix += m * g[:, None]
 SFX = [(mv[0] + .05, 'pop' if mv[3] == 'pop' else 'whoosh-fast', .3) for mv in MOVES] + [(tc - .12, 'whoosh-fast', .18) for tc, k, d in TRANS if k == 'whip'] + [(tc - .1, 'zoom-in', .15) for tc, k, d in TRANS if k in ('punch', 'xzoom')] + [(tc - .25, 'whoosh-fast', .22) for tc, k, d in TRANS if k in ('zoomthru', 'spin', 'archfly')]   # her note: these were silent
 from timeline import GOLDFX as _GF
