@@ -15,7 +15,7 @@ PREVIEW = 'preview' in sys.argv
 os.makedirs(OUT, exist_ok=True)
 sys.path.insert(0, HERE)
 from timeline import EDL, END, MOVES, BOY, POLA, ARCH, TRANS, VOICE_PIECES, LIVE
-import timeline as TL, goldfx as G
+import timeline as TL, goldfx as G, endslate as ES
 STACKS = {}
 
 ease = lambda x: 1 - (1 - min(max(x, 0), 1)) ** 3
@@ -418,6 +418,7 @@ def _wand_pos(t_):
     i_ = int(q); f_ = q - i_; return (P[i_][0] * (1 - f_) + P[i_ + 1][0] * f_, P[i_][1] * (1 - f_) + P[i_ + 1][1] * f_)
 _WAND_A = _WAND_T0 + .45; _WAND_D = _WAND_T1 - .03 - _WAND_A
 _WAND = G.Comet(_WAND_A, _WAND_D, lambda s_: _wand_pos(_WAND_A + s_ * _WAND_D), seed=21, n=2200, life=(.35, .9), drift=(0, -20), width=9)
+_SLATE_T = TL.start_of('686A1245.mp4') if TL.TRIAL else 1e9
 def gold_effects(fr, t):
     if GFX['blocks'] - .2 <= t <= GFX['blocks'] + .12:
         bi = shot_starting(GFX['blocks']); g = G.blocks(SHOTS[bi - 1].get(t), SHOTS[bi].get(t), t, GFX['blocks'])
@@ -577,6 +578,7 @@ def frame(i):
             X = A if t < tc else B; k = 1 + .28 * math.sin(math.pi * u); fr = zoom(X, k)
             fr = fr * .55 + zoom(fr, 1.04) * .45
     fr = gold_effects(fr, t)
+    if TL.TRIAL and t >= _SLATE_T: fr = ES.slate(fr, t - _SLATE_T)   # trial: end slate in her reference's style
     if t < 2.0: fr = add_snow(fr, t, .4 * clamp((2.0 - t) / .5))          # her note: snow only at the start, then gone
     if t > END - .9: fr = fr * max(0, (END - t) / .9)
     return np.clip(fr, 0, 255).astype(np.uint8)

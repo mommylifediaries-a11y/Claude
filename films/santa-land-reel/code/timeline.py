@@ -77,10 +77,12 @@ BLOCKS = [
     # her note: the ending must be the most attractive -> cut-outs, the Christmas tree drop, gold effects, transitions
     ('music', [('686A1076.mp4', 0.0, 1.125), ('still:tree_plate.png', 0, .375), ('686A1039.mp4', 0.3, 1.125)]),   # her note: short music gap: sleigh slides in, the tree drops in
     ('vo', 49.54, 56.23, [(HD, 7.1, 3.9), ('686A1062.mp4', 0.0, 2.3, .87)]),   # honestly...: her reindeer + gift-box pops, her nutcracker -> mum pops in, the clear photo screen (J3)
-    ('vo', 56.23, 66.40, [('686A1122.mp4', 0.75, .9, 2.0), ('686A1122.mp4', 2.77, 1.8), ('686A1123.mp4', 0.0, 1.9, .6), ('686A1096.mp4', 0.3, 1.6), ('686A1245.mp4', 0.0, 4.0)]) if not TRIAL else
-    # trial ending v2 (her notes: too slow -> more, quicker shots; the photo bigger and in the middle; no gold drops on the photo)
-    ('vo', 56.23, 66.40, [('686A1122.mp4', 0.75, .7, 2.0), ('686A1122.mp4', 2.77, 1.0), ('686A1064.mp4', 0.5, .9), ('686A1123.mp4', 0.0, 1.4, .6),
-                          ('686A1077.mp4', 0.3, .75), ('686A1025.mp4', 1.3, .75), ('686A1096.mp4', 0.3, .9), ('still:pola.png', 0, 1.6)]),
+    *([('vo', 56.23, 66.40, [('686A1122.mp4', 0.75, .9, 2.0), ('686A1122.mp4', 2.77, 1.8), ('686A1123.mp4', 0.0, 1.9, .6), ('686A1096.mp4', 0.3, 1.6), ('686A1245.mp4', 0.0, 4.0)])] if not TRIAL else
+      # trial ending v3, one idea: "our day ends, the memory stays - now it's your turn"
+      [('vo', 56.23, 59.15, [('686A1096.mp4', 0.3, .9), ('still:pola.png', 0, 2.0)]),          # planning an outing with your family: the photo we take home
+       ('vo', 59.15, 61.00, [('686A1123.mp4', 0.0, 1.85, .6)]),                              # Santa Land at Aria Mall: the arch, lights on at dusk
+       ('vo', 61.00, 63.55, [('686A1122.mp4', 0.75, .9, 2.0), ('686A1122.mp4', 2.77, 1.65)]),  # should definitely be on the list: we walk out, bye
+       ('vo', 63.55, 66.40, [('686A1245.mp4', 0.0, 2.85)])]),                                # tickets: end slate over Santa Land in lights
 ]
 TAIL = 1.4
 
@@ -136,7 +138,7 @@ PLAN = [(TEXTPOP, 'cut'),   # fixes 1 and 6: clean cuts on the beat, no ghost bl
         ('686A1092.mp4', 'cut'), ('686A1094.mp4', 'cut'), ('IMG_4174.MOV', 'cut'),   # phone: R6 push in (no blur), then clean cuts
         (('686A1109.mp4', 1), 'cut'), ('686A1115.mp4', 'cut'), ('686A1097.mp4', 'cut'), ('686A1099.mp4', 'cut'), ('686A1102.mp4', 'cut'), ('686A1104.mp4', 'cut'), ('686A1107.mov', 'cut'),
         ('686A1039.mp4', 'cut'), ((HD, 0), 'flash'), ('686A1062.mp4', 'flash'),
-        ('686A1122.mp4', 'flash'), ('686A1096.mp4', 'cut'), ('686A1123.mp4', 'cut')] + ([('686A1245.mp4', 'cut')] if not TRIAL else [('still:pola.png', 'flash'), ('686A1064.mp4', 'cut'), ('686A1077.mp4', 'whip'), ('686A1025.mp4', 'cut')])
+        ('686A1122.mp4', 'flash' if not TRIAL else 'cut'), ('686A1096.mp4', 'cut'), ('686A1123.mp4', 'cut')] + ([('686A1245.mp4', 'cut')] if not TRIAL else [('still:pola.png', 'flash'), ('686A1245.mp4', 'cut')])
 LEN = {'cut': 0, 'archfly': .87, 'mix': .3, 'whip': .3, 'flash': .35, 'xzoom': .5, 'dissolve': .5, 'dip': .5, 'zoomthru': .5, 'spin': .6}
 ENTRANCE_END = start_of('686A1042.mp4')                  # her note: the R5 entrance ends on "Aria Mall"; a cut, then other effects
 TRANS = sorted((start_of(*(c if isinstance(c, tuple) else (c,))), k, LEN[k]) for c, k in PLAN)
