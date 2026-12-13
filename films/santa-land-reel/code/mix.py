@@ -20,7 +20,10 @@ def put(x, t, g=1.0, mark=False):
     if i < 0: x = x[-i:]; i = 0
     x = x[:max(0, N - i)]; mix[i:i + len(x)] += x * g
     if mark: talk[i:i + len(x)] = 1
-for a, b, t in VOICE_PIECES: put(load(voice, a, b), t, mark=True)
+def _soft(x, ms=12):                          # her note "click at AIRIA": each voice-over piece fades in/out over 12 ms
+    x = x.copy(); n = min(int(ms / 1000 * SR), len(x) // 2)
+    x[:n] *= np.linspace(0, 1, n)[:, None]; x[-n:] *= np.linspace(1, 0, n)[:, None]; return x
+for a, b, t in VOICE_PIECES: put(_soft(load(voice, a, b)), t, mark=True)
 # her note: in her on-camera line the first phrase was recorded ~6 dB quieter than the next. Only a plain volume
 # change per phrase (no compression, no clean-up) so every phrase sits at the same level as her voice-over.
 _v = load(voice, VOICE_PIECES[0][0], VOICE_PIECES[0][1])
