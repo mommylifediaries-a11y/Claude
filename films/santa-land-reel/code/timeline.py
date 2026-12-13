@@ -24,12 +24,14 @@ for a_, b_ in LINE: _at.append(_at[-1] + b_ - a_)
 # (her voice keeps its own joins, LIVE below; the pictures cut on the beat around it)
 # her notes: "If you're looking for a" on camera; "Christmas plan" = the Christmas tree cut-out comes down;
 # "that you" = our Santa shot; "kids" = Udveer dancing; then her again for "I have found it"
-OPEN = [('686A1110.mp4', LINE[0][0], 1.43), ('686A1108.mp4', 0.3, 1.18),
-        ('686A1109.mp4', 0.3, 1.16, 'ramp'), ('686A1110.mp4', LINE[3][0], 1.878)]
-TREE = (0.95, 1.43)                                   # tree cut-out drops (0.32 s), then stands until the Santa cut
+OPEN = [('686A1110.mp4', LINE[0][0], .95),                       # "If you're looking for a" on camera
+        ('still:tree_plate.png', 0, .30), ('686A1039.mp4', 0.3, .18),  # "Christmas plan": the tree comes down into its place in its own shot
+        ('686A1108.mp4', 0.3, 1.18), ('686A1109.mp4', 0.3, 1.16, 'ramp'), ('686A1110.mp4', LINE[3][0], 1.878)]
+TREE = (0.95, 1.25)
+TEXTPOP = os.environ.get('S', '/tmp/claude-0/s/682109485492/scratchpad') + '/cut/1112_textpop.mkv'   # made by textpop.py
 BLOCKS = [
     # her notes: entry shots were 4.85 s (too long), then 2.2 s (too fast) -> middle, about 3.5 s
-    ('music', [('686A1112.mp4', 0.0, 1.125, 'ramp')]),
+    ('music', [(TEXTPOP, 0.0, 1.125)]),                          # her note: the Santa Land text comes out in 3D and goes back in
     ('vo', 1.30, 3.53, [('686A1114.mp4', 0.88, 1, 'ramp')]),       # her trimmed part of A3 starts at 0.88 s                                       # A3 "And our adventure starts right here at"
     ('vo', 3.53, 4.68, [(AIRIA, 0.0, 1)]),                                                        # "Aria Mall"
     ('music', [(AIRIA, 1.15, 1.125)]),
@@ -94,12 +96,12 @@ for clip, cut, kind in [('686A1035.mp4', 'toy_cut.png', 'pop'), ('686A1081.mp4',
 MOVES.insert(0, (TREE[0], TREE[1], 'tree_cut.png', 'drop'))
 BOY = POLA = (-99, -98)                     # not used in this version
 # smooth transitions on the other cuts; a few cuts stay hard on the beat
-PLAN = [('686A1109.mp4', 'mix'), (('686A1110.mp4', 1), 'mix'), ('686A1112.mp4', 'dip'), ('686A1114.mp4', 'archfly'),
+PLAN = [('686A1109.mp4', 'mix'), (('686A1110.mp4', 1), 'mix'), (TEXTPOP, 'dip'), ('686A1114.mp4', 'zoomthru'),
         (AIRIA, 'spin'), ('686A1066.mp4', 'whip'), ('686A1068.mp4', 'dissolve'), ('686A1071.mp4', 'xzoom'),
         (VA, 'dissolve'), ((VA, 1), 'dissolve'), ('686A1053.mp4', 'xzoom'), ('686A1030.mp4', 'whip'), ('686A1033.mp4', 'dissolve'),
         ('686A1080.mp4', 'xzoom'), ('686A1090.mp4', 'dissolve'), ('686A1043.mp4', 'xzoom'), (VB, 'whip'), (VC, 'dissolve'),
         ('686A1021.mov', 'xzoom'), ('686A1022.mp4', 'dissolve'), ('686A1092.mp4', 'whip'), ('686A1094.mp4', 'xzoom'), ('IMG_4174.MOV', 'dissolve'),
-        ('686A1049.mp4', 'dissolve'), ('686A1039.mp4', 'xzoom'), ('686A1024.mp4', 'dissolve'), ('686A1048.mp4', 'dissolve'),
+        ('686A1049.mp4', 'dissolve'), (('686A1039.mp4', 1), 'xzoom'), ('686A1024.mp4', 'dissolve'), ('686A1048.mp4', 'dissolve'),
         ('686A1097.mp4', 'xzoom'), ('686A1099.mp4', 'dissolve'), ('686A1104.mp4', 'whip'), ('686A1107.mov', 'dissolve'),
         ('686A1077.mp4', 'dissolve'), ('686A1057.mp4', 'xzoom'), ('686A1096.mp4', 'dissolve'),
         ('686A1122.mp4', 'dissolve'), ('686A1123.mp4', 'dissolve'), ('686A1245.mp4', 'xzoom')]

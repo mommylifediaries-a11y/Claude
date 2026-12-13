@@ -414,11 +414,6 @@ def frame(i):
                 k = .15 + .85 * back(u, 1.2); M = cv2.getRotationMatrix2D((W / 2, H / 2), -14 * (1 - ease(u)), k)
             base_ = fr
             fr = over(fr, c, a, M)
-            if name == 'tree_cut.png':                   # the tree comes down BEHIND her and Udveer (their cut-out stays in front)
-                k_ = int(math.floor(t * FPS + .5)); mp = f'{S}/pm/m{k_:03d}.png'
-                if os.path.exists(mp):
-                    pm = cv2.imread(mp, 0).astype(np.float32)[:, :, None] / 255
-                    fr = fr * (1 - pm) + base_ * pm
     # T26 the arch (and everything above its curve) flies up; the montage is underneath
     if ARCH and ARCH[0] <= t < ARCH[0] + ARCH[1]:
         u = (t - ARCH[0]) / ARCH[1]; A = SHOTS[shot_starting(ARCH[0]) - 1].get(ARCH[0] - .04)
