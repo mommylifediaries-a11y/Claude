@@ -29,3 +29,29 @@ Reel Moves used:
 - T24: the boy stays on white (16.5 s).
 - E39: polaroid freeze (54.2 s).
 - Also: white flashes, warm light leaks, E37 snow, script-and-bold titles (no shading behind text), and the E43 end card.
+
+### v3 (her notes: music breaks, moves from all three reels)
+The voice-over is cut only in the silences between sentences, and the music takes over in between. The music-only parts are:
+- entering Santa Land
+- a beat montage of the place
+- Santa driving the bus
+- making toys
+- decorating donuts
+- the boy's own phone call to Santa (live sound)
+- the Santa moments
+- the photo screen as three stacked screens
+
+The moves come from R4, R5 and R6:
+- the arch flies off (T26)
+- next-shot cut-outs (T25)
+- the boy on white (T24)
+- ink splash, band reveal, cross-zoom, whips, gold bokeh, light leaks, dips, and big numbers 1-2-3
+- three stacked screens (E34)
+- word-by-word captions with gold script key words (E35)
+- red and white Anton block titles (E36)
+- a snowman sticker (E38)
+- polaroid (E39)
+- speed ramp on the sleigh (E42)
+- end card (E43)
+
+Spin blur is left out, because of her earlier "no spin" note. The reel is 104.5 s long.
