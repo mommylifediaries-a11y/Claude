@@ -578,9 +578,11 @@ def frame(i):
             X = A if t < tc else B; k = 1 + .28 * math.sin(math.pi * u); fr = zoom(X, k)
             fr = fr * .55 + zoom(fr, 1.04) * .45
     fr = gold_effects(fr, t)
-    if TL.TRIAL and t >= _SLATE_T: fr = ES.slate(fr, t - _SLATE_T)   # trial: end slate in her reference's style
+    if TL.TRIAL and t >= _SLATE_T:   # trial: end slate in her reference's style; her note: the picture fades, the words stay clear to the end
+        if t > END - .9: fr = fr * max(.25, (END - t) / .9)
+        fr = ES.slate(fr, t - _SLATE_T)
     if t < 2.0: fr = add_snow(fr, t, .4 * clamp((2.0 - t) / .5))          # her note: snow only at the start, then gone
-    if t > END - .9: fr = fr * max(0, (END - t) / .9)
+    if t > END - .9 and not TL.TRIAL: fr = fr * max(0, (END - t) / .9)
     return np.clip(fr, 0, 255).astype(np.uint8)
 
 if __name__ == '__main__':

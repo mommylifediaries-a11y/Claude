@@ -15,9 +15,9 @@ def _font(name, size, wght=None):
     return f
 
 
-def _text(tx, font, fill=(255, 255, 255)):
+def _text(tx, font, fill=(255, 255, 255), stroke=0):
     bb = font.getbbox(tx); w, h = bb[2] - bb[0] + 40 * SS, bb[3] - bb[1] + 40 * SS
-    im = Image.new('RGBA', (w, h), (0, 0, 0, 0)); ImageDraw.Draw(im).text((20 * SS - bb[0], 20 * SS - bb[1]), tx, font=font, fill=fill + (255,))
+    im = Image.new('RGBA', (w, h), (0, 0, 0, 0)); ImageDraw.Draw(im).text((20 * SS - bb[0], 20 * SS - bb[1]), tx, font=font, fill=fill + (255,), stroke_width=stroke * SS, stroke_fill=fill + (255,))
     return im
 
 
@@ -54,9 +54,9 @@ _L = None
 def _layout():
     global _L
     if _L: return _L
-    script = _np(_text('Airia Mall', _font('Sacramento-Regular.ttf', 190)))
-    bold = _np(_text('Gurugram', _font('Merriweather-VF.ttf', 172, wght=900)))
-    small = _np(_text('Tickets live on BookMyShow & District', _font('GoogleSans-500.ttf', 44)))
+    script = _np(_text('Airia Mall', _font('Sacramento-Regular.ttf', 196), stroke=2))
+    bold = _np(_text('Gurugram', _font('Merriweather-VF.ttf', 184, wght=900)))
+    small = _np(_text('Tickets live on BookMyShow & District', _font('GoogleSans-700.ttf', 48)))
     cap = _np(_cap(150))
     _L = dict(script=script, bold=bold, small=small, cap=cap); return _L
 
@@ -66,7 +66,7 @@ def _paste(fr, c, a, x, y, alpha=1.0, scale=1.0, ang=0.0, shadow=True):
     M = cv2.getRotationMatrix2D((w / 2, h / 2), ang, scale); M[0, 2] += x - w / 2; M[1, 2] += y - h / 2
     cc = cv2.warpAffine(c, M, (W, H), flags=cv2.INTER_CUBIC); aa = cv2.warpAffine(a, M, (W, H), flags=cv2.INTER_LINEAR)[:, :, None] * alpha
     if shadow:                                      # soft letter shadow only (her rule: no box or patch behind text)
-        s_ = cv2.GaussianBlur(np.roll(np.roll(aa[:, :, 0], 5, 0), 3, 1), (0, 0), 7)[:, :, None] * .5
+        s_ = cv2.GaussianBlur(np.roll(np.roll(aa[:, :, 0], 6, 0), 3, 1), (0, 0), 8)[:, :, None] * .7
         fr = fr * (1 - s_)
     return fr * (1 - aa) + cc * aa
 
@@ -88,11 +88,11 @@ def slate(fr, dt):
     fr = fr * (1 - sn) + 255 * sn
     # bold word pops in, then the script writes over it, then the cap drops onto the G, then the small line
     u = back((dt - .15) / .45); al = e((dt - .15) / .25)
-    bx, by = 540, cy + 70
+    bx, by = 540, cy + 85
     fr = _paste(fr, *L['bold'], bx, by, al, .85 + .15 * u)
-    a2 = e((dt - .45) / .4); fr = _paste(fr, *L['script'], 560 - 60 * (1 - a2), cy - 75, a2)
-    bw = L['bold'][1].shape[1]; gx = bx - bw / 2 + 95; gy = by - 118
+    a2 = e((dt - .45) / .4); fr = _paste(fr, *L['script'], 560 - 60 * (1 - a2), cy - 80, a2)
+    bw = L['bold'][1].shape[1]; gx = bx - bw / 2 + 110; gy = by - 135
     dc = (dt - .8) / .5; a3 = e(dc * 2)
     fr = _paste(fr, *L['cap'], gx, gy - 160 * (1 - back(dc)), a3, 1.0, 14 - 6 * e(dc))
-    a4 = e((dt - 1.15) / .4); fr = _paste(fr, *L['small'], 540, cy + 230 + 20 * (1 - a4), a4)
+    a4 = e((dt - 1.15) / .4); fr = _paste(fr, *L['small'], 540, cy + 265 + 20 * (1 - a4), a4)
     return fr
