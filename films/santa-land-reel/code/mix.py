@@ -54,7 +54,7 @@ if line:
         curve = 10 ** ((6 / (1 + (1500 / np.maximum(f, 1)) ** 2) - 3 * np.exp(-lf ** 2 / (2 * .7 ** 2))) / 20)
         return np.stack([np.fft.irfft(np.fft.rfft(x[:, c], n) * curve, n)[:len(x)] for c in range(2)], 1).astype(np.float32)
     for a, b, t in line:
-        x = load(live('686A1110.mp4'), max(0, a - X), b + X).copy()
+        x = load(f'{RAW}/686A1110.mp4', max(0, a - X), b + X).copy()   # v4: raw (AI denoise ate the 'p' in 'plan')
         # v4 her note "If you're looking for a Christmas plan sounds pressed/muffled": that first phrase gets the tone match
         if a == line[0][0]: x = match(x, a, b)
         x[:f_] *= np.linspace(0, 1, f_)[:, None]; x[-f_:] *= np.linspace(1, 0, f_)[:, None]
@@ -75,23 +75,23 @@ for src, a, b, t in LIVE:
     if src != '686A1110.mp4': put(load(live(src), a, b), t, 1.4 if CLEAN else 1.0, mark=True)   # v4 final: the boy's call +3 dB (it sat 3 dB under the voices around it)
 # music: full when nobody talks, about 14 dB lower under speech, smooth 0.35 s ramps, fade out at the end
 I = float(subprocess.run(['ffmpeg', '-hide_banner', '-i', music, '-af', 'ebur128', '-f', 'null', '-'], capture_output=True, text=True).stderr.split('I:')[-1].split('LUFS')[0])
-m = load(music)[:N] * 10 ** ((-17.6 - I) / 20);   # v4 her note 'music louder than my voice': whole track 4 dB lower,   # bring the track to the same loudness as the level settings below expect
+m = load(music)[:N] * 10 ** ((-15.6 - I) / 20);   # v4 her note 'music louder than my voice': whole track 4 dB lower,   # bring the track to the same loudness as the level settings below expect
 m = np.pad(m, ((0, N - len(m)), (0, 0)))
 # her note 'professional studio music': level the track itself (slow, +-6 dB) so its own quiet and loud passages sit even
 hop = int(.1 * SR); mm = m.mean(1); lv = np.array([np.sqrt((mm[i:i + 4 * hop] ** 2).mean()) + 1e-6 for i in range(0, N, hop)])
 lv = 20 * np.log10(lv); act = lv > lv.max() - 40; tgt = np.median(lv[act])
-lv_s = np.convolve(np.pad(lv, 20, mode='edge'), np.ones(41) / 41, 'same')[20:-20]         # 4 s smoothing (v4: was 2 s, audible)
-gl = np.clip(tgt - lv_s, -3, 3); gl[~act] = 0
+lv_s = np.convolve(np.pad(lv, 10, mode='edge'), np.ones(21) / 21, 'same')[10:-10]         # 2 s smoothing
+gl = np.clip(tgt - lv_s, -6, 6); gl[~act] = 0
 m *= (10 ** (np.interp(np.arange(N), np.arange(len(gl)) * hop, gl) / 20))[:, None]
 # ducking: music sits about 12 dB under her voice (still heard, never dead), comes up fully when nobody talks;
 # it dips 0.15 s before each line and comes back 0.45 s after it, so short breaths inside a sentence stay ducked
 on = talk > 0
-# v4 her note 'up, down': the music no longer pops up in gaps shorter than 2.5 s between her sentences
-# (closing: grow speech by 1.25 s each side, shrink back by 0.95 s, so it dips 0.3 s before and returns 0.3 s after)
-def _grow(b, r): return np.convolve(b.astype(np.float32), np.ones(2 * r + 1), 'same') > 0
-held = ~_grow(~_grow(on, int(1.25 * SR)), int(.95 * SR))
-k = int(.4 * SR); env = np.convolve(np.pad(held.astype(np.float32), k, mode='edge'), np.ones(k) / k, 'same')[k:-k]
-g = 1.0 - (1.0 - .18) * np.clip(env, 0, 1)   # v4 final (measured in the mix): music-only breaks ~3.5 dB under her voice, under speech 15 dB down so her voice sits ~19 dB above it
+pre, post = int(.15 * SR), int(.45 * SR)    # v4 her note 'where is the music in the empty spaces': music comes up in every gap again
+held = np.convolve(on.astype(np.float32), np.ones(pre + post + 1), 'same') > 0
+held = np.roll(held, (post - pre) // 2)
+k = int(.25 * SR); env = np.convolve(np.pad(held.astype(np.float32), k, mode='edge'), np.ones(k) / k, 'same')[k:-k]
+duck = np.where(np.arange(N) < int(6.2 * SR), .45, .25)   # v4 her note 'it needs to start with music, cheerful': only -7 dB under her opening line
+g = 1.0 - (1.0 - duck) * np.clip(env, 0, 1)   # v4 final (measured in the mix): music-only breaks ~3.5 dB under her voice, under speech 15 dB down so her voice sits ~19 dB above it
 fo = int(2.0 * SR); g[-fo:] *= np.linspace(1, 0, fo)
 sf.write(f'{S}/out/voice-stem.wav', mix, SR)
 # her note (v4, "smoother, professional, not too loud, it blasts in the ear"): she asked for her voice to be
