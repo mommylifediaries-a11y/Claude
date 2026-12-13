@@ -51,7 +51,8 @@ if line:
         return np.stack([np.fft.irfft(np.fft.rfft(x[:, c], n) * curve, n)[:len(x)] for c in range(2)], 1).astype(np.float32)
     for a, b, t in line:
         x = load(live('686A1110.mp4'), max(0, a - X), b + X).copy()
-        # her choice (fix 10): volume only, no tone change to her voice
+        # v4 her note "If you're looking for a Christmas plan sounds pressed/muffled": that first phrase gets the tone match
+        if a == line[0][0]: x = match(x, a, b)
         x[:f_] *= np.linspace(0, 1, f_)[:, None]; x[-f_:] *= np.linspace(1, 0, f_)[:, None]
         i = int(round((t - X - t0) * SR)); buf[i:i + len(x)] += x
     # then each phrase brought to her voice-over's loudness as the ear hears it (LUFS), joined with 0.12 s ramps
@@ -91,11 +92,11 @@ sf.write(f'{S}/out/voice-stem.wav', mix, SR)
 # her note (v4, "smoother, professional, not too loud, it blasts in the ear"): she asked for her voice to be
 # cleaned now. Every voice (her voice-over, her on-camera line, the boy's call) goes through the voice-cleaner
 # chain (80 Hz high-pass, hum notch, light denoise, speaker leveler with pause gate), then a gentle de-esser
-# so "s" sounds don't sting. CLEAN=0 gives the old untouched voice.
+# so "s" sounds don't sting. v4 her note 'my voice sounds pressed': less boxiness (450 Hz -3 dB), more presence (3 kHz +4 dB, air +2 dB). CLEAN=0 gives the old untouched voice.
 VC = os.environ.get('VOICE_CLEANER', f'{HERE}/../../../tools/voice-cleaner/clean.py')
 if CLEAN:
     subprocess.run([sys.executable, '-I', VC, f'{S}/out/voice-stem.wav', f'{S}/out/voice-clean.wav', '--target', '-16'], check=True)
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', f'{S}/out/voice-clean.wav', '-af', 'deesser=i=0.35:m=0.5:f=0.5,aresample=48000',
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', f'{S}/out/voice-clean.wav', '-af', 'equalizer=f=450:t=q:w=1:g=-3,equalizer=f=3000:t=q:w=1:g=4,highshelf=f=7000:g=2,deesser=i=0.35:m=0.5:f=0.5,aresample=48000',
                     '-ac', '2', '-c:a', 'pcm_f32le', f'{S}/out/voice-smooth.wav'], check=True)
     c, _ = sf.read(f'{S}/out/voice-smooth.wav', dtype='float32')
     c = c[:N] if c.ndim == 2 else np.repeat(c[:N, None], 2, 1)
@@ -113,7 +114,11 @@ L = float(subprocess.run(['ffmpeg', '-hide_banner', '-i', f'{S}/out/premaster.wa
 MASTER = float(os.environ.get('MASTER', '-16'))   # her note v4: -14 felt too loud in earphones; -16 LUFS, peaks under -2 dB
 mix *= 10 ** ((MASTER - L) / 20)
 peak = np.abs(mix).max()
-if peak > .79: mix *= .79 / peak          # only if a peak would go over -2 dB
+if peak > .79:                             # v4: a few short spikes (a sound effect, a word onset) are caught by a gentle limiter
+    sf.write(f'{S}/out/_lim.wav', mix, SR)    # instead of turning the whole reel down
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', f'{S}/out/_lim.wav', '-af', 'alimiter=limit=0.75:attack=5:release=80:level=false:asc=1',
+                    '-c:a', 'pcm_f32le', f'{S}/out/_lim2.wav'], check=True)
+    mix = sf.read(f'{S}/out/_lim2.wav', dtype='float32')[0][:len(mix)]
 sf.write(f'{S}/out/mix.wav', mix, SR)
 subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', video, '-ss', os.environ.get('FROM', '0'), '-i', f'{S}/out/mix.wav', '-map', '0:v', '-map', '1:a',
                 '-c:v', 'copy', '-bsf:v', 'h264_metadata=colour_primaries=1:transfer_characteristics=1:matrix_coefficients=1:video_full_range_flag=1', '-c:a', 'aac', '-b:a', '256k', '-shortest', out], check=True)

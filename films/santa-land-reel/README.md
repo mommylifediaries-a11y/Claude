@@ -64,4 +64,5 @@ The voice-over itself was already quiet between words, so no denoise was needed 
 The master is now -16 LUFS with peaks under -2 dB (it was -14 LUFS, peaks at -0.3 dB, which blasted in earphones).
 Music: 4 dB lower overall and about 15 dB down under speech, so her voice sits about 16 dB above it (her note: music was louder than her voice).
 Voice phrases now sit within about 3 dB of each other (before: 8.6 dB). `CLEAN=0` brings back the untouched voice.
+Her note 'voice sounds pressed': the opening phrase gets the tone match (it was recorded muffled), and the whole voice gets 450 Hz -3 dB, 3 kHz +4 dB, 7 kHz shelf +2 dB. Spikes are caught by a soft limiter so the master stays at -16 LUFS.
 To re-run, the two live clips (686A1110.mp4, IMG_4174.MOV) must be in `$S/raw`.
