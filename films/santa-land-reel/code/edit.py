@@ -540,7 +540,7 @@ if __name__ == '__main__':
     p = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-',
                           '-vf', f'scale={sz}:out_color_matrix=bt709:out_range=pc:flags=accurate_rnd+full_chroma_int', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'pc',   # her note 'shots became dark': saved full-range BT.709, exactly like her camera files
                           '-c:v', 'libx264', '-crf', '26' if PREVIEW else ('14' if os.environ.get('K4') else '10'), '-preset', 'medium', '-pix_fmt', 'yuv420p', out], stdin=subprocess.PIPE)
-    for i in range(int(min(END, float(os.environ.get('UNTIL', END))) * FPS)):
+    for i in range(int(float(os.environ.get('FROM', 0)) * FPS), int(min(END, float(os.environ.get('UNTIL', END))) * FPS)):   # FROM: render only one part (faster)
         p.stdin.write(frame(i).tobytes())
         if i % 250 == 0: print(i, flush=True)
     p.stdin.close(); p.wait(); print('done', out)

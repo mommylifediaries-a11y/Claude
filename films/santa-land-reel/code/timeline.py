@@ -59,14 +59,12 @@ BLOCKS = [
     ('music', [('686A1016.mp4', 0.2, 1.125), ('686A1018.mp4', 0.2, 1.125), ('686A1023.mp4', 0.2, .75), ('686A1022.mp4', 1.1, 1.5)]),
     # phone call (R4/R5/R6: the booth wide as they run in, then the close-up on the phone): E1 running into the booth,
     # E2 on the phone with you watching, E3 his close-up talking to Santa, then his own "Merry Christmas... Bye!"
-    ('vo', 28.43, 36.44, [('686A1092.mp4', 0.3, 2.7), ('686A1094.mp4', 3.3, 2.3), ('IMG_4174.MOV', 0, 3.0)]),  # E1 E2 E3
+    ('vo', 28.43, 36.44, [('686A1092.mp4', 0.6, 2.7), ('686A1094.mp4', 3.3, 2.3), ('IMG_4174.MOV', 0, 3.0)]),  # E1 E2 E3
     ('live', [('IMG_4174.MOV', 3.2, 1.7)]),                                                       # "Merry Christmas. Bye!"
     # her note: Santa's mailbox not needed -> the phone part ends on his "Merry Christmas... Bye!"
     # her note: the activities line -> her own clip (activity-new.mov) fitted in, played straight through with her own moves
-    ('vo', 36.44, 39.20, [('686A1039.mp4', 0.3, 1.4), (AN, 0.0, 1.3)]),               # F1 F4 "so much happening here"
-    ('vo', 39.20, 41.49, [(AN, 1.44, 2.29)]),
-    ('music', [(AN, 3.73, 1.5)]),
-    ('vo', 41.49, 44.80, [(AN, 5.23, 3.31)]),
+    ('vo', 36.44, 44.80, [(AN, 0.0, 8.36)]),          # her note: don't break the line -> one unbroken line over her clip, played as she sent it
+    ('music', [(AN, 8.36, .75)]),                       # the rest of her Kids Activity Area shot
     ('music', [('686A1104.mp4', 1.4, 1.5), ('686A1107.mov', 0.5, 1.875)]),                        # H7 the lady, H9 shows it
     ('vo', 44.80, 49.54, [('686A1076.mp4', 0.0, 2.4), ('686A1077.mp4', 0.3, 2.3)]),               # I1 (sleigh slides in), I2
     ('vo', 49.54, 56.23, [('686A1064.mp4', 0.0, 2.2), ('686A1057.mp4', 0.2, 2.0), ('686A1096.mp4', 0.0, 2.5)]),  # K1 (rises in), J1, K4
@@ -122,8 +120,8 @@ PLAN = [(TEXTPOP, 'cut'),   # fixes 1 and 6: clean cuts on the beat, no ghost bl
         # donut: clean cut + gold comet into the facade (her edit), R6 push (no blur) to the window, her white flash, then cuts on the beat
         ('686A1081.mp4', 'cut'), (VB, 'whip'), (VC, 'flash'), ('686A1017.mp4', 'cut'),
         ('686A1016.mp4', 'cut'), ('686A1018.mp4', 'cut'), ('686A1023.mp4', 'cut'), ('686A1022.mp4', 'cut'),
-        ('686A1092.mp4', 'whip'), ('686A1094.mp4', 'cut'), ('IMG_4174.MOV', 'cut'),   # phone: R6 push in (no blur), then clean cuts
-        ('686A1039.mp4', 'cut'), ((AN, 0), 'cut'), ('686A1104.mp4', 'cut'), ('686A1107.mov', 'cut'),
+        ('686A1092.mp4', 'cut'), ('686A1094.mp4', 'cut'), ('IMG_4174.MOV', 'cut'),   # phone: R6 push in (no blur), then clean cuts
+        ((AN, 0), 'cut'), ('686A1104.mp4', 'cut'), ('686A1107.mov', 'cut'),
         ('686A1077.mp4', 'dissolve'), ('686A1057.mp4', 'xzoom'), ('686A1096.mp4', 'dissolve'),
         ('686A1122.mp4', 'dissolve'), ('686A1123.mp4', 'dissolve'), ('686A1245.mp4', 'xzoom')]
 LEN = {'cut': 0, 'archfly': .87, 'mix': .3, 'whip': .3, 'flash': .35, 'xzoom': .5, 'dissolve': .5, 'dip': .5, 'zoomthru': .5, 'spin': .6}

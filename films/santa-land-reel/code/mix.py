@@ -78,6 +78,6 @@ for t, n, gg in SFX: put(load(f'{REEL}/sfx/sounds/{n}.wav'), t, gg)
 peak = np.abs(mix).max()
 if peak > .97: mix *= .97 / peak          # only if it would clip
 sf.write(f'{S}/out/mix.wav', mix, SR)
-subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', video, '-i', f'{S}/out/mix.wav', '-map', '0:v', '-map', '1:a',
+subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', video, '-ss', os.environ.get('FROM', '0'), '-i', f'{S}/out/mix.wav', '-map', '0:v', '-map', '1:a',
                 '-c:v', 'copy', '-bsf:v', 'h264_metadata=colour_primaries=1:transfer_characteristics=1:matrix_coefficients=1:video_full_range_flag=1', '-c:a', 'aac', '-b:a', '256k', '-shortest', out], check=True)
 print('ok', out, 'peak', round(float(peak), 3))
