@@ -17,9 +17,13 @@ def load(path, a=0, b=None):
 CLEAN = os.environ.get('CLEAN', '1') == '1'
 def live(name):                               # v4: live-sound clips get mall/crowd noise turned down (light, so voices stay natural)
     if not CLEAN: return f'{RAW}/{name}'
-    o = f'{S}/out/dn_{name}.wav'
+    # v4 final: DeepFilterNet (AI speech denoiser) removes the mall crowd between her words; -a 24 keeps a little room
+    # sound so the voice stays natural; -D keeps it in sync with the picture (checked: 0 ms offset)
+    d = f'{S}/out/df'; os.makedirs(d, exist_ok=True); w = f'{d}/{os.path.splitext(name)[0]}.wav'; o = f'{d}/out/{os.path.basename(w)}'
     if not os.path.exists(o):
-        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', f'{RAW}/{name}', '-vn', '-af', 'highpass=f=80,afftdn=nr=12:nf=-40:tn=1', '-c:a', 'pcm_f32le', o], check=True)
+        exe = subprocess.run(['sh', f'{HERE}/../../../tools/voice-cleaner/get-deep-filter.sh'], capture_output=True, text=True, check=True).stdout.strip()
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', f'{RAW}/{name}', '-vn', '-ac', '1', '-ar', str(SR), '-c:a', 'pcm_s16le', w], check=True)
+        subprocess.run([exe, '-D', '-a', '24', '-o', f'{d}/out', w], check=True, capture_output=True)
     return o
 N = int(END * SR); mix = np.zeros((N, 2), np.float32); talk = np.zeros(N, np.float32)
 def put(x, t, g=1.0, mark=False):
@@ -47,7 +51,7 @@ if line:
     # (its clear 1-8 kHz part ~14 dB weaker than her next words). Its tone is matched to her other phrases.
     def match(x, a, b):                       # tone match: less boom (300-900 Hz -5 dB), more clarity (+12 dB above ~1.5 kHz)
         n = len(x) + SR; f = np.fft.rfftfreq(n, 1 / SR); lf = np.log2(np.maximum(f, 1) / 520)
-        curve = 10 ** ((12 / (1 + (1500 / np.maximum(f, 1)) ** 2) - 5 * np.exp(-lf ** 2 / (2 * .7 ** 2))) / 20)
+        curve = 10 ** ((6 / (1 + (1500 / np.maximum(f, 1)) ** 2) - 3 * np.exp(-lf ** 2 / (2 * .7 ** 2))) / 20)
         return np.stack([np.fft.irfft(np.fft.rfft(x[:, c], n) * curve, n)[:len(x)] for c in range(2)], 1).astype(np.float32)
     for a, b, t in line:
         x = load(live('686A1110.mp4'), max(0, a - X), b + X).copy()
@@ -68,7 +72,7 @@ if line:
     buf *= pg[:, None]; buf[-f_:] *= 0
     put(buf[:int((t1 - t0) * SR)], t0, mark=True)
 for src, a, b, t in LIVE:
-    if src != '686A1110.mp4': put(load(live(src), a, b), t, mark=True)
+    if src != '686A1110.mp4': put(load(live(src), a, b), t, 1.4 if CLEAN else 1.0, mark=True)   # v4 final: the boy's call +3 dB (it sat 3 dB under the voices around it)
 # music: full when nobody talks, about 14 dB lower under speech, smooth 0.35 s ramps, fade out at the end
 I = float(subprocess.run(['ffmpeg', '-hide_banner', '-i', music, '-af', 'ebur128', '-f', 'null', '-'], capture_output=True, text=True).stderr.split('I:')[-1].split('LUFS')[0])
 m = load(music)[:N] * 10 ** ((-17.6 - I) / 20);   # v4 her note 'music louder than my voice': whole track 4 dB lower,   # bring the track to the same loudness as the level settings below expect
@@ -76,32 +80,53 @@ m = np.pad(m, ((0, N - len(m)), (0, 0)))
 # her note 'professional studio music': level the track itself (slow, +-6 dB) so its own quiet and loud passages sit even
 hop = int(.1 * SR); mm = m.mean(1); lv = np.array([np.sqrt((mm[i:i + 4 * hop] ** 2).mean()) + 1e-6 for i in range(0, N, hop)])
 lv = 20 * np.log10(lv); act = lv > lv.max() - 40; tgt = np.median(lv[act])
-lv_s = np.convolve(np.pad(lv, 10, mode='edge'), np.ones(21) / 21, 'same')[10:-10]         # 2 s smoothing
-gl = np.clip(tgt - lv_s, -6, 6); gl[~act] = 0
+lv_s = np.convolve(np.pad(lv, 20, mode='edge'), np.ones(41) / 41, 'same')[20:-20]         # 4 s smoothing (v4: was 2 s, audible)
+gl = np.clip(tgt - lv_s, -3, 3); gl[~act] = 0
 m *= (10 ** (np.interp(np.arange(N), np.arange(len(gl)) * hop, gl) / 20))[:, None]
 # ducking: music sits about 12 dB under her voice (still heard, never dead), comes up fully when nobody talks;
 # it dips 0.15 s before each line and comes back 0.45 s after it, so short breaths inside a sentence stay ducked
 on = talk > 0
-pre, post = int(.15 * SR), int(.45 * SR)
-held = np.convolve(on.astype(np.float32), np.ones(pre + post + 1), 'same') > 0
-held = np.roll(held, (post - pre) // 2)
-k = int(.25 * SR); env = np.convolve(np.pad(held.astype(np.float32), k, mode='edge'), np.ones(k) / k, 'same')[k:-k]
-g = 1.0 - (1.0 - .18) * np.clip(env, 0, 1)   # v4: about 15 dB down under speech (was 12), so her voice sits ~16 dB above it
+# v4 her note 'up, down': the music no longer pops up in gaps shorter than 2.5 s between her sentences
+# (closing: grow speech by 1.25 s each side, shrink back by 0.95 s, so it dips 0.3 s before and returns 0.3 s after)
+def _grow(b, r): return np.convolve(b.astype(np.float32), np.ones(2 * r + 1), 'same') > 0
+held = ~_grow(~_grow(on, int(1.25 * SR)), int(.95 * SR))
+k = int(.4 * SR); env = np.convolve(np.pad(held.astype(np.float32), k, mode='edge'), np.ones(k) / k, 'same')[k:-k]
+g = 1.0 - (1.0 - .18) * np.clip(env, 0, 1)   # v4 final (measured in the mix): music-only breaks ~3.5 dB under her voice, under speech 15 dB down so her voice sits ~19 dB above it
 fo = int(2.0 * SR); g[-fo:] *= np.linspace(1, 0, fo)
 sf.write(f'{S}/out/voice-stem.wav', mix, SR)
 # her note (v4, "smoother, professional, not too loud, it blasts in the ear"): she asked for her voice to be
 # cleaned now. Every voice (her voice-over, her on-camera line, the boy's call) goes through the voice-cleaner
 # chain (80 Hz high-pass, hum notch, light denoise, speaker leveler with pause gate), then a gentle de-esser
 # so "s" sounds don't sting. v4 her note 'my voice sounds pressed': less boxiness (450 Hz -3 dB), more presence (3 kHz +4 dB, air +2 dB). CLEAN=0 gives the old untouched voice.
-VC = os.environ.get('VOICE_CLEANER', f'{HERE}/../../../tools/voice-cleaner/clean.py')
 if CLEAN:
-    subprocess.run([sys.executable, '-I', VC, f'{S}/out/voice-stem.wav', f'{S}/out/voice-clean.wav', '--target', '-16'], check=True)
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', f'{S}/out/voice-clean.wav', '-af', 'equalizer=f=450:t=q:w=1:g=-3,equalizer=f=3000:t=q:w=1:g=4,highshelf=f=7000:g=2,deesser=i=0.35:m=0.5:f=0.5,aresample=48000',
-                    '-ac', '2', '-c:a', 'pcm_f32le', f'{S}/out/voice-smooth.wav'], check=True)
-    c, _ = sf.read(f'{S}/out/voice-smooth.wav', dtype='float32')
-    c = c[:N] if c.ndim == 2 else np.repeat(c[:N, None], 2, 1)
+    # v4 final (her note 'up, down, suppressed'): each sentence gets one fixed volume so all sit at the same loudness,
+    # then a studio voice chain: 80 Hz high-pass, less boxiness (450 Hz -2.5 dB), presence (3 kHz +3 dB, air +1.5 dB),
+    # a gentle 2.5:1 compressor (slow, smooth, evens syllables without pumping), de-esser for sharp 's'.
+    segs, i = [], 0
+    while i < N:
+        if talk[i]:
+            j = i
+            while j < N and (talk[j] or (j + int(.35 * SR) < N and talk[j:j + int(.35 * SR)].any())): j += 1
+            segs.append((i, j)); i = j
+        else: i += 1
+    def _lufs(y):
+        sf.write(f'{S}/out/_p.wav', y, SR)
+        e = subprocess.run(['ffmpeg', '-hide_banner', '-i', f'{S}/out/_p.wav', '-af', 'ebur128', '-f', 'null', '-'], capture_output=True, text=True).stderr
+        return float(e.split('I:')[-1].split('LUFS')[0])
+    lv = [_lufs(mix[i:j]) if j - i > SR // 2 else None for i, j in segs]
+    tg = float(np.median([v for v in lv if v is not None])); gv = np.ones(N, np.float32)
+    for (i, j), v in zip(segs, lv):
+        if v is not None: gv[i:j] = 10 ** (np.clip(tg - v, -6, 6) / 20)
+    r_ = int(.05 * SR); gv = np.convolve(np.pad(gv, r_, mode='edge'), np.ones(2 * r_ + 1) / (2 * r_ + 1), 'same')[r_:-r_]
+    sf.write(f'{S}/out/voice-matched.wav', mix * gv[:N, None], SR)
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', f'{S}/out/voice-matched.wav', '-af',
+                    'highpass=f=80,equalizer=f=450:t=q:w=1:g=-2.5,equalizer=f=3000:t=q:w=1:g=3,highshelf=f=7000:g=1.5,'
+                    'acompressor=threshold=0.08:ratio=2.5:attack=15:release=250:knee=4:detection=rms,deesser=i=0.3:m=0.5:f=0.5',
+                    '-c:a', 'pcm_f32le', f'{S}/out/voice-smooth.wav'], check=True)
+    c = sf.read(f'{S}/out/voice-smooth.wav', dtype='float32')[0][:N]
     c = np.pad(c, ((0, N - len(c)), (0, 0)))
     mix = c * (_rms(mix[talk > 0]) / max(_rms(c[talk > 0]), 1e-9))   # same speaking level as before, so the music balance stays
+sf.write(f'{S}/out/voice-final.wav', mix, SR)   # the voice exactly as it sits in the mix (for checking the balance)
 sf.write(f'{S}/out/music-stem.wav', m * g[:, None], SR)
 mix += m * g[:, None]
 SFX = [(mv[0] + .05, 'pop' if mv[3] == 'pop' else 'whoosh-fast', .3) for mv in MOVES] + [(tc - .12, 'whoosh-fast', .18) for tc, k, d in TRANS if k == 'whip'] + [(tc - .1, 'zoom-in', .15) for tc, k, d in TRANS if k in ('punch', 'xzoom')] + [(tc - .25, 'whoosh-fast', .22) for tc, k, d in TRANS if k in ('zoomthru', 'spin', 'archfly')]   # her note: these were silent
@@ -116,7 +141,7 @@ mix *= 10 ** ((MASTER - L) / 20)
 peak = np.abs(mix).max()
 if peak > .79:                             # v4: a few short spikes (a sound effect, a word onset) are caught by a gentle limiter
     sf.write(f'{S}/out/_lim.wav', mix, SR)    # instead of turning the whole reel down
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', f'{S}/out/_lim.wav', '-af', 'alimiter=limit=0.75:attack=5:release=80:level=false:asc=1',
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', f'{S}/out/_lim.wav', '-af', 'alimiter=limit=0.79:attack=5:release=200:level=false:latency=1',
                     '-c:a', 'pcm_f32le', f'{S}/out/_lim2.wav'], check=True)
     mix = sf.read(f'{S}/out/_lim2.wav', dtype='float32')[0][:len(mix)]
 sf.write(f'{S}/out/mix.wav', mix, SR)

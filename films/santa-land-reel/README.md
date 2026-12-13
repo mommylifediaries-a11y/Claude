@@ -56,13 +56,14 @@ The moves come from R4, R5 and R6:
 
 Spin blur is left out, because of her earlier "no spin" note. The reel is 104.5 s long.
 
-### v4 (her note: smoother, professional voice, not too loud)
-She asked for the voice to be cleaned this time. `code/mix.py` now runs every voice through `tools/voice-cleaner/clean.py`
-(from projectalphatech/voice-cleaner, MIT): 80 Hz high-pass, hum check, speaker leveler with pause gate, then a gentle de-esser.
-The live-sound clips (her on-camera line, the boy's call) get light mall-noise reduction (`afftdn` 12 dB).
-The voice-over itself was already quiet between words, so no denoise was needed there.
-The master is now -16 LUFS with peaks under -2 dB (it was -14 LUFS, peaks at -0.3 dB, which blasted in earphones).
-Music: 4 dB lower overall and about 15 dB down under speech, so her voice sits about 16 dB above it (her note: music was louder than her voice).
-Voice phrases now sit within about 3 dB of each other (before: 8.6 dB). `CLEAN=0` brings back the untouched voice.
-Her note 'voice sounds pressed': the opening phrase gets the tone match (it was recorded muffled), and the whole voice gets 450 Hz -3 dB, 3 kHz +4 dB, 7 kHz shelf +2 dB. Spikes are caught by a soft limiter so the master stays at -16 LUFS.
-To re-run, the two live clips (686A1110.mp4, IMG_4174.MOV) must be in `$S/raw`.
+### v4 final (her notes: smoother, professional voice, not too loud; then "up-down", "pressed", "confusion at the start")
+`code/mix.py`, checked by measuring the voice and music stems and looking at their spectrograms:
+- Live-sound clips (her on-camera line, the boy's call): DeepFilterNet AI speech denoiser (`tools/voice-cleaner/get-deep-filter.sh`
+  downloads it), `-a 24` so a little room sound stays, `-D` keeps sync (checked 0 ms). The muffled first phrase gets a soft tone match (+6 dB clarity).
+- Voice: no pause-gate leveller (it moved the volume inside sentences). Each sentence gets one fixed volume (all within ~2 dB),
+  then 80 Hz high-pass, 450 Hz -2.5 dB, 3 kHz +3 dB, 7 kHz shelf +1.5 dB, a gentle 2.5:1 compressor and a de-esser.
+- Music: stays down through gaps under 2.5 s (it used to pop up between sentences); self-levelling gentler (+-3 dB, 4 s).
+  Measured in the mix: her voice ~19 dB above the music under it; music-only breaks ~3.5 dB under her voice.
+- Master -16 LUFS, peaks -2 dB; the limiter touches only ~5 short moments by at most 1.6 dB.
+- `CLEAN=0` gives the old untouched voice. The two live clips (686A1110.mp4, IMG_4174.MOV) must be in `$S/raw`.
+- Note: the committed `santa-land-reel.mp4` picture is the older 69 s render; the sound is the full 90.5 s timeline.
