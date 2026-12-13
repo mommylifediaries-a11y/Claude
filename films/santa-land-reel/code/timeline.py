@@ -7,7 +7,7 @@ fillers in the music breaks, no text, her music.
 Blocks: ('live', [(clip, in, len)]), ('music', [(clip, in, len[, speed])]), ('vo', vt0, vt1, [(clip, in, len[, speed])])."""
 import os
 HERE = os.path.dirname(os.path.abspath(__file__))
-AIRIA = os.path.normpath(f'{HERE}/../../airia-3d-letters/closeup/airia-closeup-option-3.mp4')
+AIRIA = os.path.normpath(f'{HERE}/../../airia-3d-letters/closeup/airia-closeup-option-3-hd.mp4')
 V0 = 'video-output-'
 VA, VB, VC = V0 + '97D2C38D-9063-425E-9FEF-808DA27BD5DC-1.mp4', V0 + '9B66CAB0-50B4-4689-86EF-F54C3D81D0BC-1.mp4', V0 + '0F1B524E-E140-4698-AC11-92CF114DE20F-1.mp4'
 BPM, PHASE = 160.0, 0.023
@@ -19,11 +19,14 @@ def snap(t): return PHASE + round((t - PHASE) / BEAT) * BEAT
 LINE = [(0.15, 1.53), (1.63, 2.87), (2.97, 4.12), (4.50, 6.12)]
 _at = [0.0]
 for a_, b_ in LINE: _at.append(_at[-1] + b_ - a_)
-OPEN = [('686A1110.mp4', LINE[0][0], _at[1]), ('686A1108.mp4', 0.3, _at[2] - _at[1]),            # B-roll (her pick): with Santa,
-        ('686A1109.mp4', 0.3, _at[3] - _at[2], 'ramp'), ('686A1110.mp4', LINE[3][0], _at[4] - _at[3] + .25)]   # Udveer dancing
+# her notes: during "If you're looking for a Christmas plan" show the place's facades (toy factory, kids activity area),
+# keep our Santa shot and Udveer dancing for "that you and your kids will love"; every cut on the music beat.
+# (her voice keeps its own joins, LIVE below; the pictures cut on the beat around it)
+OPEN = [('686A1036.mp4', 0.3, .773), ('686A1098.mp4', 4.0, .75), ('686A1108.mp4', 0.3, 1.125),
+        ('686A1109.mp4', 0.3, 1.125, 'ramp'), ('686A1110.mp4', LINE[3][0] + .003, 1.875)]
 BLOCKS = [
     # her notes: entry shots were 4.85 s (too long), then 2.2 s (too fast) -> middle, about 3.5 s
-    ('music', [('686A1112.mp4', 0.0, 1.25, 'ramp')]),
+    ('music', [('686A1112.mp4', 0.0, 1.125, 'ramp')]),
     ('vo', 1.30, 3.53, [('686A1114.mp4', 0.2, 1, 'ramp')]),                                       # A3 "And our adventure starts right here at"
     ('vo', 3.53, 4.68, [(AIRIA, 0.0, 1)]),                                                        # "Aria Mall"
     ('music', [(AIRIA, 1.15, 1.125)]),
@@ -87,7 +90,7 @@ for clip, cut, kind in [('686A1035.mp4', 'toy_cut.png', 'pop'), ('686A1081.mp4',
     s = start_of(clip); MOVES.append((s - .5, s, cut, kind))
 BOY = POLA = (-99, -98)                     # not used in this version
 # smooth transitions on the other cuts; a few cuts stay hard on the beat
-PLAN = [('686A1108.mp4', 'dissolve'), ('686A1109.mp4', 'dissolve'), (('686A1110.mp4', 1), 'dissolve'), ('686A1112.mp4', 'dip'), ('686A1114.mp4', 'zoomthru'),
+PLAN = [('686A1098.mp4', 'mix'), ('686A1108.mp4', 'mix'), ('686A1109.mp4', 'mix'), ('686A1110.mp4', 'mix'), ('686A1112.mp4', 'dip'), ('686A1114.mp4', 'zoomthru'),
         (AIRIA, 'spin'), ('686A1066.mp4', 'whip'), ('686A1068.mp4', 'dissolve'), ('686A1071.mp4', 'xzoom'),
         (VA, 'dissolve'), ((VA, 1), 'dissolve'), ('686A1053.mp4', 'xzoom'), ('686A1030.mp4', 'whip'), ('686A1033.mp4', 'dissolve'),
         ('686A1080.mp4', 'xzoom'), ('686A1090.mp4', 'dissolve'), ('686A1043.mp4', 'xzoom'), (VB, 'whip'), (VC, 'dissolve'),
@@ -96,7 +99,7 @@ PLAN = [('686A1108.mp4', 'dissolve'), ('686A1109.mp4', 'dissolve'), (('686A1110.
         ('686A1097.mp4', 'xzoom'), ('686A1099.mp4', 'dissolve'), ('686A1104.mp4', 'whip'), ('686A1107.mov', 'dissolve'),
         ('686A1077.mp4', 'dissolve'), ('686A1057.mp4', 'xzoom'), ('686A1096.mp4', 'dissolve'),
         ('686A1122.mp4', 'dissolve'), ('686A1123.mp4', 'dissolve'), ('686A1245.mp4', 'xzoom')]
-LEN = {'whip': .3, 'xzoom': .5, 'dissolve': .5, 'dip': .5, 'zoomthru': .5, 'spin': .6}
+LEN = {'mix': .3, 'whip': .3, 'xzoom': .5, 'dissolve': .5, 'dip': .5, 'zoomthru': .5, 'spin': .6}
 ENTRANCE_END = start_of('686A1042.mp4')                  # her note: the R5 entrance ends on "Aria Mall"; a cut, then other effects
 TRANS = sorted((start_of(*(c if isinstance(c, tuple) else (c,))), k, LEN[k]) for c, k in PLAN)
 ARCH = None

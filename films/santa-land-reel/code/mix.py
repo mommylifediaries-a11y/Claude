@@ -44,6 +44,19 @@ if line:
         if (a, b) == (line[0][0], line[0][1]): x = match(x, a, b)
         x[:f_] *= np.linspace(0, 1, f_)[:, None]; x[-f_:] *= np.linspace(1, 0, f_)[:, None]
         i = int(round((t - X - t0) * SR)); buf[i:i + len(x)] += x
+    # her note (point 10): the on-camera mic sounds different from her voice-over mic -> the whole line's tone is matched
+    # to her voice-over (smooth third-octave curve, at most 6 dB either way); no noise removal, no compression
+    def bands(y):
+        f = np.fft.rfftfreq(len(y), 1 / SR); P = np.abs(np.fft.rfft(y.mean(1))) ** 2 / len(y)
+        return np.array([P[(f >= lo) & (f < lo * 1.26)].mean() + 1e-12 for lo in ED])
+    ED = 80 * 1.26 ** np.arange(22)                                          # 80 Hz - 13 kHz
+    vo_all = np.concatenate([load(voice, a, b) for a, b, t in VOICE_PIECES[:4]])
+    cdb = 10 * np.log10(bands(vo_all) / bands(buf)); cdb -= np.interp(1000, ED, cdb)
+    cdb = np.clip(np.convolve(np.pad(cdb, 1, mode='edge'), np.ones(3) / 3, 'valid'), -6, 6)
+    nn = len(buf); ff_ = np.fft.rfftfreq(nn, 1 / SR)
+    tc_ = 10 ** (np.interp(np.log(np.maximum(ff_, 1)), np.log(ED * 1.12), cdb) / 20)
+    buf = np.stack([np.fft.irfft(np.fft.rfft(buf[:, c]) * tc_, nn) for c in range(2)], 1).astype(np.float32)
+    print('line->VO tone dB', np.round(cdb).astype(int).tolist())
     w = 2400; n = len(buf) // w; fr = np.sqrt((buf[:n * w].reshape(n, w, 2) ** 2).mean(axis=(1, 2)))
     sp = fr > fr.max() * .12                                             # frames where she is speaking
     gd = np.where(sp, _ref / np.maximum(fr, 1e-6), np.nan); gd = np.clip(gd, .5, 4.0)
@@ -75,7 +88,7 @@ g = .5 - (.5 - .1) * np.clip(env, 0, 1)                      # her note: music t
 fo = int(2.0 * SR); g[-fo:] *= np.linspace(1, 0, fo)
 sf.write(f'{S}/out/voice-stem.wav', mix, SR)
 mix += m * g[:, None]
-SFX = [(mv[0] + .05, 'pop' if mv[3] == 'pop' else 'whoosh-fast', .3) for mv in MOVES] + [(tc - .12, 'whoosh-fast', .18) for tc, k, d in TRANS if k == 'whip'] + [(tc - .1, 'zoom-in', .15) for tc, k, d in TRANS if k in ('punch', 'xzoom')]
+SFX = [(mv[0] + .05, 'pop' if mv[3] == 'pop' else 'whoosh-fast', .3) for mv in MOVES] + [(tc - .12, 'whoosh-fast', .18) for tc, k, d in TRANS if k == 'whip'] + [(tc - .1, 'zoom-in', .15) for tc, k, d in TRANS if k in ('punch', 'xzoom')] + [(tc - .25, 'whoosh-fast', .22) for tc, k, d in TRANS if k in ('zoomthru', 'spin')]   # her note: these were silent
 for t, n, gg in SFX: put(load(f'{REEL}/sfx/sounds/{n}.wav'), t, gg)
 peak = np.abs(mix).max()
 if peak > .97: mix *= .97 / peak          # only if it would clip

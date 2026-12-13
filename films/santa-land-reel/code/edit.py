@@ -83,7 +83,8 @@ class Shot:
         if self.src in STACKS: return stack_frame(self.frames, k, t - self.t0)
         fr = self.frames[min(max(k, 0), len(self.frames) - 1)].astype(np.float32)
         if self.src.startswith('still:'): return fr
-        return zoom(fr, 1 + .05 * clamp((t - self.t0) / max(self.t1 - self.t0, .5)))   # slow push-in on every shot (smooth, cinematic)
+        push = .12 if (self.src == '686A1110.mp4' and self.tin > 4) else .05            # her 'I have found it' shot moves in more
+        return zoom(fr, 1 + push * clamp((t - self.t0) / max(self.t1 - self.t0, .5)))   # slow push-in on every shot (smooth, cinematic)
     def free(self): self.frames = None
 
 def stack_frame(bands, k, u):
@@ -447,7 +448,7 @@ def frame(i):
             if tc <= t < tc + d: fr = fr + (255 - fr) * (.85 * math.exp(-(t - tc) / (d / 4)))
             continue
         lo, hi = (tc, tc + d) if kind in ('band', 'ink', 'comet') else (tc - .2, tc + .3) if kind == 'numbers' else \
-                 (tc - .35, tc + .15) if kind == 'dip' else (tc - d / 2, tc + d / 2)
+                 (tc - .2, tc + .1) if kind == 'dip' else (tc - d / 2, tc + d / 2)
         if not lo <= t < hi: continue
         bi = shot_starting(tc); A = SHOTS[bi - 1].get(t); B = SHOTS[bi].get(t); u = (t - lo) / (hi - lo)
         if kind == 'leak': fr = leak(A * (1 - ease(u)) + B * ease(u), u)
@@ -457,7 +458,7 @@ def frame(i):
             h = int(H * ease(u) / 2); fr = A.copy()
             if h > 0: fr[H // 2 - h:H // 2 + h] = B[H // 2 - h:H // 2 + h]
         elif kind == 'ink': fr = ink(A, B, u)
-        elif kind == 'dip': fr = (A if t < tc else B) * (clamp((tc - t) / .35) if t < tc else clamp((t - tc) / .15))
+        elif kind == 'dip': fr = (A if t < tc else B) * (.3 + .7 * (clamp((tc - t) / .2) if t < tc else clamp((t - tc) / .1)))   # dips to 30%, never a dead black
         elif kind == 'whip':
             X = A if t < tc else B; sh = int((u - .5) * W * .9); kk = int(15 + 140 * math.sin(math.pi * u))
             fr = cv2.blur(np.roll(X, -sh, 1), (kk, 1))
@@ -475,11 +476,11 @@ def frame(i):
         elif kind == 'defocus': fr = defocus(A, B, u)
         elif kind == 'glow': fr = glow(A, B, u)
         elif kind == 'glitch': fr = glitch(A, B, u)
-        elif kind == 'dissolve': k = ease(u); fr = A * (1 - k) + B * k
+        elif kind in ('dissolve', 'mix'): k = ease(u); fr = A * (1 - k) + B * k
         elif kind == 'punch':                        # zoom punch: push into A, land on B pulling out, with a zoom blur
             X = A if t < tc else B; k = 1 + .28 * math.sin(math.pi * u); fr = zoom(X, k)
             fr = fr * .55 + zoom(fr, 1.04) * .45
-    fr = add_snow(fr, t, .4)
+    if t < 2.0: fr = add_snow(fr, t, .4 * clamp((2.0 - t) / .5))          # her note: snow only at the start, then gone
     if t > END - .9: fr = fr * max(0, (END - t) / .9)
     return np.clip(fr, 0, 255).astype(np.uint8)
 
