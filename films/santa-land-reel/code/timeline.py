@@ -10,7 +10,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 AIRIA = os.path.normpath(f'{HERE}/../../airia-3d-letters/closeup/airia-closeup-option-3-hd.mp4')
 V0 = 'video-output-'
 VA, VB, VC = V0 + '97D2C38D-9063-425E-9FEF-808DA27BD5DC-1.mp4', V0 + '9B66CAB0-50B4-4689-86EF-F54C3D81D0BC-1.mp4', V0 + '0F1B524E-E140-4698-AC11-92CF114DE20F-1.mp4'
-AN = 'activity-new.mov'   # her own activities clip (sent 2026-12-13)
+AN = 'activity-new.mov'
+HD = 'her-decor.mov'   # her own decorations edit with her cut-out animations (sent earlier)   # her own activities clip (sent 2026-12-13)
 BPM, PHASE = 160.0, 0.023
 BEAT = 60 / BPM
 def snap(t): return PHASE + round((t - PHASE) / BEAT) * BEAT
@@ -67,9 +68,11 @@ BLOCKS = [
     ('vo', 41.49, 44.80, [('686A1097.mp4', 0.0, 1.0), ('686A1099.mp4', 1.0, 1.2), ('686A1104.mp4', 0.9, 1.3)]),          # so many activities to try and so much to explore: drawing, the lady
     ('vo', 44.80, 49.54, [('686A1107.mp4', 1.5, 2.6), ('686A1107.mov', 0.0, 2.1)]),          # so much fun... lost track of time: she gives it, he shows it
     # her note: the ending must be the most attractive -> cut-outs, the Christmas tree drop, gold effects, transitions
-    ('music', [('686A1076.mp4', 0.0, 1.5), ('686A1077.mp4', 0.3, 1.5), ('still:tree_plate.png', 0, .375), ('686A1039.mp4', 0.3, 1.875)]),   # sleigh slides in; bokeh; the tree drops in, gold spiral up it
-    ('vo', 49.54, 56.23, [('686A1064.mp4', 0.2, 1.8), ('686A1057.mp4', 0.1, 1.6), ('686A1096.mp4', 0.3, 2.3)]),  # honestly... little experiences
-    ('vo', 56.23, 66.40, [('686A1122.mp4', 0.9, 4.3), ('686A1123.mp4', 0.0, 1.9, .6), ('686A1245.mp4', 0.0, 4.0)]),   # planning an outing / Santa Land at Aria Mall / on the list, tickets
+    ('music', [('686A1076.mp4', 0.0, 1.125), ('686A1077.mp4', 0.3, 1.125), ('still:tree_plate.png', 0, .375), ('686A1039.mp4', 0.3, 1.875),   # sleigh; the tree drops in, gold spiral
+               (HD, 7.1, 4.375)]),                       # her own animation: reindeer pops over the tree, gift boxes pop over the reindeer
+    ('vo', 49.54, 56.23, [(HD, 1.95, 3.1), ('686A1057.mp4', 0.1, 1.6), ('686A1096.mp4', 0.3, 2.0)]),   # honestly...: her nutcracker -> mum pops in; photo screen; thumbs up
+    ('music', [(HD, 13.3, 3.375)]),                      # her own animation: Special Delivery -> Santa's mailbox pops in
+    ('vo', 56.23, 66.40, [('686A1122.mp4', 0.75, 4.5), ('686A1123.mp4', 0.0, 1.9, .6), ('686A1245.mp4', 0.0, 4.0)]),   # planning an outing / Santa Land at Aria Mall / on the list, tickets
 ]
 TAIL = 1.4
 
@@ -105,8 +108,7 @@ def start_of(clip, n=0): return [e[0] for e in EDL if e[1] == clip][n]
 
 # R6-style match-cut cut-outs: the next shot's subject appears at exactly its own place (0.5 s), then the cut
 MOVES = []
-for clip, cut, kind in [                        ('686A1076.mp4', 'sleigh_cut.png', 'left'),
-                        ('686A1064.mp4', 'mom_cut.png', 'rise')]:
+for clip, cut, kind in [                        ('686A1076.mp4', 'sleigh_cut.png', 'left')]:
     s = start_of(clip); MOVES.append((s - .5, s, cut, kind))
 MOVES.append((start_of('still:tree_plate.png'), start_of('686A1039.mp4'), 'tree_cut.png', 'drop'))   # the tree comes down into its own place
 BOY = POLA = (-99, -98)                     # not used in this version
@@ -124,7 +126,7 @@ PLAN = [(TEXTPOP, 'cut'),   # fixes 1 and 6: clean cuts on the beat, no ghost bl
         ('686A1016.mp4', 'cut'), ('686A1018.mp4', 'cut'), ('686A1023.mp4', 'cut'), ('686A1022.mp4', 'cut'),
         ('686A1092.mp4', 'cut'), ('686A1094.mp4', 'cut'), ('IMG_4174.MOV', 'cut'),   # phone: R6 push in (no blur), then clean cuts
         (('686A1109.mp4', 1), 'cut'), ('686A1115.mp4', 'cut'), ('686A1097.mp4', 'cut'), ('686A1099.mp4', 'cut'), ('686A1104.mp4', 'cut'), ('686A1107.mp4', 'cut'), ('686A1107.mov', 'cut'),
-        ('686A1077.mp4', 'cut'), ('686A1039.mp4', 'cut'), ('686A1057.mp4', 'flash'), ('686A1096.mp4', 'whip'),
+        ('686A1077.mp4', 'cut'), ('686A1039.mp4', 'cut'), ((HD, 0), 'flash'), ((HD, 1), 'cut'), ('686A1057.mp4', 'flash'), ('686A1096.mp4', 'whip'), ((HD, 2), 'cut'),
         ('686A1122.mp4', 'flash'), ('686A1123.mp4', 'cut'), ('686A1245.mp4', 'cut')]
 LEN = {'cut': 0, 'archfly': .87, 'mix': .3, 'whip': .3, 'flash': .35, 'xzoom': .5, 'dissolve': .5, 'dip': .5, 'zoomthru': .5, 'spin': .6}
 ENTRANCE_END = start_of('686A1042.mp4')                  # her note: the R5 entrance ends on "Aria Mall"; a cut, then other effects
