@@ -120,5 +120,5 @@ if __name__ == '__main__':
 
 # her own edit's effects (reference 0b462c6f), on the entrance and train part: where each one sits
 GOLDFX = {'comet': start_of(TEXTPOP), 'bloom': start_of('686A1042.mp4'), 'streak': start_of('686A1066.mp4'),
-          'bokeh': start_of('686A1068.mp4'), 'white': start_of('santa-tree-4k.mp4'), 'blocks': start_of(SCREEN),
+          'bokeh': start_of('686A1068.mp4'), 'white': start_of('santa-tree-4k.mp4'), 'blocks': -99,   # her note: block glitch removed (clean cut into the screen)
           'specks': (start_of(TEXTPOP), start_of('686A1053.mp4'))}
