@@ -44,7 +44,7 @@ BLOCKS = [
     # C6 building, C9 colouring on "didn't want to leave"; then music: C7 hands, C10 colouring close, C12 stuffing, C13 the hug
     ('vo', 11.97, 21.09, [('686A1035.mp4', 0.1, 1.75), ('686A1036.mp4', 0.2, 2.1), ('686A1030.mp4', 0.3, 1.2),
                           ('686A1031.mp4', 0.6, 1.2), ('686A1033.mp4', 0.0, 1.5), ('686A1080.mp4', 1.5, 1.37)]),
-    ('music', [('686A1034.mp4', 0.2, 1.125), ('686A1085.mp4', 0.8, 1.125), ('686A1088.mp4', 0.6, 1.125), ('686A1090.mp4', 3.3, 1.875)]),
+    ('music', [('686A1085.mp4', 0.8, 1.125), ('686A1034.mp4', 0.2, 1.125), ('686A1088.mp4', 0.6, 1.125), ('686A1090.mp4', 3.3, 1.875)]),
     ('vo', 21.09, 28.43, [('686A1043.mp4', 0.3, 1.5), ('686A1081.mp4', 0.2, 1.8), (VB, 2.9, 2.0), (VC, 2.0, 2.0)]),   # F2, D1 (sign pops in), D2, D4
     ('music', [('686A1021.mov', 1.1, 1.875), ('686A1022.mp4', 1.4, 1.875)]),                      # D8 wave, D10 thumbs up
     ('vo', 28.43, 36.44, [('686A1092.mp4', 1.0, 2.4), ('686A1094.mp4', 0.3, 2.4), ('IMG_4174.MOV', 0, 3.2)]),  # E1 E2 E3
@@ -93,7 +93,8 @@ def start_of(clip, n=0): return [e[0] for e in EDL if e[1] == clip][n]
 
 # R6-style match-cut cut-outs: the next shot's subject appears at exactly its own place (0.5 s), then the cut
 MOVES = []
-for clip, cut, kind in [('686A1081.mp4', 'donut_cut.png', 'pop'),
+for clip, cut, kind in [('686A1036.mp4', 'toy_sign_c2.png', 'left'),   # R6/R3 cut-out: the Toy Factory sign from the close-up slides in over C1 and lands, then the cut
+                        ('686A1081.mp4', 'donut_cut.png', 'pop'),
                         ('686A1076.mp4', 'sleigh_cut.png', 'left'),
                         ('686A1064.mp4', 'mom_cut.png', 'rise')]:
     s = start_of(clip); MOVES.append((s - .5, s, cut, kind))
@@ -103,15 +104,17 @@ PLAN = [(TEXTPOP, 'cut'),   # fixes 1 and 6: clean cuts on the beat, no ghost bl
         ('686A1114.mp4', 'cut'),
         (AIRIA, 'spin'), ('686A1042.mp4', 'cut'),   # train part: her notes -> clean cuts on the beat, no ghost blends, no blur
         ('686A1066.mp4', 'cut'), ('686A1068.mp4', 'cut'), ('santa-tree-4k.mp4', 'cut'), (VA, 'cut'), (SCREEN, 'cut'),   # fix 1: no ghost blends
-        ('686A1035.mp4', 'cut'), ('686A1036.mp4', 'cut'), ('686A1030.mp4', 'cut'), ('686A1031.mp4', 'cut'), ('686A1033.mp4', 'cut'),
-        ('686A1080.mp4', 'cut'), ('686A1034.mp4', 'cut'), ('686A1085.mp4', 'cut'), ('686A1088.mp4', 'cut'), ('686A1090.mp4', 'cut'),   # toy factory: clean cuts
-        ('686A1043.mp4', 'xzoom'), (VB, 'whip'), (VC, 'dissolve'),
+        # toy factory, moves from the reference reels: R8 white flash + gold comet round the facade, R6 sign cut-out,
+        # R6 whip pan, R5 punch-in on the same action, R5 short dip, R4/R5 wide -> close-up, R8 gold streak out
+        ('686A1035.mp4', 'flash'), ('686A1036.mp4', 'cut'), ('686A1030.mp4', 'whip'), ('686A1031.mp4', 'cut'), ('686A1033.mp4', 'dip'),
+        ('686A1080.mp4', 'cut'), ('686A1085.mp4', 'cut'), ('686A1034.mp4', 'cut'), ('686A1088.mp4', 'cut'), ('686A1090.mp4', 'cut'),
+        ('686A1043.mp4', 'cut'), (VB, 'whip'), (VC, 'dissolve'),
         ('686A1021.mov', 'xzoom'), ('686A1022.mp4', 'dissolve'), ('686A1092.mp4', 'whip'), ('686A1094.mp4', 'xzoom'), ('IMG_4174.MOV', 'dissolve'),
         ('686A1049.mp4', 'dissolve'), ('686A1039.mp4', 'xzoom'), ('686A1024.mp4', 'dissolve'), ('686A1048.mp4', 'dissolve'),
         ('686A1097.mp4', 'xzoom'), ('686A1099.mp4', 'dissolve'), ('686A1104.mp4', 'whip'), ('686A1107.mov', 'dissolve'),
         ('686A1077.mp4', 'dissolve'), ('686A1057.mp4', 'xzoom'), ('686A1096.mp4', 'dissolve'),
         ('686A1122.mp4', 'dissolve'), ('686A1123.mp4', 'dissolve'), ('686A1245.mp4', 'xzoom')]
-LEN = {'cut': 0, 'archfly': .87, 'mix': .3, 'whip': .3, 'xzoom': .5, 'dissolve': .5, 'dip': .5, 'zoomthru': .5, 'spin': .6}
+LEN = {'cut': 0, 'archfly': .87, 'mix': .3, 'whip': .3, 'flash': .35, 'xzoom': .5, 'dissolve': .5, 'dip': .5, 'zoomthru': .5, 'spin': .6}
 ENTRANCE_END = start_of('686A1042.mp4')                  # her note: the R5 entrance ends on "Aria Mall"; a cut, then other effects
 TRANS = sorted((start_of(*(c if isinstance(c, tuple) else (c,))), k, LEN[k]) for c, k in PLAN)
 ARCH = None
@@ -127,4 +130,4 @@ GOLDFX = {'comet': start_of(TEXTPOP), 'bloom': start_of('686A1042.mp4'), 'streak
           'bokeh': start_of('686A1068.mp4'), 'white': start_of('santa-tree-4k.mp4'), 'blocks': -99,   # her note: block glitch removed (clean cut into the screen)
           'specks': (start_of(TEXTPOP), start_of('686A1043.mp4')),
           # toy factory: warm glow from the dark train into the bright toy factory; a bokeh burst into the making-toys music
-          'bloom2': start_of('686A1035.mp4'), 'bokeh2': start_of('686A1034.mp4')}
+          'bloom2': -99, 'comet2': start_of('686A1035.mp4'), 'bokeh2': start_of('686A1085.mp4'), 'streak2': start_of('686A1043.mp4')}
