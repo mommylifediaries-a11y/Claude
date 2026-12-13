@@ -15,6 +15,7 @@ Tools (`tools/`, install line inside each): `words.py` gives a word-by-word tran
 | R4 | 2026-12-13 | Christmas mall reel with voice-over (mother and son, 51 s): word-by-word captions, three stacked screens, band reveal, big-number flick, cool teal-snow look. Video: `references/r4-christmas-voiceover-reel.mov` | (not built yet) |
 | R5 | 2026-12-13 | Christmas mall reel with bold titles (mother and son, 92 s): falling snowflakes, snowman sticker, red-and-white block titles, ink-splash reveal, object cut-outs rising in, spin blurs, curved three-screen stack. Video: `references/r5-christmas-bold-titles-reel.mov` | (not built yet) |
 | R6 | 2026-12-13 | Christmas mall music montage, no words (mother and daughter, 72 s): 3D sign letters (E29), Santa cut-out on white, arch sign flying off, polaroid freeze in black and white, warm red-gold look. Video: `references/r6-christmas-music-montage.mp4` | (not built yet) |
+| R7 | 2026-12-13 | **Her own edit** of the Santa Land entry and train (18 s): shots of about 2 s (not faster), each showing its key moment (the wave on the bus steps); magic gold sparkle transitions, soft defocus and glow dissolves, one pixel-block glitch, gold dust all through. Video: `references/r7-her-train-edit.mp4` | `films/santa-land-reel/` |
 | R2 | 2026-12-07 | Two-person product chat (a couple on a sofa, cooking B-roll): the cut always goes to whoever talks, with a big move on every change of speaker. Video: `references/r2-two-person-ad.mp4` | `films/screen-time-talk/` (the user's own two-person reel) |
 
 ## Transitions (how one shot becomes the next)
@@ -55,6 +56,11 @@ Tools (`tools/`, install line inside each): `words.py` gives a word-by-word tran
 | T20 | Whip pan ★ | A very fast flicked pan: the old shot is flung off sideways as the next comes in, with very heavy horizontal motion blur (700 px); alternate left and right | 0.3 s | `transition('whip')` | R2 (user's pick) |
 | T21 | Flash cut ★ | A soft white camera flash on the cut (88 % white at the peak), the next shot fading out of it with a 5 % settle | 0.07 s in, 0.33 s out | `transition('flash')` | R2 (user's pick) |
 | T22 | Zoom-out punch ★ | The next shot lands 20 % zoomed in and settles with a small bounce (backOut) and a touch of zoom blur | 0.4 s | `transition('punch')` | R2 (user's pick) |
+| T36 ★ | Sparkle comet reveal | Opens on black: a gold sparkle comet swirls in a curl and the first shot appears through its glow | 1.0 s | (to build) | R7 |
+| T37 | Sparkle streak wipe | A vertical gold streak of sparkles and stars sweeps across the cut; the next shot is behind it | 0.4 s | (to build) | R7 |
+| T38 | Defocus bokeh dissolve | The shot goes soft with round bokeh lights, the next shot comes in soft and sharpens | 0.4–0.5 s | (to build) | R7 |
+| T39 | Glow flare dissolve | The picture blooms to warm white with a lens flare, then the next shot appears from the glow | 0.4–0.5 s | (to build) | R7 |
+| T40 | Pixel-block glitch | The picture breaks into tall blocks that shift and swap to the next shot | 0.4 s | (to build) | R7 |
 | T23 | Focus pull | The old shot goes out of focus, the next shot sharpens in, like a lens refocus | 0.6 s | `transition('focus')` | R2 (tried; not picked) |
 
 ## Effects (what happens inside a shot)
@@ -99,6 +105,7 @@ Tools (`tools/`, install line inside each): `words.py` gives a word-by-word tran
 | E41 | Beat montage opening | Eight to ten different places of the venue at about 0.4–0.5 s each, cut on the music beat, fading in from white; then the 3D sign letters (E29) | 4.5 s | (to build) | R6 |
 | E42 | Speed ramp | A walk or a turn speeds up with motion blur, then drops back to normal speed on the next action | 0.3–0.5 s | (to build) | R4, R5 |
 | E43 | Ending | Last wide shot of the venue with the place name ("AIRIA MALL / GURGAON" in E36 style, or a gold-script caption), then a fade to black | 1.5 s fade | (to build) | R4, R5 |
+| E45 | Gold dust | Fine gold glitter specks drift and twinkle over every shot | whole film | (to build) | R7 |
 | E44 | Christmas looks | R4: cool teal snow floor with rich reds, soft and bright. R5: bright clean daylight. R6: warm red-gold with glowing bokeh, a little faded | whole film | (to build) | R4, R5, R6 |
 | E29 | 3D sign letters fly in ★ | On real footage of a sign, only the sign's big letters are painted out (the board and small text stay), then 3D letters that look exactly like the real ones (same face colour, glow and font, sides in the board's colour; **the user's rule: never a different material from the real sign**) fly in one by one, tumbling, from the top-left and land exactly on the real letters, tracked to the moving camera; each landing gives a small blue ping | 0.85 s per letter, 0.11 s apart | `films/airia-3d-letters/code/` (option 1) | R3 |
 | E30 | 3D letters drop and bounce | Same set-up as E29, but the letters fall from above with a bounce and a little wobble | 0.8 s per letter, 0.13 s apart | option 2 | R3 (variation) |
