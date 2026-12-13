@@ -397,7 +397,7 @@ def sblur(fr, ang, k, amt):
 GFX = TL.GOLDFX
 _COMET = G.Comet(GFX['comet'] - .25, .8, G.ring_path(520, 1230, 400, 560, 40, -360, 1010, 1960), seed=1)
 _STREAK = G.Comet(GFX['streak'] - .3, .55, G.streak_path(120, 1950, 980, -120, -200), seed=2, n=1800, life=(.8, 1.7), drift=(0, 110), width=20)
-_BOKEH = G.Bokeh(GFX['bokeh']); _SPECKS = G.Specks()
+_BOKEH = G.Bokeh(GFX['bokeh']); _SPECKS = G.Specks(); _BOKEH2 = G.Bokeh(GFX['bokeh2'], seed=5)
 def gold_effects(fr, t):
     if GFX['blocks'] - .2 <= t <= GFX['blocks'] + .12:
         bi = shot_starting(GFX['blocks']); g = G.blocks(SHOTS[bi - 1].get(t), SHOTS[bi].get(t), t, GFX['blocks'])
@@ -406,6 +406,8 @@ def gold_effects(fr, t):
     fr = G.bloom(fr, t, GFX['bloom'])
     fr = _STREAK.draw(fr, t)
     fr = _BOKEH.draw(fr, t)
+    fr = G.bloom(fr, t, GFX['bloom2'])
+    fr = _BOKEH2.draw(fr, t)
     fr = G.bloom(fr, t, GFX['white'], col=G.WHITE, peak=1.0, a=.3, b=.35, flare=False)
     if GFX['specks'][0] <= t <= GFX['specks'][1]: fr = _SPECKS.draw(fr, t, .8 * min(1, (t - GFX['specks'][0]) / .5))
     return fr

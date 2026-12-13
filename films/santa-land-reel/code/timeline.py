@@ -40,9 +40,11 @@ BLOCKS = [
                         
                          ('santa-tree-4k.mp4', 0.0, 1.125), (VA, 0.0, .545)]),   # her new 4K clip: Santa on the train's screen (sharp); then your faces   # B6 her original (no AI sharpening)                                            # B1 B2 B3 (wave) B6
     ('music', [(VA, 0.545, 1.5), (SCREEN, 0.0, 2.25)]),   # her notes: elf painting removed; faces as filmed; the film on the train's screen a little longer   # her note: faces as filmed (the bright first part, whole frame); fix 6: on the screen   # fix 7: closer on your faces, fix 6: on the screen (from the 4K clip)                                              # B4 happy, the screen
-    ('vo', 11.97, 21.09, [('686A1053.mp4', 0.3, 1.5), ('686A1035.mp4', 0.2, 2.0), ('686A1030.mp4', 0.3, 1.9),
-                          ('686A1033.mp4', 0.0, 1.6), ('686A1080.mp4', 2.0, 2.1)]),               # F9, C1 (sign pops in), C3, C6, C9
-    ('music', [('686A1090.mp4', 3.0, 2.25)]),                                                     # C13 the hug
+    # toy factory, her order: C1 sign, C2 sign close on "Santa's toy factory"; C3 running, C4 excited on "fascinated";
+    # C6 building, C9 colouring on "didn't want to leave"; then music: C7 hands, C10 colouring close, C12 stuffing, C13 the hug
+    ('vo', 11.97, 21.09, [('686A1035.mp4', 0.1, 1.75), ('686A1036.mp4', 0.2, 2.1), ('686A1030.mp4', 0.3, 1.2),
+                          ('686A1031.mp4', 0.6, 1.2), ('686A1033.mp4', 0.0, 1.5), ('686A1080.mp4', 1.5, 1.37)]),
+    ('music', [('686A1034.mp4', 0.2, 1.125), ('686A1085.mp4', 0.8, 1.125), ('686A1088.mp4', 0.6, 1.125), ('686A1090.mp4', 3.3, 1.875)]),
     ('vo', 21.09, 28.43, [('686A1043.mp4', 0.3, 1.5), ('686A1081.mp4', 0.2, 1.8), (VB, 2.9, 2.0), (VC, 2.0, 2.0)]),   # F2, D1 (sign pops in), D2, D4
     ('music', [('686A1021.mov', 1.1, 1.875), ('686A1022.mp4', 1.4, 1.875)]),                      # D8 wave, D10 thumbs up
     ('vo', 28.43, 36.44, [('686A1092.mp4', 1.0, 2.4), ('686A1094.mp4', 0.3, 2.4), ('IMG_4174.MOV', 0, 3.2)]),  # E1 E2 E3
@@ -91,7 +93,7 @@ def start_of(clip, n=0): return [e[0] for e in EDL if e[1] == clip][n]
 
 # R6-style match-cut cut-outs: the next shot's subject appears at exactly its own place (0.5 s), then the cut
 MOVES = []
-for clip, cut, kind in [('686A1035.mp4', 'toy_cut.png', 'pop'), ('686A1081.mp4', 'donut_cut.png', 'pop'),
+for clip, cut, kind in [('686A1081.mp4', 'donut_cut.png', 'pop'),
                         ('686A1076.mp4', 'sleigh_cut.png', 'left'),
                         ('686A1064.mp4', 'mom_cut.png', 'rise')]:
     s = start_of(clip); MOVES.append((s - .5, s, cut, kind))
@@ -100,8 +102,10 @@ BOY = POLA = (-99, -98)                     # not used in this version
 PLAN = [(TEXTPOP, 'cut'),   # fixes 1 and 6: clean cuts on the beat, no ghost blends, no grey dip
         ('686A1114.mp4', 'cut'),
         (AIRIA, 'spin'), ('686A1042.mp4', 'cut'),   # train part: her notes -> clean cuts on the beat, no ghost blends, no blur
-        ('686A1066.mp4', 'cut'), ('686A1068.mp4', 'cut'), ('santa-tree-4k.mp4', 'cut'), (VA, 'cut'), (SCREEN, 'cut'),   # fix 1: no ghost blends ('686A1053.mp4', 'xzoom'), ('686A1030.mp4', 'whip'), ('686A1033.mp4', 'dissolve'),
-        ('686A1080.mp4', 'xzoom'), ('686A1090.mp4', 'dissolve'), ('686A1043.mp4', 'xzoom'), (VB, 'whip'), (VC, 'dissolve'),
+        ('686A1066.mp4', 'cut'), ('686A1068.mp4', 'cut'), ('santa-tree-4k.mp4', 'cut'), (VA, 'cut'), (SCREEN, 'cut'),   # fix 1: no ghost blends
+        ('686A1035.mp4', 'cut'), ('686A1036.mp4', 'cut'), ('686A1030.mp4', 'cut'), ('686A1031.mp4', 'cut'), ('686A1033.mp4', 'cut'),
+        ('686A1080.mp4', 'cut'), ('686A1034.mp4', 'cut'), ('686A1085.mp4', 'cut'), ('686A1088.mp4', 'cut'), ('686A1090.mp4', 'cut'),   # toy factory: clean cuts
+        ('686A1043.mp4', 'xzoom'), (VB, 'whip'), (VC, 'dissolve'),
         ('686A1021.mov', 'xzoom'), ('686A1022.mp4', 'dissolve'), ('686A1092.mp4', 'whip'), ('686A1094.mp4', 'xzoom'), ('IMG_4174.MOV', 'dissolve'),
         ('686A1049.mp4', 'dissolve'), ('686A1039.mp4', 'xzoom'), ('686A1024.mp4', 'dissolve'), ('686A1048.mp4', 'dissolve'),
         ('686A1097.mp4', 'xzoom'), ('686A1099.mp4', 'dissolve'), ('686A1104.mp4', 'whip'), ('686A1107.mov', 'dissolve'),
@@ -121,4 +125,6 @@ if __name__ == '__main__':
 # her own edit's effects (reference 0b462c6f), on the entrance and train part: where each one sits
 GOLDFX = {'comet': start_of(TEXTPOP), 'bloom': start_of('686A1042.mp4'), 'streak': start_of('686A1066.mp4'),
           'bokeh': start_of('686A1068.mp4'), 'white': start_of('santa-tree-4k.mp4'), 'blocks': -99,   # her note: block glitch removed (clean cut into the screen)
-          'specks': (start_of(TEXTPOP), start_of('686A1053.mp4'))}
+          'specks': (start_of(TEXTPOP), start_of('686A1043.mp4')),
+          # toy factory: warm glow from the dark train into the bright toy factory; a bokeh burst into the making-toys music
+          'bloom2': start_of('686A1035.mp4'), 'bokeh2': start_of('686A1034.mp4')}
