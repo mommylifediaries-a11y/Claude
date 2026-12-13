@@ -15,6 +15,16 @@ S=$(find ~/.claude/plugins -path '*lemo-opuscar/scripts/setup.sh' | head -1)
 
 ffmpeg 7: the static build from `https://johnvansickle.com/ffmpeg/releases/ffmpeg-release-amd64-static.tar.xz`, `ffmpeg` and `ffprobe` copied to `/usr/local/bin`. The system ffmpeg is 6.1, too old for lemo-opuscar's `mux.sh`. For Hindi voiceovers use the ElevenLabs connector.
 
+## Extra video tools (installed 2026-12-13)
+
+Run `sh tools/install-video-tools.sh` at the start of a session if they are missing (no asking needed):
+
+- **HyperFrames** (`hyperframes` CLI + `hyperframes@hyperframes` plugin): HTML-to-video motion graphics, titles, transitions; `hyperframes transcribe` for rough cuts from speech, `beats` for music timing. Bundled free sound effects (whoosh, riser, impact, pop, chime…) in the plugin's `skills/media-use/audio/assets/sfx/`. Never use its paid HeyGen media generation.
+- **MMAudio** (`~/tools/MMAudio`, Python venv `.venv`): makes sound effects from a video clip or a text prompt, free and local. CPU only here, so keep clips short: `.venv/bin/python demo.py --variant large_44k_v2 --video clip.mp4 --prompt "..." --output out/`.
+- **motion-graphics** skill (`.claude/skills/motion-graphics`): picks which motion-graphics tool fits a job.
+- **OpenScreen** plugin: screen-recording demo skills. Its desktop app cannot run in the cloud, so it is only useful for its sound/motion advice.
+- Free b-roll: `pixabay.com` is reachable from the cloud; Pexels is not.
+
 ## ElevenLabs: voice only (the user's strict rule)
 
 Use the ElevenLabs connector **only to generate voice** (voiceovers, speech). Never use it for pictures, video clips, music, sound effects, lip-sync or anything else, even if a style note, an older film or a script suggests it. Make pictures, motion, music and effects for free in code instead. Older films in this repo used ElevenLabs for images and video; do not repeat that.
