@@ -441,12 +441,35 @@ def gold_effects(fr, t):
     if _WAND_T0 <= t < _WAND_T1: fr = _WAND.draw(fr, t)
     return fr
 
+
+# trial (her reference R6, 1:08): the photo click -> the frame freezes, the world turns black and white and you two stay in
+# colour in a tilted photo card that pops out, settles and drifts a little
+def polaroid(fr, dt):
+    e = lambda x: 1 - (1 - min(max(x, 0), 1)) ** 3
+    u = e(dt / .7)
+    g = cv2.cvtColor(fr.astype(np.uint8), cv2.COLOR_BGR2GRAY).astype(np.float32)
+    bg = np.repeat(g[:, :, None], 3, 2) * (1 - .18 * u)
+    cx, cy, w, h, b, bb = 575, 1390, 760, 940, 24, 92
+    crop = fr[cy - h // 2:cy + h // 2, cx - w // 2:cx + w // 2]
+    card = np.full((h + b + bb, w + 2 * b, 3), 250, np.float32); card[b:b + h, b:b + w] = crop
+    ch, cw = card.shape[:2]
+    k = 1 - .13 * u - .012 * max(dt - .7, 0); ang = 6.5 * u + .5 * max(dt - .7, 0)
+    ox, oy = cx, cy + (bb - b) / 2 - 30 * u
+    M = cv2.getRotationMatrix2D((cw / 2, ch / 2), ang, k); M[0, 2] += ox - cw / 2; M[1, 2] += oy - ch / 2
+    warped = cv2.warpAffine(card, M, (W, H), flags=cv2.INTER_CUBIC)
+    a = cv2.warpAffine(np.ones((ch, cw), np.float32), M, (W, H), flags=cv2.INTER_LINEAR)[:, :, None]
+    sh = cv2.GaussianBlur(np.roll(np.roll(a[:, :, 0], 22, 0), 14, 1), (0, 0), 18)[:, :, None] * .55 * u
+    out = bg * (1 - sh)
+    out = out * (1 - a) + warped * a
+    return fr * (1 - u) * (dt < .7) * 0 + out if u > 0 else fr
+
 def frame(i):
     t = i / FPS
     si = shot_index(t); s = SHOTS[si]
     for o in SHOTS:
         if o.frames is not None and (o.t1 < t - 1.2 or o.t0 > t + 2): o.free()
     fr = s.get(t)
+    if s.src == 'still:pola.png': fr = polaroid(fr.astype(np.float32), t - s.t0)
     # T25 cut-out moves: the next shot's subject enters over the current shot, then the cut
     for t0, t1, name, kind in MOVES:
         if t0 <= t < t1:

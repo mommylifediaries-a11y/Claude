@@ -26,8 +26,9 @@ for a_, b_ in LINE: _at.append(_at[-1] + b_ - a_)
 # (her voice keeps its own joins, LIVE below; the pictures cut on the beat around it)
 # her notes: "If you're looking for a" on camera; "Christmas plan" = the Christmas tree cut-out comes down;
 # "that you" = our Santa shot; "kids" = Udveer dancing; then her again for "I have found it"
+TRIAL = os.environ.get('TRIAL') == '1'   # trial parts (not in the reel): moving opening, train reaction, Santa on white, photo-freeze ending
 OPEN = [('686A1110.mp4', LINE[0][0], 1.898),                     # her note: tree shot removed -> "If you're looking for a Christmas plan" on camera
-        ('686A1108.mp4', 0.3, .875), ('686A1109.mp4', 0.3, .997, 'ramp2'), ('686A1110.mp4', LINE[3][0], 1.878)]
+        ('686A1108.mp4', 0.3, .875), ('686A1109.mp4', 0.3, .997, 'ramp2'), ('686A1110.mp4', LINE[3][0], 1.878 if not TRIAL else .753)]   # trial: "I have" on camera, "found it" over the walk-in
 TREE = (0.95, 1.25)
 TEXTPOP = os.environ.get('S', '/tmp/claude-0/s/682109485492/scratchpad') + '/cut/1112_textpop.mkv'   # made by textpop.py
 _C = os.environ.get('S', '/tmp/claude-0/s/682109485492/scratchpad') + '/cut/'
@@ -42,7 +43,7 @@ BLOCKS = [
     # her note "reel too long": walking to the train and the bye wave play faster; your faces move under the voice
     ('vo', 4.68, 11.97, [('686A1042.mp4', 0.3, 1.6), ('686A1066.mp4', 0.8, 1.3, 1.4), ('686A1068.mp4', 5.4, 1.4, 1.3),
                          ('santa-tree-4k.mp4', 0.0, 1.05), (VA, 0.0, 1.85)]),
-    ('music', [(SCREEN, 0.0, 2.25)]),
+    ('music', [(SCREEN, 0.0, 2.25)] if not TRIAL else [(SCREEN, 0.0, 1.125), (VA, 5.5, 1.125)]),   # trial: the camera turns back to your faces
     # toy factory, her order: C1 sign, C2 sign close on "Santa's toy factory"; C3 running, C4 excited on "fascinated";
     # C6 building, C9 colouring on "didn't want to leave"; then music: C7 hands, C10 colouring close, C12 stuffing, C13 the hug
     # her notes: the voice starts with the toy factory (leading pause trimmed); the kit hand-over much shorter
@@ -70,13 +71,13 @@ BLOCKS = [
     ('live', [('IMG_4174.MOV', 3.2, 1.7)]),                                                       # "Merry Christmas. Bye!"
     # her note: Santa's mailbox not needed -> the phone part ends on his "Merry Christmas... Bye!"
     # her notes: no breaks inside a line; Santa on "Santa"; activities = drawing -> the lady -> he shows it, over two lines
-    ('vo', 36.80, 41.49, [('santa-tree-4k.mp4', 1.3, 1.4), ('686A1109.mp4', 2.1, 1.25), ('686A1115.mp4', 0.0, 1.95, .88)]),   # so much happening here / meet our dear Santa
+    ('vo', 36.80, 41.49, [('santa-tree-4k.mp4', 1.3, 1.4), ('686A1109.mp4', 2.1, 1.25), ('686A1115.mp4', 0.0, 1.95, .88)] + ([('still:santa_white.png', 0, .5)] if TRIAL else [])),   # so much happening here / meet our dear Santa
     ('vo', 41.49, 44.80, [('686A1097.mp4', 0.0, 1.0), ('686A1099.mp4', 1.0, 1.2), ('686A1102.mp4', 0.75, 1.2)]),          # so many activities to try and so much to explore: drawing, the lady
     ('vo', 44.80, 49.54, [('686A1104.mp4', 0.5, 2.4), ('686A1107.mov', 0.25, 2.1, 1.25)]),          # so much fun... lost track of time: she gives it, he shows it
     # her note: the ending must be the most attractive -> cut-outs, the Christmas tree drop, gold effects, transitions
     ('music', [('686A1076.mp4', 0.0, 1.125), ('still:tree_plate.png', 0, .375), ('686A1039.mp4', 0.3, 1.125)]),   # her note: short music gap: sleigh slides in, the tree drops in
-    ('vo', 49.54, 56.23, [(HD, 7.1, 3.9), ('686A1062.mp4', 0.0, 2.3, .9)]),   # honestly...: her reindeer + gift-box pops, her nutcracker -> mum pops in, the clear photo screen (J3)
-    ('vo', 56.23, 66.40, [('686A1122.mp4', 0.75, .9, 2.0), ('686A1122.mp4', 2.77, 1.8), ('686A1123.mp4', 0.0, 1.9, .6), ('686A1096.mp4', 0.3, 1.6), ('686A1245.mp4', 0.0, 4.0)]),   # planning an outing / Santa Land at Aria Mall / on the list, tickets
+    ('vo', 49.54, 56.23, [(HD, 7.1, 3.9), ('686A1062.mp4', 0.0, 2.3, .87)]),   # honestly...: her reindeer + gift-box pops, her nutcracker -> mum pops in, the clear photo screen (J3)
+    ('vo', 56.23, 66.40, [('686A1122.mp4', 0.75, .9, 2.0), ('686A1122.mp4', 2.77, 1.8), ('686A1123.mp4', 0.0, 1.9, .6), *([('686A1096.mp4', 0.3, 1.6), ('686A1245.mp4', 0.0, 4.0)] if not TRIAL else [('686A1096.mp4', 0.0, 1.9), ('still:pola.png', 0, 2.9)])]),   # planning an outing / Santa Land at Aria Mall / on the list, tickets
 ]
 TAIL = 1.4
 
@@ -130,9 +131,9 @@ PLAN = [(TEXTPOP, 'cut'),   # fixes 1 and 6: clean cuts on the beat, no ghost bl
         ('686A1081.mp4', 'cut'), (VB, 'whip'), (VC, 'flash'), ('686A1017.mp4', 'cut'),
         ('686A1016.mp4', 'cut'), ('686A1018.mp4', 'cut'), ('686A1023.mp4', 'cut'), ('686A1022.mp4', 'cut'),
         ('686A1092.mp4', 'cut'), ('686A1094.mp4', 'cut'), ('IMG_4174.MOV', 'cut'),   # phone: R6 push in (no blur), then clean cuts
-        (('686A1109.mp4', 1), 'cut'), ('686A1115.mp4', 'cut'), ('686A1097.mp4', 'cut'), ('686A1099.mp4', 'cut'), ('686A1102.mp4', 'cut'), ('686A1104.mp4', 'cut'), ('686A1107.mov', 'cut'),
+        (('686A1109.mp4', 1), 'cut'), ('686A1115.mp4', 'cut'), ('686A1097.mp4', 'cut' if not TRIAL else 'flash'), ('686A1099.mp4', 'cut'), ('686A1102.mp4', 'cut'), ('686A1104.mp4', 'cut'), ('686A1107.mov', 'cut'),
         ('686A1039.mp4', 'cut'), ((HD, 0), 'flash'), ('686A1062.mp4', 'flash'),
-        ('686A1122.mp4', 'flash'), ('686A1096.mp4', 'cut'), ('686A1123.mp4', 'cut'), ('686A1245.mp4', 'cut')]
+        ('686A1122.mp4', 'flash'), ('686A1096.mp4', 'cut'), ('686A1123.mp4', 'cut')] + ([('686A1245.mp4', 'cut')] if not TRIAL else [((VA, 1), 'cut'), ('still:santa_white.png', 'cut'), ('still:pola.png', 'flash')])
 LEN = {'cut': 0, 'archfly': .87, 'mix': .3, 'whip': .3, 'flash': .35, 'xzoom': .5, 'dissolve': .5, 'dip': .5, 'zoomthru': .5, 'spin': .6}
 ENTRANCE_END = start_of('686A1042.mp4')                  # her note: the R5 entrance ends on "Aria Mall"; a cut, then other effects
 TRANS = sorted((start_of(*(c if isinstance(c, tuple) else (c,))), k, LEN[k]) for c, k in PLAN)
@@ -152,6 +153,6 @@ GOLDFX = {'comet': start_of(TEXTPOP), 'bloom': start_of('686A1042.mp4'), 'streak
           'bloom2': -99, 'comet2': start_of('686A1035.mp4'), 'bokeh2': start_of('686A1085.mp4'), 'streak2': -99, 'comet3': start_of('686A1081.mp4'), 'bokeh3': -99, 'bloom3': start_of('686A1016.mp4'),
           # ending: bokeh into the sleigh close-up, gold spiral up the tree, comet round the Santa Land sign at dusk, bokeh + sparkles to the end
           'bokeh4': -99, 'streak3': start_of('686A1039.mp4'), 'bloom4': start_of('686A1123.mp4'), 'comet4': start_of('686A1123.mp4'),
-          'bokeh5': start_of('686A1245.mp4'), 'specks2': (999, 999),
+          'bokeh5': start_of('686A1245.mp4') if not TRIAL else -99, 'specks2': (999, 999),
           # phone + activities had no effects: a bokeh into the phone booth, a warm glow onto Santa, a bokeh into the Kids Activity Area
           'bokeh6': start_of('686A1092.mp4'), 'bloom5': start_of('686A1115.mp4'), 'bokeh7': start_of('686A1097.mp4')}   # her edit: a warm light flare into the icing close-up   # her note: no gold streak over the hug
