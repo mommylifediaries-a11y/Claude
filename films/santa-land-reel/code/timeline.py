@@ -66,9 +66,9 @@ BLOCKS = [
     ('vo', 36.80, 41.49, [('santa-tree-4k.mp4', 1.3, 1.4), ('686A1109.mp4', 2.1, 1.25), ('686A1115.mp4', 0.0, 1.95, .88)]),   # so much happening here / meet our dear Santa
     ('vo', 41.49, 44.80, [('686A1097.mp4', 0.0, 1.0), ('686A1099.mp4', 1.0, 1.2), ('686A1104.mp4', 0.9, 1.3)]),          # so many activities to try and so much to explore: drawing, the lady
     ('vo', 44.80, 49.54, [('686A1107.mp4', 1.5, 2.6), ('686A1107.mov', 0.0, 2.1)]),          # so much fun... lost track of time: she gives it, he shows it
-    ('music', [('686A1076.mp4', 0.0, 1.875), ('686A1077.mp4', 0.3, 1.875)]),               # sleigh
-    ('vo', 49.54, 56.23, [('686A1064.mp4', 0.0, 2.2), ('686A1057.mp4', 0.2, 2.0), ('686A1096.mp4', 0.0, 2.5)]),  # K1 (rises in), J1, K4
-    ('vo', 56.23, 66.40, [('686A1122.mp4', 1.6, 3.6), ('686A1123.mp4', 0.0, 2.6, .4), ('686A1245.mp4', 0.3, 4.0)]),  # L1 L2 A4
+    ('music', [('686A1076.mp4', 0.0, 1.875), ('686A1077.mp4', 0.3, 1.875), ('686A1053.mp4', 0.3, .75), ('686A1043.mp4', 0.3, .75)]),   # sleigh, then two quick fillers
+    ('vo', 49.54, 56.23, [('686A1064.mp4', 0.2, 1.8), ('686A1057.mp4', 0.1, 1.6), ('686A1095.mp4', 0.2, 1.6), ('686A1096.mp4', 0.3, 1.7)]),  # honestly... little experiences
+    ('vo', 56.23, 66.40, [('686A1122.mp4', 0.9, 4.3), ('686A1123.mp4', 0.0, 1.9, .6), ('686A1245.mp4', 0.0, 4.0)]),   # planning an outing / Santa Land at Aria Mall / on the list, tickets
 ]
 TAIL = 1.4
 
@@ -122,8 +122,8 @@ PLAN = [(TEXTPOP, 'cut'),   # fixes 1 and 6: clean cuts on the beat, no ghost bl
         ('686A1016.mp4', 'cut'), ('686A1018.mp4', 'cut'), ('686A1023.mp4', 'cut'), ('686A1022.mp4', 'cut'),
         ('686A1092.mp4', 'cut'), ('686A1094.mp4', 'cut'), ('IMG_4174.MOV', 'cut'),   # phone: R6 push in (no blur), then clean cuts
         (('686A1109.mp4', 1), 'cut'), ('686A1115.mp4', 'cut'), ('686A1097.mp4', 'cut'), ('686A1099.mp4', 'cut'), ('686A1104.mp4', 'cut'), ('686A1107.mp4', 'cut'), ('686A1107.mov', 'cut'),
-        ('686A1077.mp4', 'cut'), ('686A1057.mp4', 'xzoom'), ('686A1096.mp4', 'dissolve'),
-        ('686A1122.mp4', 'dissolve'), ('686A1123.mp4', 'dissolve'), ('686A1245.mp4', 'xzoom')]
+        ('686A1077.mp4', 'cut'), ('686A1053.mp4', 'cut'), ('686A1043.mp4', 'cut'), ('686A1057.mp4', 'cut'), ('686A1095.mp4', 'cut'), ('686A1096.mp4', 'cut'),
+        ('686A1122.mp4', 'flash'), ('686A1123.mp4', 'cut'), ('686A1245.mp4', 'cut')]
 LEN = {'cut': 0, 'archfly': .87, 'mix': .3, 'whip': .3, 'flash': .35, 'xzoom': .5, 'dissolve': .5, 'dip': .5, 'zoomthru': .5, 'spin': .6}
 ENTRANCE_END = start_of('686A1042.mp4')                  # her note: the R5 entrance ends on "Aria Mall"; a cut, then other effects
 TRANS = sorted((start_of(*(c if isinstance(c, tuple) else (c,))), k, LEN[k]) for c, k in PLAN)
