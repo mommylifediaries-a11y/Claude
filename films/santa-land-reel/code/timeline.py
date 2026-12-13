@@ -49,9 +49,11 @@ BLOCKS = [
     # donut factory (R6 + her own donut edit): D1 facade with a gold comet round the sign on "donut factory"; D2 the whole
     # collect-the-box moment (R6 keeps it whole); D3 opening the box; D4 decorating together
     ('vo', 21.09, 28.43, [('686A1081.mp4', 0.1, 1.9), (VB, 2.25, 2.5), ('686A1017.mp4', 0.2, 1.5), (VC, 2.0, 1.5)]),
-    # music: D5 wide, D6 icing close, D7 sprinkles, D9 smiling, D8 the wave (whole), D10 thumbs up (whole), D11 the donut, F2 gifts
-    ('music', [('686A1018.mp4', 0.3, .75), ('686A1016.mp4', 0.3, .75), ('686A1019.mp4', 1.0, 1.125), ('686A1021.mp4', 0.2, .75),
-               ('686A1021.mov', 0.8, 1.875), ('686A1022.mp4', 1.0, 1.875), ('686A1023.mp4', 0.2, 1.125), ('686A1043.mp4', 0.3, .75)]),
+    # music, from the references: R4/R5/her edit alternate close-up detail and medium shots, each held 1-2 s (no fast bursts);
+    # her edit goes into the icing close-up through a warm light flare; R5 shows the finished cookie; R6 ends on their happy reaction.
+    # D6 icing close, D5 wide, D7 sprinkles, D9 smiling, D11 the donut, D8 the wave (whole), D10 thumbs up (whole). F2 moves to the decorations part.
+    ('music', [('686A1016.mp4', 0.3, 1.5), ('686A1018.mp4', 0.3, 1.125), ('686A1019.mp4', 1.0, 1.125), ('686A1021.mp4', 0.2, 1.125),
+               ('686A1023.mp4', 0.2, 1.125), ('686A1021.mov', 0.8, 1.875), ('686A1022.mp4', 1.0, 1.875)]),
     ('vo', 28.43, 36.44, [('686A1092.mp4', 1.0, 2.4), ('686A1094.mp4', 0.3, 2.4), ('IMG_4174.MOV', 0, 3.2)]),  # E1 E2 E3
     ('live', [('IMG_4174.MOV', 3.2, 1.7)]),                                                       # "Merry Christmas. Bye!"
     ('music', [('686A1049.mp4', 0.3, 1.5)]),                                                      # F7 Santa's mailbox
@@ -113,8 +115,8 @@ PLAN = [(TEXTPOP, 'cut'),   # fixes 1 and 6: clean cuts on the beat, no ghost bl
         ('686A1080.mp4', 'cut'), ('686A1085.mp4', 'cut'), ('686A1088.mp4', 'cut'), ('686A1090.mp4', 'cut'),
         # donut: clean cut + gold comet into the facade (her edit), R6 push (no blur) to the window, her white flash, then cuts on the beat
         ('686A1081.mp4', 'cut'), (VB, 'whip'), ('686A1017.mp4', 'flash'), (VC, 'cut'),
-        ('686A1018.mp4', 'cut'), ('686A1016.mp4', 'cut'), ('686A1019.mp4', 'cut'), ('686A1021.mp4', 'cut'),
-        ('686A1021.mov', 'cut'), ('686A1022.mp4', 'cut'), ('686A1023.mp4', 'cut'), ('686A1043.mp4', 'cut'), ('686A1092.mp4', 'whip'), ('686A1094.mp4', 'xzoom'), ('IMG_4174.MOV', 'dissolve'),
+        ('686A1016.mp4', 'cut'), ('686A1018.mp4', 'cut'), ('686A1019.mp4', 'cut'), ('686A1021.mp4', 'cut'),
+        ('686A1023.mp4', 'cut'), ('686A1021.mov', 'cut'), ('686A1022.mp4', 'cut'), ('686A1092.mp4', 'whip'), ('686A1094.mp4', 'xzoom'), ('IMG_4174.MOV', 'dissolve'),
         ('686A1049.mp4', 'dissolve'), ('686A1039.mp4', 'xzoom'), ('686A1024.mp4', 'dissolve'), ('686A1048.mp4', 'dissolve'),
         ('686A1097.mp4', 'xzoom'), ('686A1099.mp4', 'dissolve'), ('686A1104.mp4', 'whip'), ('686A1107.mov', 'dissolve'),
         ('686A1077.mp4', 'dissolve'), ('686A1057.mp4', 'xzoom'), ('686A1096.mp4', 'dissolve'),
@@ -135,4 +137,4 @@ GOLDFX = {'comet': start_of(TEXTPOP), 'bloom': start_of('686A1042.mp4'), 'streak
           'bokeh': start_of('686A1068.mp4'), 'white': start_of('santa-tree-4k.mp4'), 'blocks': -99,   # her note: block glitch removed (clean cut into the screen)
           'specks': (start_of(TEXTPOP), start_of('686A1092.mp4')),
           # toy factory: warm glow from the dark train into the bright toy factory; a bokeh burst into the making-toys music
-          'bloom2': -99, 'comet2': start_of('686A1035.mp4'), 'bokeh2': start_of('686A1085.mp4'), 'streak2': -99, 'comet3': start_of('686A1081.mp4'), 'bokeh3': start_of('686A1018.mp4')}   # her note: no gold streak over the hug
+          'bloom2': -99, 'comet2': start_of('686A1035.mp4'), 'bokeh2': start_of('686A1085.mp4'), 'streak2': -99, 'comet3': start_of('686A1081.mp4'), 'bokeh3': -99, 'bloom3': start_of('686A1016.mp4')}   # her edit: a warm light flare into the icing close-up   # her note: no gold streak over the hug

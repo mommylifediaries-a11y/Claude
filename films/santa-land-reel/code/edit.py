@@ -414,6 +414,7 @@ def gold_effects(fr, t):
     fr = _STREAK2.draw(fr, t)
     fr = _COMET3.draw(fr, t)
     fr = _BOKEH3.draw(fr, t)
+    fr = G.bloom(fr, t, GFX['bloom3'])
     fr = _BOKEH2.draw(fr, t)
     fr = G.bloom(fr, t, GFX['white'], col=G.WHITE, peak=1.0, a=.3, b=.35, flare=False)
     if GFX['specks'][0] <= t <= GFX['specks'][1]: fr = _SPECKS.draw(fr, t, .8 * min(1, (t - GFX['specks'][0]) / .5))
