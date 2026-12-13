@@ -44,7 +44,7 @@ def decode(path, tin, n, speed=1, w=W, h=H, rate=FPS):
     for i in range(n):
         q = i * step; k = int(q); f_ = q - k
         if k >= len(src) - 1: fr.append(src[-1]); continue
-        fr.append(src[k] if f_ < .02 else ((src[k] * (1 - f_) + src[k + 1] * f_)).astype(np.uint8))
+        fr.append(src[k] if f_ < .5 else src[k + 1])                   # nearest real frame (blending two frames looked soft)
     return [fr[0]] * int(round(pre * rate)) + fr
 
 class Shot:
@@ -70,11 +70,7 @@ class Shot:
             fr = []
             for i, x in enumerate(src):
                 p_ = x * 50; nb = 1.0                                     # her note: no blur -> sharp frames, no motion blur
-                acc = np.zeros(raw[0].shape, np.float32); wsum = 0.0
-                for j in range(int(np.ceil(nb)) + 1):
-                    q = p_ - nb / 2 + j * nb / max(np.ceil(nb), 1); k = int(np.clip(q, 0, len(raw) - 2)); f_ = min(max(q - k, 0), 1)
-                    acc += raw[k] * (1 - f_) + raw[k + 1] * f_; wsum += 1
-                fr.append((acc / wsum).astype(np.uint8))
+                fr.append(raw[int(np.clip(round(p_), 0, len(raw) - 1))])    # her note: no blur -> one real, sharp frame each time
             self.frames = fr; return
         self.frames = decode(path, self.tin, self.n, self.speed)
     def get(self, t):
@@ -137,7 +133,7 @@ def over(base, c, a, M=None, shadow=True):
 
 def zoom(fr, k):
     if abs(k - 1) < 1e-3: return fr
-    M = cv2.getRotationMatrix2D((W / 2, H / 2), 0, k); return cv2.warpAffine(fr, M, (W, H), borderMode=cv2.BORDER_REFLECT)
+    M = cv2.getRotationMatrix2D((W / 2, H / 2), 0, k); return cv2.warpAffine(fr, M, (W, H), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT)   # cubic: keeps detail
 
 # ---------------------------------------------------------------- text
 _fc = {}
@@ -480,6 +476,7 @@ def frame(i):
         elif kind == 'punch':                        # zoom punch: push into A, land on B pulling out, with a zoom blur
             X = A if t < tc else B; k = 1 + .28 * math.sin(math.pi * u); fr = zoom(X, k)
             fr = fr * .55 + zoom(fr, 1.04) * .45
+    fr = np.asarray(fr, np.float32); bl = cv2.GaussianBlur(fr, (0, 0), 1.4); fr = fr + .7 * (fr - bl)                  # her note "shots not clear": gentle sharpen
     if t < 2.0: fr = add_snow(fr, t, .4 * clamp((2.0 - t) / .5))          # her note: snow only at the start, then gone
     if t > END - .9: fr = fr * max(0, (END - t) / .9)
     return np.clip(fr, 0, 255).astype(np.uint8)
@@ -487,7 +484,7 @@ def frame(i):
 if __name__ == '__main__':
     out = f'{OUT}/video.mp4'; sz = '540x960' if PREVIEW else ('2160x3840:flags=lanczos' if os.environ.get('K4') else f'{W}x{H}')
     p = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-',
-                          '-vf', f'scale={sz}', '-c:v', 'libx264', '-crf', '26' if PREVIEW else ('16' if os.environ.get('K4') else '20'), '-preset', 'medium', '-pix_fmt', 'yuv420p', out], stdin=subprocess.PIPE)
+                          '-vf', f'scale={sz}', '-c:v', 'libx264', '-crf', '26' if PREVIEW else ('14' if os.environ.get('K4') else '16'), '-preset', 'medium', '-pix_fmt', 'yuv420p', out], stdin=subprocess.PIPE)
     for i in range(int(min(END, float(os.environ.get('UNTIL', END))) * FPS)):
         p.stdin.write(frame(i).tobytes())
         if i % 250 == 0: print(i, flush=True)
