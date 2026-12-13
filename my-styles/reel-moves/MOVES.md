@@ -108,6 +108,8 @@ Tools (`tools/`, install line inside each): `words.py` gives a word-by-word tran
 
 - **Christmas reels (R4–R6, 2026-12-13):** the user wants this kind of cut-out and Christmas editing for her own Christmas reel: person cut-outs (T24), object cut-outs (T25, T26), falling snow (E37), stacked screens (E34), polaroid freeze (E39), spin and whip blurs, light leaks and white flashes on the beat.
 
+Music for Christmas reels: `music/` (free originals made in code; see music/README.md).
+
 ## Always on
 
 - The presenter is cut out of his background once (`tools/cutout.py`) so panels can pass behind him.
