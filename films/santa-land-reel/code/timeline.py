@@ -36,16 +36,17 @@ BLOCKS = [
     ('vo', 1.30, 3.53, [('686A1114.mp4', 0.88, 1, 'ramp')]),       # her trimmed part of A3 starts at 0.88 s                                       # A3 "And our adventure starts right here at"
     ('vo', 3.53, 4.68, [(AIRIA, 0.0, 1)]),                                                        # "Aria Mall"
     ('music', [(AIRIA, 1.15, 1.125)]),
-    ('vo', 4.68, 11.97, [('686A1042.mp4', 0.3, 1.7), ('686A1066.mp4', 0.8, 1.8, 'ramp2'), ('686A1068.mp4', 5.4, 2.0),   # walking to the train: fast-slow-fast like the entry
-                        
-                         ('santa-tree-4k.mp4', 0.0, 1.125), (VA, 0.0, .545)]),   # her new 4K clip: Santa on the train's screen (sharp); then your faces   # B6 her original (no AI sharpening)                                            # B1 B2 B3 (wave) B6
-    ('music', [(VA, 0.545, 1.5), (SCREEN, 0.0, 2.25)]),   # her notes: elf painting removed; faces as filmed; the film on the train's screen a little longer   # her note: faces as filmed (the bright first part, whole frame); fix 6: on the screen   # fix 7: closer on your faces, fix 6: on the screen (from the 4K clip)                                              # B4 happy, the screen
+    # her note "reel too long": walking to the train and the bye wave play faster; your faces move under the voice
+    ('vo', 4.68, 11.97, [('686A1042.mp4', 0.3, 1.6), ('686A1066.mp4', 0.8, 1.3, 1.4), ('686A1068.mp4', 5.4, 1.4, 1.3),
+                         ('santa-tree-4k.mp4', 0.0, 1.3), (VA, 0.0, 1.6)]),
+    ('music', [(SCREEN, 0.0, 2.25)]),
     # toy factory, her order: C1 sign, C2 sign close on "Santa's toy factory"; C3 running, C4 excited on "fascinated";
     # C6 building, C9 colouring on "didn't want to leave"; then music: C7 hands, C10 colouring close, C12 stuffing, C13 the hug
-    ('vo', 11.97, 21.09, [('686A1035.mp4', 0.1, 1.6), ('686A1030.mp4', 0.13, 1.05),   # her note: C2 sign close-up removed
+    # her notes: the voice starts with the toy factory (leading pause trimmed); the kit hand-over much shorter
+    ('vo', 12.25, 21.09, [('686A1035.mp4', 0.1, 1.6), ('686A1030.mp4', 0.13, 1.05),   # her note: C2 sign close-up removed
                           ('686A1031.mp4', 0.57, 1.45),   # her note: match cut on the jump: C3 ends as his arms go up, C4 starts mid-jump
-                          ('686A1032.mp4', 0.16, 1.75), ('686A1034.mp4', 0.1, 1.45), ('686A1033.mp4', 0.0, 1.5)]),
-    ('music', [('686A1080.mp4', 1.5, 1.875), ('686A1085.mp4', 0.8, 1.125), ('686A1088.mp4', 0.6, 1.125), ('686A1090.mp4', 0.0, 5.25)]),   # her note: the hug is an emotional moment -> the whole clip, no effect on it
+                          ('686A1032.mp4', 0.16, .9), ('686A1034.mp4', 0.1, 1.45), ('686A1033.mp4', 0.0, 1.5), ('686A1080.mp4', 1.5, 1.2)]),
+    ('music', [('686A1085.mp4', 0.8, 1.125), ('686A1088.mp4', 0.6, 1.125), ('686A1090.mp4', 0.0, 3.375)]),   # her note: the hug clip only until the elephant is in your hands and your expression,   # her note: the hug is an emotional moment -> the whole clip, no effect on it
     # donut factory (R6 + her own donut edit): D1 facade with a gold comet round the sign on "donut factory"; D2 the whole
     # collect-the-box moment (R6 keeps it whole); D3 opening the box; D4 decorating together
     # her notes: show every emotion whole -> he rings the bell, the donut box comes out, his excitement (whole window clip);
