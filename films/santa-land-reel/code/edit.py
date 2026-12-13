@@ -69,7 +69,7 @@ class Shot:
             raw = decode(path, self.tin, int(src[-1] * 50) + 8, 1, rate=50)
             fr = []
             for i, x in enumerate(src):
-                p_ = x * 50; nb = max(1.0, v[i] * 2)                     # source frames covered by this output frame
+                p_ = x * 50; nb = 1.0                                     # her note: no blur -> sharp frames, no motion blur
                 acc = np.zeros(raw[0].shape, np.float32); wsum = 0.0
                 for j in range(int(np.ceil(nb)) + 1):
                     q = p_ - nb / 2 + j * nb / max(np.ceil(nb), 1); k = int(np.clip(q, 0, len(raw) - 2)); f_ = min(max(q - k, 0), 1)
@@ -484,9 +484,9 @@ def frame(i):
     return np.clip(fr, 0, 255).astype(np.uint8)
 
 if __name__ == '__main__':
-    out = f'{OUT}/video.mp4'; sz = '540x960' if PREVIEW else f'{W}x{H}'
+    out = f'{OUT}/video.mp4'; sz = '540x960' if PREVIEW else ('2160x3840:flags=lanczos' if os.environ.get('K4') else f'{W}x{H}')
     p = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-',
-                          '-vf', f'scale={sz}', '-c:v', 'libx264', '-crf', '26' if PREVIEW else '20', '-preset', 'medium', '-pix_fmt', 'yuv420p', out], stdin=subprocess.PIPE)
+                          '-vf', f'scale={sz}', '-c:v', 'libx264', '-crf', '26' if PREVIEW else ('16' if os.environ.get('K4') else '20'), '-preset', 'medium', '-pix_fmt', 'yuv420p', out], stdin=subprocess.PIPE)
     for i in range(int(min(END, float(os.environ.get('UNTIL', END))) * FPS)):
         p.stdin.write(frame(i).tobytes())
         if i % 250 == 0: print(i, flush=True)
