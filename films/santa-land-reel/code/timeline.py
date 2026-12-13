@@ -50,10 +50,11 @@ BLOCKS = [
     # collect-the-box moment (R6 keeps it whole); D3 opening the box; D4 decorating together
     # her notes: show every emotion whole -> he rings the bell, the donut box comes out, his excitement (whole window clip);
     # then opening the box (your excitement), making the design with the icing, the sprinkles, his excitement
-    ('vo', 21.09, 28.43, [('686A1081.mp4', 0.0, 2.6), (VB, 0.0, 4.75)]),
-    ('music', [('686A1017.mp4', 0.0, 1.875), (VC, 0.2, 5.25), ('686A1016.mp4', 0.2, 1.5), ('686A1018.mp4', 0.2, 1.875),
-               ('686A1019.mp4', 1.9, 1.5), ('686A1021.mp4', 0.1, 1.5), ('686A1023.mp4', 0.2, 1.125),
-               ('686A1021.mov', 0.3, 2.625), ('686A1022.mp4', 0.7, 2.625)]),
+    # her storyboard notes: 1 ok; 2 (window) a little faster; 3 and 4 swapped, the decorating-together shot much shorter;
+    # removed: sprinkles, smiling, the wave
+    ('vo', 21.09, 28.43, [('686A1081.mp4', 0.0, 2.2), (VB, 0.0, 3.4, 1.35), (VC, 0.2, 1.75)]),
+    ('music', [('686A1017.mp4', 0.0, 1.875), ('686A1016.mp4', 0.2, 1.5), ('686A1018.mp4', 0.2, 1.875),
+               ('686A1023.mp4', 0.2, 1.125), ('686A1022.mp4', 0.7, 2.625)]),
     ('vo', 28.43, 36.44, [('686A1092.mp4', 1.0, 2.4), ('686A1094.mp4', 0.3, 2.4), ('IMG_4174.MOV', 0, 3.2)]),  # E1 E2 E3
     ('live', [('IMG_4174.MOV', 3.2, 1.7)]),                                                       # "Merry Christmas. Bye!"
     ('music', [('686A1049.mp4', 0.3, 1.5)]),                                                      # F7 Santa's mailbox
@@ -114,9 +115,8 @@ PLAN = [(TEXTPOP, 'cut'),   # fixes 1 and 6: clean cuts on the beat, no ghost bl
         ('686A1035.mp4', 'flash'), ('686A1030.mp4', 'whip'), ('686A1031.mp4', 'cut'), ('686A1032.mp4', 'cut'), ('686A1034.mp4', 'cut'), ('686A1033.mp4', 'cut'),
         ('686A1080.mp4', 'cut'), ('686A1085.mp4', 'cut'), ('686A1088.mp4', 'cut'), ('686A1090.mp4', 'cut'),
         # donut: clean cut + gold comet into the facade (her edit), R6 push (no blur) to the window, her white flash, then cuts on the beat
-        ('686A1081.mp4', 'cut'), (VB, 'whip'), ('686A1017.mp4', 'flash'), (VC, 'cut'),
-        ('686A1016.mp4', 'cut'), ('686A1018.mp4', 'cut'), ('686A1019.mp4', 'cut'), ('686A1021.mp4', 'cut'),
-        ('686A1023.mp4', 'cut'), ('686A1021.mov', 'cut'), ('686A1022.mp4', 'cut'), ('686A1092.mp4', 'whip'), ('686A1094.mp4', 'xzoom'), ('IMG_4174.MOV', 'dissolve'),
+        ('686A1081.mp4', 'cut'), (VB, 'whip'), (VC, 'flash'), ('686A1017.mp4', 'cut'),
+        ('686A1016.mp4', 'cut'), ('686A1018.mp4', 'cut'), ('686A1023.mp4', 'cut'), ('686A1022.mp4', 'cut'),
         ('686A1049.mp4', 'dissolve'), ('686A1039.mp4', 'xzoom'), ('686A1024.mp4', 'dissolve'), ('686A1048.mp4', 'dissolve'),
         ('686A1097.mp4', 'xzoom'), ('686A1099.mp4', 'dissolve'), ('686A1104.mp4', 'whip'), ('686A1107.mov', 'dissolve'),
         ('686A1077.mp4', 'dissolve'), ('686A1057.mp4', 'xzoom'), ('686A1096.mp4', 'dissolve'),
