@@ -60,7 +60,7 @@ BLOCKS = [
     # E2 on the phone with you watching, E3 his close-up talking to Santa, then his own "Merry Christmas... Bye!"
     ('vo', 28.43, 36.44, [('686A1092.mp4', 0.3, 2.7), ('686A1094.mp4', 3.3, 2.3), ('IMG_4174.MOV', 0, 3.0)]),  # E1 E2 E3
     ('live', [('IMG_4174.MOV', 3.2, 1.7)]),                                                       # "Merry Christmas. Bye!"
-    ('music', [('686A1049.mp4', 0.3, 1.5)]),                                                      # F7 Santa's mailbox
+    # her note: Santa's mailbox not needed -> the phone part ends on his "Merry Christmas... Bye!"
     ('vo', 36.44, 39.20, [('686A1039.mp4', 0.3, 1.4), ('686A1024.mp4', 0.3, 1.4)]),               # F1 F4 "so much happening here"
     ('vo', 39.20, 41.49, [('686A1115.mp4', 0.3, 1)]),                                             # G2 "meet our dear Santa"
     ('music', [('686A1048.mp4', 0.3, 1.875)]),                                                    # F6
@@ -121,7 +121,7 @@ PLAN = [(TEXTPOP, 'cut'),   # fixes 1 and 6: clean cuts on the beat, no ghost bl
         ('686A1081.mp4', 'cut'), (VB, 'whip'), (VC, 'flash'), ('686A1017.mp4', 'cut'),
         ('686A1016.mp4', 'cut'), ('686A1018.mp4', 'cut'), ('686A1023.mp4', 'cut'), ('686A1022.mp4', 'cut'),
         ('686A1092.mp4', 'whip'), ('686A1094.mp4', 'cut'), ('IMG_4174.MOV', 'cut'),   # phone: R6 push in (no blur), then clean cuts
-        ('686A1049.mp4', 'cut'), ('686A1039.mp4', 'xzoom'), ('686A1024.mp4', 'dissolve'), ('686A1048.mp4', 'dissolve'),
+        ('686A1039.mp4', 'xzoom'), ('686A1024.mp4', 'dissolve'), ('686A1048.mp4', 'dissolve'),
         ('686A1097.mp4', 'xzoom'), ('686A1099.mp4', 'dissolve'), ('686A1104.mp4', 'whip'), ('686A1107.mov', 'dissolve'),
         ('686A1077.mp4', 'dissolve'), ('686A1057.mp4', 'xzoom'), ('686A1096.mp4', 'dissolve'),
         ('686A1122.mp4', 'dissolve'), ('686A1123.mp4', 'dissolve'), ('686A1245.mp4', 'xzoom')]
