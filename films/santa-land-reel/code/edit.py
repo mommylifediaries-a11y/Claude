@@ -37,7 +37,7 @@ def decode(path, tin, n, speed=1, w=W, h=H, rate=FPS):
     her note "jerky"), then picked evenly by frame number; in-between positions are blended."""
     pre = max(0, -tin); tin = max(0, tin); sf_ = srcfps(path); step = speed * sf_ / rate
     need = int(np.ceil(n * step)) + 3
-    vf = f'scale={w}:{h}:force_original_aspect_ratio=increase,crop={w}:{h},setsar=1'
+    vf = f'scale={w}:{h}:force_original_aspect_ratio=increase:flags=accurate_rnd+full_chroma_int,crop={w}:{h},setsar=1'   # exact colour round trip (her rule: zero colour change)
     p = subprocess.run(['ffmpeg', '-v', 'error', '-ss', str(tin), '-i', path, '-an', '-fps_mode', 'passthrough', '-vf', vf,
                         '-frames:v', str(need), '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-'], capture_output=True)
     src = np.frombuffer(p.stdout, np.uint8).reshape(-1, h, w, 3)
@@ -538,7 +538,7 @@ def frame(i):
 if __name__ == '__main__':
     out = f'{OUT}/video.mp4'; sz = '540x960' if PREVIEW else ('2160x3840:flags=lanczos' if os.environ.get('K4') else f'{W}x{H}')
     p = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-',
-                          '-vf', f'scale={sz}:out_color_matrix=bt709:out_range=pc', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'pc',   # her note 'shots became dark': saved full-range BT.709, exactly like her camera files
+                          '-vf', f'scale={sz}:out_color_matrix=bt709:out_range=pc:flags=accurate_rnd+full_chroma_int', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'pc',   # her note 'shots became dark': saved full-range BT.709, exactly like her camera files
                           '-c:v', 'libx264', '-crf', '26' if PREVIEW else ('14' if os.environ.get('K4') else '10'), '-preset', 'medium', '-pix_fmt', 'yuv420p', out], stdin=subprocess.PIPE)
     for i in range(int(min(END, float(os.environ.get('UNTIL', END))) * FPS)):
         p.stdin.write(frame(i).tobytes())
