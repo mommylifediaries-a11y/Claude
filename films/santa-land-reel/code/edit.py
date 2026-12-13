@@ -23,12 +23,28 @@ def back(x, s=1.4):
 clamp = lambda x: min(max(x, 0.0), 1.0)
 
 # ---------------------------------------------------------------- sources
+_SRCFPS = {}
+def srcfps(path):
+    if path not in _SRCFPS:
+        r = subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'v', '-show_entries', 'stream=r_frame_rate', '-of', 'csv=p=0', path],
+                           capture_output=True, text=True).stdout.strip().split(',')[0]
+        a_, b_ = (r.split('/') + ['1'])[:2]; _SRCFPS[path] = float(a_) / float(b_ or 1) if float(b_ or 1) else 25.0
+    return _SRCFPS[path]
+
 def decode(path, tin, n, speed=1, w=W, h=H, rate=FPS):
-    pre = max(0, -tin); tin = max(0, tin)
-    vf = f'setpts={1/speed}*PTS,fps={rate},scale={w}:{h}:force_original_aspect_ratio=increase,crop={w}:{h},setsar=1'
-    p = subprocess.run(['ffmpeg', '-v', 'error', '-ss', str(tin), '-i', path, '-an', '-vf', vf, '-frames:v', str(n),
-                        '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-'], capture_output=True)
-    fr = list(np.frombuffer(p.stdout, np.uint8).reshape(-1, h, w, 3))
+    """every source frame is read (no timestamp-based fps filter, which skipped and repeated frames after a seek:
+    her note "jerky"), then picked evenly by frame number; in-between positions are blended."""
+    pre = max(0, -tin); tin = max(0, tin); sf_ = srcfps(path); step = speed * sf_ / rate
+    need = int(np.ceil(n * step)) + 3
+    vf = f'scale={w}:{h}:force_original_aspect_ratio=increase,crop={w}:{h},setsar=1'
+    p = subprocess.run(['ffmpeg', '-v', 'error', '-ss', str(tin), '-i', path, '-an', '-fps_mode', 'passthrough', '-vf', vf,
+                        '-frames:v', str(need), '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-'], capture_output=True)
+    src = np.frombuffer(p.stdout, np.uint8).reshape(-1, h, w, 3)
+    fr = []
+    for i in range(n):
+        q = i * step; k = int(q); f_ = q - k
+        if k >= len(src) - 1: fr.append(src[-1]); continue
+        fr.append(src[k] if f_ < .02 else ((src[k] * (1 - f_) + src[k + 1] * f_)).astype(np.uint8))
     return [fr[0]] * int(round(pre * rate)) + fr
 
 class Shot:
@@ -45,20 +61,25 @@ class Shot:
         if self.speed == 'ramp':                     # R5 speed ramp: in fast, slow motion in the middle, speeding up into the next cut
             D = self.t1 - self.t0; tau = np.arange(self.n) / FPS / D
             sm = lambda x: 3 * np.clip(x, 0, 1) ** 2 - 2 * np.clip(x, 0, 1) ** 3
-            v = 2.2 + (.35 - 2.2) * sm(tau / .22)                      # 2.2x down to 0.35x slow motion
-            v = v + (2.3 - .35) * sm((tau - .72) / .28)                # back up to 2.3x at the cut
+            # her note "jerky": softer speeds (1.8x -> 0.5x -> 1.8x, so slow motion never repeats a frame), in-between frames
+            # blended by their exact position, and motion blur that grows smoothly with the speed (no on/off pop)
+            v = 1.8 + (.5 - 1.8) * sm(tau / .3)
+            v = v + (1.8 - .5) * sm((tau - .65) / .35)
             src = np.cumsum(v) / FPS
-            raw = decode(path, self.tin, int(src[-1] * 50) + 6, 1, rate=50)
+            raw = decode(path, self.tin, int(src[-1] * 50) + 8, 1, rate=50)
             fr = []
             for i, x in enumerate(src):
-                k = min(int(x * 50), len(raw) - 3)
-                if v[i] > 1.3: fr.append(((raw[k].astype(np.uint16) + raw[k + 1] + raw[k + 2]) // 3).astype(np.uint8))   # motion blur
-                else: fr.append(raw[k])
+                p_ = x * 50; nb = max(1.0, v[i] * 2)                     # source frames covered by this output frame
+                acc = np.zeros(raw[0].shape, np.float32); wsum = 0.0
+                for j in range(int(np.ceil(nb)) + 1):
+                    q = p_ - nb / 2 + j * nb / max(np.ceil(nb), 1); k = int(np.clip(q, 0, len(raw) - 2)); f_ = min(max(q - k, 0), 1)
+                    acc += raw[k] * (1 - f_) + raw[k + 1] * f_; wsum += 1
+                fr.append((acc / wsum).astype(np.uint8))
             self.frames = fr; return
         self.frames = decode(path, self.tin, self.n, self.speed)
     def get(self, t):
         if self.frames is None: self.load()
-        k = int(round((t - self.t0) * FPS))
+        k = int(math.floor((t - self.t0) * FPS + .5 + 1e-6))   # even rounding (Python's round() skipped and repeated frames: 'jerky')
         if self.src in STACKS: return stack_frame(self.frames, k, t - self.t0)
         fr = self.frames[min(max(k, 0), len(self.frames) - 1)].astype(np.float32)
         if self.src.startswith('still:'): return fr
