@@ -11,6 +11,12 @@ The user's voice-over reel of Santa Land at AIRIA Mall, with her son. It is abou
   - santa: 686A1108 at 0.3 s
   - boy: 686A1031 at 1.2 s
   - bench: 686A1096 at 1.2 s
+- **v2 (her notes):**
+  - All 66 clips are used, in the order of the folders in `clip-groups/`.
+  - It opens with her on-camera line (686A1110, live sound), then the entering shots (1112, 1114, 1122).
+  - The voice-over starts after that, with short pauses cut in between sentences: one for the boy's own "Merry Christmas, bye!" on the phone, and one each for the montages.
+  - The music is her track `music/starostin-christmas-635309.mp3`. Her other choice is `music/tatamusic-christmas-641388.mp3`.
+  - The full layout is in `code/timeline.py`.
 - `code/edit.py` builds the picture: the edit list follows the voice's word times. `code/mix.py` makes the sound: her voice untouched, `christmas-1-jolly-swing` about 14 dB under the voice, and the sound effects.
 
 Reel Moves used:

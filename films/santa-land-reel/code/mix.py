@@ -1,27 +1,39 @@
-"""Mix: the user's voice untouched + Christmas music (ducked under the voice) + a few sound effects; then mux.
-Usage: python mix.py video.mp4 voice.m4a out.mp4"""
-import sys, subprocess, os
-HERE = os.path.dirname(os.path.abspath(__file__))
+"""Sound for the Santa Land reel: her voice-over and live lines untouched (only cut between sentences),
+her chosen music under them (lower while anyone talks), a few sound effects; then mux.
+Usage: python mix.py video.mp4 voice.m4a music.mp3 out.mp4"""
+import sys, os, subprocess
+import numpy as np, soundfile as sf
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
+from timeline import END, LIVE, VOICE_PIECES, MOVES, BOY, POLA, END_CARD, R
+S = os.environ.get('S', '/tmp/claude-0/s/682109485492/scratchpad'); RAW = f'{S}/raw'
+SR = 48000
 REEL = f'{HERE}/../../../my-styles/reel-moves'
-video, voice, out = sys.argv[1:4]
-END = 69.0
-MUSIC = f'{REEL}/music/christmas-1-jolly-swing.m4a'
-SFX = [(12.30, 'whoosh-fast', .45), (21.20, 'whoosh-fast', .45), (29.40, 'whoosh-fast', .45), (39.00, 'whoosh-deep', .5),
-       (16.50, 'pop', .35), (54.20, 'camera-shutter', .55), (3.20, 'sparkle', .3), (63.6, 'sparkle', .35)]
-# music level: full before the voice and after it, about 14 dB under while she talks
-LOW, HIGH = .19, .6
-env = (f"if(lt(t,1.3),{HIGH},if(lt(t,1.8),{HIGH}-({HIGH}-{LOW})*(t-1.3)/0.5,if(lt(t,66.2),{LOW},"
-       f"if(lt(t,66.8),{LOW}+({HIGH}-{LOW})*(t-66.2)/0.6,{HIGH}))))")
-inp = ['-i', video, '-i', voice, '-i', MUSIC]
-fc = [f"[2:a]atrim=0:{END},volume='{env}':eval=frame,afade=t=out:st={END-1.6}:d=1.6[m]"]
-labels = ['[1:a]', '[m]']
-for k, (t, name, g) in enumerate(SFX):
-    inp += ['-i', f'{REEL}/sfx/sounds/{name}.wav']
-    fc.append(f"[{3+k}:a]aformat=sample_rates=48000:channel_layouts=stereo,volume={g},adelay={int(t*1000)}:all=1[s{k}]"); labels.append(f'[s{k}]')
-fc.append(''.join(labels) + f"amix=inputs={len(labels)}:normalize=0:duration=first,atrim=0:{END},alimiter=limit=0.97:level=false[a]")
-# voice is input 1 and is first in amix, so duration=first keeps the voice length; pad the voice to the end
-fc[-1] = fc[-1].replace('[1:a]', '[v]', 1)
-fc.insert(0, f"[1:a]aformat=sample_rates=48000:channel_layouts=stereo,apad=whole_dur={END}[v]")
-subprocess.run(['ffmpeg', '-v', 'error', '-y', *inp, '-filter_complex', ';'.join(fc), '-map', '0:v', '-map', '[a]',
+video, voice, music, out = sys.argv[1:5]
+
+def load(path, a=0, b=None):
+    cmd = ['ffmpeg', '-v', 'error', '-ss', str(a)] + (['-t', str(b - a)] if b else []) + ['-i', path, '-vn', '-ac', '2', '-ar', str(SR), '-f', 'f32le', '-']
+    return np.frombuffer(subprocess.run(cmd, capture_output=True, check=True).stdout, np.float32).reshape(-1, 2)
+
+N = int(END * SR); mix = np.zeros((N, 2), np.float32); talk = np.zeros(N, np.float32)
+def put(x, t, g=1.0, mark=False):
+    i = int(round(t * SR)); x = x[:max(0, N - i)]; mix[i:i + len(x)] += x * g
+    if mark: talk[i:i + len(x)] = 1
+for a, b, t in VOICE_PIECES: put(load(voice, a, b), t, mark=True)
+for src, a, b, t in LIVE: put(load(f'{RAW}/{src}', a, b), t, mark=True)
+# music: full when nobody talks, about 13 dB lower under speech, smooth 0.35 s ramps, fade out at the end
+I = float(subprocess.run(['ffmpeg', '-hide_banner', '-i', music, '-af', 'ebur128', '-f', 'null', '-'], capture_output=True, text=True).stderr.split('I:')[-1].split('LUFS')[0])
+m = load(music)[:N] * 10 ** ((-13.6 - I) / 20);   # bring the track to the same loudness as the level settings below expect
+m = np.pad(m, ((0, N - len(m)), (0, 0)))
+k = int(.35 * SR); env = np.convolve(talk, np.ones(k) / k, 'same')
+g = .62 - (.62 - .14) * np.clip(env * 1.6, 0, 1)
+fo = int(2.0 * SR); g[-fo:] *= np.linspace(1, 0, fo)
+mix += m * g[:, None]
+SFX = [(mv[0], 'whoosh-fast' if mv[3] != 'drop' else 'whoosh-deep', .45) for mv in MOVES] + \
+      [(BOY[0], 'pop', .35), (POLA[0], 'camera-shutter', .55), (END_CARD, 'sparkle', .35), (R(3.3), 'sparkle', .3)]
+for t, n, gg in SFX: put(load(f'{REEL}/sfx/sounds/{n}.wav'), t, gg)
+peak = np.abs(mix).max()
+if peak > .97: mix *= .97 / peak          # only if it would clip
+sf.write(f'{S}/out/mix.wav', mix, SR)
+subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', video, '-i', f'{S}/out/mix.wav', '-map', '0:v', '-map', '1:a',
                 '-c:v', 'copy', '-c:a', 'aac', '-b:a', '256k', '-shortest', out], check=True)
-print('ok', out)
+print('ok', out, 'peak', round(float(peak), 3))

@@ -14,47 +14,9 @@ W, H, FPS = 1080, 1920, 25
 PREVIEW = 'preview' in sys.argv
 os.makedirs(OUT, exist_ok=True)
 
-# ---------------------------------------------------------------- edit list
-# (reel start, source, in-point s, speed). A shot runs until the next one starts; short clips freeze on their last frame.
-EDL = [
-    (0.00, '686A1245.mp4', 0.5, 1), (0.45, '686A1039.mp4', 0.3, 1), (0.91, '686A1053.mp4', 0.3, 1), (1.36, '686A1026.mp4', 0.3, 1),
-    (1.82, AIRIA, 0.0, 1),                                   # "our adventure starts right here at Aria Mall"
-    (4.60, '686A1042.mp4', 0.2, 1),                          # "First stop, London"
-    (6.20, '686A1066.mp4', 0.0, 1),                          # "we are taking a bus to London"
-    (8.10, 'video-output-97D2C38D-9063-425E-9FEF-808DA27BD5DC-1.mp4', 0.0, 1),   # inside the bus
-    (10.00, '686A1071.mp4', 0.0, 1),                         # Santa driving; toy factory rises in at 12.3
-    (12.70, '686A1035.mp4', 0.2, 1),                         # "Santa's toy factory"
-    (14.00, '686A1036.mp4', 0.2, 1), (15.00, '686A1030.mp4', 0.3, 1),
-    (15.90, '686A1031.mp4', 0.6, 1),                         # boy amazed -> cut-out on white at 16.5
-    (16.50, '686A1033.mp4', -0.4, 1),                        # (starts 0.4 s "early": hidden behind the white)
-    (18.20, '686A1034.mp4', 0.0, 1), (19.40, '686A1080.mp4', 1.5, 1),
-    (21.60, '686A1081.mp4', 0.2, 1),                         # donut factory sign flies in 21.2
-    (22.90, 'video-output-9B66CAB0-50B4-4689-86EF-F54C3D81D0BC-1.mp4', 2.4, 1),
-    (24.90, 'video-output-0F1B524E-E140-4698-AC11-92CF114DE20F-1.mp4', 0.5, 1),
-    (26.40, '686A1016.mp4', 0.0, 1), (27.30, '686A1023.mp4', 0.0, 1), (28.20, '686A1022.mp4', 0.5, 1),
-    (29.80, 'still:booth.png', 0, 1),                        # phone booth grows in 29.4
-    (30.10, '686A1094.mp4', 0.3, 1), (33.60, 'IMG_4174.MOV', 0.5, 1),
-    (36.60, '686A1048.mp4', 0.2, 1), (37.40, '686A1049.mp4', 0.2, 1), (38.20, '686A1054.mp4', 0.6, 1),
-    (39.40, '686A1108.mp4', 0.3, 1),                         # Santa drops in 39.0
-    (41.30, '686A1115.mp4', 0.5, 1), (42.30, '686A1097.mp4', 0.0, 1), (43.20, '686A1102.mp4', 0.5, 1),
-    (44.60, '686A1088.mp4', 0.3, 1), (45.80, '686A1090.mp4', 1.0, 1), (47.60, '686A1076.mp4', 0.5, 1),
-    (48.80, '686A1077.mp4', 0.3, 1), (49.90, '686A1064.mp4', 0.0, 1), (51.50, '686A1109.mp4', 0.3, 1),
-    (53.00, '686A1096.mp4', 0.0, 1),                         # polaroid freeze 54.2
-    (56.00, '686A1112.mp4', 0.5, 1), (58.30, '686A1122.mp4', 2.0, 1), (60.60, '686A1110.mp4', 2.0, 1),
-    (63.40, '686A1123.mp4', 0.0, .5),                        # end card
-]
-END = 69.0
-
-# cut-out moves: (t0, t1, cut-out file, kind)
-MOVES = [(12.30, 12.70, 'toy_cut.png', 'rise'), (21.20, 21.60, 'donut_cut.png', 'fly'),
-         (29.40, 29.80, 'booth_birefnet-general.png', 'grow'), (39.00, 39.40, 'santa_cut.png', 'drop')]
-BOY = (16.50, 17.10)          # T24 person on white
-POLA = (54.20, 56.00)         # E39 polaroid freeze
-FLASH = [(4.60, .9), (1.82, .5), (8.10, .5), (56.0, .6)]
-LEAK = [(6.20, .5), (24.90, .5), (41.30, .5), (47.60, .5), (60.60, .6)]
-# titles: (t0, t1, script word (gold), bold words (white), y)
-TITLES = [(4.75, 6.15, 'First stop', 'LONDON', 380), (32.10, 35.40, 'calling', 'SANTA', 360),
-          (39.50, 41.20, 'meet', 'SANTA', 330)]
+# ---------------------------------------------------------------- edit list (timeline.py)
+sys.path.insert(0, HERE)
+from timeline import EDL, END, MOVES, BOY, POLA, FLASH, LEAK, TITLES, END_CARD, SNOW_HEAVY
 
 ease = lambda x: 1 - (1 - min(max(x, 0), 1)) ** 3
 def back(x, s=1.4):
@@ -212,13 +174,13 @@ def frame(i):
     lines = []
     for t0, t1, scr, bold, y in TITLES:
         if t0 <= t < t1: lines += title_lines(t, t0, t1, scr, bold, y)
-    if t >= 63.6:                                                                      # end card
-        u = t - 63.6
+    if t >= END_CARD:                                                                  # end card
+        u = t - END_CARD
         def ln(tx, f, sz, col, y, dl): k = ease((u - dl) / .4); return (tx, f, sz, col, y, 40 * (1 - k), k)
         lines += [ln('Santa Land', F_SCRIPT, 170, GOLD, 260, 0), ln('AIRIA MALL GURGAON', F_BOLD, 74, (255, 255, 255), 420, .25),
                   ln('Tickets live on BookMyShow & District', 'GoogleSans-500.ttf', 44, (255, 255, 255), 510, .6)]
     if lines: fr = put_text(fr, lines)
-    snow_amt = 1.0 if t < 4.6 or t > 63.4 else .45
+    snow_amt = 1.0 if any(a <= t < b for a, b in SNOW_HEAVY) else .45
     fr = add_snow(fr, t, snow_amt)
     if t > END - .8: fr = fr * max(0, (END - t) / .8)
     return np.clip(fr, 0, 255).astype(np.uint8)
