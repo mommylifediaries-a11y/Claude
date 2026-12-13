@@ -3,7 +3,7 @@ T24 person on white, T25 next-shot cut-outs, T26 arch flies off, T27 band reveal
 T31 cross-zoom, T34 dip, T35 gold bokeh, T19 light leaks, whip pans, E34 three stacked screens, E35 word-by-word
 captions, E36 bold block titles, E37 snow, E38 snowman sticker, E39 polaroid, E41 beat montage, E42 speed ramp, E43 end.
 Usage: python edit.py [preview]  -> OUT/video.mp4 (no sound)"""
-import os, sys, subprocess, math, json
+import os, json, sys, subprocess, math, json
 import numpy as np, cv2
 from PIL import Image, ImageDraw, ImageFont
 
@@ -408,6 +408,16 @@ def _spiral(s_):                                     # gold spiral up the Christ
 _STREAK3 = G.Comet(GFX['streak3'] + .05, 1.1, _spiral, seed=14, n=2400, life=(.8, 1.7), drift=(0, 60), width=20)
 _COMET4 = G.Comet(GFX['comet4'] + .05, .9, G.ring_path(540, 830, 440, 200, 40, -360, 1100, 1750), seed=15)   # round the Santa Land sign at dusk
 _STREAK2 = G.Comet(GFX['streak2'] - .3, .55, G.streak_path(-120, 1500, 1200, 200, 260), seed=6, n=1800, life=(.8, 1.7), drift=(0, 110), width=20)   # R8: gold streak out of the toy factory
+# her note: magic sparkle trail following the star on Udveer's wand (star tracked frame by frame, prep/wand_track.json)
+_WT = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'prep', 'wand_track.json')))
+_WAND_T0 = TL.start_of('686A1107.mov'); _WAND_T1 = _WAND_T0 + 2.05
+_WAND_SP = [e for e in TL.EDL if e[1] == '686A1107.mov'][0]
+def _wand_pos(t_):
+    src = _WAND_SP[2] + (t_ - _WAND_T0) * _WAND_SP[3]
+    q = (src - _WT['src0']) * _WT['fps']; P = _WT['pts']; q = min(max(q, 0), len(P) - 1.001)
+    i_ = int(q); f_ = q - i_; return (P[i_][0] * (1 - f_) + P[i_ + 1][0] * f_, P[i_][1] * (1 - f_) + P[i_ + 1][1] * f_)
+_WAND_A = _WAND_T0 + .45; _WAND_D = _WAND_T1 - .03 - _WAND_A
+_WAND = G.Comet(_WAND_A, _WAND_D, lambda s_: _wand_pos(_WAND_A + s_ * _WAND_D), seed=21, n=2200, life=(.35, .9), drift=(0, -20), width=9)
 def gold_effects(fr, t):
     if GFX['blocks'] - .2 <= t <= GFX['blocks'] + .12:
         bi = shot_starting(GFX['blocks']); g = G.blocks(SHOTS[bi - 1].get(t), SHOTS[bi].get(t), t, GFX['blocks'])
@@ -428,6 +438,7 @@ def gold_effects(fr, t):
     fr = _BOKEH4.draw(fr, t); fr = _STREAK3.draw(fr, t)
     fr = G.bloom(fr, t, GFX['bloom4']); fr = _COMET4.draw(fr, t); fr = _BOKEH5.draw(fr, t)
     if GFX['specks2'][0] <= t: fr = _SPECKS.draw(fr, t, .8 * min(1, (t - GFX['specks2'][0]) / .5))
+    if _WAND_T0 <= t < _WAND_T1: fr = _WAND.draw(fr, t)
     return fr
 
 def frame(i):
