@@ -19,7 +19,15 @@ def put(x, t, g=1.0, mark=False):
     i = int(round(t * SR)); x = x[:max(0, N - i)]; mix[i:i + len(x)] += x * g
     if mark: talk[i:i + len(x)] = 1
 for a, b, t in VOICE_PIECES: put(load(voice, a, b), t, mark=True)
-for src, a, b, t in LIVE: put(load(f'{RAW}/{src}', a, b), t, mark=True)
+# her note: in her on-camera line the first phrase was recorded ~6 dB quieter than the next. Only a plain volume
+# change per phrase (no compression, no clean-up) so every phrase sits at the same level as her voice-over.
+_v = load(voice, VOICE_PIECES[0][0], VOICE_PIECES[0][1]); _ref = np.sqrt((_v ** 2).mean())
+for src, a, b, t in LIVE:
+    x = load(f'{RAW}/{src}', a, b)
+    if src == '686A1110.mp4':
+        g_ = _ref / max(np.sqrt((x ** 2).mean()), 1e-6); f_ = int(.02 * SR)
+        x = x * g_; x[:f_] *= np.linspace(0, 1, f_)[:, None]; x[-f_:] *= np.linspace(1, 0, f_)[:, None]
+    put(x, t, mark=True)
 # music: full when nobody talks, about 14 dB lower under speech, smooth 0.35 s ramps, fade out at the end
 I = float(subprocess.run(['ffmpeg', '-hide_banner', '-i', music, '-af', 'ebur128', '-f', 'null', '-'], capture_output=True, text=True).stderr.split('I:')[-1].split('LUFS')[0])
 m = load(music)[:N] * 10 ** ((-13.6 - I) / 20);   # bring the track to the same loudness as the level settings below expect
