@@ -26,7 +26,7 @@ for a_, b_ in LINE: _at.append(_at[-1] + b_ - a_)
 # (her voice keeps its own joins, LIVE below; the pictures cut on the beat around it)
 # her notes: "If you're looking for a" on camera; "Christmas plan" = the Christmas tree cut-out comes down;
 # "that you" = our Santa shot; "kids" = Udveer dancing; then her again for "I have found it"
-TRIAL = os.environ.get('TRIAL') == '1'   # trial parts (not in the reel): moving opening, train reaction, Santa on white, photo-freeze ending
+TRIAL = os.environ.get('TRIAL', '1') == '1'   # trial parts (not in the reel): moving opening, train reaction, Santa on white, photo-freeze ending
 OPEN = [('686A1110.mp4', LINE[0][0], 1.898),                     # her note: tree shot removed -> "If you're looking for a Christmas plan" on camera
         ('686A1108.mp4', 0.3, .875), ('686A1109.mp4', 0.3, .997, 'ramp2'), ('686A1110.mp4', LINE[3][0], .753)]   # her approved trial: "I have" on camera, "found it" over the walk-in
 TREE = (0.95, 1.25)
