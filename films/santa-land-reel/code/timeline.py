@@ -64,7 +64,7 @@ BLOCKS = [
     # her note: Santa's mailbox not needed -> the phone part ends on his "Merry Christmas... Bye!"
     # her notes: no breaks inside a line; Santa on "Santa"; activities = drawing -> the lady -> he shows it, over two lines
     ('vo', 36.80, 41.49, [('santa-tree-4k.mp4', 1.3, 1.4), ('686A1109.mp4', 2.1, 1.25), ('686A1115.mp4', 0.0, 1.95, .88)]),   # so much happening here / meet our dear Santa
-    ('vo', 41.49, 44.80, [('686A1099.mp4', 1.0, 1.6), ('686A1104.mp4', 0.9, 1.7)]),          # so many activities to try and so much to explore: drawing, the lady
+    ('vo', 41.49, 44.80, [('686A1097.mp4', 0.0, 1.0), ('686A1099.mp4', 1.0, 1.2), ('686A1104.mp4', 0.9, 1.3)]),          # so many activities to try and so much to explore: drawing, the lady
     ('vo', 44.80, 49.54, [('686A1107.mp4', 1.5, 2.6), ('686A1107.mov', 0.0, 2.1)]),          # so much fun... lost track of time: she gives it, he shows it
     ('music', [('686A1076.mp4', 0.0, 1.875), ('686A1077.mp4', 0.3, 1.875)]),               # sleigh
     ('vo', 49.54, 56.23, [('686A1064.mp4', 0.0, 2.2), ('686A1057.mp4', 0.2, 2.0), ('686A1096.mp4', 0.0, 2.5)]),  # K1 (rises in), J1, K4
@@ -121,7 +121,7 @@ PLAN = [(TEXTPOP, 'cut'),   # fixes 1 and 6: clean cuts on the beat, no ghost bl
         ('686A1081.mp4', 'cut'), (VB, 'whip'), (VC, 'flash'), ('686A1017.mp4', 'cut'),
         ('686A1016.mp4', 'cut'), ('686A1018.mp4', 'cut'), ('686A1023.mp4', 'cut'), ('686A1022.mp4', 'cut'),
         ('686A1092.mp4', 'cut'), ('686A1094.mp4', 'cut'), ('IMG_4174.MOV', 'cut'),   # phone: R6 push in (no blur), then clean cuts
-        (('686A1109.mp4', 1), 'cut'), ('686A1115.mp4', 'cut'), ('686A1099.mp4', 'cut'), ('686A1104.mp4', 'cut'), ('686A1107.mp4', 'cut'), ('686A1107.mov', 'cut'),
+        (('686A1109.mp4', 1), 'cut'), ('686A1115.mp4', 'cut'), ('686A1097.mp4', 'cut'), ('686A1099.mp4', 'cut'), ('686A1104.mp4', 'cut'), ('686A1107.mp4', 'cut'), ('686A1107.mov', 'cut'),
         ('686A1077.mp4', 'cut'), ('686A1057.mp4', 'xzoom'), ('686A1096.mp4', 'dissolve'),
         ('686A1122.mp4', 'dissolve'), ('686A1123.mp4', 'dissolve'), ('686A1245.mp4', 'xzoom')]
 LEN = {'cut': 0, 'archfly': .87, 'mix': .3, 'whip': .3, 'flash': .35, 'xzoom': .5, 'dissolve': .5, 'dip': .5, 'zoomthru': .5, 'spin': .6}
