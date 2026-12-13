@@ -371,6 +371,7 @@ def gold_dust(fr, t):
     return screen(fr, L, GOLD_BGR)
 
 # ---------------------------------------------------------------- R5 entrance moves
+_ARCH = None
 def zblur(fr, k, amt):
     """zoom by k with a radial (zoom) motion blur of strength amt"""
     sm = cv2.resize(fr, (W // 2, H // 2), interpolation=cv2.INTER_AREA); acc = np.zeros_like(sm); n = 7
@@ -451,7 +452,7 @@ def frame(i):
             if tc <= t < tc + d: fr = fr + (255 - fr) * (.85 * math.exp(-(t - tc) / (d / 4)))
             continue
         lo, hi = (tc, tc + d) if kind in ('band', 'ink', 'comet') else (tc - .2, tc + .3) if kind == 'numbers' else \
-                 (tc - .2, tc + .1) if kind == 'dip' else (tc - d / 2, tc + d / 2)
+                 (tc - .32, tc + .55) if kind == 'archfly' else (tc - .2, tc + .1) if kind == 'dip' else (tc - d / 2, tc + d / 2)
         if not lo <= t < hi: continue
         bi = shot_starting(tc); A = SHOTS[bi - 1].get(t); B = SHOTS[bi].get(t); u = (t - lo) / (hi - lo)
         if kind == 'leak': fr = leak(A * (1 - ease(u)) + B * ease(u), u)
@@ -466,6 +467,25 @@ def frame(i):
             X = A if t < tc else B; sh = int((u - .5) * W * .9); kk = int(15 + 140 * math.sin(math.pi * u))
             fr = cv2.blur(np.roll(X, -sh, 1), (kk, 1))
         elif kind == 'numbers': fr = numbers(fr, t, tc)
+        elif kind == 'archfly':                      # R6 (16 s): the "Santa Land" sign board is cut out and flies up, the next shot
+            global _ARCH                             # shows through its hole, then the rest of the arch shot slides away
+            if _ARCH is None:
+                fz = SHOTS[bi - 1].get(lo).astype(np.float32); pm_ = cv2.imread(f'{CUT}/plaque_mask.png', 0).astype(np.float32) / 255
+                _ARCH = (fz, pm_)
+            fz, pm_ = _ARCH; cx, cy = 463, 412; te = t - lo
+            z1 = ease(min(1, te / .3)); M1 = cv2.getRotationMatrix2D((cx, cy), -10 * z1, 1 + .25 * z1)
+            F = cv2.warpAffine(fz, M1, (W, H), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT)
+            Pm = cv2.warpAffine(pm_, M1, (W, H), flags=cv2.INTER_LINEAR)[:, :, None]
+            v = clamp((te - .55) / .32) ** 2
+            sh = 1 - ease(clamp((te - .45) / .42))                # next shot starts lifted, so the two of them show in the sign's hole
+            out_ = cv2.warpAffine(B, np.float32([[1.15, 0, -W * .075], [0, 1.15, -H * .24 * sh - H * .075]]), (W, H), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT) if sh > 1e-3 else B.copy()                       # rest of the arch shot slides away down-left
+            M3 = np.float32([[1, 0, -W * .9 * v], [0, 1, H * .5 * v]])
+            R_ = cv2.warpAffine(F * (1 - Pm), M3, (W, H)); Ra = cv2.warpAffine(1 - Pm, M3, (W, H))[:, :, None]
+            out_ = out_ * (1 - Ra) + R_
+            f_ = clamp((te - .25) / .35) ** 2                      # the sign board flies up and turns
+            M2 = cv2.getRotationMatrix2D((cx, cy), 22 * f_, 1 + .15 * f_); M2[1, 2] -= H * .75 * f_
+            P_ = cv2.warpAffine(F * Pm, M2, (W, H), flags=cv2.INTER_CUBIC); Pa = cv2.warpAffine(Pm, M2, (W, H))[:, :, None]
+            fr = out_ * (1 - Pa) + P_
         elif kind == 'zoomthru':                     # smooth push through: zoom + light zoom blur, soft blend in the middle
             v = math.sin(math.pi * u); m = min(max((u - .35) / .3, 0), 1); m = m * m * (3 - 2 * m)
             fA = zoom(A, 1 + .35 * ease(u)); fB = zoom(B, 1 + .2 * (1 - ease(u)))          # her note: no blur

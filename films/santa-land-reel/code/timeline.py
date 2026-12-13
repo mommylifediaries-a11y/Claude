@@ -30,7 +30,7 @@ TREE = (0.95, 1.43)                                   # tree cut-out drops (0.32
 BLOCKS = [
     # her notes: entry shots were 4.85 s (too long), then 2.2 s (too fast) -> middle, about 3.5 s
     ('music', [('686A1112.mp4', 0.0, 1.125, 'ramp')]),
-    ('vo', 1.30, 3.53, [('686A1114.mp4', 0.2, 1, 'ramp')]),                                       # A3 "And our adventure starts right here at"
+    ('vo', 1.30, 3.53, [('686A1114.mp4', 0.88, 1, 'ramp')]),       # her trimmed part of A3 starts at 0.88 s                                       # A3 "And our adventure starts right here at"
     ('vo', 3.53, 4.68, [(AIRIA, 0.0, 1)]),                                                        # "Aria Mall"
     ('music', [(AIRIA, 1.15, 1.125)]),
     ('vo', 4.68, 11.97, [('686A1042.mp4', 0.3, 1.7), ('686A1066.mp4', 0.8, 1.8), ('686A1068.mp4', 5.4, 2.0),
@@ -94,7 +94,7 @@ for clip, cut, kind in [('686A1035.mp4', 'toy_cut.png', 'pop'), ('686A1081.mp4',
 MOVES.insert(0, (TREE[0], TREE[1], 'tree_cut.png', 'drop'))
 BOY = POLA = (-99, -98)                     # not used in this version
 # smooth transitions on the other cuts; a few cuts stay hard on the beat
-PLAN = [('686A1109.mp4', 'mix'), (('686A1110.mp4', 1), 'mix'), ('686A1112.mp4', 'dip'), ('686A1114.mp4', 'zoomthru'),
+PLAN = [('686A1109.mp4', 'mix'), (('686A1110.mp4', 1), 'mix'), ('686A1112.mp4', 'dip'), ('686A1114.mp4', 'archfly'),
         (AIRIA, 'spin'), ('686A1066.mp4', 'whip'), ('686A1068.mp4', 'dissolve'), ('686A1071.mp4', 'xzoom'),
         (VA, 'dissolve'), ((VA, 1), 'dissolve'), ('686A1053.mp4', 'xzoom'), ('686A1030.mp4', 'whip'), ('686A1033.mp4', 'dissolve'),
         ('686A1080.mp4', 'xzoom'), ('686A1090.mp4', 'dissolve'), ('686A1043.mp4', 'xzoom'), (VB, 'whip'), (VC, 'dissolve'),
@@ -103,7 +103,7 @@ PLAN = [('686A1109.mp4', 'mix'), (('686A1110.mp4', 1), 'mix'), ('686A1112.mp4', 
         ('686A1097.mp4', 'xzoom'), ('686A1099.mp4', 'dissolve'), ('686A1104.mp4', 'whip'), ('686A1107.mov', 'dissolve'),
         ('686A1077.mp4', 'dissolve'), ('686A1057.mp4', 'xzoom'), ('686A1096.mp4', 'dissolve'),
         ('686A1122.mp4', 'dissolve'), ('686A1123.mp4', 'dissolve'), ('686A1245.mp4', 'xzoom')]
-LEN = {'mix': .3, 'whip': .3, 'xzoom': .5, 'dissolve': .5, 'dip': .5, 'zoomthru': .5, 'spin': .6}
+LEN = {'archfly': .87, 'mix': .3, 'whip': .3, 'xzoom': .5, 'dissolve': .5, 'dip': .5, 'zoomthru': .5, 'spin': .6}
 ENTRANCE_END = start_of('686A1042.mp4')                  # her note: the R5 entrance ends on "Aria Mall"; a cut, then other effects
 TRANS = sorted((start_of(*(c if isinstance(c, tuple) else (c,))), k, LEN[k]) for c, k in PLAN)
 ARCH = None
