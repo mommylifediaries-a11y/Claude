@@ -401,6 +401,11 @@ _BOKEH = G.Bokeh(GFX['bokeh']); _SPECKS = G.Specks(); _BOKEH2 = G.Bokeh(GFX['bok
 _COMET2 = G.Comet(GFX['comet2'] + .05, .8, G.ring_path(600, 880, 430, 250, 40, -360, 1100, 1750), seed=4)   # R8: comet circles the toy factory sign
 _COMET3 = G.Comet(GFX['comet3'] + .05, .8, G.ring_path(540, 840, 330, 190, 40, -360, 1100, 1750), seed=8)   # her donut edit: gold comet round the Donut Factory sign
 _BOKEH3 = G.Bokeh(GFX['bokeh3'], seed=9)   # approved bokeh burst into the decorating music
+_BOKEH4 = G.Bokeh(GFX['bokeh4'], seed=12); _BOKEH5 = G.Bokeh(GFX['bokeh5'], seed=13)
+def _spiral(s_):                                     # gold spiral up the Christmas tree, base to star
+    r = 380 * (1 - s_) + 10; return 560 + r * math.sin(2 * math.pi * 2.5 * s_), 1760 - 1580 * s_
+_STREAK3 = G.Comet(GFX['streak3'] + .05, 1.1, _spiral, seed=14, n=2400, life=(.8, 1.7), drift=(0, 60), width=20)
+_COMET4 = G.Comet(GFX['comet4'] + .05, .9, G.ring_path(540, 830, 440, 200, 40, -360, 1100, 1750), seed=15)   # round the Santa Land sign at dusk
 _STREAK2 = G.Comet(GFX['streak2'] - .3, .55, G.streak_path(-120, 1500, 1200, 200, 260), seed=6, n=1800, life=(.8, 1.7), drift=(0, 110), width=20)   # R8: gold streak out of the toy factory
 def gold_effects(fr, t):
     if GFX['blocks'] - .2 <= t <= GFX['blocks'] + .12:
@@ -418,6 +423,9 @@ def gold_effects(fr, t):
     fr = _BOKEH2.draw(fr, t)
     fr = G.bloom(fr, t, GFX['white'], col=G.WHITE, peak=1.0, a=.3, b=.35, flare=False)
     if GFX['specks'][0] <= t <= GFX['specks'][1]: fr = _SPECKS.draw(fr, t, .8 * min(1, (t - GFX['specks'][0]) / .5))
+    fr = _BOKEH4.draw(fr, t); fr = _STREAK3.draw(fr, t)
+    fr = G.bloom(fr, t, GFX['bloom4']); fr = _COMET4.draw(fr, t); fr = _BOKEH5.draw(fr, t)
+    if GFX['specks2'][0] <= t: fr = _SPECKS.draw(fr, t, .8 * min(1, (t - GFX['specks2'][0]) / .5))
     return fr
 
 def frame(i):
