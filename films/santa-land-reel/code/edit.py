@@ -59,13 +59,14 @@ class Shot:
         if self.src in STACKS:
             self.frames = [decode(f'{RAW}/{c}', tin, self.n, 1, W, H // 3 + 1) for c, tin in STACKS[self.src]]; return
         path = self.src if self.src.startswith('/') else f'{RAW}/{self.src}'
-        if self.speed == 'ramp':                     # R5 speed ramp: in fast, slow motion in the middle, speeding up into the next cut
+        if self.speed in ('ramp', 'ramp2'):                     # R5 speed ramp: in fast, slow motion in the middle, speeding up into the next cut
             D = self.t1 - self.t0; tau = np.arange(self.n) / FPS / D
             sm = lambda x: 3 * np.clip(x, 0, 1) ** 2 - 2 * np.clip(x, 0, 1) ** 3
             # her note "jerky": softer speeds (1.8x -> 0.5x -> 1.8x, so slow motion never repeats a frame), in-between frames
             # blended by their exact position, and motion blur that grows smoothly with the speed (no on/off pop)
-            v = 1.8 + (.5 - 1.8) * sm(tau / .3)
-            v = v + (1.8 - .5) * sm((tau - .65) / .35)
+            hi, lo = (1.8, .5) if self.speed == 'ramp' else (1.35, .8)   # ramp2: her fix 5, gentler (less slow motion, less motion blur)
+            v = hi + (lo - hi) * sm(tau / .3)
+            v = v + (hi - lo) * sm((tau - .65) / .35)
             src = np.cumsum(v) / FPS
             raw = decode(path, self.tin, int(src[-1] * 50) + 8, 1, rate=50)
             fr = []
@@ -527,7 +528,8 @@ def frame(i):
 if __name__ == '__main__':
     out = f'{OUT}/video.mp4'; sz = '540x960' if PREVIEW else ('2160x3840:flags=lanczos' if os.environ.get('K4') else f'{W}x{H}')
     p = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-',
-                          '-vf', f'scale={sz}', '-c:v', 'libx264', '-crf', '26' if PREVIEW else ('14' if os.environ.get('K4') else '10'), '-preset', 'medium', '-pix_fmt', 'yuv420p', out], stdin=subprocess.PIPE)
+                          '-vf', f'scale={sz}:out_color_matrix=bt709:out_range=pc', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'pc',   # her note 'shots became dark': saved full-range BT.709, exactly like her camera files
+                          '-c:v', 'libx264', '-crf', '26' if PREVIEW else ('14' if os.environ.get('K4') else '10'), '-preset', 'medium', '-pix_fmt', 'yuv420p', out], stdin=subprocess.PIPE)
     for i in range(int(min(END, float(os.environ.get('UNTIL', END))) * FPS)):
         p.stdin.write(frame(i).tobytes())
         if i % 250 == 0: print(i, flush=True)

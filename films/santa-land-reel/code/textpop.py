@@ -44,6 +44,8 @@ for k in range(len(F)):
     dst=np.float32([[cx-hw*(1-tilt),cy-hh],[cx+hw*(1-tilt),cy-hh],[cx+hw,cy+hh],[cx-hw,cy+hh]])
     Hm=cv2.getPerspectiveTransform(src,dst)
     tw_=cv2.warpPerspective(T,Hm,(W_,H_),flags=cv2.INTER_CUBIC)
+    sg=.4+1.4*(1-p)                                            # her fix 3: as it lands, the text softens to match the board's own focus
+    tw_=cv2.GaussianBlur(tw_,(0,0),sg)
     a=np.clip(tw_[:,:,3:]/255,0,1)
     # soft shadow it casts, plus a thin gold edge for depth
     sh=cv2.GaussianBlur(a,(0,0),10+30*p)[:,:,None] if a.ndim==2 else cv2.GaussianBlur(a[:,:,0],(0,0),10+30*p)[:,:,None]
