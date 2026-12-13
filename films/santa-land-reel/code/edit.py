@@ -433,7 +433,8 @@ def gold_effects(fr, t):
     fr = G.bloom(fr, t, GFX['bloom3'])
     fr = _BOKEH2.draw(fr, t)
     fr = G.bloom(fr, t, GFX['white'], col=G.WHITE, peak=1.0, a=.3, b=.35, flare=False)
-    if GFX['specks'][0] <= t <= GFX['specks'][1]: fr = _SPECKS.draw(fr, t, .8 * min(1, (t - GFX['specks'][0]) / .5))
+    _np = not (TL.TRIAL and TL.start_of('still:pola.png') - .1 <= t)   # her note: no gold drops on the photo
+    if _np and GFX['specks'][0] <= t <= GFX['specks'][1]: fr = _SPECKS.draw(fr, t, .8 * min(1, (t - GFX['specks'][0]) / .5))
     fr = _BOKEH6.draw(fr, t); fr = _BOKEH7.draw(fr, t); fr = G.bloom(fr, t, GFX['bloom5'])
     fr = _BOKEH4.draw(fr, t); fr = _STREAK3.draw(fr, t)
     fr = G.bloom(fr, t, GFX['bloom4']); fr = _COMET4.draw(fr, t); fr = _BOKEH5.draw(fr, t)
@@ -448,13 +449,14 @@ def polaroid(fr, dt):
     e = lambda x: 1 - (1 - min(max(x, 0), 1)) ** 3
     u = e(dt / .7)
     g = cv2.cvtColor(fr.astype(np.uint8), cv2.COLOR_BGR2GRAY).astype(np.float32)
-    bg = np.repeat(g[:, :, None], 3, 2) * (1 - .18 * u)
-    cx, cy, w, h, b, bb = 575, 1390, 760, 940, 24, 92
+    gb = cv2.GaussianBlur(g, (0, 0), 1 + 26 * u)   # the world behind goes black and white and soft, so the photo stands out
+    bg = np.repeat(gb[:, :, None], 3, 2) * (1 - .3 * u)
+    cx, cy, w, h, b, bb = 560, 1340, 980, 1160, 26, 100   # her note: the photo bigger and in the middle
     crop = fr[cy - h // 2:cy + h // 2, cx - w // 2:cx + w // 2]
     card = np.full((h + b + bb, w + 2 * b, 3), 250, np.float32); card[b:b + h, b:b + w] = crop
     ch, cw = card.shape[:2]
-    k = 1 - .13 * u - .012 * max(dt - .7, 0); ang = 6.5 * u + .5 * max(dt - .7, 0)
-    ox, oy = cx, cy + (bb - b) / 2 - 30 * u
+    k = 1 - .12 * u - .01 * max(dt - .7, 0); ang = 5 * u + .4 * max(dt - .7, 0)
+    ox, oy = cx + (540 - cx) * u, cy + (960 - cy) * u
     M = cv2.getRotationMatrix2D((cw / 2, ch / 2), ang, k); M[0, 2] += ox - cw / 2; M[1, 2] += oy - ch / 2
     warped = cv2.warpAffine(card, M, (W, H), flags=cv2.INTER_CUBIC)
     a = cv2.warpAffine(np.ones((ch, cw), np.float32), M, (W, H), flags=cv2.INTER_LINEAR)[:, :, None]
