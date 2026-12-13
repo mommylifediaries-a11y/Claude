@@ -70,7 +70,7 @@ BLOCKS = [
     # her note: the ending must be the most attractive -> cut-outs, the Christmas tree drop, gold effects, transitions
     ('music', [('686A1076.mp4', 0.0, 1.125), ('still:tree_plate.png', 0, .375), ('686A1039.mp4', 0.3, 1.125)]),   # her note: short music gap: sleigh slides in, the tree drops in
     ('vo', 49.54, 56.23, [(HD, 7.1, 2.65), (HD, 1.95, 2.1), ('686A1062.mp4', 0.0, 1.9)]),   # honestly...: her reindeer + gift-box pops, her nutcracker -> mum pops in, the clear photo screen (J3)
-    ('vo', 56.23, 66.40, [('686A1122.mp4', 0.75, 4.5), ('686A1123.mp4', 0.0, 1.9, .6), ('686A1245.mp4', 0.0, 4.0)]),   # planning an outing / Santa Land at Aria Mall / on the list, tickets
+    ('vo', 56.23, 66.40, [('686A1122.mp4', 0.75, .9, 2.0), ('686A1122.mp4', 2.77, 1.8), ('686A1123.mp4', 0.0, 1.9, .6), ('686A1096.mp4', 0.3, 1.6), ('686A1245.mp4', 0.0, 4.0)]),   # planning an outing / Santa Land at Aria Mall / on the list, tickets
 ]
 TAIL = 1.4
 
@@ -125,7 +125,7 @@ PLAN = [(TEXTPOP, 'cut'),   # fixes 1 and 6: clean cuts on the beat, no ghost bl
         ('686A1092.mp4', 'cut'), ('686A1094.mp4', 'cut'), ('IMG_4174.MOV', 'cut'),   # phone: R6 push in (no blur), then clean cuts
         (('686A1109.mp4', 1), 'cut'), ('686A1115.mp4', 'cut'), ('686A1097.mp4', 'cut'), ('686A1099.mp4', 'cut'), ('686A1104.mp4', 'cut'), ('686A1107.mp4', 'cut'), ('686A1107.mov', 'cut'),
         ('686A1039.mp4', 'cut'), ((HD, 0), 'flash'), ((HD, 1), 'cut'), ('686A1062.mp4', 'flash'),
-        ('686A1122.mp4', 'flash'), ('686A1123.mp4', 'cut'), ('686A1245.mp4', 'cut')]
+        ('686A1122.mp4', 'flash'), ('686A1096.mp4', 'cut'), ('686A1123.mp4', 'cut'), ('686A1245.mp4', 'cut')]
 LEN = {'cut': 0, 'archfly': .87, 'mix': .3, 'whip': .3, 'flash': .35, 'xzoom': .5, 'dissolve': .5, 'dip': .5, 'zoomthru': .5, 'spin': .6}
 ENTRANCE_END = start_of('686A1042.mp4')                  # her note: the R5 entrance ends on "Aria Mall"; a cut, then other effects
 TRANS = sorted((start_of(*(c if isinstance(c, tuple) else (c,))), k, LEN[k]) for c, k in PLAN)
