@@ -42,8 +42,9 @@ BLOCKS = [
     ('music', [(VA, 0.545, 1.5), (SCREEN, 0.0, 2.25)]),   # her notes: elf painting removed; faces as filmed; the film on the train's screen a little longer   # her note: faces as filmed (the bright first part, whole frame); fix 6: on the screen   # fix 7: closer on your faces, fix 6: on the screen (from the 4K clip)                                              # B4 happy, the screen
     # toy factory, her order: C1 sign, C2 sign close on "Santa's toy factory"; C3 running, C4 excited on "fascinated";
     # C6 building, C9 colouring on "didn't want to leave"; then music: C7 hands, C10 colouring close, C12 stuffing, C13 the hug
-    ('vo', 11.97, 21.09, [('686A1035.mp4', 0.1, 1.6), ('686A1030.mp4', 0.3, 1.6),   # her note: C2 sign close-up removed
-                          ('686A1031.mp4', 0.6, 1.4), ('686A1032.mp4', 0.3, 1.6), ('686A1034.mp4', 0.1, 1.45), ('686A1033.mp4', 0.0, 1.5)]),
+    ('vo', 11.97, 21.09, [('686A1035.mp4', 0.1, 1.6), ('686A1030.mp4', 0.13, 1.05),   # her note: C2 sign close-up removed
+                          ('686A1031.mp4', 0.57, 1.45),   # her note: match cut on the jump: C3 ends as his arms go up, C4 starts mid-jump
+                          ('686A1032.mp4', 0.16, 1.75), ('686A1034.mp4', 0.1, 1.45), ('686A1033.mp4', 0.0, 1.5)]),
     ('music', [('686A1080.mp4', 1.5, 1.875), ('686A1085.mp4', 0.8, 1.125), ('686A1088.mp4', 0.6, 1.125), ('686A1090.mp4', 0.0, 5.25)]),   # her note: the hug is an emotional moment -> the whole clip, no effect on it
     ('vo', 21.09, 28.43, [('686A1043.mp4', 0.3, 1.5), ('686A1081.mp4', 0.2, 1.8), (VB, 2.9, 2.0), (VC, 2.0, 2.0)]),   # F2, D1 (sign pops in), D2, D4
     ('music', [('686A1021.mov', 1.1, 1.875), ('686A1022.mp4', 1.4, 1.875)]),                      # D8 wave, D10 thumbs up
