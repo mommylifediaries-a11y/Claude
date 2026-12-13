@@ -22,8 +22,9 @@ for a_, b_ in LINE: _at.append(_at[-1] + b_ - a_)
 OPEN = [('686A1110.mp4', LINE[0][0], _at[1]), ('686A1108.mp4', 0.3, _at[2] - _at[1]),            # B-roll (her pick): with Santa,
         ('686A1109.mp4', 0.3, _at[3] - _at[2], 'ramp'), ('686A1110.mp4', LINE[3][0], _at[4] - _at[3] + .25)]   # Udveer dancing
 BLOCKS = [
-    # her note: entry shots shorter -> both walking-in shots now sit under "And our adventure starts right here"
-    ('vo', 1.30, 3.53, [('686A1112.mp4', 0.0, 1.1, 'ramp'), ('686A1114.mp4', 0.2, 1.13, 'ramp')]),                                       # A3 "And our adventure starts right here at"
+    # her notes: entry shots were 4.85 s (too long), then 2.2 s (too fast) -> middle, about 3.5 s
+    ('music', [('686A1112.mp4', 0.0, 1.25, 'ramp')]),
+    ('vo', 1.30, 3.53, [('686A1114.mp4', 0.2, 1, 'ramp')]),                                       # A3 "And our adventure starts right here at"
     ('vo', 3.53, 4.68, [(AIRIA, 0.0, 1)]),                                                        # "Aria Mall"
     ('music', [(AIRIA, 1.15, 1.125)]),
     ('vo', 4.68, 11.97, [('686A1042.mp4', 0.3, 1.7), ('686A1066.mp4', 0.8, 1.8), ('686A1068.mp4', 5.4, 2.0),
