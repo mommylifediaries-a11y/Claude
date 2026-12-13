@@ -425,7 +425,6 @@ def frame(i):
         elif kind == 'punch':                        # zoom punch: push into A, land on B pulling out, with a zoom blur
             X = A if t < tc else B; k = 1 + .28 * math.sin(math.pi * u); fr = zoom(X, k)
             fr = fr * .55 + zoom(fr, 1.04) * .45
-    fr = gold_dust(fr, t)
     if t > END - .9: fr = fr * max(0, (END - t) / .9)
     return np.clip(fr, 0, 255).astype(np.uint8)
 
