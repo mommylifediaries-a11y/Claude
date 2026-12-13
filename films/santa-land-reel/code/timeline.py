@@ -17,8 +17,8 @@ def snap(t): return PHASE + round((t - PHASE) / BEAT) * BEAT
 # her line (686A1110, live): "If you are looking for a Christmas plan (0-1.9) | that you and your kids will love (1.9-3.8) | I have found it"
 OPEN = [('686A1110.mp4', 0.0, 1.9), ('686A1109.mp4', 0.3, 2.35), ('686A1110.mp4', 4.25, 2.15)]
 BLOCKS = [
-    ('music', [('686A1112.mp4', 0.0, 2.625, 'ramp')]),                                            # A2 entering: fast, then slow
-    ('vo', 1.30, 3.53, [('686A1114.mp4', 0.3, 1, 'ramp')]),                                       # A3 "And our adventure starts right here at"
+    ('music', [('686A1112.mp4', 0.3, 2.25)]),                                                     # A2 following them in (R5 entrance)
+    ('vo', 1.30, 3.53, [('686A1114.mp4', 0.6, 1)]),                                       # A3 "And our adventure starts right here at"
     ('vo', 3.53, 4.68, [(AIRIA, 0.0, 1)]),                                                        # "Aria Mall"
     ('music', [(AIRIA, 1.15, 1.125)]),
     ('vo', 4.68, 11.97, [('686A1042.mp4', 0.3, 1.7), ('686A1066.mp4', 0.8, 1.8), ('686A1068.mp4', 5.4, 2.0),
@@ -80,8 +80,8 @@ for clip, cut, kind in [('686A1035.mp4', 'toy_cut.png', 'pop'), ('686A1081.mp4',
     s = start_of(clip); MOVES.append((s - .5, s, cut, kind))
 BOY = POLA = (-99, -98)                     # not used in this version
 # smooth transitions on the other cuts; a few cuts stay hard on the beat
-PLAN = [('686A1109.mp4', 'dissolve'), (('686A1110.mp4', 1), 'dissolve'), ('686A1112.mp4', 'dissolve'), ('686A1114.mp4', 'xzoom'),
-        (AIRIA, 'dissolve'), ('686A1042.mp4', 'xzoom'), ('686A1066.mp4', 'whip'), ('686A1068.mp4', 'dissolve'), ('686A1071.mp4', 'xzoom'),
+PLAN = [('686A1109.mp4', 'dissolve'), (('686A1110.mp4', 1), 'dissolve'), ('686A1112.mp4', 'dip'), ('686A1114.mp4', 'zoomthru'),
+        (AIRIA, 'spin'), ('686A1042.mp4', 'zoomthru'), ('686A1066.mp4', 'whip'), ('686A1068.mp4', 'dissolve'), ('686A1071.mp4', 'xzoom'),
         (VA, 'dissolve'), ((VA, 1), 'dissolve'), ('686A1053.mp4', 'xzoom'), ('686A1030.mp4', 'whip'), ('686A1033.mp4', 'dissolve'),
         ('686A1080.mp4', 'xzoom'), ('686A1090.mp4', 'dissolve'), ('686A1043.mp4', 'xzoom'), (VB, 'whip'), (VC, 'dissolve'),
         ('686A1021.mov', 'xzoom'), ('686A1022.mp4', 'dissolve'), ('686A1092.mp4', 'whip'), ('686A1094.mp4', 'xzoom'), ('IMG_4174.MOV', 'dissolve'),
@@ -89,7 +89,7 @@ PLAN = [('686A1109.mp4', 'dissolve'), (('686A1110.mp4', 1), 'dissolve'), ('686A1
         ('686A1097.mp4', 'xzoom'), ('686A1099.mp4', 'dissolve'), ('686A1104.mp4', 'whip'), ('686A1107.mov', 'dissolve'),
         ('686A1077.mp4', 'dissolve'), ('686A1057.mp4', 'xzoom'), ('686A1096.mp4', 'dissolve'),
         ('686A1122.mp4', 'dissolve'), ('686A1123.mp4', 'dissolve'), ('686A1245.mp4', 'xzoom')]
-LEN = {'whip': .3, 'xzoom': .5, 'dissolve': .5}
+LEN = {'whip': .3, 'xzoom': .5, 'dissolve': .5, 'dip': .5, 'zoomthru': .5, 'spin': .6}
 TRANS = sorted((start_of(*(c if isinstance(c, tuple) else (c,))), k, LEN[k]) for c, k in PLAN)
 ARCH = None
 

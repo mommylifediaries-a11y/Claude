@@ -349,6 +349,22 @@ def gold_dust(fr, t):
     L = cv2.GaussianBlur(L, (0, 0), 1.0) * .9 + cv2.GaussianBlur(L, (0, 0), 6) * .8
     return screen(fr, L, GOLD_BGR)
 
+# ---------------------------------------------------------------- R5 entrance moves
+def zblur(fr, k, amt):
+    """zoom by k with a radial (zoom) motion blur of strength amt"""
+    sm = cv2.resize(fr, (W // 2, H // 2), interpolation=cv2.INTER_AREA); acc = np.zeros_like(sm); n = 7
+    for i in range(n):
+        z = k * (1 + amt * i / n); M = cv2.getRotationMatrix2D((W / 4, H / 4), 0, z)
+        acc += cv2.warpAffine(sm, M, (W // 2, H // 2), borderMode=cv2.BORDER_REFLECT)
+    return cv2.resize(acc / n, (W, H), interpolation=cv2.INTER_LINEAR)
+def sblur(fr, ang, k, amt):
+    """rotate by ang degrees and zoom k, with a rotational motion blur of amt degrees"""
+    sm = cv2.resize(fr, (W // 2, H // 2), interpolation=cv2.INTER_AREA); acc = np.zeros_like(sm); n = 8
+    for i in range(n):
+        M = cv2.getRotationMatrix2D((W / 4, H / 4), ang - amt * i / n, k)
+        acc += cv2.warpAffine(sm, M, (W // 2, H // 2), borderMode=cv2.BORDER_REFLECT)
+    return cv2.resize(acc / n, (W, H), interpolation=cv2.INTER_LINEAR)
+
 # ---------------------------------------------------------------- frame
 def frame(i):
     t = i / FPS
@@ -406,7 +422,7 @@ def frame(i):
             if tc <= t < tc + d: fr = fr + (255 - fr) * (.85 * math.exp(-(t - tc) / (d / 4)))
             continue
         lo, hi = (tc, tc + d) if kind in ('band', 'ink', 'comet') else (tc - .2, tc + .3) if kind == 'numbers' else \
-                 (tc - .15, tc + .25) if kind == 'dip' else (tc - d / 2, tc + d / 2)
+                 (tc - .35, tc + .15) if kind == 'dip' else (tc - d / 2, tc + d / 2)
         if not lo <= t < hi: continue
         bi = shot_starting(tc); A = SHOTS[bi - 1].get(t); B = SHOTS[bi].get(t); u = (t - lo) / (hi - lo)
         if kind == 'leak': fr = leak(A * (1 - ease(u)) + B * ease(u), u)
@@ -416,11 +432,17 @@ def frame(i):
             h = int(H * ease(u) / 2); fr = A.copy()
             if h > 0: fr[H // 2 - h:H // 2 + h] = B[H // 2 - h:H // 2 + h]
         elif kind == 'ink': fr = ink(A, B, u)
-        elif kind == 'dip': fr = (A if t < tc else B) * (clamp((tc - t) / .15) if t < tc else clamp((t - tc) / .25))
+        elif kind == 'dip': fr = (A if t < tc else B) * (clamp((tc - t) / .35) if t < tc else clamp((t - tc) / .15))
         elif kind == 'whip':
             X = A if t < tc else B; sh = int((u - .5) * W * .9); kk = int(15 + 140 * math.sin(math.pi * u))
             fr = cv2.blur(np.roll(X, -sh, 1), (kk, 1))
         elif kind == 'numbers': fr = numbers(fr, t, tc)
+        elif kind == 'zoomthru':                     # R5: push into the shot with a zoom blur, land on the next one settling back
+            if t < tc: v = ease(u / .5); fr = zblur(A, 1 + .7 * v ** 2, .25 * v)
+            else: v = 1 - ease((u - .5) / .5); fr = zblur(B, 1 + .5 * v, .2 * v)
+        elif kind == 'spin':                         # R5: whirl round with a spin blur into the next place
+            if t < tc: v = (u / .5) ** 2; fr = sblur(A, 90 * v, 1 + .35 * v, 40 * v)
+            else: v = (1 - (u - .5) / .5) ** 2; fr = sblur(B, -90 * v, 1 + .35 * v, -40 * v)
         elif kind == 'comet': fr = comet(B, u, t)
         elif kind == 'streak': fr = streak(A, B, u, t)
         elif kind == 'defocus': fr = defocus(A, B, u)
@@ -430,6 +452,7 @@ def frame(i):
         elif kind == 'punch':                        # zoom punch: push into A, land on B pulling out, with a zoom blur
             X = A if t < tc else B; k = 1 + .28 * math.sin(math.pi * u); fr = zoom(X, k)
             fr = fr * .55 + zoom(fr, 1.04) * .45
+    fr = add_snow(fr, t, .4)
     if t > END - .9: fr = fr * max(0, (END - t) / .9)
     return np.clip(fr, 0, 255).astype(np.uint8)
 
@@ -437,7 +460,7 @@ if __name__ == '__main__':
     out = f'{OUT}/video.mp4'; sz = '540x960' if PREVIEW else f'{W}x{H}'
     p = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-',
                           '-vf', f'scale={sz}', '-c:v', 'libx264', '-crf', '26' if PREVIEW else '20', '-preset', 'medium', '-pix_fmt', 'yuv420p', out], stdin=subprocess.PIPE)
-    for i in range(int(END * FPS)):
+    for i in range(int(min(END, float(os.environ.get('UNTIL', END))) * FPS)):
         p.stdin.write(frame(i).tobytes())
         if i % 250 == 0: print(i, flush=True)
     p.stdin.close(); p.wait(); print('done', out)
