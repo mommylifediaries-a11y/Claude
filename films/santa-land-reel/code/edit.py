@@ -15,6 +15,7 @@ PREVIEW = 'preview' in sys.argv
 os.makedirs(OUT, exist_ok=True)
 sys.path.insert(0, HERE)
 from timeline import EDL, END, MOVES, BOY, POLA, ARCH, TRANS, VOICE_PIECES, LIVE
+import timeline as TL, goldfx as G
 STACKS = {}
 
 ease = lambda x: 1 - (1 - min(max(x, 0), 1)) ** 3
@@ -391,6 +392,23 @@ def sblur(fr, ang, k, amt):
     return cv2.resize(acc / n, (W, H), interpolation=cv2.INTER_LINEAR)
 
 # ---------------------------------------------------------------- frame
+# her own edit's effects (reference 0b462c6f) on the entrance and train part
+GFX = TL.GOLDFX
+_COMET = G.Comet(GFX['comet'] - .25, .8, G.ring_path(520, 1230, 400, 560, 40, -360, 1010, 1960), seed=1)
+_STREAK = G.Comet(GFX['streak'] - .3, .55, G.streak_path(120, 1950, 980, -120, -200), seed=2, n=1800, life=(.8, 1.7), drift=(0, 110), width=20)
+_BOKEH = G.Bokeh(GFX['bokeh']); _SPECKS = G.Specks()
+def gold_effects(fr, t):
+    if GFX['blocks'] - .2 <= t <= GFX['blocks'] + .12:
+        bi = shot_starting(GFX['blocks']); g = G.blocks(SHOTS[bi - 1].get(t), SHOTS[bi].get(t), t, GFX['blocks'])
+        if g is not None: fr = g
+    fr = _COMET.draw(fr, t)
+    fr = G.bloom(fr, t, GFX['bloom'])
+    fr = _STREAK.draw(fr, t)
+    fr = _BOKEH.draw(fr, t)
+    fr = G.bloom(fr, t, GFX['white'], col=G.WHITE, peak=1.0, a=.3, b=.35, flare=False)
+    if GFX['specks'][0] <= t <= GFX['specks'][1]: fr = _SPECKS.draw(fr, t, .8 * min(1, (t - GFX['specks'][0]) / .5))
+    return fr
+
 def frame(i):
     t = i / FPS
     si = shot_index(t); s = SHOTS[si]
@@ -501,6 +519,7 @@ def frame(i):
         elif kind == 'punch':                        # zoom punch: push into A, land on B pulling out, with a zoom blur
             X = A if t < tc else B; k = 1 + .28 * math.sin(math.pi * u); fr = zoom(X, k)
             fr = fr * .55 + zoom(fr, 1.04) * .45
+    fr = gold_effects(fr, t)
     if t < 2.0: fr = add_snow(fr, t, .4 * clamp((2.0 - t) / .5))          # her note: snow only at the start, then gone
     if t > END - .9: fr = fr * max(0, (END - t) / .9)
     return np.clip(fr, 0, 255).astype(np.uint8)

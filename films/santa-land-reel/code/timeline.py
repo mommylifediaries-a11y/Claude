@@ -117,3 +117,8 @@ if __name__ == '__main__':
     for e in EDL: print(f'{e[0]:6.2f} {os.path.basename(e[1])[:30]:30s} in {e[2]:.2f} x{e[3]}')
     print('END', round(END, 2))
     d = np.diff([e[0] for e in EDL] + [END]); print('shots', len(EDL), 'median %.2f mean %.2f min %.2f max %.2f' % (np.median(d), d.mean(), d.min(), d.max()))
+
+# her own edit's effects (reference 0b462c6f), on the entrance and train part: where each one sits
+GOLDFX = {'comet': start_of(TEXTPOP), 'bloom': start_of('686A1042.mp4'), 'streak': start_of('686A1066.mp4'),
+          'bokeh': start_of('686A1068.mp4'), 'white': start_of(SANTA_HD), 'blocks': start_of(SCREEN),
+          'specks': (start_of(TEXTPOP), start_of('686A1053.mp4'))}
