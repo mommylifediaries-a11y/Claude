@@ -106,6 +106,7 @@ def shot_starting(tc):
 def rgba(name):
     a = cv2.imread(f'{CUT}/{name}', cv2.IMREAD_UNCHANGED); return a[:, :, :3].astype(np.float32), a[:, :, 3:].astype(np.float32) / 255
 CUTS = {m[2]: rgba(m[2]) for m in MOVES}
+TREE_FRONT = rgba('tree_front.png')
 boy_c, boy_a = rgba('boy_cut.png')
 n_, lab = cv2.connectedComponents((boy_a[:, :, 0] > .5).astype(np.uint8))   # keep only the boy
 best = max(range(1, n_), key=lambda k: ((lab == k) & (np.arange(W)[None] > W * .45)).sum())
@@ -414,6 +415,8 @@ def frame(i):
                 k = .15 + .85 * back(u, 1.2); M = cv2.getRotationMatrix2D((W / 2, H / 2), -14 * (1 - ease(u)), k)
             base_ = fr
             fr = over(fr, c, a, M)
+            if name == 'tree_cut.png':               # the sofa, gifts and reindeer stay in front of the falling tree
+                fc_, fa_ = TREE_FRONT; fr = fr * (1 - fa_) + fc_ * fa_
     # T26 the arch (and everything above its curve) flies up; the montage is underneath
     if ARCH and ARCH[0] <= t < ARCH[0] + ARCH[1]:
         u = (t - ARCH[0]) / ARCH[1]; A = SHOTS[shot_starting(ARCH[0]) - 1].get(ARCH[0] - .04)
