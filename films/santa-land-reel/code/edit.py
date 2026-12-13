@@ -79,8 +79,7 @@ class Shot:
         if self.src in STACKS: return stack_frame(self.frames, k, t - self.t0)
         fr = self.frames[min(max(k, 0), len(self.frames) - 1)].astype(np.float32)
         if self.src.startswith('still:'): return fr
-        push = .12 if (self.src == '686A1110.mp4' and self.tin > 4) else .05            # her 'I have found it' shot moves in more
-        return zoom(fr, 1 + push * clamp((t - self.t0) / max(self.t1 - self.t0, .5)))   # slow push-in on every shot (smooth, cinematic)
+        return fr                                    # her note: her shots exactly as filmed (no zoom, no sharpening, no grading)   # slow push-in on every shot (smooth, cinematic)
     def free(self): self.frames = None
 
 def stack_frame(bands, k, u):
@@ -381,6 +380,8 @@ def zblur(fr, k, amt):
     return cv2.resize(acc / n, (W, H), interpolation=cv2.INTER_LINEAR)
 def sblur(fr, ang, k, amt):
     """rotate by ang degrees and zoom k, with a rotational motion blur of amt degrees"""
+    if amt == 0:                                   # sharp: one full-size turn, no blur
+        M = cv2.getRotationMatrix2D((W / 2, H / 2), ang, k); return cv2.warpAffine(fr, M, (W, H), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT)
     sm = cv2.resize(fr, (W // 2, H // 2), interpolation=cv2.INTER_AREA); acc = np.zeros_like(sm); n = 8
     for i in range(n):
         M = cv2.getRotationMatrix2D((W / 4, H / 4), ang - amt * i / n, k)
@@ -397,7 +398,7 @@ def frame(i):
     # T25 cut-out moves: the next shot's subject enters over the current shot, then the cut
     for t0, t1, name, kind in MOVES:
         if t0 <= t < t1:
-            c, a = CUTS[name]; u = (t - t0) / (t1 - t0)
+            c, a = CUTS[name]; u = (t - t0) / (t1 - t0) if kind != 'drop' else min(1, (t - t0) / .32)   # drop: falls in 0.32 s, then stands
             if kind == 'rise': M = np.float32([[1, 0, 0], [0, 1, H * (1 - back(u, 1.1))]])
             elif kind == 'drop': M = np.float32([[1, 0, 0], [0, 1, -H * (1 - back(u, 1.2))]])
             elif kind == 'fly':
@@ -410,7 +411,13 @@ def frame(i):
                 M = cv2.getRotationMatrix2D((float(xs_.mean()), float(ys_.max())), 0, k)
             else:
                 k = .15 + .85 * back(u, 1.2); M = cv2.getRotationMatrix2D((W / 2, H / 2), -14 * (1 - ease(u)), k)
+            base_ = fr
             fr = over(fr, c, a, M)
+            if name == 'tree_cut.png':                   # the tree comes down BEHIND her and Udveer (their cut-out stays in front)
+                k_ = int(math.floor(t * FPS + .5)); mp = f'{S}/pm/m{k_:03d}.png'
+                if os.path.exists(mp):
+                    pm = cv2.imread(mp, 0).astype(np.float32)[:, :, None] / 255
+                    fr = fr * (1 - pm) + base_ * pm
     # T26 the arch (and everything above its curve) flies up; the montage is underneath
     if ARCH and ARCH[0] <= t < ARCH[0] + ARCH[1]:
         u = (t - ARCH[0]) / ARCH[1]; A = SHOTS[shot_starting(ARCH[0]) - 1].get(ARCH[0] - .04)
@@ -461,11 +468,11 @@ def frame(i):
         elif kind == 'numbers': fr = numbers(fr, t, tc)
         elif kind == 'zoomthru':                     # smooth push through: zoom + light zoom blur, soft blend in the middle
             v = math.sin(math.pi * u); m = min(max((u - .35) / .3, 0), 1); m = m * m * (3 - 2 * m)
-            fA = zblur(A, 1 + .35 * ease(u), .08 * v); fB = zblur(B, 1 + .2 * (1 - ease(u)), .08 * v)
+            fA = zoom(A, 1 + .35 * ease(u)); fB = zoom(B, 1 + .2 * (1 - ease(u)))          # her note: no blur
             fr = fA * (1 - m) + fB * m
         elif kind == 'spin':                         # gentle spin: small turn + zoom, light blur, soft blend in the middle
             v = math.sin(math.pi * u); m = min(max((u - .35) / .3, 0), 1); m = m * m * (3 - 2 * m)
-            fA = sblur(A, 25 * ease(u), 1 + .15 * v, 8 * v); fB = sblur(B, -25 * (1 - ease(u)), 1 + .15 * v, 8 * v)
+            fA = sblur(A, 25 * ease(u), 1 + .15 * v, 0); fB = sblur(B, -25 * (1 - ease(u)), 1 + .15 * v, 0)   # no blur
             fr = fA * (1 - m) + fB * m
         elif kind == 'comet': fr = comet(B, u, t)
         elif kind == 'streak': fr = streak(A, B, u, t)
@@ -476,7 +483,6 @@ def frame(i):
         elif kind == 'punch':                        # zoom punch: push into A, land on B pulling out, with a zoom blur
             X = A if t < tc else B; k = 1 + .28 * math.sin(math.pi * u); fr = zoom(X, k)
             fr = fr * .55 + zoom(fr, 1.04) * .45
-    fr = np.asarray(fr, np.float32); bl = cv2.GaussianBlur(fr, (0, 0), 1.4); fr = fr + .7 * (fr - bl)                  # her note "shots not clear": gentle sharpen
     if t < 2.0: fr = add_snow(fr, t, .4 * clamp((2.0 - t) / .5))          # her note: snow only at the start, then gone
     if t > END - .9: fr = fr * max(0, (END - t) / .9)
     return np.clip(fr, 0, 255).astype(np.uint8)
@@ -484,7 +490,7 @@ def frame(i):
 if __name__ == '__main__':
     out = f'{OUT}/video.mp4'; sz = '540x960' if PREVIEW else ('2160x3840:flags=lanczos' if os.environ.get('K4') else f'{W}x{H}')
     p = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-',
-                          '-vf', f'scale={sz}', '-c:v', 'libx264', '-crf', '26' if PREVIEW else ('14' if os.environ.get('K4') else '16'), '-preset', 'medium', '-pix_fmt', 'yuv420p', out], stdin=subprocess.PIPE)
+                          '-vf', f'scale={sz}', '-c:v', 'libx264', '-crf', '26' if PREVIEW else ('14' if os.environ.get('K4') else '10'), '-preset', 'medium', '-pix_fmt', 'yuv420p', out], stdin=subprocess.PIPE)
     for i in range(int(min(END, float(os.environ.get('UNTIL', END))) * FPS)):
         p.stdin.write(frame(i).tobytes())
         if i % 250 == 0: print(i, flush=True)

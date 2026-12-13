@@ -22,8 +22,11 @@ for a_, b_ in LINE: _at.append(_at[-1] + b_ - a_)
 # her notes: during "If you're looking for a Christmas plan" show the place's facades (toy factory, kids activity area),
 # keep our Santa shot and Udveer dancing for "that you and your kids will love"; every cut on the music beat.
 # (her voice keeps its own joins, LIVE below; the pictures cut on the beat around it)
-OPEN = [('686A1110.mp4', LINE[0][0], .398), ('686A1036.mp4', 0.3, .75), ('686A1098.mp4', 4.0, .75), ('686A1108.mp4', 0.3, .75),   # her note: 'If you're' on camera first
-        ('686A1109.mp4', 0.3, 1.125, 'ramp'), ('686A1110.mp4', LINE[3][0] + .003, 1.875)]
+# her notes: "If you're looking for a" on camera; "Christmas plan" = the Christmas tree cut-out comes down;
+# "that you" = our Santa shot; "kids" = Udveer dancing; then her again for "I have found it"
+OPEN = [('686A1110.mp4', LINE[0][0], 1.43), ('686A1108.mp4', 0.3, 1.18),
+        ('686A1109.mp4', 0.3, 1.16, 'ramp'), ('686A1110.mp4', LINE[3][0], 1.878)]
+TREE = (0.95, 1.43)                                   # tree cut-out drops (0.32 s), then stands until the Santa cut
 BLOCKS = [
     # her notes: entry shots were 4.85 s (too long), then 2.2 s (too fast) -> middle, about 3.5 s
     ('music', [('686A1112.mp4', 0.0, 1.125, 'ramp')]),
@@ -88,9 +91,10 @@ for clip, cut, kind in [('686A1035.mp4', 'toy_cut.png', 'pop'), ('686A1081.mp4',
                         ('686A1076.mp4', 'sleigh_cut.png', 'left'),
                         ('686A1064.mp4', 'mom_cut.png', 'rise')]:
     s = start_of(clip); MOVES.append((s - .5, s, cut, kind))
+MOVES.insert(0, (TREE[0], TREE[1], 'tree_cut.png', 'drop'))
 BOY = POLA = (-99, -98)                     # not used in this version
 # smooth transitions on the other cuts; a few cuts stay hard on the beat
-PLAN = [('686A1098.mp4', 'mix'), ('686A1108.mp4', 'mix'), ('686A1109.mp4', 'mix'), (('686A1110.mp4', 1), 'mix'), ('686A1112.mp4', 'dip'), ('686A1114.mp4', 'zoomthru'),
+PLAN = [('686A1109.mp4', 'mix'), (('686A1110.mp4', 1), 'mix'), ('686A1112.mp4', 'dip'), ('686A1114.mp4', 'zoomthru'),
         (AIRIA, 'spin'), ('686A1066.mp4', 'whip'), ('686A1068.mp4', 'dissolve'), ('686A1071.mp4', 'xzoom'),
         (VA, 'dissolve'), ((VA, 1), 'dissolve'), ('686A1053.mp4', 'xzoom'), ('686A1030.mp4', 'whip'), ('686A1033.mp4', 'dissolve'),
         ('686A1080.mp4', 'xzoom'), ('686A1090.mp4', 'dissolve'), ('686A1043.mp4', 'xzoom'), (VB, 'whip'), (VC, 'dissolve'),
