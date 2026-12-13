@@ -9,6 +9,7 @@ Code: R1 moves are functions in `films/doctor-explainer-demo/film.js` (browser c
 | # | Date | Reference | Demo film |
 |---|---|---|---|
 | R1 | 2026-12-06 | Hindi gut-health ad: doctor to camera, split-screen B-roll, 3D organs, symptom cards, app screens | `films/doctor-explainer-demo/` |
+| R3 | 2026-12-13 | Mall branding shot: 3D metal letters of the mall's name tumble in one by one from the top-left and land on the real sign (1.3 s). Video: `references/r3-3d-letters-fly-in.mov` | `films/airia-3d-letters/` (the user's night video of the same mall) |
 | R2 | 2026-12-07 | Two-person product chat (a couple on a sofa, cooking B-roll): the cut always goes to whoever talks, with a big move on every change of speaker. Video: `references/r2-two-person-ad.mp4` | `films/screen-time-talk/` (the user's own two-person reel) |
 
 ## Transitions (how one shot becomes the next)
@@ -71,6 +72,11 @@ Code: R1 moves are functions in `films/doctor-explainer-demo/film.js` (browser c
 | E26 | Floating video cards | Clips on rounded cards (soft shadow, no border) fly in one after another from the sides, top and bottom, drift gently over the empty wall, then fly out; the people stay in front (U2-Net cut-out) | about 4 s; staggered 0.1 s | `draw_cards()` | user's references (an "orbit" of cards around the speaker) |
 | E27 | Step-by-step screen zoom | A phone screen recording is zoomed (×1.3–2) onto the option being talked about, easing from one step to the next, so the steps read clearly | per screen | `focus()`, `keyed()` | R2 (user's note: "SafeSearch is not clear") | **(v6: no zoom; steady + match cuts instead)**
 | E28 | QR cards | The user's QR codes on white rounded cards with a small wine label (HINDI / ENGLISH) spring up from below one after the other, a shine sweeps across each, then they float; still scannable from the frame | to the end | `draw_qr()` | R2 (user's request) |
+| E29 | 3D sign letters fly in ★ | On real footage of a sign, the sign is switched off (sky painted clean, glow removed), then real 3D metal letters (extruded font, chrome sides) fly in one by one, tumbling, from the top-left and land exactly on the real letters, tracked to the moving camera; each landing gives a small blue ping | 0.85 s per letter, 0.11 s apart | `films/airia-3d-letters/code/` (option 1) | R3 |
+| E30 | 3D letters drop and bounce | Same set-up as E29, but the letters fall from above with a bounce and a little wobble | 0.8 s per letter, 0.13 s apart | option 2 | R3 (variation) |
+| E31 | 3D letters flip up | Same set-up; the letters stand up one by one from lying flat, hinged on their base, with a small overshoot | 0.55 s per letter, 0.14 s apart | option 3 | R3 (variation) |
+| E32 | 3D letters fly from the camera | Same set-up; the letters start big right in front of the camera, spinning, and fly back into place on the sign | 0.95 s per letter, 0.1 s apart | option 4 | R3 (variation) |
+| E33 | Sign power-on | After the letters land, the sign flickers on (on, off, on) and the real glowing sign with its halo fades in under the 3D letters, which then dissolve into it; sounds: a flash hit plus a sparkle | 0.6 s | `power()` in `render.js`, `comp.py` | R3 |
 
 ## Always on
 
