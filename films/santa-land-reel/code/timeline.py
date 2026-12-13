@@ -52,9 +52,9 @@ BLOCKS = [
     # then opening the box (your excitement), making the design with the icing, the sprinkles, his excitement
     # her storyboard notes: 1 ok; 2 (window) a little faster; 3 and 4 swapped, the decorating-together shot much shorter;
     # removed: sprinkles, smiling, the wave
-    ('vo', 21.09, 28.43, [('686A1081.mp4', 0.0, 2.2), (VB, 0.0, 3.4, 1.35), (VC, 0.2, 1.75)]),
-    ('music', [('686A1017.mp4', 0.0, 1.875), ('686A1016.mp4', 0.2, 1.5), ('686A1018.mp4', 0.2, 1.875),
-               ('686A1023.mp4', 0.2, 1.125), ('686A1022.mp4', 0.7, 2.625)]),
+    # her note "fast": the whole donut part quicker -> shorter shots, the window a bit faster again
+    ('vo', 21.09, 28.43, [('686A1081.mp4', 0.0, 1.5), (VB, 0.0, 3.0, 1.5), (VC, 0.2, 1.3), ('686A1017.mp4', 0.0, 1.4)]),
+    ('music', [('686A1016.mp4', 0.2, 1.125), ('686A1018.mp4', 0.2, 1.125), ('686A1023.mp4', 0.2, .75), ('686A1022.mp4', 1.1, 1.5)]),
     ('vo', 28.43, 36.44, [('686A1092.mp4', 1.0, 2.4), ('686A1094.mp4', 0.3, 2.4), ('IMG_4174.MOV', 0, 3.2)]),  # E1 E2 E3
     ('live', [('IMG_4174.MOV', 3.2, 1.7)]),                                                       # "Merry Christmas. Bye!"
     ('music', [('686A1049.mp4', 0.3, 1.5)]),                                                      # F7 Santa's mailbox
