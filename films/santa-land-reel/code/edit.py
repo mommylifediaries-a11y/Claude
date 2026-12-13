@@ -42,6 +42,15 @@ class Shot:
         if self.src in STACKS:
             self.frames = [decode(f'{RAW}/{c}', tin, self.n, 1, W, H // 3 + 1) for c, tin in STACKS[self.src]]; return
         path = self.src if self.src.startswith('/') else f'{RAW}/{self.src}'
+        if self.speed == 'ramp':                     # E42 speed ramp: fast with motion blur, then smooth slow motion
+            D = self.t1 - self.t0; tau = np.arange(self.n) / FPS / D
+            v = np.where(tau < .3, 2.4, np.where(tau < .45, 2.4 + (.45 - 2.4) * (1 - (1 - np.clip((tau - .3) / .15, 0, 1)) ** 3), .45))
+            src = np.cumsum(v) / FPS; raw = decode(path, self.tin, int(src[-1] * FPS) + 4, 1)
+            fr = []
+            for i, x in enumerate(src):
+                k = min(int(x * FPS), len(raw) - 2)
+                fr.append(raw[k] if v[i] < 1.2 else ((raw[max(k - 1, 0)].astype(np.uint16) + raw[k] + raw[k + 1]) // 3).astype(np.uint8))
+            self.frames = fr; return
         self.frames = decode(path, self.tin, self.n, self.speed)
     def get(self, t):
         if self.frames is None: self.load()
