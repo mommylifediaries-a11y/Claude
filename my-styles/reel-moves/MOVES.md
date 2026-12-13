@@ -4,7 +4,7 @@ Every transition and effect this style has learned, one row each. **This file gr
 
 Code: R1 moves are functions in `films/doctor-explainer-demo/film.js` (browser canvas, 1080×1920). R2 moves are in `films/screen-time-talk/render.py` (Python + OpenCV, edits the user's own 4K footage frame by frame at full size). Copy them into the new film. Timings are at 30 fps.
 
-Tools (`tools/`, install line inside each): `words.py` gives a word-by-word transcript with times of a voice-over or raw clip (faster-whisper large-v3-turbo, Hindi and English, on this machine), used to cut each clip to the words that describe it and to time captions; `cutout.py` cuts out people (BiRefNet) and objects (ISNet) for the cut-out moves.
+Tools (`tools/`, install line inside each): `words.py` gives a word-by-word transcript with times of a voice-over or raw clip (faster-whisper large-v3-turbo, Hindi and English, on this machine), used to cut each clip to the words that describe it and to time captions; `cutout.py` cuts out people (BiRefNet) and objects (ISNet) for the cut-out moves. `cleancut.py` then cleans every cut-out before use: it drops stray specks, fills see-through holes if asked, pulls the edge in and removes the old background's colour from the rim. Always check each cut-out on a magenta background at full size, and check the frame where it lands against the next shot. For an object that sits in a busy scene, cut it from a tight crop around it. Move a cut-out whose edge is cropped by the frame so that edge stays off screen (rise, corner slide).
 
 ## References
 

@@ -175,6 +175,7 @@ def caption_items(t, y=1470):
             for tx, ts in ws:
                 key = tx.lower().strip('.,!?') in KEY
                 f, sz, col = (F_SCRIPT, 92, GOLD) if key else (F_SANS, 58, WHITE)
+                if BOY[0] <= t < BOY[0] + .72 * (BOY[1] - BOY[0]) and not key: col = RED      # readable on the white
                 parts.append((tx, f, sz, col, ts))
             sp = 18; tot = sum(text_w(p[0], p[1], p[2]) for p in parts) + sp * (len(parts) - 1)
             x = (W - tot) / 2; items = []
@@ -267,6 +268,8 @@ def frame(i):
             elif kind == 'drop': M = np.float32([[1, 0, 0], [0, 1, -H * (1 - back(u, 1.2))]])
             elif kind == 'fly':
                 k = .4 + .6 * back(u, 1.3); M = cv2.getRotationMatrix2D((W / 2, H * .3), 25 * (1 - ease(u)), k); M[0, 2] += W * (1 - ease(u)) * .8
+            elif kind == 'corner':                   # slides in from the bottom-right corner (its cropped edges stay off screen)
+                e_ = 1 - back(u, 1.15); M = cv2.getRotationMatrix2D((W, H), -8 * (1 - ease(u)), 1); M[0, 2] += W * .9 * e_; M[1, 2] += H * .6 * e_
             else:
                 k = .15 + .85 * back(u, 1.2); M = cv2.getRotationMatrix2D((W / 2, H / 2), -14 * (1 - ease(u)), k)
             fr = over(fr, c, a, M)
@@ -278,11 +281,11 @@ def frame(i):
         fr = fr * (1 - m) + top * m
     # T24 boy stays, world goes white, next shot appears behind him
     if BOY[0] <= t < BOY[1]:
-        u = (t - BOY[0]) / (BOY[1] - BOY[0]); w = min(1, u / .2)
+        u = (t - BOY[0]) / (BOY[1] - BOY[0]); g_ = ease(u / .22); w = clamp((u - .1) / .12)
         bg = boy_bg * (1 - w) + 255 * w
         if u > .6: k = ease((u - .6) / .4); bg = bg * (1 - k) + fr * k
-        sc = (1 + .8 * ease(u / .2)) * (1 + .06 * ease(u / .6)) * (1 + .5 * ease((u - .7) / .3))
-        M = cv2.getRotationMatrix2D((BOY_X, BOY_Y), 0, sc); M[0, 2] += (W / 2 - BOY_X) * ease(u / .2); M[1, 2] += (H + 70 - BOY_Y) * ease(u / .2)
+        sc = (1 + .8 * g_) * (1 + .06 * ease(u / .6)) * (1 + .5 * ease((u - .7) / .3))
+        M = cv2.getRotationMatrix2D((BOY_X, BOY_Y), 0, sc); M[0, 2] += (W / 2 - BOY_X) * g_; M[1, 2] += (H + 170 - BOY_Y) * g_
         out = over(bg, boy_c, boy_a, M, shadow=False)
         if u > .7: k = ease((u - .7) / .2); out = out * (1 - k) + fr * k
         fr = out
@@ -322,7 +325,7 @@ def frame(i):
     items = []
     for t0, t1, words, y in TITLES:
         if t0 <= t < t1: items += block_title(t, t0, t1, words, y)
-    if t < END_CARD: items += caption_items(t)
+    if t < END_CARD: items += caption_items(t, 330 if BOY[0] <= t < BOY[1] - .1 else 1470)
     else:
         u = t - END_CARD
         def ln(tx, f, sz, col, y, dl): k = ease((u - dl) / .4); return (tx, f, sz, col, W / 2, y + 40 * (1 - k), k)

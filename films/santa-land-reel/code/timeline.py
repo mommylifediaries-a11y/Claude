@@ -73,8 +73,8 @@ def cut_after(clip, n=0):
     s = start_of(clip, n); return min(e[0] for e in EDL if e[0] > s)
 
 MOVES = []          # T25: next shot's subject enters, then the cut
-for clip, cut, kind in [('686A1035.mp4', 'toy_cut.png', 'rise'), ('686A1081.mp4', 'donut_cut.png', 'fly'),
-                        ('still:booth.png', 'booth_birefnet-general.png', 'grow'), ('686A1108.mp4', 'santa_cut.png', 'drop')]:
+for clip, cut, kind in [('686A1035.mp4', 'toy_cut.png', 'drop'), ('686A1081.mp4', 'donut_cut.png', 'fly'),
+                        ('still:booth.png', 'booth_cut.png', 'corner'), ('686A1108.mp4', 'santa_cut.png', 'rise')]:
     s = start_of(clip); MOVES.append((s - .4, s, cut, kind))
 ARCH = (cut_after('686A1122.mp4'), .5)                          # T26: the Santa Land arch flies off, next shot under its curve
 ENTER = start_of('686A1112.mp4')
