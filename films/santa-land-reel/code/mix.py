@@ -90,7 +90,7 @@ pre, post = int(.15 * SR), int(.45 * SR)    # v4 her note 'where is the music in
 held = np.convolve(on.astype(np.float32), np.ones(pre + post + 1), 'same') > 0
 held = np.roll(held, (post - pre) // 2)
 k = int(.25 * SR); env = np.convolve(np.pad(held.astype(np.float32), k, mode='edge'), np.ones(k) / k, 'same')[k:-k]
-duck = np.where(np.arange(N) < int(6.2 * SR), .45, .25)   # v4 her note 'it needs to start with music, cheerful': only -7 dB under her opening line
+duck = np.where(np.arange(N) < int(6.2 * SR), .32, .18)   # v4 her notes: 'start with music, cheerful' (-10 dB under her opening line), then 'a little lower when I talk' (-15 dB under the voice-over); gaps unchanged
 g = 1.0 - (1.0 - duck) * np.clip(env, 0, 1)   # v4 final (measured in the mix): music-only breaks ~3.5 dB under her voice, under speech 15 dB down so her voice sits ~19 dB above it
 fo = int(2.0 * SR); g[-fo:] *= np.linspace(1, 0, fo)
 sf.write(f'{S}/out/voice-stem.wav', mix, SR)

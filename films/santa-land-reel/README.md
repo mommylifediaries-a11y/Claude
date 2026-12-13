@@ -63,7 +63,7 @@ Spin blur is left out, because of her earlier "no spin" note. The reel is 104.5 
 - Voice: no pause-gate leveller (it moved the volume inside sentences). Each sentence gets one fixed volume (all within ~2 dB),
   then 80 Hz high-pass, 450 Hz -2.5 dB, 3 kHz +3 dB, 7 kHz shelf +1.5 dB, a gentle 2.5:1 compressor and a de-esser.
 - Music (her notes 'where is the music in the empty spaces', 'it needs to start with music, cheerful'): comes up in every gap again,
-  only -7 dB under her opening line. Measured in the mix: voice ~14 dB above the music under the voice-over, ~10 dB in the opening; breaks about level with her voice.
+  then "a little lower when I talk": -10 dB under her opening line, -15 dB under the voice-over. Measured in the mix: voice ~17 dB above the music under the voice-over, ~13 dB in the opening; breaks about level with her voice.
 - Master -16 LUFS, peaks -2 dB; the limiter touches only ~5 short moments by at most 1.6 dB.
 - `CLEAN=0` gives the old untouched voice. The two live clips (686A1110.mp4, IMG_4174.MOV) must be in `$S/raw`.
 - Note: the committed `santa-land-reel.mp4` picture is the older 69 s render; the sound is the full 90.5 s timeline.
