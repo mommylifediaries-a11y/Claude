@@ -32,7 +32,7 @@ TREE = (0.95, 1.25)
 TEXTPOP = os.environ.get('S', '/tmp/claude-0/s/682109485492/scratchpad') + '/cut/1112_textpop.mkv'   # made by textpop.py
 _C = os.environ.get('S', '/tmp/claude-0/s/682109485492/scratchpad') + '/cut/'
 SANTA_HD, FACES, SCREEN, ELF = _C + 'santa_drive_hd.mp4', _C + 'train_faces.mp4', _C + 'train_screen.mp4', _C + 'elf_src.mp4'   # her 720p clip as it is (no AI)   # made by prep/ (see prep/train.sh)
-V2 = os.environ.get('V2') == '1'   # trial cut (her shortening notes), not in the reel until she approves
+V2 = os.environ.get('V2', '1') == '1'   # her shortening notes (approved): shorter hug, donut and phone
 BLOCKS = [
     # her notes: entry shots were 4.85 s (too long), then 2.2 s (too fast) -> middle, about 3.5 s
     ('music', [(TEXTPOP, 0.0, 1.125)]),                          # her note: the Santa Land text comes out in 3D and goes back in
@@ -60,7 +60,7 @@ BLOCKS = [
     *([('vo', 21.09, 28.43, [('686A1081.mp4', 0.0, 1.5), (VB, 0.0, 3.0, 1.5), (VC, 0.2, 1.3), ('686A1017.mp4', 0.0, 1.4)]),
        ('music', [('686A1016.mp4', 0.2, 1.125), ('686A1018.mp4', 0.2, 1.125), ('686A1023.mp4', 0.2, .75), ('686A1022.mp4', 1.1, 1.5)])] if not V2 else
       # trial: "not going to lie..." dropped; the donut shots run quicker on the music
-      [('vo', 21.09, 23.85, [('686A1081.mp4', 0.0, 2.7, .97)]),
+      [('vo', 21.09, 23.85, [('686A1081.mp4', 0.0, 2.7, .97)]),   # her note: the whole word "factory" (voice runs on to 24.02, below)
        ('music', [(VB, 0.0, 2.25, 1.6), (VC, 0.2, .75), ('686A1017.mp4', 0.0, .75), ('686A1016.mp4', 0.2, .75),
                   ('686A1018.mp4', 0.2, .75), ('686A1023.mp4', 0.2, .75), ('686A1022.mp4', 1.1, 1.125)])]),
     # phone call (R4/R5/R6: the booth wide as they run in, then the close-up on the phone): E1 running into the booth,
@@ -104,6 +104,7 @@ for b in BLOCKS:
     t = t_end
 END = t + TAIL
 
+VOICE_PIECES = [(v0, 24.02 if (V2 and v0 == 21.09) else v1, t) for v0, v1, t in VOICE_PIECES]   # her note: "factory" was cut short
 def R(vt):
     for v0, v1, at in VOICE_PIECES:
         if v0 - 1e-6 <= vt <= v1 + 1e-6: return at + vt - v0
