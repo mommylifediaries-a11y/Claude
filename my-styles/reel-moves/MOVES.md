@@ -4,6 +4,8 @@ Every transition and effect this style has learned, one row each. **This file gr
 
 Code: R1 moves are functions in `films/doctor-explainer-demo/film.js` (browser canvas, 1080×1920). R2 moves are in `films/screen-time-talk/render.py` (Python + OpenCV, edits the user's own 4K footage frame by frame at full size). Copy them into the new film. Timings are at 30 fps.
 
+Tools (`tools/`, install line inside each): `words.py` gives a word-by-word transcript with times of a voice-over or raw clip (faster-whisper large-v3-turbo, Hindi and English, on this machine), used to cut each clip to the words that describe it and to time captions; `cutout.py` cuts out people (BiRefNet) and objects (ISNet) for the cut-out moves.
+
 ## References
 
 | # | Date | Reference | Demo film |
