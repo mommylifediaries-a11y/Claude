@@ -17,7 +17,7 @@ The user's voice-over reel of Santa Land at AIRIA Mall, with her son. It is abou
   - The voice-over starts after that, with short pauses cut in between sentences: one for the boy's own "Merry Christmas, bye!" on the phone, and one each for the montages.
   - The music is her track `music/starostin-christmas-635309.mp3`. Her other choice is `music/tatamusic-christmas-641388.mp3`.
   - The full layout is in `code/timeline.py`.
-- `code/edit.py` builds the picture: the edit list follows the voice's word times. `code/mix.py` makes the sound: her voice untouched, `christmas-1-jolly-swing` about 14 dB under the voice, and the sound effects.
+- `code/edit.py` builds the picture: the edit list follows the voice's word times. `code/mix.py` makes the sound: her voice (cleaned since v4), `christmas-1-jolly-swing` about 14 dB under the voice, and the sound effects.
 
 Reel Moves used:
 - Opening: E41 beat montage, then the R3/E29 AIRIA 3D letters (closeup option 1).
@@ -55,3 +55,12 @@ The moves come from R4, R5 and R6:
 - end card (E43)
 
 Spin blur is left out, because of her earlier "no spin" note. The reel is 104.5 s long.
+
+### v4 (her note: smoother, professional voice, not too loud)
+She asked for the voice to be cleaned this time. `code/mix.py` now runs every voice through `tools/voice-cleaner/clean.py`
+(from projectalphatech/voice-cleaner, MIT): 80 Hz high-pass, hum check, speaker leveler with pause gate, then a gentle de-esser.
+The live-sound clips (her on-camera line, the boy's call) get light mall-noise reduction (`afftdn` 12 dB).
+The voice-over itself was already quiet between words, so no denoise was needed there.
+The master is now -16 LUFS with peaks under -2 dB (it was -14 LUFS, peaks at -0.3 dB, which blasted in earphones).
+Voice phrases now sit within about 3 dB of each other (before: 8.6 dB). `CLEAN=0` brings back the untouched voice.
+To re-run, the two live clips (686A1110.mp4, IMG_4174.MOV) must be in `$S/raw`.

@@ -14,6 +14,13 @@ def load(path, a=0, b=None):
     cmd = ['ffmpeg', '-v', 'error', '-ss', str(a)] + (['-t', str(b - a)] if b else []) + ['-i', path, '-vn', '-ac', '2', '-ar', str(SR), '-f', 'f32le', '-']
     return np.frombuffer(subprocess.run(cmd, capture_output=True, check=True).stdout, np.float32).reshape(-1, 2)
 
+CLEAN = os.environ.get('CLEAN', '1') == '1'
+def live(name):                               # v4: live-sound clips get mall/crowd noise turned down (light, so voices stay natural)
+    if not CLEAN: return f'{RAW}/{name}'
+    o = f'{S}/out/dn_{name}.wav'
+    if not os.path.exists(o):
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', f'{RAW}/{name}', '-vn', '-af', 'highpass=f=80,afftdn=nr=12:nf=-40:tn=1', '-c:a', 'pcm_f32le', o], check=True)
+    return o
 N = int(END * SR); mix = np.zeros((N, 2), np.float32); talk = np.zeros(N, np.float32)
 def put(x, t, g=1.0, mark=False):
     i = int(round(t * SR))
@@ -43,7 +50,7 @@ if line:
         curve = 10 ** ((12 / (1 + (1500 / np.maximum(f, 1)) ** 2) - 5 * np.exp(-lf ** 2 / (2 * .7 ** 2))) / 20)
         return np.stack([np.fft.irfft(np.fft.rfft(x[:, c], n) * curve, n)[:len(x)] for c in range(2)], 1).astype(np.float32)
     for a, b, t in line:
-        x = load(f'{RAW}/686A1110.mp4', max(0, a - X), b + X).copy()
+        x = load(live('686A1110.mp4'), max(0, a - X), b + X).copy()
         # her choice (fix 10): volume only, no tone change to her voice
         x[:f_] *= np.linspace(0, 1, f_)[:, None]; x[-f_:] *= np.linspace(1, 0, f_)[:, None]
         i = int(round((t - X - t0) * SR)); buf[i:i + len(x)] += x
@@ -60,7 +67,7 @@ if line:
     buf *= pg[:, None]; buf[-f_:] *= 0
     put(buf[:int((t1 - t0) * SR)], t0, mark=True)
 for src, a, b, t in LIVE:
-    if src != '686A1110.mp4': put(load(f'{RAW}/{src}', a, b), t, mark=True)
+    if src != '686A1110.mp4': put(load(live(src), a, b), t, mark=True)
 # music: full when nobody talks, about 14 dB lower under speech, smooth 0.35 s ramps, fade out at the end
 I = float(subprocess.run(['ffmpeg', '-hide_banner', '-i', music, '-af', 'ebur128', '-f', 'null', '-'], capture_output=True, text=True).stderr.split('I:')[-1].split('LUFS')[0])
 m = load(music)[:N] * 10 ** ((-13.6 - I) / 20);   # bring the track to the same loudness as the level settings below expect
@@ -81,6 +88,19 @@ k = int(.25 * SR); env = np.convolve(np.pad(held.astype(np.float32), k, mode='ed
 g = 1.0 - (1.0 - .25) * np.clip(env, 0, 1)
 fo = int(2.0 * SR); g[-fo:] *= np.linspace(1, 0, fo)
 sf.write(f'{S}/out/voice-stem.wav', mix, SR)
+# her note (v4, "smoother, professional, not too loud, it blasts in the ear"): she asked for her voice to be
+# cleaned now. Every voice (her voice-over, her on-camera line, the boy's call) goes through the voice-cleaner
+# chain (80 Hz high-pass, hum notch, light denoise, speaker leveler with pause gate), then a gentle de-esser
+# so "s" sounds don't sting. CLEAN=0 gives the old untouched voice.
+VC = os.environ.get('VOICE_CLEANER', f'{HERE}/../../../tools/voice-cleaner/clean.py')
+if CLEAN:
+    subprocess.run([sys.executable, '-I', VC, f'{S}/out/voice-stem.wav', f'{S}/out/voice-clean.wav', '--target', '-16'], check=True)
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', f'{S}/out/voice-clean.wav', '-af', 'deesser=i=0.35:m=0.5:f=0.5,aresample=48000',
+                    '-ac', '2', '-c:a', 'pcm_f32le', f'{S}/out/voice-smooth.wav'], check=True)
+    c, _ = sf.read(f'{S}/out/voice-smooth.wav', dtype='float32')
+    c = c[:N] if c.ndim == 2 else np.repeat(c[:N, None], 2, 1)
+    c = np.pad(c, ((0, N - len(c)), (0, 0)))
+    mix = c * (_rms(mix[talk > 0]) / max(_rms(c[talk > 0]), 1e-9))   # same speaking level as before, so the music balance stays
 mix += m * g[:, None]
 SFX = [(mv[0] + .05, 'pop' if mv[3] == 'pop' else 'whoosh-fast', .3) for mv in MOVES] + [(tc - .12, 'whoosh-fast', .18) for tc, k, d in TRANS if k == 'whip'] + [(tc - .1, 'zoom-in', .15) for tc, k, d in TRANS if k in ('punch', 'xzoom')] + [(tc - .25, 'whoosh-fast', .22) for tc, k, d in TRANS if k in ('zoomthru', 'spin', 'archfly')]   # her note: these were silent
 from timeline import GOLDFX as _GF
@@ -89,9 +109,10 @@ for t, n, gg in SFX: put(load(f'{REEL}/sfx/sounds/{n}.wav'), t, gg)
 # master: the whole mix to Instagram loudness (-14 LUFS) with a plain volume change, peaks kept under -1 dB
 sf.write(f'{S}/out/premaster.wav', mix, SR)
 L = float(subprocess.run(['ffmpeg', '-hide_banner', '-i', f'{S}/out/premaster.wav', '-af', 'ebur128', '-f', 'null', '-'], capture_output=True, text=True).stderr.split('I:')[-1].split('LUFS')[0])
-mix *= 10 ** ((-14 - L) / 20)
+MASTER = float(os.environ.get('MASTER', '-16'))   # her note v4: -14 felt too loud in earphones; -16 LUFS, peaks under -2 dB
+mix *= 10 ** ((MASTER - L) / 20)
 peak = np.abs(mix).max()
-if peak > .89: mix *= .89 / peak          # only if it would clip
+if peak > .79: mix *= .79 / peak          # only if a peak would go over -2 dB
 sf.write(f'{S}/out/mix.wav', mix, SR)
 subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', video, '-ss', os.environ.get('FROM', '0'), '-i', f'{S}/out/mix.wav', '-map', '0:v', '-map', '1:a',
                 '-c:v', 'copy', '-bsf:v', 'h264_metadata=colour_primaries=1:transfer_characteristics=1:matrix_coefficients=1:video_full_range_flag=1', '-c:a', 'aac', '-b:a', '256k', '-shortest', out], check=True)
