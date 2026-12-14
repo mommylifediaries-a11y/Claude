@@ -26,3 +26,8 @@ The user's own reel (her and Udveer). Raw video: her Google Drive file `1LA-nTiC
   shot (jar with the four bowls) on "Gritzo Hazelnut Spread" in the long bread shot; Udveer's tasting reaction from the
   wide shot before his close-up "ten"; the bowls picture replaced by the jar alone, background blurred, ingredients
   circling it in 3D.
+- v7 (her note on v6: "this is fine"; now the moves): a transition on every cut from her Reel Moves (whip pan T20, flash
+  T21, zoom-out punch T22, slide up, blur dissolve T18, zoom-through T17, light-leak sweep T19 at each new section),
+  never the same twice in a row, with quiet whooshes on whips and leaks. New type (she found Poppins robotic): Playfair
+  Display + Great Vibes script. Words on screen: stacking "Gritzo" headline on the product shot (E49), "No Palm Oil" /
+  "No Preservatives" claim pills that stay on through the cut (E55, T42), "Mom approved" and "Try it today!" (E52).
