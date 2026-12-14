@@ -80,14 +80,16 @@ BLOCKS = [
     *([('vo', 56.23, 66.40, [('686A1122.mp4', 0.75, .9, 2.0), ('686A1122.mp4', 2.77, 1.8), ('686A1123.mp4', 0.0, 1.9, .6), ('686A1096.mp4', 0.3, 1.6), ('686A1245.mp4', 0.0, 4.0)])] if not TRIAL else
       # trial ending v3, one idea: "our day ends, the memory stays - now it's your turn"
       # trial v4: honestly... -> the bench photo click (the one photo we take home); we walk out; the arch; arms open; end slate
-      [('vo', 49.54, 56.23, [(HD, 7.0, 3.1), ('686A1096.mp4', 0.3, 1.3), ('still:pola.png', 0, 2.3)]),   # her animation from the reindeer pop through the gift-box pop
-       ('vo', 56.23, 59.15, [('686A1122.mp4', 0.75, .9, 2.0), ('686A1122.mp4', 2.77, 1.9)]),   # planning an outing with your family: we walk out, bye
-       ('vo', 59.15, 61.00, [('686A1123.mp4', 0.0, 1.85, .6)]),                              # Santa Land at Aria Mall: the arch at dusk
-       ('vo', 61.00, 63.55, [('686A1064.mp4', 0.0, 2.55, .98)]),                             # should definitely be on the list: arms open
-       ('vo', 63.55, 66.40, [('686A1245.mp4', 0.0, 2.85)])]),                                # tickets: end slate
+      [('vo', 49.54, 56.13, [(HD, 7.0, 3.45), ('686A1096.mp4', 0.3, 1.2), ('still:pola.png', 0, 2.2)]),   # her animation from the reindeer pop through the gift-box pop
+       ('vo', 56.34, 59.15, [('686A1122.mp4', 0.75, .9, 2.0), ('686A1122.mp4', 2.77, 1.9)]),   # planning an outing with your family: we walk out, bye
+       ('vo', 59.15, 60.98, [('686A1123.mp4', 0.0, 1.85, .6)]),                              # Santa Land at Aria Mall: the arch at dusk
+       ('vo', 61.27, 63.32, [('686A1064.mp4', 0.0, 2.55, .98)]),                             # should definitely be on the list: arms open
+       ('vo', 63.80, 66.40, [('686A1245.mp4', 0.0, 2.85)])]),                                # tickets: end slate
 ]
 TAIL = 1.4
 
+# her note 'tighten the empty spaces in my voice at the end': pauses taken out of the voice-over (voice-file seconds)
+SKIPS = [(54.57, 54.97)] if TRIAL else []   # plus tighter block edges at 56.13/56.34, 60.98/61.27, 63.32/63.80
 EDL, VOICE_PIECES, LIVE = [], [], [('686A1110.mp4', a_, b_, at) for (a_, b_), at in zip(LINE, _at)]
 t = 0.0
 for c, tin, d, *sp in OPEN: EDL.append((round(t, 3), c, tin, sp[0] if sp else 1)); t += d
@@ -98,7 +100,10 @@ for b in BLOCKS:
         continue
     if b[0] == 'music': clips = b[1]; dur = sum(cl[2] for cl in clips); k = 1
     else:
-        _, v0, v1, clips = b; dur = v1 - v0; VOICE_PIECES.append((v0, v1, t))
+        _, v0, v1, clips = b; dur = v1 - v0
+        sk = [(a_, b_) for a_, b_ in SKIPS if v0 < a_ < b_ < v1]; at_, p_ = t, v0
+        for a_, b_ in sk: VOICE_PIECES.append((p_, a_, at_)); at_ += a_ - p_; p_ = b_; dur -= b_ - a_
+        VOICE_PIECES.append((p_, v1, at_))
         fixed = sum(cl[2] for cl in clips if cl[0] == 'IMG_4174.MOV')
         k = (dur - fixed) / (sum(cl[2] for cl in clips) - fixed)
     s = t; t_end = t + dur
