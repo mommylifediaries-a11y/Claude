@@ -57,3 +57,11 @@ The user's own reel (her and Udveer). Raw video: her Google Drive file `1LA-nTiC
   person, punch on a jump in her talk, blur dissolve on the slow shots, and clean cuts at "Californian almonds" so her
   own move shows; the 3D end card, spinning jars, shiny floor and reflections are gone: the reel ends on her real shot
   with "Try it today!" in the empty space beside her, and the almond jar is a plain cut-out on the curtain.
+- v10 (her notes on v9: "gaudy and cheap", "not cinematic", shots too quick or too slow, the texture shot matters,
+  the box has a weird shadow, the three angles at "Californian almonds" need a move joining them, the ending is blank
+  with no product): one calm film look on every shot (soft contrast, warm highlights, light vignette); mostly clean
+  cuts with soft focus dissolves between parts; no light leaks, whips, punches, 3D cube or sparkles; one slow push-in
+  per shot; long talking shots get a reframe cut (a closer framing of the same take); no shot shorter than about 1.3 s;
+  the scoop and the spoon drip (texture) are now long shots of their own; the almond jar has no drop shadow; her three
+  angles are joined by a camera arc (orbit) with "Californian almonds / crunchy almond chunks / real chocolate"
+  travelling with it; the reel ends on the real jar by the plant with "Try it today!"; fewer, softer sounds.
