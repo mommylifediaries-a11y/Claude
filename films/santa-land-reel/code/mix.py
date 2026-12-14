@@ -76,6 +76,13 @@ for src, a, b, t in LIVE:
 # music: full when nobody talks, about 14 dB lower under speech, smooth 0.35 s ramps, fade out at the end
 I = float(subprocess.run(['ffmpeg', '-hide_banner', '-i', music, '-af', 'ebur128', '-f', 'null', '-'], capture_output=True, text=True).stderr.split('I:')[-1].split('LUFS')[0])
 m = load(music)[:N] * 10 ** ((-15.6 - I) / 20);   # v4 her note 'music louder than my voice': whole track 4 dB lower,   # bring the track to the same loudness as the level settings below expect
+# her note: keep the track's own Christmas-tree music on the tree. The reel got 7.5 s shorter before the sleigh,
+# so from the music break before the sleigh the track jumps ahead 7.775 s: the tree gets exactly the music it had in the 1:30 version she liked
+import timeline as _T0
+_c = int((_T0.start_of('686A1076.mp4') - .35) * SR); _j = int(7.775 * SR); _x = int(.12 * SR)
+_tail = load(music)[_c + _j - _x:] * 10 ** ((-15.6 - I) / 20)
+_tail[:_x] *= np.linspace(0, 1, _x)[:, None]; m = m.copy(); m[_c - _x:_c] *= np.linspace(1, 0, _x)[:, None]
+m = np.concatenate([m[:_c - _x], m[_c - _x:_c] + _tail[:_x], _tail[_x:]])[:N]
 m = np.pad(m, ((0, N - len(m)), (0, 0)))
 # her note 'professional studio music': level the track itself (slow, +-6 dB) so its own quiet and loud passages sit even
 hop = int(.1 * SR); mm = m.mean(1); lv = np.array([np.sqrt((mm[i:i + 4 * hop] ** 2).mean()) + 1e-6 for i in range(0, N, hop)])

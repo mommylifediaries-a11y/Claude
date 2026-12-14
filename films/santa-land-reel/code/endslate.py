@@ -51,12 +51,13 @@ def _np(im):
 
 
 _L = None
+CAPX, CAPY = 122, 82
 def _layout():
     global _L
     if _L: return _L
-    script = _np(_text('Airia Mall', _font('Sacramento-Regular.ttf', 196), stroke=2))
-    bold = _np(_text('Gurugram', _font('Merriweather-VF.ttf', 184, wght=900)))
-    small = _np(_text('Tickets live on BookMyShow & District', _font('GoogleSans-700.ttf', 48)))
+    script = _np(_text('Airia Mall', _font('Sacramento-Regular.ttf', 180), stroke=3))
+    bold = _np(_text('Gurugram', _font('Merriweather-VF.ttf', 96, wght=900)))
+    small = _np(_text('Tickets live on BookMyShow & District', _font('GoogleSans-700.ttf', 42)))
     cap = _np(_cap(150))
     _L = dict(script=script, bold=bold, small=small, cap=cap); return _L
 
@@ -88,11 +89,12 @@ def slate(fr, dt):
     fr = fr * (1 - sn) + 255 * sn
     # bold word pops in, then the script writes over it, then the cap drops onto the G, then the small line
     u = back((dt - .15) / .45); al = e((dt - .15) / .25)
-    bx, by = 540, cy + 85
-    fr = _paste(fr, *L['bold'], bx, by, al, .85 + .15 * u)
-    a2 = e((dt - .45) / .4); fr = _paste(fr, *L['script'], 560 - 60 * (1 - a2), cy - 80, a2)
-    bw = L['bold'][1].shape[1]; gx = bx - bw / 2 + 110; gy = by - 135
+    # her note: Airia Mall big, Gurugram small; the cap sits on the A of Airia
+    sx, sy = 510, cy - 40
+    fr = _paste(fr, *L['script'], sx, sy, al, .85 + .15 * u)
+    a2 = e((dt - .45) / .4); fr = _paste(fr, *L['bold'], 540, cy + 120 + 30 * (1 - a2), a2)
+    sw = L['script'][1].shape[1]; gx = sx - sw / 2 + CAPX; gy = sy - CAPY
     dc = (dt - .8) / .5; a3 = e(dc * 2)
     fr = _paste(fr, *L['cap'], gx, gy - 160 * (1 - back(dc)), a3, 1.0, 14 - 6 * e(dc))
-    a4 = e((dt - 1.15) / .4); fr = _paste(fr, *L['small'], 540, cy + 265 + 20 * (1 - a4), a4)
+    a4 = e((dt - 1.15) / .4); fr = _paste(fr, *L['small'], 540, cy + 225 + 20 * (1 - a4), a4)
     return fr
