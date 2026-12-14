@@ -67,6 +67,15 @@ Tools (`tools/`, install line inside each): `words.py` gives a word-by-word tran
 | T41 | Drop match cut | She lets the product fall out of frame, and the cut lands on a close-up of it dropping into place (the bin, the table, a bowl), matched on the fall; repeat for each item in a list | cut on the release; drop 0.5–0.7 s | (to build) | R9 |
 | T42 | Title carries over the cut | A big title stays still on screen while the picture cuts underneath it; only its words change ("DABBA bhi full aur" → "DUSTBIN bhi full") | on the cut | (to build) | R9 |
 | T43 | Product push into the lens | She pushes the jar towards the camera until it fills the frame with motion blur, then cut to a clean close-up of the jar | 0.3 s push, 0.15 s blur | (to build) | R10 |
+| T44 ★ | Camera pan to the next shot | Both shots move together like one camera panning across (or tilting down/up), with light motion blur and a 5 % lean-in mid-move; the direction follows where the subject is | 0.37 s | `transition('slide' / 'tilt')` in `films/gritzo-spread-reel/render.py` | Gritzo v8 (her note: camera moves, not effects) |
+| T45 | Push through | The camera pushes into the subject and comes out of the next shot, settling | 0.43 s | `transition('push')` | Gritzo v8 |
+| T46 | Land | The next shot arrives a little big and turned (2°) and settles, like a camera coming to rest | 0.33 s | `transition('land')` | Gritzo v8 |
+| T47 ★ | 3D cube turn | The shot turns away on the face of a cube while the next shot turns in on the side face; the camera pulls back mid-turn; only where a new part of the story starts | 0.57 s | `cube()` | Gritzo v8 (her ask: "a few 3D transitions") |
+| T48 | Clean cut on her own move | When she moves in camera (head right, then middle, then left), plain cuts and no added move, so her move reads | on the cut | `transition('cut')` | Gritzo v8 (her note) |
+
+**Her rule (Gritzo v7, 2026-12-14):** random flashes, punches, whips and light leaks on every cut "make no sense". Use camera moves (T44–T46, E56) and a few 3D turns (T47) instead. Never use cartoon or drawn food: use real food cut-outs.
+**Her rules (Gritzo v8, 2026-12-14):** words and graphics in light colours (cream, peach, warm light orange) with a soft dark shadow, never dark brown; keep everything inside Instagram's safe area (nothing important above 13 % or below 80 % of the height, nor in the right 12 % where the buttons are); never put words or stickers over a face or head: find the empty space beside it, and when words go "behind her head", only her hair may touch them, so they stay readable.
+Two fonts only in a reel (one display font for big words, one clean sans for small labels). Nothing ever covers the product (the jar or box) or a face: place items in the empty space.
 
 ## Effects (what happens inside a shot)
 
@@ -127,6 +136,11 @@ Tools (`tools/`, install line inside each): `words.py` gives a word-by-word tran
 | E53 | Icon sticker above the head | A flat illustrated icon (a shield fighting germs) pops in just above her head with a small bob, and leaves in the next light leak; no white outline (T15) | 0.25 s pop, held 2–3 s | (to build) | R10 |
 | E54 | Ingredient icons fly in | Ingredient icons with their names pop in one by one along the top (Amla, Haldi, Elderberry), and a dotted curved arrow from each one flies down into the jar | 0.3 s per icon | (to build) | R10 |
 | E55 | Claim boxes | Short claims in small navy boxes with white text stack one under another at the top ("No added sugar" / "No preservatives") | 0.2 s per box | (to build) | R10 |
+| E56 ★ | Camera move in every shot | Each shot gets a slow camera move (push in, pull out, drift left/right, rise) that starts again on every cut, so the reel never sits still | whole shot | `cam()` in `run()` | Gritzo v8 (her note) |
+| E57 ★ | Title behind her head | The words rise from behind her head as she says them (her cut-out stays in front), hollow at first; an on/off switch above flips ON on the word and the words fill with colour, glow and sparkles ("Mom Mode ON") | 0.4 s per word, 0.2 s flip | `frames('mommode')`, masks from `extras_prep.py` | Gritzo v8 (her ask) |
+| E58 ★ | Product flies out of her hand | The jar leaves her hand, flies up and over with one turn while the camera follows (her shot blurs into the table), and lands on the table with a shadow, a ring of light and a small bump | 0.52 s flight | `frames('jarfly')` | Gritzo v8 (her ask) |
+| E59 | Floating food stickers | Real food cut-outs (no cartoons; her rule) pop in on each word, turn gently in 3D and bob with a shadow, then fly past the camera | 0.4 s pop | `food` overlay | Gritzo v8 |
+| E60 | 3D product swing-in and end card | The product cut-out swings in turned in perspective, turns slowly in the light with a shine sweep and its name pops; for the end, the shot goes soft and dark and both jars swing in on a pool of light with reflections | 0.7 s in | `card3d()`, `shine()` | Gritzo v8 |
 
 - **Christmas reels (R4–R6, 2026-12-13):** the user wants this kind of cut-out and Christmas editing for her own Christmas reel: person cut-outs (T24), object cut-outs (T25, T26), falling snow (E37), stacked screens (E34), polaroid freeze (E39), spin and whip blurs, light leaks and white flashes on the beat.
 

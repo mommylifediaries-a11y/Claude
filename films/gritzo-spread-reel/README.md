@@ -31,3 +31,21 @@ The user's own reel (her and Udveer). Raw video: her Google Drive file `1LA-nTiC
   never the same twice in a row, with quiet whooshes on whips and leaks. New type (she found Poppins robotic): Playfair
   Display + Great Vibes script. Words on screen: stacking "Gritzo" headline on the product shot (E49), "No Palm Oil" /
   "No Preservatives" claim pills that stay on through the cut (E55, T42), "Mom approved" and "Try it today!" (E52).
+- v8 (her notes on v7): the transitions "made no sense", so they are now camera moves: pans and tilts (T44), push
+  through (T45), land (T46), a 3D cube turn at each new part (T47), and a slow camera move inside every shot (E56).
+  At "Californian almonds, crunchy almond chunks, real chocolate" there are clean cuts and no added move, so her own
+  right-middle-left move reads (T48). New: "Mom Mode" rises from behind her head with an on/off switch flipping ON
+  (E57); the jar flies out of her hand and lands on the table (E58); Udveer licking his fingers moved to "Gritzo
+  Hazelnut Spread" (she is back on camera at "why Udveer gave it 10"); bread, roti, pancake and milk float in as real
+  food stickers on each word (E59; no cartoons); the Chocolate Almond Spread jar swings in beside her in 3D, and the
+  end card has both jars in 3D (E60).
+- `extras_prep.py RAW.mp4` makes the v8 pictures: the two jars cut out of her gritzo.com screenshots
+  (`assets/brand/`), the food stickers cut out of her picture `assets/icons-sheet.png` (`assets/icons/`), the table
+  without the jar (`assets/orbit/plate.jpg`) and her cut-out masks for Mom Mode (`assets/mommode/`).
+- v8 (her notes while it was made): light colours for all words (cream, peach, warm orange, soft shadow); everything
+  inside Instagram's safe area; "Mom Mode" moved up so her head only touches it, and the switch sits beside her head;
+  the food stickers are small, in the empty space at both sides, not on her face; 10/10 beside Udveer, not on his head;
+  ingredient names kept inside the safe area.
+- v8 (more of her notes): two fonts only (Playfair Display 900 italic for big words, DM Sans for small labels); the
+  ingredients now come up out of the jar one by one into a 2 x 2 grid above it (none behind, none over the jar); the
+  Chocolate Almond Spread jar sits on the curtain at the top left, its name beside it, clear of her head.
