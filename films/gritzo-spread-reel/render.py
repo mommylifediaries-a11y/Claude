@@ -157,7 +157,8 @@ def font(name, px): return ImageFont.truetype(os.path.join(HERE, 'fonts', name),
 # Type: two fonts only (her v8 rule): Playfair Display 900 italic for the big words, DM Sans 600 for small labels.
 F_BOLD, F_SANS = 'PlayfairDisplay-900Italic.ttf', 'DMSans-600.ttf'
 
-MM_WORDS = [('Mom', 4.18), ('Mode', 4.58)]   # each word rises from behind her head as she says it
+MM_WORDS = [('Mom', 4.18), ('Mode', 4.18)]   # 'Mom Mode' comes in as one (her v8 note)
+MM_FILL, MM_GLOW = (255, 176, 110), (255, 196, 150)   # colour of the words when ON, and their glow
 MM_SW, MM_ON = 4.40, 4.92                     # the switch appears; it flips ON on "on"
 def mom_mode(W, H):
     """'Mom Mode' words: hollow (off) and filled (on) versions plus a warm glow, laid out across the frame."""
@@ -169,19 +170,19 @@ def mom_mode(W, H):
         px *= 0.95
     st = max(2, int(px * 0.03)); x = (W - total) / 2; words = []
     for text, t in MM_WORDS:
-        l, tp, r, b = f.getbbox(text, stroke_width=st); pad = int(px * 0.30)
+        l, tp, r, b = f.getbbox(text, stroke_width=st); pad = int(px * 0.70)   # room for the glow to fade out
         size = (r - l + 2 * pad, b - tp + 2 * pad); org = (pad - l, pad - tp)
         hol = Image.new('RGBA', size, (0, 0, 0, 0))
         ImageDraw.Draw(hol).text((org[0], org[1] + px * 0.03), text, font=f, fill=(0, 0, 0, 0), stroke_width=st + 1, stroke_fill=(40, 25, 15, 150))
         hol = hol.filter(ImageFilter.GaussianBlur(px * 0.03))
-        ImageDraw.Draw(hol).text(org, text, font=f, fill=(255, 255, 255, 90), stroke_width=st, stroke_fill=WARM + (255,))
+        ImageDraw.Draw(hol).text(org, text, font=f, fill=(255, 255, 255, 90), stroke_width=st, stroke_fill=MM_FILL + (255,))
         fil = Image.new('RGBA', size, (0, 0, 0, 0))
         sh = Image.new('RGBA', size, (0, 0, 0, 0))
         ImageDraw.Draw(sh).text((org[0], org[1] + px * 0.04), text, font=f, fill=(40, 25, 15, 170))
         fil = Image.alpha_composite(fil, sh.filter(ImageFilter.GaussianBlur(px * 0.05)))
-        ImageDraw.Draw(fil).text(org, text, font=f, fill=WARM + (255,), stroke_width=max(1, st // 2), stroke_fill=LIGHT + (255,))
+        ImageDraw.Draw(fil).text(org, text, font=f, fill=MM_FILL + (255,), stroke_width=max(1, st // 2), stroke_fill=LIGHT + (255,))
         glo = Image.new('RGBA', size, (0, 0, 0, 0))
-        ImageDraw.Draw(glo).text(org, text, font=f, fill=PEACH + (255,), stroke_width=st * 4, stroke_fill=PEACH + (255,))
+        ImageDraw.Draw(glo).text(org, text, font=f, fill=MM_GLOW + (255,), stroke_width=st * 4, stroke_fill=MM_GLOW + (255,))
         glo = glo.filter(ImageFilter.GaussianBlur(px * 0.16))
         bgra = lambda im: np.array(im)[..., [2, 1, 0, 3]]
         w = f.getlength(text)
@@ -441,24 +442,22 @@ def rot2d(spr, ang):
     return cv2.warpAffine(spr, M, (R, R), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=(0, 0, 0, 0))
 
 def toggle(W, H, u, alpha=1.0):
-    """Mom Mode switch: u = 0 off (knob left, grey) .. 1 on (knob right, warm orange). BGRA, drawn 2x for smooth edges."""
-    k = 2; tw, th = int(0.25 * W * k), int(0.095 * W * k); pad = int(0.03 * W * k)
+    """Mom Mode switch, like a phone's on/off switch: light grey track when off, green when on, a round white knob.
+    u = 0 off (knob left) .. 1 on (knob right). BGRA, drawn 2x for smooth edges."""
+    k = 2; tw, th = int(0.20 * W * k), int(0.12 * W * k); pad = int(0.03 * W * k)
     im = Image.new('RGBA', (tw + 2 * pad, th + 2 * pad), (0, 0, 0, 0))
     sh = Image.new('RGBA', im.size, (0, 0, 0, 0))
-    ImageDraw.Draw(sh).rounded_rectangle((pad, pad + th * 0.12, pad + tw, pad + th * 1.12), th // 2, fill=(0, 0, 0, 120))
+    ImageDraw.Draw(sh).rounded_rectangle((pad, pad + th * 0.10, pad + tw, pad + th * 1.10), th // 2, fill=(0, 0, 0, 90))
     im = Image.alpha_composite(im, sh.filter(ImageFilter.GaussianBlur(th * 0.12)))
     d = ImageDraw.Draw(im)
-    off, on = np.array((232, 226, 218)), np.array((255, 178, 100))
+    off, on = np.array((229, 229, 234)), np.array((52, 199, 89))
     col = tuple(int(v) for v in off + (on - off) * clamp(u)) + (255,)
-    d.rounded_rectangle((pad, pad, pad + tw, pad + th), th // 2, fill=col, outline=(255, 255, 255, 255), width=max(2, k * 2))
-    f = font(F_SANS, th * 0.40)
-    if u > 0.02:
-        d.text((pad + th * 0.42, pad + th / 2), 'ON', font=f, fill=(255, 255, 255, int(255 * clamp(u))), anchor='lm')
-    if u < 0.98:
-        d.text((pad + tw - th * 0.36, pad + th / 2), 'OFF', font=f, fill=(120, 105, 92, int(255 * (1 - clamp(u)))), anchor='rm')
-    r = th * 0.40; cx = pad + th / 2 + (tw - th) * u; cy = pad + th / 2
-    d.ellipse((cx - r, cy - r + th * 0.05, cx + r, cy + r + th * 0.05), fill=(0, 0, 0, 60))
-    d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=(255, 255, 255, 255))
+    d.rounded_rectangle((pad, pad, pad + tw, pad + th), th // 2, fill=col)
+    r = th / 2 - th * 0.07; cx = pad + th / 2 + (tw - th) * u; cy = pad + th / 2
+    kn = Image.new('RGBA', im.size, (0, 0, 0, 0))
+    ImageDraw.Draw(kn).ellipse((cx - r, cy - r + th * 0.06, cx + r, cy + r + th * 0.06), fill=(0, 0, 0, 70))
+    im = Image.alpha_composite(im, kn.filter(ImageFilter.GaussianBlur(th * 0.05)))
+    ImageDraw.Draw(im).ellipse((cx - r, cy - r, cx + r, cy + r), fill=(255, 255, 255, 255))
     im = im.resize((im.width // k, im.height // k), Image.LANCZOS)
     a = np.array(im)[..., [2, 1, 0, 3]]
     if alpha < 1: a[..., 3] = (a[..., 3] * alpha).astype(np.uint8)
