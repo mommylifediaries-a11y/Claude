@@ -3,7 +3,7 @@ Raw video: the user's Google Drive file 1LA-nTiCznuhZBf-r8Zd5Seh-twLkpJBB (2158x
 All times are seconds of the raw video ("voice time"); the film is the voice pieces below, joined.
 
 Usage:  ~/.venv-reel/bin/python render.py RAW.mp4 OUT.mp4 [height]      (960 = low-res preview, 3840 = 4K)
-Needs assets/bowls/* from bowls_prep.py."""
+Needs assets/orbit/* from orbit_prep.py."""
 import sys, os, json, subprocess, tempfile
 import numpy as np, cv2
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
@@ -13,34 +13,40 @@ SFX = os.path.join(HERE, '..', '..', 'my-styles', 'reel-moves', 'sfx', 'sounds')
 FPS = 30
 
 # Voice kept; everything between is silence and is cut.
-PIECES = [(0.00, 8.22), (10.78, 23.05), (25.50, 28.75), (30.58, 42.55), (44.62, 47.50), (49.28, 64.85), (65.05, 102.55)]
+PIECES = [(0.00, 8.22), (10.78, 23.05), (25.50, 28.75), (30.58, 43.62), (44.62, 47.50), (49.28, 64.85), (65.05, 102.55)]
 
 # Picture over the voice, where it is not the same moment of the raw video. (from, to, kind, args)
 SEGS = [
  (5.30, 8.22, 'clip', dict(src=(8.23, 10.80))),            # kaafi brands check kiye, ingredient list compare kari -> phone (online)
  (12.10, 12.40, 'jarzoom', {}),                            # "Gritzo..." -> zoom into the jar in her hand
  (12.40, 14.00, 'product', dict(src=(108.00, 109.60))),   # ... the table jar comes out of it
- (19.25, 23.05, 'bowls', {}),                              # real chocolate, hazelnut, badaam, gud -> bowls drop in one by one
- (30.58, 32.85, 'label', dict(src=(28.83, 29.70), c=(0.40, 0.60), z=0.38)),   # palm oil -> finger on NO PALM OIL, push in
- (32.85, 34.20, 'label', dict(src=(29.80, 30.68), c=(0.55, 0.45), z=0.25)),   # preservatives -> No Preservatives, push in
  (14.00, 15.48, 'clip', dict(src=(118.43, 119.91))),       # iske ingredients dekh kar -> finger over the front label
+ (19.25, 23.05, 'orbit', {}),                              # real chocolate, hazelnut, badaam, gud -> the jar alone, ingredients circle it in 3D
+ # palm oil / preservatives: the label shot as it is (no zoom); a circle draws round the words, big text pops at the top
+ (30.58, 32.85, 'label', dict(src=(28.83, 29.70), c=(0.402, 0.594), r=(0.145, 0.028), draw=31.92,
+                              text='NO PALM OIL', text_at=32.17)),
+ (32.85, 34.20, 'label', dict(src=(29.80, 30.68), c=(0.543, 0.457), r=(0.090, 0.034), draw=32.95,
+                              text='NO PRESERVATIVES', text_at=33.17)),
  (35.37, 36.57, 'clip', dict(src=(102.90, 104.10))),       # taste ka hai -> scoop
+ (42.10, 43.62, 'push', dict(c=(0.82, 0.50), z=0.55)),     # Udveer tastes and thinks (his reaction), slow push to his face;
+                                                           # cut before he raises his fingers, so 10 comes once
  (44.62, 47.50, 'son', {}),                                # zoom punch into Udveer's close-up, "10/10"
  (50.60, 52.55, 'clip', dict(src=(113.05, 115.00))),       # why Udveer gave it a 10 on 10 -> he dips a finger in the jar and licks it
  (54.70, 56.00, 'clip', dict(src=(130.00, 131.30))),       # so creamy -> spoon drip
  (56.00, 56.90, 'clip', dict(src=(126.75, 127.65))),       # chocolatey -> she tastes, eyes closed
                                                            # definitely mom approved -> her own take: eats and smiles (in sync)
- (66.95, 68.45, 'clip', dict(src=(105.85, 107.35))),       # milk, this chocolate spread -> stirring it into milk
+ (61.72, 63.18, 'clip', dict(src=(23.40, 24.86))),         # Gritzo Hazelnut Spread -> product shot: the jar with the four bowls
+ (66.95, 68.45, 'clip', dict(src=(110.75, 112.25))),       # milk, this chocolate spread -> spread dripping into the milk (first)
  (72.00, 74.50, 'clip', dict(src=(115.95, 118.40))),       # bachhe ... khushi se khaa -> Udveer eating bread
- (74.50, 75.53, 'clip', dict(src=(110.90, 111.93))),       # pee lete hain -> spread dripping into the milk
+ (74.50, 75.53, 'clip', dict(src=(105.85, 106.88))),       # pee lete hain -> stirring the milk (after the spread went in)
 ]
 
-# A back bowl only comes in after the front bowl in front of it (its cut-out has that bowl taken away).
-BOWLS = [  # name, tag, start of the drop, tag pops in (on the spoken word), back/front, tag above/below
- ('chocolate', 'Real Chocolate', 19.72, 20.02, 'front', 'below'),
- ('almond', 'Almonds', 20.12, 21.12, 'front', 'below'),
- ('hazelnut', 'Hazelnuts', 20.47, 20.80, 'back', 'above'),
- ('gud', 'Gud (Jaggery)', 22.25, 22.55, 'back', 'above'),
+# Ingredients circling the jar. Angle on the circle (degrees): 0 = nearest the viewer (low, big), 180 = behind the jar.
+ORBIT = [  # name, tag, tag pops in (on the spoken word), resting angle
+ ('chocolate', 'Real Chocolate', 20.00, 305),
+ ('hazelnut', 'Hazelnuts', 20.72, 115),
+ ('almond', 'Almonds', 21.18, 55),
+ ('gud', 'Gud (Jaggery)', 22.55, 245),
 ]
 TEN_AT = 45.05          # Udveer says "ten"
 CREAM, BROWN, ORANGE = (246, 230, 204), (58, 35, 20), (255, 166, 64)
@@ -125,6 +131,50 @@ def ten_sprite(H):
                             stroke_fill=BROWN + (255,))
     return np.array(im)[..., [2, 1, 0, 3]]
 
+def headline(text, W, H):
+    """Big cream pill at the top: green tick + bold brown words."""
+    px = H * 0.046
+    while True:
+        f = font('Poppins-800.ttf', px)
+        l, t, r, b = f.getbbox(text)
+        th = b - t; ck = int(th * 1.25); gap = int(th * 0.45)
+        pw, ph = int(th * 0.6), int(th * 0.42)
+        w, h = ck + gap + (r - l) + 2 * pw, max(ck, th) + 2 * ph
+        if w <= 0.88 * W: break
+        px *= 0.95
+    sh = int(H * 0.008)
+    im = Image.new('RGBA', (w + 2 * sh, h + 3 * sh), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    d.rounded_rectangle((sh, sh * 2, sh + w, sh * 2 + h), h // 2, fill=(0, 0, 0, 120))
+    im = im.filter(ImageFilter.GaussianBlur(sh))
+    d = ImageDraw.Draw(im)
+    d.rounded_rectangle((sh, sh, sh + w, sh + h), h // 2, fill=CREAM + (255,))
+    cx0, cy0 = sh + pw, sh + (h - ck) // 2
+    d.ellipse((cx0, cy0, cx0 + ck, cy0 + ck), fill=(46, 160, 67, 255))
+    k = ck / 100
+    d.line([(cx0 + 27 * k, cy0 + 52 * k), (cx0 + 43 * k, cy0 + 68 * k), (cx0 + 74 * k, cy0 + 35 * k)],
+           fill=(255, 255, 255, 255), width=max(2, int(11 * k)), joint='curve')
+    d.text((cx0 + ck + gap - l, sh + (h - th) // 2 - t), text, font=f, fill=BROWN + (255,))
+    return np.array(im)[..., [2, 1, 0, 3]]
+
+def badge(img, D):
+    """Round ingredient close-up (BGRA) at diameter D with a white ring; also a soft shadow and a softer copy."""
+    D = int(D); ring = max(2, int(D * 0.035))
+    c = cv2.resize(img[..., :3], (D - 2 * ring, D - 2 * ring), interpolation=cv2.INTER_AREA)
+    out = np.zeros((D, D, 4), np.uint8)
+    cv2.circle(out, (D // 2, D // 2), D // 2 - 1, (255, 255, 255, 255), -1, cv2.LINE_AA)
+    a = np.zeros((D - 2 * ring, D - 2 * ring), np.uint8)
+    cv2.circle(a, ((D - 2 * ring) // 2, (D - 2 * ring) // 2), (D - 2 * ring) // 2 - 1, 255, -1, cv2.LINE_AA)
+    a = a.astype(np.float32)[..., None] / 255
+    sub = out[ring:D - ring, ring:D - ring]
+    sub[..., :3] = (sub[..., :3] * (1 - a) + c * a).astype(np.uint8)
+    soft = out.copy(); soft[..., :3] = cv2.GaussianBlur(out[..., :3], (0, 0), D * 0.012)
+    pad = int(D * 0.25)
+    shd = np.zeros((D + 2 * pad, D + 2 * pad, 4), np.uint8)
+    cv2.circle(shd, (D // 2 + pad, D // 2 + pad), D // 2, (0, 0, 0, 150), -1, cv2.LINE_AA)
+    shd[..., 3] = cv2.GaussianBlur(shd[..., 3], (0, 0), D * 0.07)
+    return out, soft, shd
+
 def over(dst, spr, cx, cy, s=1.0, a=1.0):
     """Alpha-composite sprite (BGRA) centred at (cx, cy) px, scaled by s."""
     if s <= 0.01 or a <= 0.01: return
@@ -151,17 +201,28 @@ def star(dst, x, y, r, a):
 class Film:
     def __init__(s, raw, W, H):
         s.raw, s.W, s.H = raw, W, H
-        s.tag = {n: pill(t, H) for n, t, *_ in BOWLS}
+        s.tag = {n: pill(t, H) for n, t, *_ in ORBIT}
         s.ten = ten_sprite(H)
-        b = os.path.join(HERE, 'assets', 'bowls')
-        box = json.load(open(os.path.join(b, 'boxes.json')))
-        sw, shh = box['size']
-        s.bsx, s.bsy = W / sw, H / shh
-        rs = lambda im: cv2.resize(im, (W, H), interpolation=cv2.INTER_AREA)
-        s.plate = rs(cv2.imread(os.path.join(b, 'plate.png')))
-        s.jar = rs(cv2.imread(os.path.join(b, 'jar_mask.png'), 0)).astype(np.float32)[..., None] / 255
-        s.bowl = {n: rs(cv2.imread(os.path.join(b, n + '.png'), cv2.IMREAD_UNCHANGED)) for n, *_ in BOWLS}
-        s.box = {n: [v * (s.bsx if i % 2 == 0 else s.bsy) for i, v in enumerate(box['bowls'][n])] for n, *_ in BOWLS}
+        s.head = {a['text']: headline(a['text'], W, H) for *_, k, a in SEGS if k == 'label'}
+        # the ingredients shot: jar product shot moved to the middle, background blurred, jar kept sharp
+        b = os.path.join(HERE, 'assets', 'orbit')
+        fr = cv2.resize(cv2.imread(os.path.join(b, 'frame.jpg')), (W, H), interpolation=cv2.INTER_AREA)
+        m = cv2.resize(cv2.imread(os.path.join(b, 'jar_mask.png'), 0), (W, H), interpolation=cv2.INTER_AREA)
+        P, Q, Z = (0.405, 0.73), (0.5, 0.62), 1.12
+        s.ojar = zoom(fr, Z, P, Q)
+        mm = zoom(cv2.merge([m, m, m]), Z, P, Q)[..., 0]
+        xs = np.where(mm.max(0) > 128)[0]
+        T = np.float32([[1, 0, W / 2 - (xs.min() + xs.max()) / 2], [0, 1, 0]])   # jar to the middle
+        s.ojar = cv2.warpAffine(s.ojar, T, (W, H), borderMode=cv2.BORDER_REFLECT)
+        mm = cv2.warpAffine(mm, T, (W, H))
+        s.omask = mm.astype(np.float32)[..., None] / 255
+        bg = cv2.GaussianBlur(s.ojar, (0, 0), H * 0.010).astype(np.float32)
+        yy = np.linspace(-1, 1, H)[:, None]; xx = np.linspace(-1, 1, W)[None, :]
+        vig = 1 - 0.30 * np.clip(xx ** 2 * 0.6 + yy ** 2 * 0.8, 0, 1)
+        s.obg = np.clip(bg * 0.82 * vig[..., None], 0, 255).astype(np.uint8)
+        ys, xs = np.where(mm > 128)
+        s.jbox = (xs.min(), ys.min(), xs.max(), ys.max())
+        s.badge = {n: badge(cv2.imread(os.path.join(b, n + '.png'), cv2.IMREAD_UNCHANGED), 0.25 * W) for n, *_ in ORBIT}
 
     def track_jar(s):
         """Centre of the jar in her hand, 12.0-12.5 s, by template matching (normalised coords per frame)."""
@@ -197,11 +258,39 @@ class Film:
             r.close()
         elif kind == 'label':
             src = grab(s.raw, a['src'][0], a['src'][1], W, H)
+            c, rr = a['c'], a['r']
+            # follow the words on the label as the hand moves: match a patch round them, frame by frame
+            sm = lambda im: cv2.cvtColor(cv2.resize(im, (W // 2, H // 2)), cv2.COLOR_BGR2GRAY)
+            last = sm(src[-1]); px, py = int(c[0] * W / 2), int(c[1] * H / 2)
+            hw, hh = int(rr[0] * W / 2 * 1.2), int(rr[1] * H / 2 * 1.6)
+            tpl = last[py - hh:py + hh, px - hw:px + hw]
+            offs = []
+            for f in src:
+                r = cv2.matchTemplate(sm(f), tpl, cv2.TM_CCOEFF_NORMED)
+                _, _, _, (mx, my) = cv2.minMaxLoc(r)
+                offs.append(((mx - (px - hw)) * 2, (my - (py - hh)) * 2))
+            th = max(2, int(W * 0.0085))
+            for i in range(n):
+                k = min(len(src) - 1, i)                 # normal speed, then hold on the last frame
+                f = src[k].copy(); t = v0 + i / FPS
+                ox, oy = offs[k]
+                u = clamp((t - a['draw']) / 0.40)
+                if u > 0:
+                    cen = (int(c[0] * W + ox), int(c[1] * H + oy)); ax = (int(rr[0] * W), int(rr[1] * H))
+                    sweep = 380 * ease_out(u)
+                    cv2.ellipse(f, (cen[0] + 2, cen[1] + 3), ax, -6, -100, -100 + sweep, (20, 12, 8), th + 2, cv2.LINE_AA)
+                    cv2.ellipse(f, cen, ax, -6, -100, -100 + sweep, (60, 220, 255), th, cv2.LINE_AA)
+                k2 = t - a['text_at']
+                if k2 >= 0:
+                    over(f, s.head[a['text']], W / 2, H * 0.13, s=ease_back(clamp(k2 / 0.30), 2.0), a=clamp(k2 / 0.08))
+                yield f
+        elif kind == 'push':
+            r = Reader(s.raw, v0, n, W, H)
             c = a['c']
             for i in range(n):
-                f = src[min(len(src) - 1, i)]           # normal speed, then hold on the last frame
-                e = ease_io(i / max(1, n - 1))
-                yield zoom(f, 1 + a['z'] * e, c, (c[0] + (0.5 - c[0]) * 0.3 * e, c[1] + (0.5 - c[1]) * 0.3 * e))
+                f = r.read(); e = ease_io(i / max(1, n - 1))
+                yield zoom(f, 1 + a['z'] * e, c, (c[0] + (0.5 - c[0]) * 0.5 * e, c[1] + (0.5 - c[1]) * 0.5 * e))
+            r.close()
         elif kind == 'son':
             r = Reader(s.raw, v0, n, W, H)
             for i in range(n):
@@ -223,41 +312,46 @@ class Film:
                              H * 0.011 * (1 - u2 * 0.6), 0.9 * (1 - u2) if k > 0.05 else 0)
                 yield f
             r.close()
-        elif kind == 'bowls':
+        elif kind == 'orbit':
+            x0, y0, x1, y1 = s.jbox
+            cx, cy = (x0 + x1) / 2, y0 + 0.45 * (y1 - y0)
+            rx, ry = 0.40 * W, 0.20 * H
             for i in range(n):
                 t = v0 + i / FPS
-                f = s.plate.copy()
-                def put(name, start, layer):
-                    if t < start: return
-                    u = clamp((t - start) / 0.35)
-                    x0, y0, x1, y1 = s.box[name]
-                    ax, ay = (x0 + x1) / 2, y1
-                    if layer == 'front':           # drops in from above with a little bounce
-                        sc = 0.8 + 0.2 * ease_back(u)
-                        dy = -0.10 * H * (1 - ease_out(u))
-                    else:                          # rises from behind the front bowl, kept inside its own place,
-                        sc = 1.0                   # so its cut edge never shows
-                        dy = 0.05 * H * (1 - ease_back(u, 1.2))
-                    M = np.float32([[sc, 0, ax - sc * ax], [0, sc, ay - sc * ay + dy]])
-                    spr = cv2.warpAffine(s.bowl[name], M, (W, H), flags=cv2.INTER_LINEAR)
-                    al = spr[..., 3:4].astype(np.float32) / 255 * clamp(u / 0.3)
-                    if layer == 'back':
-                        al *= s.bowl[name][..., 3:4].astype(np.float32) / 255
-                    f[:] = (f * (1 - al) + spr[..., :3] * al).astype(np.uint8)
-                for name, _, st, _, layer, _ in BOWLS:
-                    if layer == 'back': put(name, st, layer)
-                f[:] = (f * (1 - s.jar) + s.plate * s.jar).astype(np.uint8)   # the jar stands in front of the back bowls
-                for name, _, st, _, layer, _ in BOWLS:
-                    if layer == 'front': put(name, st, layer)
-                for name, _, _, tg, layer, pos in BOWLS:
+                spin = -28 * (1 - ease_out(clamp((t - v0) / (v1 - v0))))
+                items = []
+                for j, (name, tag, tg, slot) in enumerate(ORBIT):
+                    u = clamp((t - (tg - 0.50)) / 0.55)
+                    if u <= 0: continue
+                    e = ease_out(u)
+                    th = np.radians(180 + (slot - 180) * e + spin)
+                    rho = 0.15 + 0.85 * e
+                    z = np.cos(th)
+                    x = cx + rho * rx * np.sin(th)
+                    y = cy + rho * ry * z + 0.006 * H * np.sin(2 * np.pi * 0.7 * t + j * 1.7) * e
+                    sc = (0.72 + 0.28 * (z + 1) / 2) * (0.45 + 0.55 * e)
+                    items.append((z, name, tg, x, y, sc, clamp(u / 0.35)))
+                f = s.obg.copy()
+                def draw(it):
+                    z, name, tg, x, y, sc, al = it
+                    spr, soft, shd = s.badge[name]
+                    over(f, shd, x, y + 0.035 * H * sc, s=sc, a=al * 0.8)
+                    k = clamp(-z)                         # the further back, the softer
+                    over(f, spr, x, y, s=sc, a=al * (1 - k * 0.7))
+                    if k > 0: over(f, soft, x, y, s=sc, a=al * k)
+                for it in sorted(items):
+                    if it[0] < 0: draw(it)
+                f[:] = (f * (1 - s.omask) + s.ojar * s.omask).astype(np.uint8)   # the jar in front of the back ones
+                for it in sorted(items):
+                    if it[0] >= 0: draw(it)
+                for z, name, tg, x, y, sc, al in items:
                     k = t - tg
                     if k < 0: continue
-                    x0, y0, x1, y1 = s.box[name]
-                    th = s.tag[name].shape[0]
-                    cy = y0 - th * 0.75 if pos == 'above' else y1 + th * 0.75
-                    cx = min(max((x0 + x1) / 2, s.tag[name].shape[1] / 2 + 0.03 * W), W - s.tag[name].shape[1] / 2 - 0.03 * W)
-                    over(f, s.tag[name], cx, cy, s=ease_back(clamp(k / 0.22)), a=clamp(k / 0.08))
-                yield zoom(f, 1 + 0.05 * i / n, (0.48, 0.62))
+                    D = s.badge[name][0].shape[0] * sc; tw, th2 = s.tag[name].shape[1], s.tag[name].shape[0]
+                    ty = y - D / 2 - th2 * 0.55 if z < 0 else y + D / 2 + th2 * 0.55
+                    tx = min(max(x, tw / 2 + 0.02 * W), W - tw / 2 - 0.02 * W)
+                    over(f, s.tag[name], tx, ty, s=ease_back(clamp(k / 0.22)), a=clamp(k / 0.08))
+                yield zoom(f, 1 + 0.05 * i / n, (0.5, 0.6))
 
     def run(s, out_video):
         enc = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{s.W}x{s.H}',
@@ -298,8 +392,12 @@ def audio(raw, out_wav):
     f.append(''.join(al) + f'concat=n={len(al)}:v=0:a=1[voice]')
     fx = [('whoosh-fast', out_time(12.10) - 0.05, -9), ('zoom-in', out_time(44.62) - 0.18, -10),
           ('sparkle', out_time(TEN_AT), -8)]
-    for k, b in enumerate(BOWLS):
-        fx.append((['pop', 'bubble', 'pop', 'bubble'][k], out_time(b[3]), -11))
+    for k, b in enumerate(ORBIT):
+        fx.append(('whoosh-fast', out_time(b[2] - 0.50), -17))
+        fx.append((['pop', 'bubble', 'pop', 'bubble'][k], out_time(b[2]), -11))
+    for v0, v1, kind, a in SEGS:
+        if kind == 'label':
+            fx.append(('ding', out_time(a['text_at']), -12))
     ins = ['-i', raw]
     for j, (name, t, db) in enumerate(fx):
         ins += ['-i', os.path.join(SFX, name + '.wav')]
