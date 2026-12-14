@@ -16,6 +16,8 @@ Tools (`tools/`, install line inside each): `words.py` gives a word-by-word tran
 | R5 | 2026-12-13 | Christmas mall reel with bold titles (mother and son, 92 s): falling snowflakes, snowman sticker, red-and-white block titles, ink-splash reveal, object cut-outs rising in, spin blurs, curved three-screen stack. Video: `references/r5-christmas-bold-titles-reel.mov` | (not built yet) |
 | R6 | 2026-12-13 | Christmas mall music montage, no words (mother and daughter, 72 s): 3D sign letters (E29), Santa cut-out on white, arch sign flying off, polaroid freeze in black and white, warm red-gold look. Video: `references/r6-christmas-music-montage.mp4` | (not built yet) |
 | R7 | 2026-12-13 | **Her own edit** of the Santa Land entry and train (18 s): shots of about 2 s (not faster), each showing its key moment (the wave on the bus steps); magic gold sparkle transitions, soft defocus and glow dissolves, one pixel-block glitch, gold dust all through. Video: `references/r7-her-train-edit.mp4` | `films/santa-land-reel/` |
+| R9 | 2026-12-14 | Gritzo SuperMilk mom reel (44 s): failed milk mixes dropped in a dustbin one by one with colour-filling keyword titles, purple word-by-word captions at the top, bold titles that stay across cuts, stacking product name, "25 lakh +" number. Video: `references/r9-gritzo-supermilk-dustbin.mp4` | (for the Gritzo chocolate spread reel) |
+| R10 | 2026-12-14 | Gritzo immunity gummies presenter reel (64 s): black-and-white "problem" clips in a top panel, icon sticker above her head, pink-purple light leaks, product pushed into the lens, bold + pink-script titles, ingredient icons flying into the jar, claim boxes, kids-playing B-roll. Video: `references/r10-gritzo-gummies-presenter.mp4` | (for the Gritzo chocolate spread reel) |
 | R2 | 2026-12-07 | Two-person product chat (a couple on a sofa, cooking B-roll): the cut always goes to whoever talks, with a big move on every change of speaker. Video: `references/r2-two-person-ad.mp4` | `films/screen-time-talk/` (the user's own two-person reel) |
 
 ## Transitions (how one shot becomes the next)
@@ -62,6 +64,9 @@ Tools (`tools/`, install line inside each): `words.py` gives a word-by-word tran
 | T39 | Glow flare dissolve | The picture blooms to warm white with a lens flare, then the next shot appears from the glow | 0.4–0.5 s | (to build) | R7 |
 | T40 | Pixel-block glitch | The picture breaks into tall blocks that shift and swap to the next shot | 0.4 s | (to build) | R7 |
 | T23 | Focus pull | The old shot goes out of focus, the next shot sharpens in, like a lens refocus | 0.6 s | `transition('focus')` | R2 (tried; not picked) |
+| T41 | Drop match cut | She lets the product fall out of frame, and the cut lands on a close-up of it dropping into place (the bin, the table, a bowl), matched on the fall; repeat for each item in a list | cut on the release; drop 0.5–0.7 s | (to build) | R9 |
+| T42 | Title carries over the cut | A big title stays still on screen while the picture cuts underneath it; only its words change ("DABBA bhi full aur" → "DUSTBIN bhi full") | on the cut | (to build) | R9 |
+| T43 | Product push into the lens | She pushes the jar towards the camera until it fills the frame with motion blur, then cut to a clean close-up of the jar | 0.3 s push, 0.15 s blur | (to build) | R10 |
 
 ## Effects (what happens inside a shot)
 
@@ -112,6 +117,16 @@ Tools (`tools/`, install line inside each): `words.py` gives a word-by-word tran
 | E31 | 3D letters flip up | Same set-up; the letters stand up one by one from lying flat, hinged on their base, with a small overshoot | 0.55 s per letter, 0.14 s apart | option 3 | R3 (variation) |
 | E32 | 3D letters fly from the camera | Same set-up; the letters start big right in front of the camera, spinning, and fly back into place on the sign | 0.95 s per letter, 0.1 s apart | option 4 | R3 (variation) |
 | E33 | Sign power-on (the user didn't like the swap from silver to lit letters: use only if the flying letters already look like the lit ones) | After the letters land, the sign flickers on (on, off, on) and the real glowing sign with its halo fades in under the 3D letters, which then dissolve into it; sounds: a flash hit plus a sparkle | 0.6 s | `power()` in `render.js`, `comp.py` | R3 |
+| E46 | Black-and-white problem panel | The "before" moments (child sick, refusing food) play in black and white in a top panel with a long soft feathered lower edge, over the presenter; the panel washes out to white as it leaves | 1.5–2.5 s per clip | (to build; E19 set-up) | R10 |
+| E47 | Keyword colour fill | A product or flavour word appears letter by letter in pale grey-blue bold sans, then fills red from left to right on the action beat (the drop), with a small red tag word tucked under its right end ("Kesar Badaam *wala*"); repeat in the same spot for each item | 0.4 s write, 0.3 s fill | (to build) | R9 |
+| E48 | Top captions, word by word | Small brand-purple (or white on dark shots) sans captions in the empty space at the top; each word fades up from a soft blur as it is spoken, one short line at a time | per word | (to build) | R9 |
+| E49 | Stacking headline | A bold white title builds line by line, each line sliding up into place ("Gritzo / SuperMilk / Growth / Trial Pack", last line smaller); it stays on through the cut to the product close-up | 0.25 s per line | (to build) | R9 |
+| E50 | Big word with a tag | One huge bold ALL-CAPS word with a small lowercase line tucked under its right end ("RESULT" with "lekin", "DUSTBIN" with "bhi full") | 0.2 s pop | (to build) | R9 |
+| E51 | Big number with a typed label | A large brand-purple number ("25 lakh +") above the product, a small word typing in under it ("moms") | 0.3 s pop, typing 0.4 s | (to build) | R9 |
+| E52 | Bold word + script line | A navy bold word with a pink handwritten script line under it that writes on from left to right ("Helps / *fight infections*", "Positive / *changes*"); leaves with a soft blur fade | 0.3 s + 0.6 s write | (to build) | R10 |
+| E53 | Icon sticker above the head | A flat illustrated icon (a shield fighting germs) pops in just above her head with a small bob, and leaves in the next light leak; no white outline (T15) | 0.25 s pop, held 2–3 s | (to build) | R10 |
+| E54 | Ingredient icons fly in | Ingredient icons with their names pop in one by one along the top (Amla, Haldi, Elderberry), and a dotted curved arrow from each one flies down into the jar | 0.3 s per icon | (to build) | R10 |
+| E55 | Claim boxes | Short claims in small navy boxes with white text stack one under another at the top ("No added sugar" / "No preservatives") | 0.2 s per box | (to build) | R10 |
 
 - **Christmas reels (R4–R6, 2026-12-13):** the user wants this kind of cut-out and Christmas editing for her own Christmas reel: person cut-outs (T24), object cut-outs (T25, T26), falling snow (E37), stacked screens (E34), polaroid freeze (E39), spin and whip blurs, light leaks and white flashes on the beat.
 
