@@ -1,0 +1,18 @@
+# Gritzo chocolate hazelnut spread reel
+
+The user's own reel (her and Udveer). Raw video: her Google Drive file `1LA-nTiCznuhZBf-r8Zd5Seh-twLkpJBB`
+(2158x3840, 133 s, not in the repo, 415 MB). References: R9 and R10 in `my-styles/reel-moves/`.
+
+- `render.py RAW.mp4 OUT.mp4 960|3840` makes the film: the voice pieces (silent gaps cut), the B-roll placed word by word,
+  and the effects (jar in her hand zooms into the table jar; bowls drop in one by one with name tags; label push-ins on
+  "palm oil" and "preservatives"; zoom punch into Udveer's close-up with a 10/10 pop).
+- `bowls_prep.py` cuts the four bowls out of `assets/bowls-still.png` (the wide bowls picture the user sent) and makes
+  the clean table plate in `assets/bowls/`.
+
+## The user's notes
+- v1: B-roll was placed without looking at it. v2: matched word by word. v3 (her notes on v2): "ingredient list compare
+  kari" is the phone (she checked online); bread and milk go on "bachhe ... khaa (bread) pee (milk) lete hain"; no label
+  shots on the wrong words; the jar-with-plant shot is fine but not at "worth trying".
+- v4 (her notes on v3): the table jar shot comes out of the jar in her hand at "finally maine mangwaya Gritzo..."; no slow
+  motion on palm oil / preservatives; Udveer's 10 only once (close shot, he says it); ingredient bowls made clear,
+  coming in one by one.
