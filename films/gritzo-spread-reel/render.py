@@ -45,60 +45,59 @@ ORBIT = [  # name, tag, tag pops in (on the spoken word), place in the grid abov
  ('almond', 'Almonds', 21.18, (0.28, 0.395)),
  ('gud', 'Gud (Jaggery)', 22.55, (0.70, 0.395)),
 ]
-# Transitions on the cuts (voice time of the cut, kind, options): camera moves, not effects (her v7 note).
-#  slide = the camera pans across to the next shot (d = direction), tilt = it tilts down/up,
-#  push = it pushes into the subject and comes out in the next shot, land = the next shot settles in,
-#  cube = 3D cube turn, only where a new part of the story starts; cut = clean cut (her own in-camera move).
+# Transitions on the cuts (voice time of the cut, kind, options). Like her reference creator reels (R9, R10): mostly
+# clean cuts on the voice, and a move only where the picture gives a reason, each kind different:
+#  push = into the jar and out in the close-up (T43), whip = flicked pan to the other person (T20), punch = jump in
+#  her own shot lands zoomed and settles (T22), leak = warm light between parts (T19, as in R10), cube = 3D turn into
+#  the ingredients, tilt = looking down, blurdiss = focus pull, title = the words stay while the picture cuts (T42).
 TRANS = [
  (5.30, 'tilt', dict(d=1)),        # mom -> phone (looking down at it)
- (10.80, 'slide', dict(d=-1)),     # phone -> mom with the jar
- (14.00, 'push', dict(f=(0.41, 0.62))),  # table jar -> its front label
- (15.48, 'land', {}),              # -> mom
- (19.25, 'cube', dict(d=1)),       # -> the ingredients (new part)
- (25.50, 'slide', dict(d=1)),      # -> mom at the table
+ (10.80, 'cut', {}),               # phone -> mom with the jar
+ (14.00, 'push', dict(f=(0.41, 0.62))),  # table jar -> its front label (into the jar)
+ (15.48, 'cut', {}),               # -> mom
+ (19.25, 'cube', dict(d=1)),       # -> the ingredients (3D)
+ (25.50, 'cut', {}),               # -> mom at the table
  (30.58, 'push', dict(f=(0.45, 0.62))),  # -> palm oil label
- (32.85, 'slide', dict(d=1)),      # -> back label (the claim stays on through the move)
- (34.20, 'land', {}),              # -> mom in the kitchen
- (35.37, 'push', dict(f=(0.5, 0.62))),   # -> scoop
- (36.57, 'cube', dict(d=-1)),      # -> mom and Udveer (new part)
- (46.20, 'slide', dict(d=-1)),     # Udveer -> mom tastes
- (49.28, 'land', {}),              # jump inside her shot
- (54.70, 'push', dict(f=(0.5, 0.45))),   # -> spoon drip
- (56.00, 'blurdiss', {}),          # -> she tastes, eyes closed
- (56.90, 'land', {}),              # -> she eats and smiles
- (58.67, 'cube', dict(d=1)),       # -> "to parents" (new part)
- (61.72, 'slide', dict(d=1)),      # -> Udveer licks his fingers
- (63.18, 'slide', dict(d=-1)),     # -> mom
- (65.10, 'land', {}),              # -> mom with her hands (the food floats in)
- (67.40, 'tilt', dict(d=1)),       # -> spread into the milk
- (68.45, 'land', {}),              # -> mom
- (72.00, 'slide', dict(d=1)),      # -> Udveer eating bread
- (74.50, 'push', dict(f=(0.5, 0.5))),    # -> stirring the milk
- (75.53, 'cube', dict(d=-1)),      # -> the almond spread (new part)
- (79.80, 'slide', dict(d=1)),
- (83.77, 'blurdiss', {}),
+ (32.85, 'cut', {}),               # -> back label: the words stay on through the cut (T42)
+ (34.20, 'cut', {}),               # -> mom in the kitchen
+ (35.37, 'blurdiss', {}),          # -> scoop (focus pull)
+ (36.57, 'leak', {}),              # -> mom and Udveer (new part)
+ (46.20, 'whip', dict(d=-1)),      # Udveer -> mom tastes
+ (49.28, 'punch', {}),             # jump inside her shot
+ (54.70, 'cut', {}),               # -> spoon drip
+ (56.00, 'cut', {}),               # -> she tastes, eyes closed
+ (56.90, 'blurdiss', {}),          # -> she eats and smiles
+ (58.67, 'leak', {}),              # -> "to parents" (new part)
+ (61.72, 'whip', dict(d=1)),       # -> Udveer licks his fingers
+ (63.18, 'cut', {}),               # -> mom
+ (65.10, 'cut', {}),               # -> mom with her hands (the food pops in)
+ (67.40, 'tilt', dict(d=1)),       # -> spread into the milk (looking down)
+ (68.45, 'cut', {}),               # -> mom
+ (72.00, 'whip', dict(d=-1)),      # -> Udveer eating bread
+ (74.50, 'cut', {}),               # -> stirring the milk
+ (75.53, 'leak', {}),              # -> the almond spread (new part)
+ (79.80, 'punch', {}),
+ (83.77, 'cut', {}),
  (90.00, 'cut', {}),               # Californian almonds, crunchy almond chunks, real chocolate: her head goes
  (93.20, 'cut', {}),               # right -> middle -> left across these cuts; clean cuts and no camera move,
  (94.63, 'cut', {}),               # so her own move reads
 ]
-TDUR = {'slide': (5, 6), 'tilt': (5, 6), 'push': (6, 7), 'land': (0, 10), 'cube': (8, 9), 'blurdiss': (7, 8), 'cut': (0, 0)}
+TDUR = {'slide': (5, 6), 'tilt': (5, 6), 'push': (6, 7), 'land': (0, 10), 'cube': (8, 9), 'blurdiss': (7, 8), 'cut': (0, 0),
+        'whip': (4, 5), 'punch': (0, 12), 'leak': (9, 12)}
 # Shots that keep their own motion (no added camera move); voice times.
 NOCAM = [(12.10, 14.00), (19.25, 23.05), (42.10, 46.10), (90.00, 102.55)]
 CONTINUOUS = [12.10, 42.10]       # effect shots that start without a cut: the shot before ends its camera move at rest
 
 # Words and pictures drawn over the finished picture, so they stay still through the moves (voice times).
-OVERLAYS = [
- dict(kind='stack', t0=12.80, t1=14.00, y=0.135, lines=[            # E49 stacking headline on the product shot
-      ('Gritzo', 'PlayfairDisplay-900Italic.ttf', 0.072, (255, 249, 240), 0.0),
-      ('CHOCOLATE HAZELNUT SPREAD', 'DMSans-600.ttf', 0.019, (255, 249, 240), 0.22)]),
- dict(kind='claims', t1=34.20, y=0.155, items=[('No Palm Oil', 32.17), ('No Preservatives', 33.17)]),   # E55 + T42
- dict(kind='lockup', t0=57.05, t1=58.60, pos=(0.50, 0.155), bold='Mom', script='approved'),          # E52
+OVERLAYS = [   # every title the same: white League Gothic, rising in line by line (E49), small lines in DM Sans
+ dict(kind='stack', t0=12.80, t1=14.00, y=0.135, lines=[('GRITZO', 'big', 0.060, 0), ('CHOCOLATE HAZELNUT SPREAD', 'small', 0.019, 0.22)]),
+ dict(kind='claims', t1=34.20, y=0.15, items=[('No Palm Oil', 32.17), ('No Preservatives', 33.17)]),   # stay on through the cut (T42)
+ dict(kind='stack', t0=57.05, t1=58.60, y=0.135, lines=[('MOM APPROVED', 'big', 0.060, 0)]),
  dict(kind='food', t1=67.40, items=[('bread', 65.10, (0.15, 0.205)), ('roti', 65.76, (0.845, 0.205)),
                                     ('pancake', 66.30, (0.15, 0.365)), ('milk', 66.98, (0.85, 0.365))]),
- dict(kind='jar3d', t0=76.14, t1=79.78, name='almond', pos=(0.25, 0.255), h=0.20, tagpos=(0.66, 0.255), shine=(76.75, 78.70),
-      tag=('Chocolate Almond Spread', 78.70)),
- dict(kind='endcard', t0=100.45, t1=102.55),
- dict(kind='lockup', t0=100.75, t1=102.55, pos=(0.47, 0.165), bold='Try it', script='today!'),      # E52 at the end
+ dict(kind='jar3d', t0=76.14, t1=79.78, name='almond', pos=(0.25, 0.255), h=0.20, tagpos=(0.64, 0.225),
+      tag=(['CHOCOLATE', 'ALMOND SPREAD'], 78.08)),
+ dict(kind='stack', t0=100.60, t1=102.55, y=0.15, x=0.80, lines=[('TRY IT', 'big', 0.060, 0), ('TODAY!', 'big', 0.060, 0)]),
 ]
 TEN_AT = 45.05          # Udveer says "ten"
 CREAM, BROWN, ORANGE = (246, 230, 204), (58, 35, 20), (255, 166, 64)
@@ -154,94 +153,38 @@ def zoom(img, s, p, q=None, blur=0.0):
     return (acc / k).astype(np.uint8)
 
 def font(name, px): return ImageFont.truetype(os.path.join(HERE, 'fonts', name), int(px))
-# Type: two fonts only (her v8 rule): Playfair Display 900 italic for the big words, DM Sans 600 for small labels.
-F_BOLD, F_SANS = 'PlayfairDisplay-900Italic.ttf', 'DMSans-600.ttf'
+# Type: one look for the whole reel (her v8 rule): every big word in League Gothic (tall, straight), white with a
+# soft shadow; DM Sans 600 only for small lines. No boxes, no pills, no other colours.
+F_BIG, F_SANS = 'LeagueGothic.ttf', 'DMSans-600.ttf'
+WHITE = (255, 255, 255)
+def cap_px(cap_h):
+    """Font size whose capital letters are cap_h pixels tall."""
+    l, t, r, b = font(F_BIG, 200).getbbox('H'); return cap_h * 200 / (b - t)
+def big(text, cap_h, shadow=175):
+    return text_sprite(text, F_BIG, cap_px(cap_h), WHITE, shadow=shadow)
+def small(text, px, track=0.18):
+    return text_sprite(text, F_SANS, px, WHITE, shadow=175, track=track)
 
-MM_WORDS = [('Mom', 4.18), ('Mode', 4.18)]   # 'Mom Mode' comes in as one (her v8 note)
-MM_FILL, MM_GLOW = (255, 176, 110), (255, 196, 150)   # colour of the words when ON, and their glow
-MM_SW, MM_ON = 4.40, 4.92                     # the switch appears; it flips ON on "on"
+MM_T, MM_SW, MM_ON = 4.18, 4.40, 4.92     # MOM MODE rises (as one) / the switch appears / it flips ON on "on"
 def mom_mode(W, H):
-    """'Mom Mode' words: hollow (off) and filled (on) versions plus a warm glow, laid out across the frame."""
-    px = H * 0.112
-    while True:
-        f = font(F_BOLD, px); gap = f.getlength(' ') * 0.9
-        total = sum(f.getlength(t) for t, _ in MM_WORDS) + gap
-        if total < 0.74 * W: break
-        px *= 0.95
-    st = max(2, int(px * 0.03)); x = (W - total) / 2; words = []
-    for text, t in MM_WORDS:
-        l, tp, r, b = f.getbbox(text, stroke_width=st); pad = int(px * 0.70)   # room for the glow to fade out
-        size = (r - l + 2 * pad, b - tp + 2 * pad); org = (pad - l, pad - tp)
-        hol = Image.new('RGBA', size, (0, 0, 0, 0))
-        ImageDraw.Draw(hol).text((org[0], org[1] + px * 0.03), text, font=f, fill=(0, 0, 0, 0), stroke_width=st + 1, stroke_fill=(40, 25, 15, 150))
-        hol = hol.filter(ImageFilter.GaussianBlur(px * 0.03))
-        ImageDraw.Draw(hol).text(org, text, font=f, fill=(255, 255, 255, 90), stroke_width=st, stroke_fill=MM_FILL + (255,))
-        fil = Image.new('RGBA', size, (0, 0, 0, 0))
-        sh = Image.new('RGBA', size, (0, 0, 0, 0))
-        ImageDraw.Draw(sh).text((org[0], org[1] + px * 0.04), text, font=f, fill=(40, 25, 15, 170))
-        fil = Image.alpha_composite(fil, sh.filter(ImageFilter.GaussianBlur(px * 0.05)))
-        ImageDraw.Draw(fil).text(org, text, font=f, fill=MM_FILL + (255,), stroke_width=max(1, st // 2), stroke_fill=LIGHT + (255,))
-        glo = Image.new('RGBA', size, (0, 0, 0, 0))
-        ImageDraw.Draw(glo).text(org, text, font=f, fill=MM_GLOW + (255,), stroke_width=st * 4, stroke_fill=MM_GLOW + (255,))
-        glo = glo.filter(ImageFilter.GaussianBlur(px * 0.16))
-        bgra = lambda im: np.array(im)[..., [2, 1, 0, 3]]
-        w = f.getlength(text)
-        words.append(dict(t=t, x=x + (l + r) / 2, hollow=bgra(hol), fill=bgra(fil), glow=bgra(glo)))
-        x += w + gap
-    return words
+    """MOM MODE in tall white letters (League Gothic); the bottom of the letters goes behind her head."""
+    spr = big('MOM MODE', 0.125 * H)
+    if spr.shape[1] > 0.90 * W:
+        sc = 0.90 * W / spr.shape[1]; spr = cv2.resize(spr, None, fx=sc, fy=sc, interpolation=cv2.INTER_AREA)
+    glow = np.zeros_like(spr); glow[..., :3] = 255
+    glow[..., 3] = cv2.GaussianBlur(cv2.dilate(spr[..., 3], np.ones((5, 5), np.uint8)), (0, 0), H * 0.012)
+    return dict(spr=spr, glow=glow)
 
 def pill(text, H):
-    """Small cream name tag with dark brown text, as an RGBA array."""
-    f = font(F_SANS, H * 0.024)
-    l, t, r, b = f.getbbox(text)
-    pw, ph = int(H * 0.018), int(H * 0.009)
-    w, h = r - l + 2 * pw, b - t + 2 * ph
-    sh = int(H * 0.006)
-    im = Image.new('RGBA', (w + 2 * sh, h + 2 * sh), (0, 0, 0, 0))
-    d = ImageDraw.Draw(im)
-    d.rounded_rectangle((sh, sh + sh // 2, sh + w, sh + h + sh // 2), h // 2, fill=(0, 0, 0, 110))
-    im = im.filter(ImageFilter.GaussianBlur(sh * 0.7))
-    d = ImageDraw.Draw(im)
-    d.rounded_rectangle((sh, sh, sh + w, sh + h), h // 2, fill=CREAM + (255,))
-    d.text((sh + pw - l, sh + ph - t), text, font=f, fill=BROWN + (255,))
-    return np.array(im)[..., [2, 1, 0, 3]]
+    """Name under an ingredient: white League Gothic with a soft shadow (no box)."""
+    return big(text.upper(), 0.026 * H)
 
 def ten_sprite(H):
-    f = font(F_BOLD, H * 0.072)
-    text = '10/10'
-    st = int(H * 0.007)
-    l, t, r, b = f.getbbox(text, stroke_width=st)
-    pad = int(H * 0.02)
-    im = Image.new('RGBA', (r - l + 2 * pad, b - t + 2 * pad), (0, 0, 0, 0))
-    sh = Image.new('RGBA', im.size, (0, 0, 0, 0))
-    ImageDraw.Draw(sh).text((pad - l + st, pad - t + st * 1.5), text, font=f, fill=(0, 0, 0, 150), stroke_width=st,
-                            stroke_fill=(0, 0, 0, 150))
-    im = Image.alpha_composite(im, sh.filter(ImageFilter.GaussianBlur(st)))
-    ImageDraw.Draw(im).text((pad - l, pad - t), text, font=f, fill=LIGHT + (255,), stroke_width=st,
-                            stroke_fill=ORANGE + (255,))
-    return np.array(im)[..., [2, 1, 0, 3]]
+    return big('10/10', 0.075 * H)
 
 def claim(text, W, H):
-    """Cream pill: green tick + the claim in Playfair italic (E55 claim box)."""
-    f = font(F_SANS, H * 0.031)
-    l, t, r, b = f.getbbox(text)
-    th = int(H * 0.036 * 0.75); ck = int(th * 1.25); gap = int(th * 0.45)
-    pw, ph = int(th * 0.65), int(th * 0.45)
-    w, h = ck + gap + (r - l) + 2 * pw, max(ck, b - t) + 2 * ph
-    sh = int(H * 0.008)
-    im = Image.new('RGBA', (w + 2 * sh, h + 3 * sh), (0, 0, 0, 0))
-    d = ImageDraw.Draw(im)
-    d.rounded_rectangle((sh, sh * 2, sh + w, sh * 2 + h), h // 2, fill=(0, 0, 0, 110))
-    im = im.filter(ImageFilter.GaussianBlur(sh))
-    d = ImageDraw.Draw(im)
-    d.rounded_rectangle((sh, sh, sh + w, sh + h), h // 2, fill=CREAM + (250,))
-    cx0, cy0 = sh + pw, sh + (h - ck) // 2
-    d.ellipse((cx0, cy0, cx0 + ck, cy0 + ck), fill=(46, 140, 70, 255))
-    k = ck / 100
-    d.line([(cx0 + 27 * k, cy0 + 52 * k), (cx0 + 43 * k, cy0 + 68 * k), (cx0 + 74 * k, cy0 + 35 * k)],
-           fill=(255, 255, 255, 255), width=max(2, int(10 * k)), joint='curve')
-    d.text((cx0 + ck + gap - l, sh + (h - (b - t)) // 2 - t), text, font=f, fill=BROWN + (255,))
-    return np.array(im)[..., [2, 1, 0, 3]]
+    """A claim in the reel's one look: big white League Gothic (no box)."""
+    return big(text.upper(), 0.048 * H)
 
 def text_sprite(text, fname, px, fill, shadow=150, track=0.0):
     """Words as an RGBA sprite with a soft drop shadow; track = extra letter spacing (fraction of size)."""
@@ -327,6 +270,19 @@ def radial(img, amt, p=(0.5, 0.5)):
     for j in range(5): acc += scale_at(img, 1 + amt * j / 4, p)
     return (acc / 5).astype(np.uint8)
 ease_in = lambda u: u ** 3
+_LEAK = {}
+def leak(img, pos, strength):
+    """Warm light leak: a soft diagonal band of orange-pink-white light at pos (-0.3..1.3), screen-blended."""
+    H, W = img.shape[:2]; key = (W, H)
+    if key not in _LEAK:
+        yy, xx = np.mgrid[0:H // 8, 0:W // 8].astype(np.float32)
+        _LEAK[key] = (xx / (W / 8) + 0.35 * yy / (H / 8)) / 1.35
+    d = _LEAK[key] - pos; band = np.exp(-d * d / (2 * 0.16 ** 2)) * strength
+    col = np.stack([110 + 70 * np.clip(-d * 4, 0, 1), 150 + 50 * np.exp(-d * d / 0.002), np.full_like(d, 255)], -1)
+    lay = cv2.resize((band[..., None] * col).astype(np.float32), (W, H), interpolation=cv2.INTER_LINEAR)
+    f = img.astype(np.float32)
+    return np.clip(255 - (255 - f) * (255 - lay) / 255, 0, 255).astype(np.uint8)
+
 def rot_scale(img, sc, ang, p=(0.5, 0.5), dx=0.0, dy=0.0):
     """Scale and turn the picture about point p (0-1), then shift by (dx, dy) fractions of the frame."""
     H, W = img.shape[:2]
@@ -394,6 +350,18 @@ def transition(kind, o, A, B, k, c):
         return mix(A, b, clamp(k / 0.25)) if k < 0.25 else b
     if kind == 'cube':
         return cube(A, B, k, o.get('d', 1))
+    if kind == 'whip':                               # a fast flicked pan with heavy motion blur (T20, her pick in R2)
+        e = ease_io(k); out = np.empty_like(B); n = int(W * e); d = o.get('d', 1)
+        if d > 0: out[:, :W - n] = A[:, n:]; out[:, W - n:] = B[:, :n]
+        else: out[:, n:] = A[:, :W - n]; out[:, :n] = B[:, W - n:]
+        return smear(out, 0.32 * W * np.sin(np.pi * k))
+    if kind == 'punch':                              # the next shot lands zoomed in and settles with a bounce (T22)
+        z = 1 + 0.2 * (1 - ease_back(k)); out = scale_at(B, max(z, 0.985))
+        return radial(out, 0.08 * (1 - k)) if k < 0.5 else out
+    if kind == 'leak':                               # warm light leak sweeps across while the shots cross (T19)
+        pos = -0.3 + 1.6 * k; st = 0.9 * np.sin(np.pi * k)
+        if k < c: return leak(A, pos, st)
+        return leak(mix(A, B, ease_io(clamp((k - c) / (1 - c) / 0.5))), pos, st)
     if kind == 'blurdiss':
         e = ease_io(k)
         a = defocus(scale_at(A, 1 + 0.06 * e), 0.02 * W * e)
@@ -473,15 +441,7 @@ class Film:
         for o in OVERLAYS:
             o = dict(o)
             if o['kind'] == 'claims': o['spr'] = [claim(t, W, H) for t, _ in o['items']]
-            if o['kind'] == 'stack': o['spr'] = [text_sprite(t, fn, H * sz, c, track=tr) for t, fn, sz, c, tr in o['lines']]
-            if o['kind'] == 'lockup':
-                o['spr'] = [text_sprite(o['bold'], F_BOLD, H * 0.075, (255, 248, 236)),
-                            text_sprite(o['script'], F_BOLD, H * 0.050, PEACH, shadow=210)]
-                bw = int(max(o['spr'][0].shape[1], o['spr'][1].shape[1]) * 1.5); bh = int(H * 0.17)
-                sc = np.zeros((bh, bw, 4), np.uint8)          # a soft dark glow behind, so the words read on any picture
-                cv2.ellipse(sc, (bw // 2, bh // 2), (int(bw * 0.38), int(bh * 0.33)), 0, 0, 360, (0, 0, 0, 120), -1)
-                sc[..., 3] = cv2.GaussianBlur(sc[..., 3], (0, 0), bh * 0.12)
-                o['scrim'] = sc
+            if o['kind'] == 'stack': o['spr'] = [big(t, H * sz) if fn == 'big' else small(t, H * sz, tr) for t, fn, sz, tr in o['lines']]
             s.ov.append(o)
         # the ingredients shot: jar product shot moved to the middle, background blurred, jar kept sharp
         b = os.path.join(HERE, 'assets', 'orbit')
@@ -519,12 +479,7 @@ class Film:
             sc = h / img.shape[0]; return cv2.resize(img, None, fx=sc, fy=sc, interpolation=cv2.INTER_AREA)
         for o in s.ov:
             if o['kind'] == 'jar3d':
-                o['spr'] = by_h(s.brand[o['name']], o['h'] * H); o['tagspr'] = pill(o['tag'][0], H)
-        s.endjar = {n_: by_h(im, 0.27 * H) for n_, im in s.brand.items()}
-        gw, gh = int(0.95 * W), int(0.16 * H)            # a pool of warm light for the jars to stand on
-        pool = np.zeros((gh, gw, 4), np.uint8)
-        cv2.ellipse(pool, (gw // 2, gh // 2), (int(gw * 0.40), int(gh * 0.30)), 0, 0, 360, (150, 205, 255, 150), -1)
-        pool[..., 3] = cv2.GaussianBlur(pool[..., 3], (0, 0), gh * 0.14); s.pool = pool
+                o['spr'] = by_h(s.brand[o['name']], o['h'] * H); o['tagspr'] = [big(t, 0.034 * H) for t in o['tag'][0]]
 
     def track_jar(s):
         """Centre of the jar in her hand, 12.0-12.5 s, by template matching (normalised coords per frame)."""
@@ -546,22 +501,20 @@ class Film:
             for i in range(n):
                 yield src[min(len(src) - 1, int(i * len(src) / n))]
         elif kind == 'mommode':
-            # "apna MOM MODE ON": the words rise from behind her head (her cut-out stays in front), the switch flips ON
+            # "apna MOM MODE ON": MOM MODE rises as one from behind her head (her cut-out stays in front, only the
+            # bottom of the letters is hidden); it is dim until "on", when the green switch flips and it lights up
             r = Reader(s.raw, v0, n, W, H)
+            spr, glow = s.mm['spr'], s.mm['glow']
+            yc = 0.205 * H - 0.125 * H * 0.12
             for i in range(n):
                 f = r.read(); t = v0 + i / FPS
-                lay = f.copy()
-                on = clamp((t - MM_ON) / 0.10)
-                pop = 1 + 0.07 * np.sin(np.pi * clamp((t - MM_ON) / 0.28))
-                y0 = 0.172 * H
-                for wd in s.mm:
-                    k = t - wd['t']
-                    if k <= 0: continue
-                    e = ease_out(clamp(k / 0.40)); al = clamp(k / 0.12)
-                    x, y = wd['x'], y0 + 0.045 * H * (1 - e)
-                    if on > 0: over(lay, wd['glow'], x, y, s=pop, a=on * (0.95 - 0.55 * clamp((t - MM_ON) / 0.5)))
-                    if on < 1: over(lay, wd['hollow'], x, y, s=pop, a=al * (1 - on))
-                    if on > 0: over(lay, wd['fill'], x, y, s=pop, a=al * on)
+                lay = f.copy(); k = t - MM_T
+                if k > 0:
+                    e = ease_out(clamp(k / 0.45)); on = clamp((t - MM_ON) / 0.10)
+                    pop = 1 + 0.05 * np.sin(np.pi * clamp((t - MM_ON) / 0.25))
+                    y = yc + 0.07 * H * (1 - e)
+                    if on > 0: over(lay, glow, W / 2, y, s=pop, a=0.85 * on * (1 - 0.6 * clamp((t - MM_ON) / 0.5)))
+                    over(lay, spr, W / 2, y, s=pop, a=clamp(k / 0.15) * (0.55 + 0.45 * on))
                 mk = cv2.imread(os.path.join(HERE, 'assets', 'mommode', f'{min(i, 50):03d}.png'), 0)
                 mk = cv2.GaussianBlur(cv2.resize(mk, (W, H), interpolation=cv2.INTER_LINEAR), (0, 0), max(0.8, W / 600))
                 mk = mk.astype(np.float32)[..., None] / 255
@@ -569,14 +522,13 @@ class Film:
                 k = t - MM_SW
                 if k > 0:
                     u = ease_back(clamp((t - MM_ON) / 0.22), 1.6) if t > MM_ON else 0.0
-                    over(f, toggle(W, H, u), 0.19 * W, 0.275 * H, s=max(0.01, ease_back(clamp(k / 0.30), 1.8)), a=clamp(k / 0.08))
+                    over(f, toggle(W, H, u), 0.19 * W, 0.30 * H, s=max(0.01, ease_back(clamp(k / 0.30), 1.8)), a=clamp(k / 0.08))
                 k = t - MM_ON
-                if 0 < k < 0.8:                            # sparkles burst round the switch and the words
-                    for j in range(12):
-                        ang = j * 2 * np.pi / 12 + 0.4; u2 = clamp(k / 0.8)
-                        cx, cy = (0.19 * W, 0.275 * H) if j % 2 else (W / 2, y0)
-                        d = ((0.08 + 0.08 * ease_out(u2)) if j % 2 else (0.16 + 0.22 * ease_out(u2))) * W
-                        star(f, int(cx + np.cos(ang) * d), int(cy + np.sin(ang) * d * 0.45), H * 0.010 * (1 - 0.6 * u2), 0.9 * (1 - u2))
+                if 0 < k < 0.7:                            # a few sparkles round the switch as it turns on
+                    for j in range(8):
+                        ang = j * 2 * np.pi / 8 + 0.4; u2 = clamp(k / 0.7)
+                        d = (0.09 + 0.07 * ease_out(u2)) * W
+                        star(f, int(0.19 * W + np.cos(ang) * d), int(0.30 * H + np.sin(ang) * d * 0.6), H * 0.009 * (1 - 0.6 * u2), 0.9 * (1 - u2))
                 yield f
             r.close()
         elif kind == 'jarfly':
@@ -624,12 +576,6 @@ class Film:
                     bump = 0.03 * np.exp(-kb / 0.07) * np.cos(kb * 38)
                     push = 0.05 * (t - T1) / max(0.1, v1 - T1)
                     f = rot_scale(f, 1 + push + abs(bump), 0, (p1[0], 0.62), 0, -0.4 * bump)
-                    if kb < 0.35:                          # a soft ring of light where it lands
-                        u = kb / 0.35; rg = np.zeros((H, W), np.float32); jw = jar.shape[1]
-                        cv2.ellipse(rg, (int(p1[0] * W), int(s.fjar_bot * H)), (int(jw * (0.5 + 0.6 * u)), int(0.03 * H * (1 + u))),
-                                    0, 0, 360, 1.0, max(2, int(W * 0.006)), cv2.LINE_AA)
-                        rg = cv2.GaussianBlur(rg, (0, 0), 2.5)[..., None] * 0.30 * (1 - u)
-                        f = (f * (1 - rg) + 245 * rg).astype(np.uint8)
                     yield f
             r.close(); prod.close()
         elif kind == 'label':
@@ -655,7 +601,7 @@ class Film:
                     cen = (int(c[0] * W + ox), int(c[1] * H + oy)); ax = (int(rr[0] * W), int(rr[1] * H))
                     sweep = 380 * ease_out(u)
                     cv2.ellipse(f, (cen[0] + 2, cen[1] + 3), ax, -6, -100, -100 + sweep, (20, 12, 8), th + 2, cv2.LINE_AA)
-                    cv2.ellipse(f, cen, ax, -6, -100, -100 + sweep, (60, 220, 255), th, cv2.LINE_AA)
+                    cv2.ellipse(f, cen, ax, -6, -100, -100 + sweep, (255, 255, 255), th, cv2.LINE_AA)
                 yield f
         elif kind == 'push':
             r = Reader(s.raw, v0, n, W, H)
@@ -745,118 +691,58 @@ class Film:
                 print(f'{kind:8s} {v0:7.2f}-{v1:7.2f}  {n} frames', flush=True)
 
     def words(s, f, i):
-        """Draw the words on screen at output frame i."""
+        """Draw the words on screen at output frame i. Every title moves the same way: it rises a little and fades in."""
         W, H = s.W, s.H; t = i / FPS
+        def rise(spr, x, y, k, out_a=1.0):
+            e = ease_out(clamp(k / 0.35))
+            over(f, spr, x, y + H * 0.025 * (1 - e), a=e * out_a)
         for o in s.ov:
             if o['kind'] == 'claims':
                 end = out_time(o['t1'])
                 y = H * o['y']
                 for (txt, t0), spr in zip(o['items'], o['spr']):
                     k = t - out_time(t0)
-                    if k >= 0 and t < end:
-                        a = clamp(k / 0.10) * clamp((end - t) / 0.12)
-                        over(f, spr, W / 2, y + H * 0.02 * (1 - ease_out(clamp(k / 0.30))), s=ease_back(clamp(k / 0.30), 1.6), a=a)
-                    y += spr.shape[0] * 0.92
+                    if k >= 0 and t < end: rise(spr, W / 2, y + spr.shape[0] / 2, k, clamp((end - t) / 0.12))
+                    y += spr.shape[0] * 0.72
             elif o['kind'] == 'stack':
                 t0, t1 = out_time(o['t0']), out_time(o['t1'])
                 if not (t0 <= t < t1): continue
                 y = H * o['y']
                 for j, spr in enumerate(o['spr']):
                     k = t - t0 - 0.18 * j
-                    if k > 0:
-                        e = ease_out(clamp(k / 0.35))
-                        over(f, spr, W / 2, y + spr.shape[0] / 2 + H * 0.025 * (1 - e), a=e * clamp((t1 - t) / 0.15))
-                    y += spr.shape[0] * 0.80
+                    if k > 0: rise(spr, o.get('x', 0.5) * W, y + spr.shape[0] / 2, k, clamp((t1 - t) / 0.15))
+                    y += spr.shape[0] * 0.72
             elif o['kind'] == 'food':
-                # bread, roti, pancake, milk: real food cut-outs pop in on each word and float in 3D; then fly past the camera
+                # bread, roti, pancake, milk: her food pictures pop in on each word at the sides, sway gently, then go
                 end = out_time(o['t1'])
                 if t >= end: continue
                 for j, (name, tw, pos) in enumerate(o['items']):
                     k = t - out_time(tw)
                     if k < 0: continue
-                    side = -1 if pos[0] < 0.5 else 1
-                    e = ease_back(clamp(k / 0.42), 1.7)
-                    ex = ease_in(clamp((t - (end - 0.24)) / 0.24))
-                    ay = 14 * np.sin(2 * np.pi * 0.42 * t + j * 1.3) + side * 75 * (1 - ease_out(clamp(k / 0.55)))
-                    rz = 5 * np.sin(2 * np.pi * 0.55 * t + j * 2.1) - side * 12 * (1 - ease_out(clamp(k / 0.5)))
-                    c3 = rot2d(card3d(s.food[name], ay, max(0.02, e) * (1 + 0.8 * ex)), rz)
-                    bob = 0.006 * H * np.sin(2 * np.pi * 0.65 * t + j * 1.9)
-                    x = pos[0] * W + side * 0.35 * W * ex
-                    y = pos[1] * H + bob + 0.06 * H * (1 - ease_out(clamp(k / 0.42))) + (pos[1] - 0.3) * H * 0.5 * ex
+                    e = ease_back(clamp(k / 0.40), 1.6)
+                    ex = ease_in(clamp((t - (end - 0.20)) / 0.20))
+                    spr = rot2d(s.food[name], 3 * np.sin(2 * np.pi * 0.5 * t + j * 2.1))
+                    sc = max(0.02, e) * (1 - 0.3 * ex)
+                    x = pos[0] * W; y = pos[1] * H + 0.005 * H * np.sin(2 * np.pi * 0.6 * t + j * 1.9)
                     al = clamp(k / 0.08) * (1 - ex)
-                    over(f, shadow_of(c3, c3.shape[0] * 0.045, 0.42), x + 0.012 * W, y + 0.035 * H, a=al)
-                    over(f, c3, x, y, a=al)
+                    over(f, shadow_of(spr, spr.shape[0] * 0.04, 0.35), x + 0.008 * W, y + 0.018 * H, s=sc, a=al)
+                    over(f, spr, x, y, s=sc, a=al)
             elif o['kind'] == 'jar3d':
-                # the almond spread jar swings in beside her in 3D, turns gently in the light; its name pops on "almond"
+                # the almond spread jar: a clean cut-out on the empty curtain (no spin, no shine); its name beside it
                 t0, t1 = out_time(o['t0']), out_time(o['t1'])
                 if not (t0 <= t < t1): continue
                 k, kx = t - t0, t1 - t
-                ein = ease_out(clamp(k / 0.70)); eback = ease_back(clamp(k / 0.70), 1.4)
-                eout = ease_in(clamp(1 - kx / 0.32))
-                sd = -1 if o['pos'][0] < 0.5 else 1     # comes in from (and leaves to) its own side
-                spr = o['spr']
-                for ts in o['shine']:
-                    u = (t - out_time(ts)) / 0.65
-                    if 0 <= u <= 1: spr = shine(spr, -0.3 + 1.6 * u)
-                ay = -sd * 85 * (1 - eback) + 13 * np.sin(2 * np.pi * 0.30 * k) + sd * 88 * eout
-                c3 = card3d(spr, ay, 1 - 0.2 * eout)
-                x = (o['pos'][0] + sd * (0.55 * (1 - ein) + 0.40 * eout)) * W
-                y = o['pos'][1] * H + 0.010 * H * np.sin(2 * np.pi * 0.45 * k)
-                al = clamp(k / 0.12) * (1 - eout)
-                over(f, s.pool, x, y + spr.shape[0] * 0.50, s=0.55, a=al * 0.8)
-                over(f, shadow_of(c3, c3.shape[0] * 0.04, 0.45), x + 0.015 * W, y + 0.022 * H, a=al)
-                over(f, c3, x, y, a=al)
-                kt = t - out_time(o['tag'][1])
-                if kt > 0:
-                    tg = o['tagspr']; tx, ty = o['tagpos'][0] * W, o['tagpos'][1] * H
-                    over(f, tg, tx, ty, s=max(0.01, ease_back(clamp(kt / 0.25))), a=clamp(kt / 0.08) * (1 - eout))
-            elif o['kind'] == 'endcard':
-                # the end: her shot goes soft and dark, both Gritzo jars swing in on a pool of light, with reflections
-                t0, t1 = out_time(o['t0']), out_time(o['t1'])
-                if not (t0 <= t < t1): continue
-                k = t - t0; e = ease_io(clamp(k / 0.45))
-                bg = defocus(f, 0.035 * W * e).astype(np.float32)
-                yy = np.linspace(-1, 1, H)[:, None, None]
-                f[:] = np.clip(bg * (1 - 0.50 * e) * (1 - 0.25 * e * yy ** 2), 0, 255).astype(np.uint8)
-                base = 0.66 * H
-                over(f, s.pool, W / 2, base + 0.005 * H, a=e)
-                for j, (name, px, side) in enumerate([('hazelnut', 0.29, -1), ('almond', 0.66, 1)]):
-                    kk = k - 0.10 - 0.16 * j
-                    if kk < 0: continue
-                    eb = ease_back(clamp(kk / 0.65), 1.3); eo = ease_out(clamp(kk / 0.65))
-                    spr = s.endjar[name]
-                    u = (t - out_time(101.35) - 0.1 * j) / 0.6
-                    if 0 <= u <= 1: spr = shine(spr, -0.3 + 1.6 * u)
-                    ay = -side * (16 + 70 * (1 - eb)) + 4 * np.sin(2 * np.pi * 0.4 * kk + j)
-                    c3 = card3d(spr, ay)
-                    x = (px + side * 0.6 * (1 - eo)) * W
-                    y = base - spr.shape[0] / 2 - 0.006 * H * np.sin(2 * np.pi * 0.5 * kk + j * 1.5)
-                    al = clamp(kk / 0.10)
-                    ref = c3[::-1].copy()                  # reflection on the glossy floor, fading down
-                    ramp = np.clip(1 - np.linspace(0, 1, ref.shape[0]) / 0.45, 0, 1) * 0.28
-                    ref[..., 3] = (ref[..., 3] * ramp[:, None]).astype(np.uint8)
-                    over(f, ref, x, y + spr.shape[0] - 0.003 * H, a=al)   # mirrored about the jar's foot
-                    over(f, c3, x, y, a=al)
-                ks = k - 0.9
-                if 0 < ks < 1.2:
-                    for j in range(8):
-                        ang = j * 2 * np.pi / 8 + 0.2; u2 = clamp(ks / 1.2)
-                        d = (0.30 + 0.12 * ease_out(u2)) * W
-                        star(f, int(W / 2 + np.cos(ang) * d), int(base - 0.15 * H + np.sin(ang) * d * 0.55),
-                             H * 0.010 * (1 - 0.5 * u2), 0.85 * np.sin(np.pi * u2))
-            elif o['kind'] == 'lockup':
-                t0, t1 = out_time(o['t0']), out_time(o['t1'])
-                if not (t0 <= t < t1): continue
-                k = t - t0; out_a = clamp((t1 - t) / 0.18)
-                bold, scr = o['spr']; cx, cy = o['pos'][0] * W, o['pos'][1] * H
-                over(f, o['scrim'], cx + bold.shape[1] * 0.06, cy + bold.shape[0] * 0.3, a=clamp(k / 0.25) * out_a)
-                over(f, bold, cx, cy, s=ease_back(clamp(k / 0.30), 1.6), a=clamp(k / 0.08) * out_a)
-                u = clamp((k - 0.22) / 0.55)                   # the script writes on from left to right
-                if u > 0:
-                    sp = scr.copy(); w = sp.shape[1]; edge = int(w * (u * 1.1))
-                    ramp = np.clip((edge - np.arange(w)) / max(1, w * 0.08), 0, 1)
-                    sp[..., 3] = (sp[..., 3] * ramp[None, :]).astype(np.uint8)
-                    over(f, sp, cx + bold.shape[1] * 0.12, cy + bold.shape[0] * 0.52, a=out_a)
+                out_a = clamp(kx / 0.20)
+                e = ease_out(clamp(k / 0.45))
+                spr = o['spr']; x = o['pos'][0] * W
+                y = o['pos'][1] * H + 0.03 * H * (1 - e) + 0.003 * H * np.sin(2 * np.pi * 0.4 * k)
+                al = e * out_a
+                over(f, shadow_of(spr, spr.shape[0] * 0.035, 0.40), x + 0.010 * W, y + 0.014 * H, a=al)
+                over(f, spr, x, y, a=al)
+                kt = t - out_time(o['tag'][1]); ty = o['tagpos'][1] * H
+                for j, sp in enumerate(o['tagspr']):
+                    if kt - 0.18 * j > 0: rise(sp, o['tagpos'][0] * W, ty, kt - 0.18 * j, out_a)
+                    ty += sp.shape[0] * 0.72
         return f
 
     def run(s, out_video):
@@ -884,7 +770,7 @@ class Film:
             e = 0.35 * u + 0.65 * ease_io(u)
             amp = min(0.075, 0.026 * dur + 0.012); dr = min(0.022, 0.008 * dur + 0.004)
             mv = 'pull' if any(abs(en - c) <= 3 for c in cont) else MOVES[q % len(MOVES)]
-            p = (0.5, 0.40)
+            p = (0.5, 0.22) if st == 0 else (0.5, 0.40)
             if mv == 'in': return scale_at(img, 1 + amp * e, p)
             if mv == 'out': return scale_at(img, 1 + amp * (1 - e), p)
             if mv == 'pull': return scale_at(img, 1 + amp * (1 - ease_io(u)), p)
@@ -935,7 +821,7 @@ def audio(raw, out_wav):
         f.append(f"[0:a]atrim={a0:.3f}:{a1:.3f},asetpts=PTS-STARTPTS,afade=t=in:d=0.015,afade=t=out:st={a1-a0-0.015:.3f}:d=0.015[a{i}]")
         al.append(f'[a{i}]')
     f.append(''.join(al) + f'concat=n={len(al)}:v=0:a=1[voice]')
-    fx = [('pop', out_time(MM_WORDS[0][1]), -15), ('pop', out_time(MM_WORDS[1][1]), -15),      # Mom ... Mode
+    fx = [('whoosh-fast', out_time(MM_T) - 0.05, -18),                                          # MOM MODE rises
           ('bubble', out_time(MM_SW), -16), ('click', out_time(MM_ON), -6), ('sparkle', out_time(MM_ON), -13),  # ... ON
           ('whoosh-fast', out_time(12.10) - 0.04, -10), ('impact', out_time(12.10 + 0.52) - 0.02, -15),   # the jar flies, lands
           ('zoom-in', out_time(44.62) - 0.18, -10), ('sparkle', out_time(TEN_AT), -8)]
@@ -949,19 +835,19 @@ def audio(raw, out_wav):
             fx += [(['pop', 'bubble'][j % 2], out_time(t0), -12) for j, (_, t0, _) in enumerate(o['items'])]
             fx.append(('whoosh-fast', out_time(o['t1']) - 0.25, -19))
         if o['kind'] == 'jar3d':
-            fx += [('whoosh-deep', out_time(o['t0']) - 0.05, -15), ('sparkle', out_time(o['tag'][1]), -14)]
-        if o['kind'] == 'endcard':
-            fx += [('whoosh-deep', out_time(o['t0']), -14), ('sparkle', out_time(101.35), -13)]
+            fx += [('pop', out_time(o['t0']), -15)]
     for t, kind, o in TRANS:                      # soft air on the camera moves; nothing on the clean cuts
         if kind in ('slide', 'tilt'): fx.append(('swipe', out_time(t) - 0.12, -21))
         if kind == 'cube': fx.append(('whoosh-deep', out_time(t) - 0.28, -17))
+        if kind == 'whip': fx.append(('whoosh-fast', out_time(t) - 0.12, -17))
+        if kind == 'leak': fx.append(('whoosh-deep', out_time(t) - 0.30, -19))
         if kind == 'push': fx.append(('whoosh-fast', out_time(t) - 0.15, -21))
     ins = ['-i', raw]
     for j, (name, t, db) in enumerate(fx):
         ins += ['-i', os.path.join(SFX, name + '.wav')]
         f.append(f'[{j+1}:a]aformat=sample_rates=48000:channel_layouts=stereo,volume={db}dB,adelay={int(t*1000)}|{int(t*1000)}[s{j}]')
     f.append('[voice]aformat=sample_rates=48000:channel_layouts=stereo[v]')
-    f.append('[v]' + ''.join(f'[s{j}]' for j in range(len(fx))) + f'amix=inputs={len(fx)+1}:normalize=0:duration=first,alimiter=limit=0.84:level=false[a]')   # no clipping
+    f.append('[v]' + ''.join(f'[s{j}]' for j in range(len(fx))) + f'amix=inputs={len(fx)+1}:normalize=0:duration=first,alimiter=limit=0.74:level=false[a]')   # no clipping
     subprocess.run(['ffmpeg', '-v', 'error', '-y'] + ins + ['-filter_complex', ';'.join(f), '-map', '[a]', out_wav], check=True)
 
 if __name__ == '__main__':

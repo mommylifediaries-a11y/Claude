@@ -49,3 +49,11 @@ The user's own reel (her and Udveer). Raw video: her Google Drive file `1LA-nTiC
 - v8 (more of her notes): two fonts only (Playfair Display 900 italic for big words, DM Sans for small labels); the
   ingredients now come up out of the jar one by one into a 2 x 2 grid above it (none behind, none over the jar); the
   Chocolate Almond Spread jar sits on the curtain at the top left, its name beside it, clear of her head.
+- v9 (her notes on v8: "transitions all the same", "ending looks so fake", "follow a common theme"): one look for the
+  whole reel, every big word in white League Gothic (straight, tall; her pick, option 4) with DM Sans only for small
+  lines, and no boxes or pills; "Mom Mode" comes in as one, white, half behind her head and clear on the plain wall,
+  with a green phone-style switch that flips ON; the transitions are now different kinds, each for a reason: tilt down
+  to the phone, push into the jar's label, a 3D cube into the ingredients, light leak between parts, whip to the other
+  person, punch on a jump in her talk, blur dissolve on the slow shots, and clean cuts at "Californian almonds" so her
+  own move shows; the 3D end card, spinning jars, shiny floor and reflections are gone: the reel ends on her real shot
+  with "Try it today!" in the empty space beside her, and the almond jar is a plain cut-out on the curtain.
