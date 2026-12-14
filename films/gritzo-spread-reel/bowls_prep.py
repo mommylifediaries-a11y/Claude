@@ -17,6 +17,9 @@ x0, y0, x1, y1 = JAR
 cv2.rectangle(jar, (x0, y0 + 40), (x1, y1 - 30), 255, -1)
 cv2.ellipse(jar, ((x0 + x1) // 2, y0 + 40), ((x1 - x0) // 2, 40), 0, 0, 360, 255, -1)
 cv2.ellipse(jar, ((x0 + x1) // 2, y1 - 30), ((x1 - x0) // 2, 30), 0, 0, 360, 255, -1)
+# The jar's sides are soft and blend into the white back bowls: the jar in front of them is 8 px narrower a side,
+# so those blended pixels go with the bowls (and the bare plate shows table there, not a white sliver).
+jar_in = cv2.erode(jar, np.ones((1, 17), np.uint8))
 
 # Bowls: traced by hand (touching white bowls cannot be split by brightness), then the outer edge is snapped
 # to the real bowl silhouette against the dark table.
@@ -41,7 +44,7 @@ for nm, poly in POLY.items():
     m = m.astype(np.uint8) * 255
     m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8))
     if nm in ('gud', 'hazelnut'):
-        m[jar > 0] = 0                     # hidden behind the jar
+        m[jar_in > 0] = 0                  # hidden behind the jar
     else:                                  # in front of the jar: keep to the traced rim (the label is bright too)
         tight = np.zeros((H, W), np.uint8)
         cv2.fillPoly(tight, [np.array(poly, np.int32)], 255)
@@ -60,7 +63,7 @@ for nm, m in masks.items():
 hole = np.zeros((H, W), np.uint8)
 for m in masks.values():
     hole |= cv2.dilate(m, np.ones((45, 45), np.uint8))
-hole[jar > 0] = 0
+hole[jar_in > 0] = 0
 jar_hole = np.zeros((H, W), np.uint8)
 for f in ('chocolate', 'almond'):
     jar_hole |= cv2.dilate(masks[f], np.ones((5, 5), np.uint8))
@@ -88,7 +91,7 @@ plate = plate * (1 - a_t) + fill_t * a_t
 plate = plate * (1 - a_j) + fill_j * a_j
 plate = np.clip(plate, 0, 255).astype(np.uint8)
 cv2.imwrite(f'{out}/plate.png', plate)
-cv2.imwrite(f'{out}/jar_mask.png', jar)
+cv2.imwrite(f'{out}/jar_mask.png', jar_in)
 for nm, m in masks.items():
     rgba = np.dstack([im, cv2.GaussianBlur(m, (0, 0), 1.5)])
     cv2.imwrite(f'{out}/{nm}.png', rgba)

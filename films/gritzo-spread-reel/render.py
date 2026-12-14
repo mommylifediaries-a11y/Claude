@@ -23,19 +23,24 @@ SEGS = [
  (19.25, 23.05, 'bowls', {}),                              # real chocolate, hazelnut, badaam, gud -> bowls drop in one by one
  (30.58, 32.85, 'label', dict(src=(28.83, 29.70), c=(0.40, 0.60), z=0.38)),   # palm oil -> finger on NO PALM OIL, push in
  (32.85, 34.20, 'label', dict(src=(29.80, 30.68), c=(0.55, 0.45), z=0.25)),   # preservatives -> No Preservatives, push in
+ (14.00, 15.48, 'clip', dict(src=(118.43, 119.91))),       # iske ingredients dekh kar -> finger over the front label
  (35.37, 36.57, 'clip', dict(src=(102.90, 104.10))),       # taste ka hai -> scoop
  (44.62, 47.50, 'son', {}),                                # zoom punch into Udveer's close-up, "10/10"
- (54.70, 56.70, 'clip', dict(src=(130.00, 132.00))),       # creamy, chocolatey -> spoon drip
- (56.70, 58.67, 'clip', dict(src=(125.90, 127.87))),       # mom approved -> she tastes, eyes closed
+ (50.60, 52.55, 'clip', dict(src=(113.05, 115.00))),       # why Udveer gave it a 10 on 10 -> he dips a finger in the jar and licks it
+ (54.70, 56.00, 'clip', dict(src=(130.00, 131.30))),       # so creamy -> spoon drip
+ (56.00, 56.90, 'clip', dict(src=(126.75, 127.65))),       # chocolatey -> she tastes, eyes closed
+                                                           # definitely mom approved -> her own take: eats and smiles (in sync)
+ (66.95, 68.45, 'clip', dict(src=(105.85, 107.35))),       # milk, this chocolate spread -> stirring it into milk
  (72.00, 74.50, 'clip', dict(src=(115.95, 118.40))),       # bachhe ... khushi se khaa -> Udveer eating bread
  (74.50, 75.53, 'clip', dict(src=(110.90, 111.93))),       # pee lete hain -> spread dripping into the milk
 ]
 
-BOWLS = [  # name, tag, start of the drop (voice time), back/front, tag above/below
- ('chocolate', 'Real Chocolate', 19.72, 'front', 'below'),
- ('hazelnut', 'Hazelnuts', 20.38, 'back', 'above'),
- ('almond', 'Almonds', 20.95, 'front', 'below'),
- ('gud', 'Gud (Jaggery)', 22.25, 'back', 'above'),
+# A back bowl only comes in after the front bowl in front of it (its cut-out has that bowl taken away).
+BOWLS = [  # name, tag, start of the drop, tag pops in (on the spoken word), back/front, tag above/below
+ ('chocolate', 'Real Chocolate', 19.72, 20.02, 'front', 'below'),
+ ('almond', 'Almonds', 20.12, 21.12, 'front', 'below'),
+ ('hazelnut', 'Hazelnuts', 20.47, 20.80, 'back', 'above'),
+ ('gud', 'Gud (Jaggery)', 22.25, 22.55, 'back', 'above'),
 ]
 TEN_AT = 45.05          # Udveer says "ten"
 CREAM, BROWN, ORANGE = (246, 230, 204), (58, 35, 20), (255, 166, 64)
@@ -227,19 +232,25 @@ class Film:
                     u = clamp((t - start) / 0.35)
                     x0, y0, x1, y1 = s.box[name]
                     ax, ay = (x0 + x1) / 2, y1
-                    sc = 0.8 + 0.2 * ease_back(u)
-                    dy = -(0.10 if layer == 'front' else 0.04) * H * (1 - ease_out(u))
+                    if layer == 'front':           # drops in from above with a little bounce
+                        sc = 0.8 + 0.2 * ease_back(u)
+                        dy = -0.10 * H * (1 - ease_out(u))
+                    else:                          # rises from behind the front bowl, kept inside its own place,
+                        sc = 1.0                   # so its cut edge never shows
+                        dy = 0.05 * H * (1 - ease_back(u, 1.2))
                     M = np.float32([[sc, 0, ax - sc * ax], [0, sc, ay - sc * ay + dy]])
                     spr = cv2.warpAffine(s.bowl[name], M, (W, H), flags=cv2.INTER_LINEAR)
                     al = spr[..., 3:4].astype(np.float32) / 255 * clamp(u / 0.3)
+                    if layer == 'back':
+                        al *= s.bowl[name][..., 3:4].astype(np.float32) / 255
                     f[:] = (f * (1 - al) + spr[..., :3] * al).astype(np.uint8)
-                for name, _, st, layer, _ in BOWLS:
+                for name, _, st, _, layer, _ in BOWLS:
                     if layer == 'back': put(name, st, layer)
                 f[:] = (f * (1 - s.jar) + s.plate * s.jar).astype(np.uint8)   # the jar stands in front of the back bowls
-                for name, _, st, layer, _ in BOWLS:
+                for name, _, st, _, layer, _ in BOWLS:
                     if layer == 'front': put(name, st, layer)
-                for name, _, st, layer, pos in BOWLS:
-                    k = t - (st + 0.30)
+                for name, _, _, tg, layer, pos in BOWLS:
+                    k = t - tg
                     if k < 0: continue
                     x0, y0, x1, y1 = s.box[name]
                     th = s.tag[name].shape[0]
@@ -287,8 +298,8 @@ def audio(raw, out_wav):
     f.append(''.join(al) + f'concat=n={len(al)}:v=0:a=1[voice]')
     fx = [('whoosh-fast', out_time(12.10) - 0.05, -9), ('zoom-in', out_time(44.62) - 0.18, -10),
           ('sparkle', out_time(TEN_AT), -8)]
-    for k, (name, *_ ) in enumerate(BOWLS):
-        fx.append((['pop', 'bubble', 'pop', 'bubble'][k], out_time(_[1] + 0.30), -11))
+    for k, b in enumerate(BOWLS):
+        fx.append((['pop', 'bubble', 'pop', 'bubble'][k], out_time(b[3]), -11))
     ins = ['-i', raw]
     for j, (name, t, db) in enumerate(fx):
         ins += ['-i', os.path.join(SFX, name + '.wav')]

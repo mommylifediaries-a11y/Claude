@@ -16,3 +16,7 @@ The user's own reel (her and Udveer). Raw video: her Google Drive file `1LA-nTiC
 - v4 (her notes on v3): the table jar shot comes out of the jar in her hand at "finally maine mangwaya Gritzo..."; no slow
   motion on palm oil / preservatives; Udveer's 10 only once (close shot, he says it); ingredient bowls made clear,
   coming in one by one.
+- v5 (her notes on v4): almonds come in before the hazelnut bowl behind them (back bowls rise from behind the front
+  bowls so no cut edge shows; cleaner jar edge). Unused shots she picked, placed only where they fit: Udveer licking his
+  finger on "why Udveer gave it a 10 on 10", milk stirring on "milk, this chocolate spread", finger over the front label
+  on "iske ingredients dekh kar", her own eating-and-smiling take on "definitely mom approved".
