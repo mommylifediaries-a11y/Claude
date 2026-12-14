@@ -24,6 +24,7 @@ Run `sh tools/install-video-tools.sh` at the start of a session if they are miss
 - **motion-graphics** skill (`.claude/skills/motion-graphics`): picks which motion-graphics tool fits a job.
 - **OpenScreen** plugin: screen-recording demo skills. Its desktop app cannot run in the cloud, so it is only useful for its sound/motion advice.
 - Free b-roll: `pixabay.com` is reachable from the cloud; Pexels is not.
+- **AI video transition prompts** (`~/tools/ai-video-transition-prompts`, added 2026-12-14): a reference library of 25 transitions in 6 groups (shape/action/colour/direction match, contrast, occlusion and pass-through, eye-line, whip/speed ramp/flash/focus, cause-and-effect and metaphor), with Chinese prompts in `README.md` and example clips in `assets/videos/`. The prompts are written for AI video generators: use them only as ideas and build each transition in code (never generate video with ElevenLabs). All rights reserved by AI Yin Xiaowai; don't copy its text or clips into the repo or films.
 
 ## ElevenLabs: voice only (the user's strict rule)
 

@@ -15,3 +15,6 @@ if [ ! -x ~/tools/MMAudio/.venv/bin/python ]; then
   cd ~/tools/MMAudio && uv venv -q --python 3.11 .venv && . .venv/bin/activate \
     && uv pip install -q torch torchvision torchaudio && uv pip install -q -e .
 fi
+# Transition idea library (prompts + 25 example videos), for reference only.
+[ -d ~/tools/ai-video-transition-prompts ] || git clone -q --depth 1 \
+  https://github.com/yinxiaowai/awesome-ai-video-transition-prompts.git ~/tools/ai-video-transition-prompts
