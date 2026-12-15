@@ -121,3 +121,9 @@ The user's own reel (her and Udveer). Raw video: her Google Drive file `1LA-nTiC
 - Her note on v15 ("what nonsense is this"): the B-roll behind her cut-out looked like a fake green screen (a giant jar,
   phone and Udveer behind her, light edges round her hair). Her framing has her head near the top, so an R10-style top
   panel has no empty space to sit in either (mocked, also wrong). Removed; those moments are her real shots again.
+
+## Final (4K, v16 approved)
+
+- `gritzo-spread-reel.mp4`: 2160x3840, 30 fps, 1:33, 7.6 Mb/s two-pass (91 MB, kept under GitHub's 100 MB limit).
+  The full-quality render (24 Mb/s, 285 MB) is rebuilt with `render.py <raw> out/final-4k.mp4 3840`.
+- `poster.jpg`: the real jar with "Try It Today / gritzo.com".
