@@ -78,3 +78,14 @@ The user's own reel (her and Udveer). Raw video: her Google Drive file `1LA-nTiC
   no zooming anywhere (no reframes, no push-ins): each shot only drifts slightly (pan or tilt, at most about 1 %);
   every change of scene is a smooth camera pan or tilt with motion blur and a soft join (direction follows the
   story), soft focus dissolves into the ingredients and the ending, and the camera arc across her three angles.
+
+## v13 — Remotion transitions
+
+- Her notes: "same up/down/left/right transitions", "jerky", "where is the almond box", "what have we installed Remotion for".
+- Remotion 4 (`@remotion/transitions`) is installed in `remotion/` (`npm i` there; `node_modules` is git-ignored).
+  `render.py` now renders in two passes: pass 1 saves both shots of every Remotion scene change, `remotion/render-transitions.mjs`
+  plays each pair through Remotion's own presentation (TransitionSeries, SwiftShader WebGL for the shader ones), pass 2 puts them back.
+- Used: iris, crossZoom, wipe (diagonals), blurSlide, cube, linearBlur, pushCut, zoomInOut, clockWipe, flip, bookFlip, zoomBlur, crosswarp.
+  Not used: swap (black corners), dissolve (colour glitch), filmBurn, dreamyZoom (gaudy glow).
+- Kept hand-made: Mom Mode cut-out, the chocolate drip into both texture shots, the three-angle orbit, the real jar into the ending.
+- The jump cuts at 49.28, 79.80 and 96.02 now have transitions. The almond jar picture shows beside "Chocolate Almond Spread".
