@@ -53,44 +53,45 @@ ORBIT = [  # name, tag, tag pops in (on the spoken word), place in the grid abov
 #  push = into the jar and out in the close-up (T43), whip = flicked pan to the other person (T20), punch = jump in
 #  her own shot lands zoomed and settles (T22), leak = warm light between parts (T19, as in R10), cube = 3D turn into
 #  the ingredients, tilt = looking down, blurdiss = focus pull, title = the words stay while the picture cuts (T42).
-RM = lambda name, **opts: ('rm', dict(name=name, opts=opts))
-TRANS = [   # v13, her notes "same up/down/left/right" and "what have we installed Remotion for": Remotion's own
-             # transitions (@remotion/transitions, see remotion/) on most scene changes, never the same kind twice
-             # in a row; the special moves she asked for stay hand-made (Mom Mode cut-out, the three-angle orbit,
-             # the chocolate drip into the texture shots, the real jar into the ending)
- (5.30, 'cutout', dict(mask='mommode', idx=48)),   # T14: she stays in front while the phone shot slides in behind her
- (10.80, *RM('iris')),                             # a circle opens from the centre
- (14.00, *RM('crossZoom')),                        # zoom-blur through, onto the jar's front label
- (15.48, *RM('wipe', direction='from-top-left')),  # diagonal wipe
- (19.25, *RM('blurSlide', direction='from-right')),# soft blurred slide into the ingredients
- (25.50, *RM('cube', direction='from-right')),     # 3D cube turn back to her
- (30.58, *RM('linearBlur')),                       # motion-blur dissolve to the palm oil label
- (32.85, *RM('pushCut')),                          # push to the back label: No Preservatives
- (34.20, 'drip', {}),                              # chocolate drip opens the texture shot (the scoop)
- (36.57, *RM('zoomInOut')),                        # zoom out of the scoop, into her and Udveer
- (44.62, *RM('clockWipe')),                        # clock wipe to Udveer, 10/10
- (46.20, *RM('flip', direction='from-left')),      # 3D flip back to her
- (49.28, *RM('cube', direction='from-right')),     # 3D cube turn: the next take (no jump)
- (54.70, 'drip', {}),                              # chocolate drip opens the texture shot (the spoon drip)
- (56.90, *RM('bookFlip', direction='from-right')), # the drip turns like a page, she is underneath
- (58.67, *RM('wipe', direction='from-bottom-left')),
- (61.72, *RM('zoomBlur')),                         # spinning zoom blur to Udveer licking his fingers
- (63.18, *RM('iris')),
- (65.10, *RM('cube', direction='from-left')),
- (67.75, *RM('crosswarp')),                        # warp into the milk
- (69.25, *RM('linearBlur')),
- (72.00, *RM('flip', direction='from-right')),     # to Udveer eating bread
- (74.28, *RM('clockWipe')),                        # into the stirring
- (75.53, *RM('crossZoom')),                        # a new part: the almond spread
- (79.80, *RM('blurSlide', direction='from-left')),
- (83.77, *RM('wipe', direction='from-top-right')),
- (90.00, *RM('pushCut')),
+TRANS = [   # v14, her picks: push, blur, zoom, left-to-right swipe, focus pull, speed-ramp whip, "she stays, the
+             # scene changes", soft golden / white light. Each kind has one job, so the reel speaks one language:
+             #   golden light  = into a texture shot (the chocolate itself)    white light = a new part of the story
+             #   zoom          = into the product / a close-up                 whip (L->R) = Udveer / energy
+             #   focus pull    = a jump inside the same take                   push (L->R) / blur = between talking shots
+             #   she stays     = Mom Mode, and the last line into the real jar
+ (5.30, 'cutout', dict(mask='mommode', idx=48)),   # she stays in front while the phone shot slides in behind her
+ (10.80, 'glow', dict(tone='white')),              # new part: she found it
+ (14.00, 'zoomthru', {}),                          # into the jar, onto its front label
+ (15.48, 'slide', dict(d=-1)),                     # push back to her
+ (19.25, 'focus', {}),                             # focus pulls onto the ingredients
+ (25.50, 'slide', dict(d=-1)),                     # push back to her
+ (30.58, 'zoomthru', {}),                          # into the label: No Palm Oil
+ (32.85, 'ramp', {}),                              # swipe along to the back label: No Preservatives
+ (34.20, 'glow', dict(tone='gold')),               # golden light into the texture (the scoop)
+ (36.57, 'blurdiss', {}),                          # to her and Udveer
+ (44.62, 'ramp', {}),                              # Udveer: 10/10
+ (46.20, 'blurdiss', {}),
+ (49.28, 'focus', {}),                             # same take, the jump is hidden in a focus pull
+ (54.70, 'glow', dict(tone='gold')),               # golden light into the texture (the spoon drip)
+ (56.90, 'blurdiss', {}),
+ (58.67, 'slide', dict(d=-1)),
+ (61.72, 'ramp', {}),                              # Udveer licking his fingers
+ (63.18, 'blurdiss', {}),
+ (65.10, 'focus', {}),
+ (67.75, 'zoomthru', {}),                          # into the milk
+ (69.25, 'blurdiss', {}),
+ (72.00, 'ramp', {}),                              # Udveer eating bread
+ (74.28, 'slide', dict(d=-1)),                     # the stirring
+ (75.53, 'glow', dict(tone='white')),              # new part: the almond spread
+ (79.80, 'focus', {}),
+ (83.77, 'slide', dict(d=-1)),
+ (90.00, 'blurdiss', {}),
  (93.20, 'orbit', dict(d=1)),                      # the camera arc round her three angles
  (94.63, 'orbit', dict(d=1)),
- (96.02, *RM('bookFlip', direction='from-left')),
- (100.56, 'enter', {}),                            # T25: the real jar slides into her shot, then its own shot
+ (96.02, 'focus', {}),
+ (100.56, 'stay', {}),                             # she stays while the real jar's shot opens behind her, then fades into it
 ]
-TDUR = {'rm': (8, 8), 'slide': (6, 7), 'tilt': (6, 7), 'push': (6, 7), 'land': (0, 11), 'cube': (8, 9), 'blurdiss': (7, 8), 'cut': (0, 0),
+TDUR = {'rm': (8, 8), 'focus': (9, 10), 'ramp': (6, 6), 'glow': (9, 11), 'stay': (13, 9), 'slide': (6, 7), 'tilt': (6, 7), 'push': (6, 7), 'land': (0, 11), 'cube': (8, 9), 'blurdiss': (7, 8), 'cut': (0, 0),
         'whip': (5, 6), 'punch': (0, 12), 'leak': (9, 12), 'orbit': (8, 9), 'zoomthru': (6, 7), 'spin': (6, 7), 'zoomcut': (7, 3),
         'cutout': (9, 10), 'circle': (1, 13), 'band': (1, 13), 'strips': (1, 15), 'drip': (2, 17), 'xzoom': (8, 8), 'card': (1, 16), 'enter': (14, 2)}
 # Shots that keep their own motion (no added camera move); voice times.
@@ -100,19 +101,20 @@ CONTINUOUS = [12.10]       # effect shots that start without a cut: the shot bef
 # Words and pictures drawn over the finished picture, so they stay still through the moves (voice times).
 # Words (v11, her pick "3"): DM Serif Display upright in cream with italic accents in light peach, sharp, the
 # lines evenly and closely spaced; League Gothic only for MOM MODE. Lines: (text, 'reg' | 'it', cap height).
-OVERLAYS = [   # v12: Title Case everywhere (her note); each claim alone on its own shot, when she says it
- dict(kind='stack', t0=12.80, t1=14.00, y=0.135, shade=True, lines=[('Gritzo', 'reg', 0.050), ('Chocolate Hazelnut Spread', 'it', 0.024)]),
- dict(kind='stack', t0=31.49, t1=32.85, y=0.15, lines=[('No Palm Oil', 'reg', 0.046)]),
- dict(kind='stack', t0=32.95, t1=34.20, y=0.15, lines=[('No Preservatives', 'reg', 0.046)]),
- dict(kind='stack', t0=57.05, t1=58.60, y=0.14, lines=[('Definitely', 'it', 0.030), ('Mom Approved', 'reg', 0.046)]),
+OVERLAYS = [   # v14: her concept board: the words sit on the jar's own label colour (gold; lilac for the almond
+               # spread), one font, one size, upright only, in empty space (never on the jar or a face)
+ dict(kind='stack', t0=12.80, t1=14.00, y=0.135, lines=['Gritzo', 'Chocolate Hazelnut Spread']),
+ dict(kind='stack', t0=31.49, t1=32.85, y=0.745, lines=['No Palm Oil']),
+ dict(kind='stack', t0=32.95, t1=34.20, y=0.745, lines=['No Preservatives']),
+ dict(kind='stack', t0=57.05, t1=58.60, y=0.14, lines=['Definitely', 'Mom Approved']),
  dict(kind='food', t1=67.75, items=[('bread', 65.10, (0.16, 0.215)), ('roti', 65.76, (0.84, 0.215)),
                                     ('pancake', 66.30, (0.16, 0.385)), ('milk', 66.98, (0.84, 0.385))]),
  dict(kind='jar', t0=76.14, t1=79.70, name='almond', pos=(0.21, 0.275), h=0.19),
- dict(kind='stack', t0=76.30, t1=79.70, y=0.205, x=0.64, lines=[('Chocolate Almond', 'reg', 0.030), ('Spread', 'it', 0.028)]),
- dict(kind='stack', t0=80.72, t1=83.65, y=0.655, lines=[('Real Almond Chunks', 'reg', 0.038), ('For That Extra Crunch', 'it', 0.030)]),
- dict(kind='carousel', y=0.655, t1=96.00, items=[(('Californian', 'Almonds'), 91.50, 93.20), (('Crunchy', 'Almond Chunks'), 93.20, 94.63),
-                                                  (('Real', 'Chocolate'), 94.63, None)]),
- dict(kind='stack', t0=100.85, t1=102.95, y=0.135, shade=True, lines=[('Try It', 'reg', 0.052), ('Today!', 'it', 0.046)]),
+ dict(kind='stack', t0=76.30, t1=79.70, y=0.20, x=0.66, fill='lilac', lines=['Chocolate Almond', 'Spread']),
+ dict(kind='stack', t0=80.72, t1=83.65, y=0.66, fill='lilac', lines=['Real Almond Chunks', 'For That Extra Crunch']),
+ dict(kind='carousel', y=0.68, t1=96.00, fill='lilac', items=[(('Californian Almonds',), 91.50, 93.20), (('Crunchy Almond Chunks',), 93.20, 94.63),
+                                                  (('Real Chocolate',), 94.63, None)]),
+ dict(kind='stack', t0=100.85, t1=102.95, y=0.14, lines=['Try It Today', 'gritzo.com']),
 ]
 HERO_Z = 1.15
 TEN_AT = 45.05          # Udveer says "ten"
@@ -215,12 +217,35 @@ def line_pos(sprs, ytop, gap):
         it, ib = ink(spr); out.append(y - it + spr.shape[0] / 2); y += (ib - it) + gap
     return out
 
+LABEL_GOLD, LABEL_LILAC, LABEL_INK = (98, 176, 233), (196, 146, 196), (16, 28, 62)    # BGR, from the jars' labels
+LABEL_CAP = 0.026            # one size for every word on screen (capital height, fraction of the height)
+def label(lines, H, fill='gold', cap=LABEL_CAP):
+    """Words on a soft rounded panel in the jar's label colour: DM Serif Display, upright, chocolate brown, one size."""
+    ss = 3; ch = cap * H * ss
+    f = font(F_SERIF, 200); l, t, r, b = f.getbbox('H'); px = ch * 200 / (b - t); f = font(F_SERIF, px)
+    boxes = [f.getbbox(x) for x in lines]
+    tw = max(bx[2] - bx[0] for bx in boxes); gap = 0.62 * ch
+    pw, ph = int(tw + 1.5 * ch), int(len(lines) * ch + (len(lines) - 1) * gap + 1.3 * ch)
+    pad = int(0.5 * ch)
+    im = Image.new('RGBA', (pw + 2 * pad, ph + 2 * pad), (0, 0, 0, 0))
+    col = {'gold': LABEL_GOLD, 'lilac': LABEL_LILAC}[fill][::-1]
+    sh = Image.new('RGBA', im.size, (0, 0, 0, 0))
+    ImageDraw.Draw(sh).rounded_rectangle([pad, pad + int(0.10 * ch), pad + pw, pad + ph + int(0.10 * ch)], int(0.42 * ch), fill=(40, 18, 8, 95))
+    im = Image.alpha_composite(im, sh.filter(ImageFilter.GaussianBlur(0.25 * ch)))
+    d = ImageDraw.Draw(im); d.rounded_rectangle([pad, pad, pad + pw, pad + ph], int(0.42 * ch), fill=col + (255,))
+    y = pad + 0.65 * ch
+    for x, bx in zip(lines, boxes):
+        d.text((pad + pw / 2 - (bx[2] - bx[0]) / 2 - bx[0], y - t * px / 200), x, font=f, fill=LABEL_INK[::-1] + (255,))
+        y += ch + gap
+    a = np.array(im)[..., [2, 1, 0, 3]]
+    return cv2.resize(a, (a.shape[1] // ss, a.shape[0] // ss), interpolation=cv2.INTER_AREA)
+
 def pill(text, H):
-    """Name under an ingredient (style 3)."""
-    return serif(text, 0.026 * H)
+    """Name under an ingredient: the same label, same font."""
+    return label([text], H)
 
 def ten_sprite(H):
-    return serif('10/10', 0.062 * H)
+    return label(['10/10'], H, cap=0.040)
 
 def text_sprite(text, fname, px, fill, shadow=150, track=0.0, ss=4):
     """Words as an RGBA sprite with a soft drop shadow; track = extra letter spacing (fraction of size). Drawn ss times
@@ -363,6 +388,19 @@ def cube(A, B, k, d):
         cv2.warpPerspective(lit, M, (W, H), dst=out, flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_TRANSPARENT)
     return out
 
+_PM = {}
+def person_mask(img):
+    """Soft mask of the person in a frame (rembg, human model), cached."""
+    key = img[::41, ::37].tobytes()
+    if key not in _PM:
+        from rembg import remove, new_session
+        if 'ses' not in _PM: _PM['ses'] = new_session('u2net_human_seg')
+        H, W = img.shape[:2]; sc = 540 / W
+        small = cv2.resize(img, (540, int(H * sc)), interpolation=cv2.INTER_AREA)
+        rgba = np.array(remove(Image.fromarray(cv2.cvtColor(small, cv2.COLOR_BGR2RGB)), session=_PM['ses']))
+        m = cv2.resize(rgba[..., 3], (W, H), interpolation=cv2.INTER_LINEAR).astype(np.float32) / 255
+        _PM[key] = cv2.GaussianBlur(m, (0, 0), max(1.0, W / 400))
+    return _PM[key]
 MASKS = {}      # cut-out masks for the cut-out transitions (filled by Film)
 def transition(kind, o, A, B, k, c):
     """A = outgoing frame, B = incoming frame, k = progress 0..1, c = where the cut sits in k."""
@@ -524,6 +562,32 @@ def transition(kind, o, A, B, k, c):
         dst = np.float32([[0, -y * H], [W, y * H], [W, H - y * H], [0, H + y * H]])
         out = cv2.warpPerspective(out, cv2.getPerspectiveTransform(src, dst), (W, H), borderMode=cv2.BORDER_REFLECT)
         return scale_at(out, 1 + 0.07 * sn)
+    if kind == 'focus':                              # focus pull: A slips out of focus into soft light, B comes into focus
+        ra = 0.030 * W * ease_io(clamp(k / 0.55)); rb = 0.030 * W * (1 - ease_io(clamp((k - 0.45) / 0.55)))
+        w = ease_io(clamp((k - 0.3) / 0.4)); g = 0.08 * np.sin(np.pi * k)
+        out = mix(defocus(A, ra), defocus(B, rb), w).astype(np.float32)
+        return np.clip(out * (1 + g) + 14 * g, 0, 255).astype(np.uint8)
+    if kind == 'ramp':                               # speed-ramped whip, left to right: the camera swings from A to B
+        u = k * k * (3 - 2 * k); u = u * u * (3 - 2 * u)               # slow - very fast - slow
+        x0 = int(round(W * (1 - u)))
+        strip = np.hstack([B, A]); out = np.ascontiguousarray(strip[:, x0:x0 + W])
+        return smear(out, 0.17 * W * np.sin(np.pi * k) ** 2)
+    if kind == 'glow':                               # soft golden (or white) light blooms, the shots cross inside it
+        tone = np.array([150, 214, 255] if o.get('tone') == 'gold' else [246, 248, 255], np.float32)   # BGR
+        g = 0.72 * np.sin(np.pi * k) ** 1.5
+        base = mix(A, B, ease_io(clamp((k - 0.35) / 0.30))).astype(np.float32)
+        bloom = cv2.GaussianBlur(base, (0, 0), 0.035 * W)
+        out = base + 0.35 * g * bloom
+        out = 255 - (255 - out) * (1 - g * tone / 255)                  # screen the light over the picture
+        return np.clip(out, 0, 255).astype(np.uint8)
+    if kind == 'stay':                               # she stays in front while the next shot opens behind her (wipe up),
+        m = person_mask(A)                           # then she fades into it
+        r = clamp(k / 0.62); e = ease_io(r)
+        yy = np.linspace(0, 1, H, dtype=np.float32)[:, None]
+        wm = np.clip((yy - (1.1 - 1.45 * e)) / 0.16, 0, 1)
+        back = A.astype(np.float32) * (1 - wm[..., None]) + B.astype(np.float32) * wm[..., None]
+        fg = (m * (1 - ease_io(clamp((k - 0.50) / 0.22))))[..., None]     # she has gone before the jar shows fully
+        return np.clip(back * (1 - fg) + A.astype(np.float32) * fg, 0, 255).astype(np.uint8)
     if kind == 'blurdiss':
         e = ease_io(k)
         a = defocus(scale_at(A, 1 + 0.06 * e), 0.02 * W * e)
@@ -622,13 +686,13 @@ class Film:
             GAP = 0.014 * H
             if o['kind'] == 'claims':
                 o['spr'] = [serif(t, sz * H, st, 0.86 * W) for t, st, sz, _ in o['items']]
-                o['ys'] = line_pos(o['spr'], o['y'] * H, GAP)
+                o['ys'] = line_pos(o['spr'], o['y'] * H, GAP)   # (unused in v14)
             if o['kind'] == 'carousel':
-                o['spr'] = [[serif(ls[0], 0.032 * H, 'it', 0.8 * W), serif(ls[1], 0.050 * H, 'reg', 0.8 * W)] for ls, *_ in o['items']]
-                o['ys'] = [line_pos(sp, o['y'] * H, GAP) for sp in o['spr']]
+                o['spr'] = [[label(list(ls), H, o.get('fill', 'gold'))] for ls, *_ in o['items']]
+                o['ys'] = [[o['y'] * H] for _ in o['spr']]
             if o['kind'] == 'stack':
-                o['spr'] = [serif(t, sz * H, st, 0.84 * W) for t, st, sz in o['lines']]
-                o['ys'] = line_pos(o['spr'], o['y'] * H, GAP)
+                o['spr'] = [label(o['lines'], H, o.get('fill', 'gold'))]
+                o['ys'] = [o['y'] * H + o['spr'][0].shape[0] / 2]     # y = top of the panel
             s.ov.append(o)
         # the ingredients shot: jar product shot moved to the middle, background blurred, jar kept sharp
         b = os.path.join(HERE, 'assets', 'orbit')
@@ -929,13 +993,13 @@ class Film:
             elif o['kind'] == 'stack':
                 t0, t1 = out_time(o['t0']), out_time(o['t1'])
                 if not (t0 <= t < t1): continue
-                if o.get('shade'):                 # a soft darker sky behind titles on bright, busy shots (no box)
+                if False:                          # (v14: the label panel needs no darker sky) behind titles on bright, busy shots (no box)
                     a_ = 0.38 * ease_out(clamp((t - t0) / 0.4)) * clamp((t1 - t) / 0.15)
                     if s._shade is None or s._shade.shape[0] != H:
                         g = np.clip(1 - np.linspace(0, 1, int(0.36 * H)) ** 1.6, 0, 1).astype(np.float32)
                         s._shade = g
                     g = s._shade; f[:len(g)] = (f[:len(g)] * (1 - a_ * g[:, None, None])).astype(np.uint8)
-                if o['y'] > 0.5:
+                if False:
                     band(np.mean(o['ys']), 0.40 * ease_out(clamp((t - t0) / 0.4)) * clamp((t1 - t) / 0.15))
                 for j, (spr, y) in enumerate(zip(o['spr'], o['ys'])):
                     k = t - t0 - 0.18 * j
@@ -950,7 +1014,7 @@ class Film:
                 over(f, o['spr'], o['pos'][0] * W - 0.05 * W * (1 - e), o['pos'][1] * H, a=al)
             elif o['kind'] == 'carousel':
                 c0, c1 = out_time(o['items'][0][1]), out_time(o['t1'])
-                band(np.mean(o['ys'][0]), 0.40 * ease_out(clamp((t - c0) / 0.4)) * clamp((c1 - t) / 0.3) * (t < c1))
+                if False: band(np.mean(o['ys'][0]), 0.40 * ease_out(clamp((t - c0) / 0.4)) * clamp((c1 - t) / 0.3) * (t < c1))
                 # three ingredient names travel sideways with the camera arc, one per angle of her (v10)
                 for (lines, ti, to), sprs in zip(o['items'], o['spr']):
                     t_in = out_time(ti)                    # the old name leaves before the cut, the new one after it
@@ -1094,6 +1158,9 @@ def audio(raw, out_wav):
         if o['kind'] == 'food':
             fx += [('pop', out_time(t0), -21) for _, t0, _ in o['items']]
     for t, kind, o in TRANS:
+        if kind in ('ramp', 'zoomthru'): fx.append(('whoosh-fast', out_time(t) - 0.12, -23))
+        if kind == 'glow': fx.append(('riser', out_time(t) - 0.35, -30))
+        if kind == 'stay': fx.append(('swipe', out_time(t) - 0.10, -25))
         if kind in ('tilt', 'slide', 'band', 'circle', 'cutout'): fx.append(('swipe', out_time(t) - 0.15, -23))
         if kind in ('whip', 'card', 'strips', 'enter'): fx.append(('whoosh-fast', out_time(t) - 0.15, -23))
         if kind == 'rm':
@@ -1101,7 +1168,7 @@ def audio(raw, out_wav):
             snd = 'whoosh-fast' if n in ('crossZoom', 'zoomBlur', 'zoomInOut', 'cube', 'flip', 'swap', 'bookFlip', 'pushCut') else 'swipe'
             fx.append((snd, out_time(t) - 0.18, -24))
         if kind == 'drip': fx.append(('whoosh-deep', out_time(t) - 0.05, -25))
-        if kind in ('push', 'orbit', 'zoomthru', 'spin'): fx.append(('whoosh-fast', out_time(t) - 0.20, -23))
+        if kind in ('push', 'orbit', 'spin'): fx.append(('whoosh-fast', out_time(t) - 0.20, -23))
     ins = ['-i', raw]
     for j, (name, t, db) in enumerate(fx):
         ins += ['-i', os.path.join(SFX, name + '.wav')]
@@ -1121,11 +1188,14 @@ if __name__ == '__main__':
     with tempfile.TemporaryDirectory() as td:
         film = Film(raw, W, H)
         rm = os.path.join(td, 'rm'); rmv = os.path.join(td, 'rm.mp4')
-        film.run(None, dump=rm)                                   # pass 1: both shots of each Remotion transition
-        env = dict(os.environ, PATH='/opt/node22/bin:' + os.environ.get('PATH', ''))
-        subprocess.run(['node', 'render-transitions.mjs', rm, os.path.join(rm, 'manifest.json'), rmv],
-                       cwd=os.path.join(HERE, 'remotion'), env=env, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        film.run(os.path.join(td, 'v.mp4'), rmvid=rmv)            # pass 2: the film, with Remotion's transitions
+        if any(kd == 'rm' for _, kd, _ in TRANS):
+            film.run(None, dump=rm)                               # pass 1: both shots of each Remotion transition
+            env = dict(os.environ, PATH='/opt/node22/bin:' + os.environ.get('PATH', ''))
+            subprocess.run(['node', 'render-transitions.mjs', rm, os.path.join(rm, 'manifest.json'), rmv],
+                           cwd=os.path.join(HERE, 'remotion'), env=env, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            film.run(os.path.join(td, 'v.mp4'), rmvid=rmv)        # pass 2: the film, with Remotion's transitions
+        else:
+            film.run(os.path.join(td, 'v.mp4'))
         audio(raw, os.path.join(td, 'a.wav'))
         subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', os.path.join(td, 'v.mp4'), '-i', os.path.join(td, 'a.wav'),
                         '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-shortest',

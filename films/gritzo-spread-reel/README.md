@@ -89,3 +89,15 @@ The user's own reel (her and Udveer). Raw video: her Google Drive file `1LA-nTiC
   Not used: swap (black corners), dissolve (colour glitch), filmBurn, dreamyZoom (gaudy glow).
 - Kept hand-made: Mom Mode cut-out, the chocolate drip into both texture shots, the three-angle orbit, the real jar into the ending.
 - The jump cuts at 49.28, 79.80 and 96.02 now have transitions. The almond jar picture shows beside "Chocolate Almond Spread".
+
+## v14 — her transitions, the jar's label text
+
+- She rejected every Remotion and HyperFrames preset ("turning leaf, round and round"). Her picks from a demo on her own
+  clips: push, blur, zoom, left-to-right swipe, focus pull, speed-ramp whip, "she stays, the scene changes", soft golden or
+  white light. Each kind has one job: golden light into the texture shots, white light into a new part of the story, zoom
+  into the product, whip (left to right) to Udveer, focus pull to hide a jump in the same take, push / blur between talking
+  shots, "she stays" for Mom Mode and the last line into the real jar. No chocolate-spread transition, no drips.
+- Words: her concept board. One font (DM Serif Display, upright, no italics), one size, chocolate brown on a soft rounded
+  panel in the jar's own label gold (lilac for the almond spread), always in empty space, never on the jar or a face.
+- Ending: she fades away while the real jar's shot opens behind her; "Try It Today / gritzo.com" above the jar.
+- The Remotion pass stays in the code but only runs when a Remotion transition is listed (none now).
