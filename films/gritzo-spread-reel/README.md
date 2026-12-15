@@ -115,3 +115,9 @@ The user's own reel (her and Udveer). Raw video: her Google Drive file `1LA-nTiC
 - New (her note "me in front, feathered, a shot behind me"): three times a B-roll shot plays behind her cut-out, on what
   she says: Udveer licking his fingers (0:00), the jar's back label ("something good at home"), ordering on gritzo.com
   ("maine apna pack order kar diya"). Masks are cached in `out/masks/` at 540x960 and reused for the 4K final.
+
+## v16 — the shots behind her are gone
+
+- Her note on v15 ("what nonsense is this"): the B-roll behind her cut-out looked like a fake green screen (a giant jar,
+  phone and Udveer behind her, light edges round her hair). Her framing has her head near the top, so an R10-style top
+  panel has no empty space to sit in either (mocked, also wrong). Removed; those moments are her real shots again.

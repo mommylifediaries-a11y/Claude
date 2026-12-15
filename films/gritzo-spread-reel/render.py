@@ -117,11 +117,8 @@ OVERLAYS = [   # v14: her concept board: the words sit on the jar's own label co
  dict(kind='stack', t0=100.85, t1=102.95, y=0.14, lines=['Try It Today', 'gritzo.com']),
 ]
 # v15 (her note: "me in front, feathered, a shot behind me"): voice window, source clip behind her
-BGSWAP = [
- (0.30, 2.66, (114.00, 115.46)),     # "Udveer kaafi time se chocolate spread maang raha tha" -> Udveer licking his fingers behind her
- (15.70, 19.16, (121.00, 124.60)),   # "finally... I am bringing something good at home" -> the jar's back label behind her
- (98.32, 100.50, (8.23, 10.80)),     # "maine to apna pack order kar diya hai" -> ordering on gritzo.com behind her
-]
+BGSWAP = []   # v16: removed (her note on v15: the shots behind her cut-out looked fake; her own framing leaves no
+              # empty space above her head for an R10-style top panel)
 HERO_Z = 1.15
 TEN_AT = 45.05          # Udveer says "ten"
 CREAM, BROWN, ORANGE = (246, 230, 204), (58, 35, 20), (255, 166, 64)
