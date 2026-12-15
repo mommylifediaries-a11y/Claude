@@ -26,7 +26,7 @@ SEGS = [
  (30.58, 32.85, 'label', dict(src=(28.83, 29.70), c=(0.402, 0.594), r=(0.145, 0.028), draw=31.92)),
  (32.85, 34.20, 'label', dict(src=(29.80, 30.68), c=(0.543, 0.457), r=(0.090, 0.034), draw=32.95)),
  (34.20, 36.57, 'clip', dict(src=(102.90, 105.27))),       # par asli taste to taste ka hai -> the scoop, texture (v10: longer)
- (42.10, 43.62, 'push', dict(c=(0.80, 0.48), z=0.18)),     # Udveer tastes and thinks (his reaction), slow push to his face;
+     # Udveer tastes and thinks (his reaction), slow push to his face;
                                                            # cut before he raises his fingers, so 10 comes once
  (44.62, 47.50, 'son', {}),                                # zoom punch into Udveer's close-up, "10/10"
  (54.70, 56.90, 'clip', dict(src=(130.00, 132.20))),       # so creamy, chocolatey -> the spoon drip, the texture, one long shot (v10)
@@ -34,13 +34,12 @@ SEGS = [
  (61.72, 63.18, 'clip', dict(src=(114.00, 115.46))),       # Gritzo Hazelnut Spread -> Udveer licks his fingers, loving it
  (67.75, 69.25, 'clip', dict(src=(111.05, 112.55))),       # (milk,) this chocolate spread -> spread dripping into the milk
  (72.00, 74.28, 'clip', dict(src=(115.95, 118.23))),       # bachhe ... khushi se -> Udveer eating bread
- (74.28, 75.53, 'clip', dict(src=(105.85, 107.10))),
- (75.53, 79.80, 'almondjar', {}),                          # also guys, Gritzo apna chocolate almond spread -> the almond jar on the real table (v11)       # pee lete hain -> stirring the milk (after the spread went in)
+ (74.28, 75.53, 'clip', dict(src=(105.85, 107.10))),       # pee lete hain -> stirring the milk (after the spread went in)
  (100.56, 102.95, 'hero', dict(src=108.00)),              # aap bhi aaj hi order karein -> the jar by the plant (real), TRY IT TODAY
 ]
 # Reframe cuts (v10): a long talking shot is cut to a closer framing of the same take, like a second camera.
 # v11 (her note): only gentle reframes, so faces stay inside Instagram's safe area.
-REFRAME = {52.74: (1.07, (0.5, 0.36)), 88.16: (1.06, (0.48, 0.45)), 97.88: (1.06, (0.5, 0.32))}
+REFRAME = {}   # v12: no reframes (her note: no zooming in)
 
 # The ingredients come up out of the jar one by one (her v8 note: none behind, none over the jar).
 ORBIT = [  # name, tag, tag pops in (on the spoken word), place in the grid above the jar (fractions of the frame)
@@ -54,60 +53,60 @@ ORBIT = [  # name, tag, tag pops in (on the spoken word), place in the grid abov
 #  push = into the jar and out in the close-up (T43), whip = flicked pan to the other person (T20), punch = jump in
 #  her own shot lands zoomed and settles (T22), leak = warm light between parts (T19, as in R10), cube = 3D turn into
 #  the ingredients, tilt = looking down, blurdiss = focus pull, title = the words stay while the picture cuts (T42).
-TRANS = [   # v10, her note "gaudy and cheap": mostly clean cuts on the voice, soft focus dissolves between parts,
-             # a push into the jar, a tilt down to the phone, and a camera arc (orbit) joining her three angles
+TRANS = [   # v12, her notes "no transitions, just cut into scenes" and "not zooming everything like a magnifier":
+             # every change of scene moves the camera, never zooms: it pans (slide) or tilts, with motion blur and
+             # easing, in the direction the story goes; soft focus dissolves into the ingredients and the ending;
+             # the camera arc (orbit) joins her three angles
  (5.30, 'tilt', dict(d=1)),        # mom -> phone (looking down at it)
- (10.80, 'cut', {}),               # phone -> mom with the jar
- (14.00, 'push', dict(f=(0.41, 0.62))),  # table jar -> its front label (into the jar)
- (15.48, 'cut', {}),               # -> mom
+ (10.80, 'tilt', dict(d=-1)),      # phone -> mom with the jar (looking up)
+ (14.00, 'slide', dict(d=1)),      # table jar -> its front label
+ (15.48, 'slide', dict(d=-1)),     # -> mom
  (19.25, 'blurdiss', {}),          # -> the ingredients
- (25.50, 'cut', {}),               # -> mom at the table
- (30.58, 'push', dict(f=(0.45, 0.62))),  # -> palm oil label
- (32.85, 'cut', {}),               # -> back label: the words stay on through the cut (T42)
- (34.20, 'cut', {}),               # -> the scoop (texture)
- (36.57, 'cut', {}),               # -> mom and Udveer
- (46.20, 'cut', {}),               # Udveer -> mom tastes
- (52.74, 'cut', {}),               # reframe: closer on her, "sachi, perfect rating"
- (54.70, 'cut', {}),               # -> the spoon drip (texture)
- (56.90, 'cut', {}),               # -> she eats and smiles
- (58.67, 'cut', {}),               # -> "to parents"
- (61.72, 'cut', {}),               # -> Udveer licks his fingers
- (63.18, 'cut', {}),               # -> mom
- (65.10, 'cut', {}),               # -> mom with her hands (the food pops in)
- (67.75, 'cut', {}),               # -> spread into the milk
- (69.25, 'cut', {}),               # -> mom
- (72.00, 'cut', {}),               # -> Udveer eating bread
- (74.28, 'cut', {}),               # -> stirring the milk
- (75.53, 'cut', {}),               # -> the almond spread on the table (new part)
- (79.80, 'cut', {}),               # -> mom: real almond chunks
- (83.77, 'cut', {}),
- (88.16, 'cut', {}),               # reframe: closer on the two of them
- (90.00, 'cut', {}),               # Californian almonds, crunchy almond chunks, real chocolate: three angles of her,
+ (25.50, 'slide', dict(d=1)),      # -> mom at the table
+ (30.58, 'tilt', dict(d=1)),       # -> palm oil label (looking down at the jar)
+ (32.85, 'slide', dict(d=1)),      # -> back label (preservatives)
+ (34.20, 'tilt', dict(d=1)),       # -> the scoop (texture)
+ (36.57, 'tilt', dict(d=-1)),      # -> mom and Udveer (looking up from the jar)
+ (44.62, 'slide', dict(d=1)),      # -> Udveer's close-up, 10/10
+ (46.20, 'slide', dict(d=-1)),     # Udveer -> mom tastes
+ (54.70, 'tilt', dict(d=1)),       # -> the spoon drip (texture)
+ (56.90, 'tilt', dict(d=-1)),      # -> she eats and smiles
+ (58.67, 'slide', dict(d=1)),      # -> "to parents"
+ (61.72, 'slide', dict(d=-1)),     # -> Udveer licks his fingers
+ (63.18, 'slide', dict(d=1)),      # -> mom
+ (65.10, 'slide', dict(d=-1)),     # -> mom with her hands (the food comes in)
+ (67.75, 'tilt', dict(d=1)),       # -> spread into the milk (looking down)
+ (69.25, 'tilt', dict(d=-1)),      # -> mom (looking up)
+ (72.00, 'slide', dict(d=1)),      # -> Udveer eating bread
+ (74.28, 'tilt', dict(d=1)),       # -> stirring the milk
+ (75.53, 'slide', dict(d=-1)),     # -> mom: also guys, the almond spread (new part)
+ (83.77, 'slide', dict(d=1)),      # -> mom with Udveer
+ (90.00, 'slide', dict(d=1)),      # Californian almonds, crunchy almond chunks, real chocolate: three angles of her,
  (93.20, 'orbit', dict(d=1)),      # joined by a camera arc round her (her right -> front -> left), the words
  (94.63, 'orbit', dict(d=1)),      # travel with it
- (97.88, 'cut', {}),               # reframe: closer, "maine to apna pack order kar diya"
- (100.56, 'blurdiss', {}),         # -> the jar by the plant, TRY IT TODAY
+ (100.56, 'blurdiss', {}),         # -> the jar by the plant, Try It Today
 ]
-TDUR = {'slide': (5, 6), 'tilt': (5, 6), 'push': (6, 7), 'land': (0, 10), 'cube': (8, 9), 'blurdiss': (7, 8), 'cut': (0, 0),
-        'whip': (4, 5), 'punch': (0, 12), 'leak': (9, 12), 'orbit': (8, 9)}
+TDUR = {'slide': (6, 7), 'tilt': (6, 7), 'push': (6, 7), 'land': (0, 10), 'cube': (8, 9), 'blurdiss': (7, 8), 'cut': (0, 0),
+        'whip': (4, 5), 'punch': (0, 12), 'leak': (9, 12), 'orbit': (8, 9), 'zoomthru': (6, 7), 'spin': (6, 7), 'zoomcut': (7, 3)}
 # Shots that keep their own motion (no added camera move); voice times.
-NOCAM = [(12.10, 14.00), (19.25, 23.05), (36.57, 46.10), (75.53, 79.80), (90.00, 97.88), (100.56, 102.95)]
-CONTINUOUS = [12.10, 42.10]       # effect shots that start without a cut: the shot before ends its camera move at rest
+NOCAM = [(12.10, 14.00), (19.25, 23.05), (90.00, 97.88), (100.56, 102.95)]
+CONTINUOUS = [12.10]       # effect shots that start without a cut: the shot before ends its camera move at rest
 
 # Words and pictures drawn over the finished picture, so they stay still through the moves (voice times).
 # Words (v11, her pick "3"): DM Serif Display upright in cream with italic accents in light peach, sharp, the
 # lines evenly and closely spaced; League Gothic only for MOM MODE. Lines: (text, 'reg' | 'it', cap height).
-OVERLAYS = [
+OVERLAYS = [   # v12: Title Case everywhere (her note); each claim alone on its own shot, when she says it
  dict(kind='stack', t0=12.80, t1=14.00, y=0.135, shade=True, lines=[('Gritzo', 'reg', 0.050), ('Chocolate Hazelnut Spread', 'it', 0.024)]),
- dict(kind='claims', t1=34.20, y=0.15, items=[('No Palm Oil', 'reg', 0.040, 32.17), ('no preservatives', 'it', 0.034, 33.17)]),   # stay on through the cut (T42)
- dict(kind='stack', t0=57.05, t1=58.60, y=0.14, lines=[('definitely', 'it', 0.030), ('Mom Approved', 'reg', 0.046)]),
+ dict(kind='stack', t0=31.49, t1=32.85, y=0.15, lines=[('No Palm Oil', 'reg', 0.046)]),
+ dict(kind='stack', t0=32.95, t1=34.20, y=0.15, lines=[('No Preservatives', 'reg', 0.046)]),
+ dict(kind='stack', t0=57.05, t1=58.60, y=0.14, lines=[('Definitely', 'it', 0.030), ('Mom Approved', 'reg', 0.046)]),
  dict(kind='food', t1=67.75, items=[('bread', 65.10, (0.16, 0.215)), ('roti', 65.76, (0.84, 0.215)),
                                     ('pancake', 66.30, (0.16, 0.385)), ('milk', 66.98, (0.84, 0.385))]),
- dict(kind='stack', t0=76.30, t1=79.80, y=0.135, shade=True, lines=[('Chocolate Almond', 'reg', 0.040), ('spread', 'it', 0.034)]),
- dict(kind='stack', t0=80.72, t1=83.70, y=0.655, lines=[('Real Almond Chunks', 'reg', 0.038), ('for that extra crunch', 'it', 0.030)]),
- dict(kind='carousel', y=0.655, t1=96.00, items=[(('Californian', 'Almonds'), 91.50, 93.20), (('crunchy', 'Almond Chunks'), 93.20, 94.63),
-                                                  (('real', 'Chocolate'), 94.63, None)]),
- dict(kind='stack', t0=100.85, t1=102.95, y=0.135, shade=True, lines=[('Try it', 'reg', 0.052), ('today!', 'it', 0.046)]),
+ dict(kind='stack', t0=76.30, t1=79.70, y=0.15, lines=[('Chocolate Almond', 'reg', 0.042), ('Spread', 'it', 0.036)]),
+ dict(kind='stack', t0=80.72, t1=83.65, y=0.655, lines=[('Real Almond Chunks', 'reg', 0.038), ('For That Extra Crunch', 'it', 0.030)]),
+ dict(kind='carousel', y=0.655, t1=96.00, items=[(('Californian', 'Almonds'), 91.50, 93.20), (('Crunchy', 'Almond Chunks'), 93.20, 94.63),
+                                                  (('Real', 'Chocolate'), 94.63, None)]),
+ dict(kind='stack', t0=100.85, t1=102.95, y=0.135, shade=True, lines=[('Try It', 'reg', 0.052), ('Today!', 'it', 0.046)]),
 ]
 HERO_Z = 1.15
 TEN_AT = 45.05          # Udveer says "ten"
@@ -361,18 +360,19 @@ def cube(A, B, k, d):
 def transition(kind, o, A, B, k, c):
     """A = outgoing frame, B = incoming frame, k = progress 0..1, c = where the cut sits in k."""
     H, W = A.shape[:2]
-    if kind in ('slide', 'tilt'):                     # the camera pans (or tilts) from one shot to the next
-        e = ease_io(k); d = o.get('d', 1); out = np.empty_like(B)
-        z = 1 + 0.05 * np.sin(np.pi * k)               # leans in a touch while it moves
-        if kind == 'slide':
-            n = int(W * e)
-            if d > 0: out[:, :W - n] = A[:, n:]; out[:, W - n:] = B[:, :n]
-            else: out[:, n:] = A[:, :W - n]; out[:, :n] = B[:, W - n:]
-            return scale_at(smear(out, 0.14 * W * np.sin(np.pi * k)), z)
-        n = int(H * e)
-        if d > 0: out[:H - n] = A[n:]; out[H - n:] = B[:n]
-        else: out[n:] = A[:H - n]; out[:n] = B[H - n:]
-        return scale_at(smear(out, 0.08 * H * np.sin(np.pi * k), vertical=True), z)
+    if kind in ('slide', 'tilt'):                     # the camera pans (or tilts) from one shot to the next:
+        e = ease_io(k); d = o.get('d', 1); sn = np.sin(np.pi * k)     # both shots travel, soft join, motion blur
+        vert = kind == 'tilt'; L = H if vert else W; n = L * e * d
+        def sh(img, off):
+            M = np.float32([[1, 0, 0], [0, 1, off]]) if vert else np.float32([[1, 0, off], [0, 1, 0]])
+            return cv2.warpAffine(img, M, (W, H), borderMode=cv2.BORDER_REFLECT)
+        a, b = sh(A, -n), sh(B, L * d - n)
+        seam = L - n if d > 0 else -n
+        xx = np.arange(L, dtype=np.float32)
+        m = np.clip((xx - seam) / (0.18 * L) * d + 0.5, 0, 1)
+        m = m[:, None, None] if vert else m[None, :, None]
+        out = (a * (1 - m) + b * m).astype(np.uint8)
+        return smear(out, (0.06 * H if vert else 0.08 * W) * sn * sn, vertical=vert)
     if kind == 'push':                               # push into the subject, come out in the next shot
         p = o.get('f', (0.5, 0.5))
         if k < c: u = k / c; return radial(scale_at(A, 1 + 0.5 * ease_in(u), p), 0.10 * u, p)
@@ -398,6 +398,22 @@ def transition(kind, o, A, B, k, c):
         pos = -0.3 + 1.6 * k; st = 0.9 * np.sin(np.pi * k)
         if k < c: return leak(A, pos, st)
         return leak(mix(A, B, ease_io(clamp((k - c) / (1 - c) / 0.5))), pos, st)
+    if kind == 'zoomthru':                           # zoom through: the shot rushes in, the next one settles out of it
+        if k < c:
+            u = ease_in(k / c); return radial(scale_at(A, 1 + 0.30 * u), 0.10 * u)
+        u = (k - c) / (1 - c); e = ease_out(u)
+        return radial(scale_at(B, 1 + 0.30 * (1 - e)), 0.10 * (1 - e))
+    if kind == 'spin':                               # a smooth turn: the shot turns and zooms away, the next turns in
+        d = o.get('d', 1)
+        if k < c:
+            u = ease_in(k / c); return radial(rot_scale(A, 1 + 0.28 * u, 14 * u * d), 0.08 * u)
+        u = (k - c) / (1 - c); e = ease_out(u)
+        return radial(rot_scale(B, 1 + 0.28 * (1 - e), -14 * (1 - e) * d), 0.08 * (1 - e))
+    if kind == 'zoomcut':                            # a smooth zoom into the closer framing of the same take
+        z, p = o.get('z', 1.06), o.get('f', (0.5, 0.4))
+        if k < c:
+            u = ease_in(k / c); return radial(scale_at(A, 1 + (z - 1) * u, p), 0.05 * u, p)
+        return radial(B, 0.05 * (1 - (k - c) / (1 - c)), p)
     if kind == 'orbit':                              # the camera arcs round her to the next angle (v10): the picture
         e = ease_io(k); d = o.get('d', 1); sn = np.sin(np.pi * k)   # travels sideways and turns a little, soft seam
         n = W * e * d
@@ -604,9 +620,9 @@ class Film:
             x0, y0, x1, y1 = s.jfull
             jh = (y1 - y0) * 0.86
             for i in range(n):
-                f = s.place_jar(r.read(), 0.795 * W, y1 - 0.022 * H, jh, behind=True)
+                f = r.read()                       # v12: the real jar only (her note: no pasted jars)
                 u = i / max(1, n - 1)
-                yield zoom(f, HERO_Z + 0.05 * ease_io(u), (0.56, 0.76), (0.5, 0.64))
+                yield zoom(f, HERO_Z, (0.5, 0.76), (0.5, 0.645 - 0.02 * ease_io(u)))
             r.close()
         elif kind == 'almondjar':
             # the almond spread standing on the same table, where the hazelnut jar stood; slow push in
@@ -686,7 +702,7 @@ class Film:
                 else:
                     f = prod.read(); kb = t - T1
                     bump = 0.03 * np.exp(-kb / 0.07) * np.cos(kb * 38)
-                    push = 0.05 * (t - T1) / max(0.1, v1 - T1)
+                    push = 0.015 * (t - T1) / max(0.1, v1 - T1)
                     f = rot_scale(f, 1 + push + abs(bump), 0, (p1[0], 0.62), 0, -0.4 * bump)
                     yield f
             r.close(); prod.close()
@@ -727,9 +743,6 @@ class Film:
             for i in range(n):
                 f = r.read(); t = v0 + i / FPS
                 u = clamp(i / (0.28 * FPS))
-                if u < 1:
-                    e = ease_out(u)
-                    f = zoom(f, 1.08 - 0.08 * e, (0.65, 0.35))
                 if TEN_AT <= t < 46.20:
                     f = f.copy(); k = t - TEN_AT
                     e = ease_out(clamp(k / 0.35))
@@ -877,7 +890,7 @@ class Film:
         nocam = [(fr(a0) - 3, fr(a1) - 3 if a1 < PIECES[-1][1] else total) for a0, a1 in NOCAM]
         cont = [fr(t) for t in CONTINUOUS]
         refr = [(fr(t), v) for t, v in REFRAME.items()]
-        MOVES = ['in', 'right', 'out', 'left', 'in', 'up', 'out', 'right', 'in', 'left']
+        DRIFT = ['right', 'up', 'left', 'right', 'down', 'left', 'up']   # v12: slight drifts only (her note)
         def cam(j, img):
             """A slow camera move inside each shot: push in, pull out, drift left/right, rise; it starts again on every cut."""
             q = bisect.bisect_right(bnd, j) - 1
@@ -886,9 +899,9 @@ class Film:
             L = max(1, en - st); u = (j - st) / L; dur = L / FPS
             e = 0.35 * u + 0.65 * ease_io(u)
             amp = min(0.075, 0.026 * dur + 0.012); dr = min(0.022, 0.008 * dur + 0.004)
-            mv = 'pull' if any(abs(en - c) <= 3 for c in cont) else 'in'
+            mv = 'pull' if any(abs(en - c) <= 3 for c in cont) else DRIFT[q % len(DRIFT)]
             p = (0.5, 0.22) if st == 0 else (0.5, 0.40)
-            amp = min(0.025, 0.006 * dur + 0.006)
+            amp = min(0.025, 0.006 * dur + 0.006); dr = min(0.011, 0.0035 * dur + 0.003)
             rz = [v for f0, v in refr if abs(f0 - st) <= 3]
             if rz:
                 z0, p = rz[0]; return scale_at(img, z0 * (1 + amp * e), p)
@@ -898,6 +911,7 @@ class Film:
             sc = 1 + 2.3 * dr
             if mv == 'right': return rot_scale(img, sc, 0, p, -dr * (2 * e - 1), 0)
             if mv == 'left': return rot_scale(img, sc, 0, p, dr * (2 * e - 1), 0)
+            if mv == 'down': return rot_scale(img, sc, 0, p, 0, -dr * (2 * e - 1))
             return rot_scale(img, sc, 0, p, 0, dr * (2 * e - 1))           # up
         src = s.stream(); buf = {}; cbuf = {}; nxt = 0; LOOK = 16
         def get(j):
@@ -952,8 +966,8 @@ def audio(raw, out_wav):
         if o['kind'] == 'food':
             fx += [('pop', out_time(t0), -21) for _, t0, _ in o['items']]
     for t, kind, o in TRANS:
-        if kind == 'tilt': fx.append(('swipe', out_time(t) - 0.12, -23))
-        if kind in ('push', 'orbit'): fx.append(('whoosh-fast', out_time(t) - 0.20, -22))
+        if kind in ('tilt', 'slide'): fx.append(('swipe', out_time(t) - 0.15, -23))
+        if kind in ('push', 'orbit', 'zoomthru', 'spin'): fx.append(('whoosh-fast', out_time(t) - 0.20, -23))
     ins = ['-i', raw]
     for j, (name, t, db) in enumerate(fx):
         ins += ['-i', os.path.join(SFX, name + '.wav')]

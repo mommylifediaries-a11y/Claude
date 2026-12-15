@@ -73,3 +73,8 @@ The user's own reel (her and Udveer). Raw video: her Google Drive file `1LA-nTiC
   that extra crunch"; the ending shows both jars side by side on the table; richer, lighter grade; less blur when the
   jar flies; no muddy dissolves; bigger food stickers held longer; a soft piano music bed (`music.py`, made with the
   lemo-opuscar sampler, Salamander piano) ducked under her voice.
+- v12 (her notes on v11): the pasted almond jar is gone (table and ending): the ending is her real jar shot only;
+  "No Palm Oil" and "No Preservatives" each come alone on their own shot as she says them; Title Case on every word;
+  no zooming anywhere (no reframes, no push-ins): each shot only drifts slightly (pan or tilt, at most about 1 %);
+  every change of scene is a smooth camera pan or tilt with motion blur and a soft join (direction follows the
+  story), soft focus dissolves into the ingredients and the ending, and the camera arc across her three angles.
