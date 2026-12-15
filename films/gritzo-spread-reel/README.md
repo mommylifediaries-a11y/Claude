@@ -65,3 +65,11 @@ The user's own reel (her and Udveer). Raw video: her Google Drive file `1LA-nTiC
   the scoop and the spoon drip (texture) are now long shots of their own; the almond jar has no drop shadow; her three
   angles are joined by a camera arc (orbit) with "Californian almonds / crunchy almond chunks / real chocolate"
   travelling with it; the reel ends on the real jar by the plant with "Try it today!"; fewer, softer sounds.
+- v11 (her notes on v10, and the mistakes list I gave her): text in her pick "3" (DM Serif Display upright cream +
+  italic peach), drawn 4x and scaled down so small words have no gaps, every two-line title spaced the same from the
+  baseline; League Gothic only on MOM MODE; soft darker sky or band behind words on busy shots (no boxes); gentle
+  reframes only (faces stay in Instagram's safe area; none on her and Udveer at the table); the almond spread part
+  now shows the almond jar standing on the real table where the hazelnut jar stood, and "Real almond chunks / for
+  that extra crunch"; the ending shows both jars side by side on the table; richer, lighter grade; less blur when the
+  jar flies; no muddy dissolves; bigger food stickers held longer; a soft piano music bed (`music.py`, made with the
+  lemo-opuscar sampler, Salamander piano) ducked under her voice.
