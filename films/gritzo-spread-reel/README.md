@@ -101,3 +101,17 @@ The user's own reel (her and Udveer). Raw video: her Google Drive file `1LA-nTiC
   panel in the jar's own label gold (lilac for the almond spread), always in empty space, never on the jar or a face.
 - Ending: she fades away while the real jar's shot opens behind her; "Try It Today / gritzo.com" above the jar.
 - The Remotion pass stays in the code but only runs when a Remotion transition is listed (none now).
+
+## v15 — her notes on v14
+
+- One colour for all words: the jar's gold label (no lilac). Smaller ingredient tags (no overlap, inside the safe area).
+- Words pop in with a small overshoot and one light sweep, and pop out; they always leave before the next transition
+  starts (no ghost words in a blurred frame).
+- Food pictures: smaller, in one row above her head, no box shadow; each pops in with a little wiggle, floats, pops out
+  where it is (never over her face).
+- Soft golden-white light leaks across the push, blur, swipe and zoom transitions.
+- "She stays" (Mom Mode and the ending) rebuilt: the next shot sweeps in behind her cut-out (feathered edge), then she
+  whips off with motion blur; no see-through ghost of her.
+- New (her note "me in front, feathered, a shot behind me"): three times a B-roll shot plays behind her cut-out, on what
+  she says: Udveer licking his fingers (0:00), the jar's back label ("something good at home"), ordering on gritzo.com
+  ("maine apna pack order kar diya"). Masks are cached in `out/masks/` at 540x960 and reused for the 4K final.

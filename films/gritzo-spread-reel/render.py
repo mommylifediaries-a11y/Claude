@@ -59,7 +59,7 @@ TRANS = [   # v14, her picks: push, blur, zoom, left-to-right swipe, focus pull,
              #   zoom          = into the product / a close-up                 whip (L->R) = Udveer / energy
              #   focus pull    = a jump inside the same take                   push (L->R) / blur = between talking shots
              #   she stays     = Mom Mode, and the last line into the real jar
- (5.30, 'cutout', dict(mask='mommode', idx=48)),   # she stays in front while the phone shot slides in behind her
+ (5.30, 'stay', dict(side=1)),                     # she stays in front while the phone shot sweeps in behind her
  (10.80, 'glow', dict(tone='white')),              # new part: she found it
  (14.00, 'zoomthru', {}),                          # into the jar, onto its front label
  (15.48, 'slide', dict(d=-1)),                     # push back to her
@@ -104,17 +104,23 @@ CONTINUOUS = [12.10]       # effect shots that start without a cut: the shot bef
 OVERLAYS = [   # v14: her concept board: the words sit on the jar's own label colour (gold; lilac for the almond
                # spread), one font, one size, upright only, in empty space (never on the jar or a face)
  dict(kind='stack', t0=12.80, t1=14.00, y=0.135, lines=['Gritzo', 'Chocolate Hazelnut Spread']),
- dict(kind='stack', t0=31.49, t1=32.85, y=0.745, lines=['No Palm Oil']),
- dict(kind='stack', t0=32.95, t1=34.20, y=0.745, lines=['No Preservatives']),
+ dict(kind='stack', t0=31.49, t1=32.85, y=0.715, lines=['No Palm Oil']),
+ dict(kind='stack', t0=32.95, t1=34.20, y=0.748, lines=['No Preservatives']),
  dict(kind='stack', t0=57.05, t1=58.60, y=0.14, lines=['Definitely', 'Mom Approved']),
- dict(kind='food', t1=67.75, items=[('bread', 65.10, (0.16, 0.215)), ('roti', 65.76, (0.84, 0.215)),
-                                    ('pancake', 66.30, (0.16, 0.385)), ('milk', 66.98, (0.84, 0.385))]),
+ dict(kind='food', t1=67.75, items=[('bread', 65.10, (0.135, 0.195)), ('roti', 65.76, (0.378, 0.185)),
+                                    ('pancake', 66.30, (0.622, 0.185)), ('milk', 66.98, (0.865, 0.195))]),
  dict(kind='jar', t0=76.14, t1=79.70, name='almond', pos=(0.21, 0.275), h=0.19),
- dict(kind='stack', t0=76.30, t1=79.70, y=0.20, x=0.66, fill='lilac', lines=['Chocolate Almond', 'Spread']),
- dict(kind='stack', t0=80.72, t1=83.65, y=0.66, fill='lilac', lines=['Real Almond Chunks', 'For That Extra Crunch']),
- dict(kind='carousel', y=0.68, t1=96.00, fill='lilac', items=[(('Californian Almonds',), 91.50, 93.20), (('Crunchy Almond Chunks',), 93.20, 94.63),
+ dict(kind='stack', t0=76.30, t1=79.70, y=0.20, x=0.66, lines=['Chocolate Almond', 'Spread']),
+ dict(kind='stack', t0=80.72, t1=83.65, y=0.66, lines=['Real Almond Chunks', 'For That Extra Crunch']),
+ dict(kind='carousel', y=0.68, t1=96.00, items=[(('Californian Almonds',), 91.50, 93.20), (('Crunchy Almond Chunks',), 93.20, 94.63),
                                                   (('Real Chocolate',), 94.63, None)]),
  dict(kind='stack', t0=100.85, t1=102.95, y=0.14, lines=['Try It Today', 'gritzo.com']),
+]
+# v15 (her note: "me in front, feathered, a shot behind me"): voice window, source clip behind her
+BGSWAP = [
+ (0.30, 2.66, (114.00, 115.46)),     # "Udveer kaafi time se chocolate spread maang raha tha" -> Udveer licking his fingers behind her
+ (15.70, 19.16, (121.00, 124.60)),   # "finally... I am bringing something good at home" -> the jar's back label behind her
+ (98.32, 100.50, (8.23, 10.80)),     # "maine to apna pack order kar diya hai" -> ordering on gritzo.com behind her
 ]
 HERO_Z = 1.15
 TEN_AT = 45.05          # Udveer says "ten"
@@ -218,7 +224,7 @@ def line_pos(sprs, ytop, gap):
     return out
 
 LABEL_GOLD, LABEL_LILAC, LABEL_INK = (98, 176, 233), (196, 146, 196), (16, 28, 62)    # BGR, from the jars' labels
-LABEL_CAP = 0.026            # one size for every word on screen (capital height, fraction of the height)
+LABEL_CAP = 0.024            # one size for every word on screen (capital height, fraction of the height)
 def label(lines, H, fill='gold', cap=LABEL_CAP):
     """Words on a soft rounded panel in the jar's label colour: DM Serif Display, upright, chocolate brown, one size."""
     ss = 3; ch = cap * H * ss
@@ -242,7 +248,7 @@ def label(lines, H, fill='gold', cap=LABEL_CAP):
 
 def pill(text, H):
     """Name under an ingredient: the same label, same font."""
-    return label([text], H)
+    return label([text], H, cap=0.019)
 
 def ten_sprite(H):
     return label(['10/10'], H, cap=0.040)
@@ -344,7 +350,7 @@ def leak(img, pos, strength):
         yy, xx = np.mgrid[0:H // 8, 0:W // 8].astype(np.float32)
         _LEAK[key] = (xx / (W / 8) + 0.35 * yy / (H / 8)) / 1.35
     d = _LEAK[key] - pos; band = np.exp(-d * d / (2 * 0.16 ** 2)) * strength
-    col = np.stack([110 + 70 * np.clip(-d * 4, 0, 1), 150 + 50 * np.exp(-d * d / 0.002), np.full_like(d, 255)], -1)
+    col = np.stack([135 + 90 * np.exp(-d * d / 0.004), 198 + 45 * np.exp(-d * d / 0.004), np.full_like(d, 255)], -1)   # golden to white
     lay = cv2.resize((band[..., None] * col).astype(np.float32), (W, H), interpolation=cv2.INTER_LINEAR)
     f = img.astype(np.float32)
     return np.clip(255 - (255 - f) * (255 - lay) / 255, 0, 255).astype(np.uint8)
@@ -399,11 +405,18 @@ def person_mask(img):
         small = cv2.resize(img, (540, int(H * sc)), interpolation=cv2.INTER_AREA)
         rgba = np.array(remove(Image.fromarray(cv2.cvtColor(small, cv2.COLOR_BGR2RGB)), session=_PM['ses']))
         m = cv2.resize(rgba[..., 3], (W, H), interpolation=cv2.INTER_LINEAR).astype(np.float32) / 255
-        _PM[key] = cv2.GaussianBlur(m, (0, 0), max(1.0, W / 400))
+        m = np.clip((m - 0.15) / 0.7, 0, 1)
+        _PM[key] = cv2.GaussianBlur(m, (0, 0), max(1.0, W / 260))       # feathered edge
     return _PM[key]
 MASKS = {}      # cut-out masks for the cut-out transitions (filled by Film)
 def transition(kind, o, A, B, k, c):
     """A = outgoing frame, B = incoming frame, k = progress 0..1, c = where the cut sits in k."""
+    f = _transition(kind, o, A, B, k, c)
+    if kind in ('slide', 'blurdiss', 'ramp', 'zoomthru'):   # a soft golden-white light leak sweeps across at the cut
+        f = leak(f, -0.35 + 1.7 * k, 0.55 * np.sin(np.pi * k) ** 1.2)
+    return f
+
+def _transition(kind, o, A, B, k, c):
     H, W = A.shape[:2]
     if kind in ('slide', 'tilt'):                     # the camera pans (or tilts) from one shot to the next:
         e = ease_io(k); d = o.get('d', 1); sn = np.sin(np.pi * k)     # both shots travel, soft join, motion blur
@@ -583,11 +596,23 @@ def transition(kind, o, A, B, k, c):
     if kind == 'stay':                               # she stays in front while the next shot opens behind her (wipe up),
         m = person_mask(A)                           # then she fades into it
         r = clamp(k / 0.62); e = ease_io(r)
-        yy = np.linspace(0, 1, H, dtype=np.float32)[:, None]
-        wm = np.clip((yy - (1.1 - 1.45 * e)) / 0.16, 0, 1)
-        back = A.astype(np.float32) * (1 - wm[..., None]) + B.astype(np.float32) * wm[..., None]
-        fg = (m * (1 - ease_io(clamp((k - 0.50) / 0.22))))[..., None]     # she has gone before the jar shows fully
-        return np.clip(back * (1 - fg) + A.astype(np.float32) * fg, 0, 255).astype(np.uint8)
+        if o.get('side'):                            # the next shot sweeps in from the side behind her, motion-blurred
+            xx = np.linspace(0, 1, W, dtype=np.float32)[None, :]
+            wm = np.broadcast_to(np.clip((xx - (1.1 - 1.3 * e)) / 0.10, 0, 1), (H, W))
+            bb = smear(B, 0.12 * W * np.sin(np.pi * r))
+        else:
+            yy = np.linspace(0, 1, H, dtype=np.float32)[:, None]
+            wm = np.broadcast_to(np.clip((yy - (1.1 - 1.45 * e)) / 0.16, 0, 1), (H, W)); bb = B
+        back = A.astype(np.float32) * (1 - wm[..., None]) + bb.astype(np.float32) * wm[..., None]
+        u = clamp((k - 0.52) / 0.30)                 # then she leaves: a quick whip off to the left, no see-through ghost
+        off = -W * 1.15 * ease_in(u)
+        M = np.float32([[1, 0, off], [0, 1, 0]])
+        her = cv2.warpAffine(A, M, (W, H)); mm = cv2.warpAffine(m, M, (W, H))
+        if u > 0:
+            px = 0.22 * W * np.sin(np.pi * u); her = smear(her, px)
+            mm = smear((mm * 255).astype(np.uint8), px).astype(np.float32) / 255
+        fg = mm[..., None]
+        return np.clip(back * (1 - fg) + her.astype(np.float32) * fg, 0, 255).astype(np.uint8)
     if kind == 'blurdiss':
         e = ease_io(k)
         a = defocus(scale_at(A, 1 + 0.06 * e), 0.02 * W * e)
@@ -693,6 +718,12 @@ class Film:
             if o['kind'] == 'stack':
                 o['spr'] = [label(o['lines'], H, o.get('fill', 'gold'))]
                 o['ys'] = [o['y'] * H + o['spr'][0].shape[0] / 2]     # y = top of the panel
+            if 't1' in o:
+                T1 = out_time(o['t1']); T0 = out_time(o.get('t0', min([x[1] for x in o.get('items', [])] or [o['t1'] - 5])))
+                for tc, kd, _ in TRANS:
+                    ws = out_time(tc) - TDUR[kd][0] / FPS
+                    if T0 + 0.4 < ws < T1 + 0.25: T1 = min(T1, ws - 0.04)
+                o['T1'] = T1
             s.ov.append(o)
         # the ingredients shot: jar product shot moved to the middle, background blurred, jar kept sharp
         b = os.path.join(HERE, 'assets', 'orbit')
@@ -728,10 +759,10 @@ class Film:
         hm = zoom(cv2.merge([m, m, m]), HERO_Z, (0.5, 0.76), (0.5, 0.645))[..., 0]
         MASKS['hero'] = cv2.GaussianBlur(hm, (0, 0), 1.0).astype(np.float32) / 255
         # food stickers (her picture) and the two Gritzo jars (her gritzo.com screenshots)
-        s.food = {}
+        s.food = {}                                   # (v15: smaller, in a row above her head)
         for n_ in ['bread', 'roti', 'pancake', 'milk']:
             im = cv2.imread(os.path.join(HERE, 'assets', 'icons', n_ + '.png'), cv2.IMREAD_UNCHANGED)
-            sc = 0.25 * W / max(im.shape[:2]); s.food[n_] = cv2.resize(im, None, fx=sc, fy=sc, interpolation=cv2.INTER_AREA)
+            sc = 0.20 * W / max(im.shape[:2]); s.food[n_] = cv2.resize(im, None, fx=sc, fy=sc, interpolation=cv2.INTER_AREA)
         s.brand = {n_: cv2.imread(os.path.join(HERE, 'assets', 'brand', n_ + '.png'), cv2.IMREAD_UNCHANGED) for n_ in ['almond', 'hazelnut']}
         def by_h(img, h):
             sc = h / img.shape[0]; return cv2.resize(img, None, fx=sc, fy=sc, interpolation=cv2.INTER_AREA)
@@ -982,8 +1013,10 @@ class Film:
             r0, r1 = int(max(0, yc - 0.2 * H)), int(min(H, yc + 0.2 * H))
             f[r0:r1] = (f[r0:r1] * (1 - g[r0:r1, None, None])).astype(np.uint8)
         def rise(spr, x, y, k, out_a=1.0):
-            e = ease_out(clamp(k / 0.35))
-            over(f, spr, x, y + H * 0.025 * (1 - e), a=e * out_a)
+            sc = 0.55 + 0.45 * ease_back(clamp(k / 0.42), 2.2)          # pops in with a small overshoot
+            if 0.30 < k < 1.10: spr = shine(spr, -0.3 + 1.6 * (k - 0.30) / 0.8, 0.12, 0.45)   # a light sweeps across once
+            sc *= 0.88 + 0.12 * out_a                                    # and pops out
+            over(f, spr, x, y, s=sc, a=clamp(k / 0.12) * out_a)
         for o in s.ov:
             if o['kind'] == 'claims':
                 end = out_time(o['t1'])
@@ -991,7 +1024,7 @@ class Film:
                     k = t - out_time(t0)
                     if k >= 0 and t < end: rise(spr, W / 2, y, k, clamp((end - t) / 0.12))
             elif o['kind'] == 'stack':
-                t0, t1 = out_time(o['t0']), out_time(o['t1'])
+                t0, t1 = out_time(o['t0']), o['T1']
                 if not (t0 <= t < t1): continue
                 if False:                          # (v14: the label panel needs no darker sky) behind titles on bright, busy shots (no box)
                     a_ = 0.38 * ease_out(clamp((t - t0) / 0.4)) * clamp((t1 - t) / 0.15)
@@ -1003,15 +1036,17 @@ class Film:
                     band(np.mean(o['ys']), 0.40 * ease_out(clamp((t - t0) / 0.4)) * clamp((t1 - t) / 0.15))
                 for j, (spr, y) in enumerate(zip(o['spr'], o['ys'])):
                     k = t - t0 - 0.18 * j
-                    if k > 0: rise(spr, o.get('x', 0.5) * W, y, k, clamp((t1 - t) / 0.15))
+                    if k > 0: rise(spr, o.get('x', 0.5) * W, y, k, ease_io(clamp((t1 - t) / 0.20)))
             elif o['kind'] == 'jar':               # the almond spread: a clean picture of the jar on the empty curtain
-                t0, t1 = out_time(o['t0']), out_time(o['t1'])
+                t0, t1 = out_time(o['t0']), o['T1']
                 if not (t0 <= t < t1): continue
                 if 'spr' not in o:
                     im = s.brand[o['name']]; sc = o['h'] * H / im.shape[0]
                     o['spr'] = cv2.resize(im, None, fx=sc, fy=sc, interpolation=cv2.INTER_AREA)
-                e = ease_out(clamp((t - t0) / 0.5)); al = e * clamp((t1 - t) / 0.2)
-                over(f, o['spr'], o['pos'][0] * W - 0.05 * W * (1 - e), o['pos'][1] * H, a=al)
+                k = t - t0; ex = ease_io(clamp((t1 - t) / 0.20))
+                sc = (0.55 + 0.45 * ease_back(clamp(k / 0.45), 2.0)) * (0.88 + 0.12 * ex)
+                sp = shine(o['spr'], -0.3 + 1.6 * (k - 0.35) / 0.8, 0.12, 0.40) if 0.35 < k < 1.15 else o['spr']
+                over(f, sp, o['pos'][0] * W, o['pos'][1] * H + 0.006 * H * np.sin(2 * np.pi * k / 2.2), s=sc, a=clamp(k / 0.12) * ex)
             elif o['kind'] == 'carousel':
                 c0, c1 = out_time(o['items'][0][1]), out_time(o['t1'])
                 if False: band(np.mean(o['ys'][0]), 0.40 * ease_out(clamp((t - c0) / 0.4)) * clamp((c1 - t) / 0.3) * (t < c1))
@@ -1031,19 +1066,18 @@ class Film:
                         over(f, spr, x, y, a=al)
             elif o['kind'] == 'food':
                 # bread, roti, pancake, milk: her food pictures pop in on each word at the sides, sway gently, then go
-                end = out_time(o['t1'])
+                end = o['T1']
                 if t >= end: continue
                 for j, (name, tw, pos) in enumerate(o['items']):
                     k = t - out_time(tw)
                     if k < 0: continue
-                    e = ease_out(clamp(k / 0.35))
-                    ex = ease_in(clamp((t - (end - 0.25)) / 0.25))
+                    ex = ease_io(clamp((end - t) / 0.22))                 # pops out where it is
                     spr = s.food[name]
-                    sc = 0.85 + 0.15 * e
-                    x = pos[0] * W; y = pos[1] * H + 0.02 * H * (1 - e)
-                    al = e * (1 - ex)
-                    over(f, shadow_of(spr, spr.shape[0] * 0.04, 0.35), x + 0.008 * W, y + 0.018 * H, s=sc, a=al)
-                    over(f, spr, x, y, s=sc, a=al)
+                    sc = ease_back(clamp(k / 0.40), 2.4) * (0.6 + 0.4 * ex)
+                    ang = 9 * np.sin(k * 9) * np.exp(-k * 3.5) * (1 if j % 2 else -1)   # a little wiggle as it lands
+                    if abs(ang) > 0.3: spr = rot2d(spr, ang)
+                    x = pos[0] * W; y = pos[1] * H + 0.006 * H * np.sin(2 * np.pi * (k / 1.6 + j * 0.25))   # floats
+                    over(f, spr, x, y, s=sc, a=clamp(k / 0.10) * ex)
         return f
 
     def run(s, out_video, dump=None, rmvid=None):
@@ -1096,8 +1130,35 @@ class Film:
                 except StopIteration: buf[nxt] = buf[nxt - 1]
                 nxt += 1
             return buf[min(j, total - 1)]
+        bgs = []
+        for v0, v1, (s0, s1) in BGSWAP:
+            f0, f1 = fr(v0), fr(v1)
+            clipf = grab(s.raw, s0, s1, s.W, s.H)
+            bgs.append((f0, f1, clipf, v0))
+        mdir = os.path.join(HERE, 'out', 'masks'); os.makedirs(mdir, exist_ok=True)
+        prevm = {}
+        def swap(j, img):
+            for f0, f1, clipf, v0 in bgs:
+                if not (f0 <= j < f1): continue
+                u = (j - f0) / max(1, f1 - f0 - 1)
+                bg = clipf[min(len(clipf) - 1, int(u * (len(clipf) - 1)))]
+                bg = cv2.GaussianBlur(bg, (0, 0), 0.0035 * s.W)
+                bg = (bg.astype(np.float32) * 0.92).astype(np.uint8)
+                mp = os.path.join(mdir, f'{v0:.2f}_{j - f0:04d}.png')
+                if os.path.exists(mp):
+                    m = cv2.imread(mp, cv2.IMREAD_GRAYSCALE).astype(np.float32) / 255
+                    m = cv2.resize(m, (s.W, s.H), interpolation=cv2.INTER_LINEAR)
+                else:
+                    m = person_mask(img)
+                    if v0 in prevm and prevm[v0].shape == m.shape: m = 0.65 * m + 0.35 * prevm[v0]   # steady edges
+                    cv2.imwrite(mp, cv2.resize((m * 255).astype(np.uint8), (540, 960), interpolation=cv2.INTER_AREA))
+                prevm[v0] = m
+                fade = ease_io(clamp(min(j - f0, f1 - 1 - j) / (0.35 * FPS)))   # the shot behind her fades in and out
+                a = (1 - m)[..., None] * fade
+                return (img.astype(np.float32) * (1 - a) + bg.astype(np.float32) * a).astype(np.uint8)
+            return img
         def C(j):
-            if j not in cbuf: cbuf[j] = cam(j, get(j))
+            if j not in cbuf: cbuf[j] = swap(j, cam(j, get(j)))
             return cbuf[j]
         def diff(j):
             a, b = get(j - 1), get(j)
