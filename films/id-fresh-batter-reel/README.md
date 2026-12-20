@@ -1,0 +1,12 @@
+# iD Fresh Idly & Dosa Batter reel
+
+Her script (Google Doc screenshots, 2026-12-20) cut from her two Drive files (folder `1wFqyrFCx8-1pQONWPHeD_vfpiMku5qGi`, not in the repo):
+- `video-output-E3545E0A-…-1.mp4`: her phone rough-cut, 2158x3840, 106 s, 37 shots, sync sound only on the talking shots.
+- `C0373.mp4`: camera covered, her voice-over (74 s).
+
+`python3 edit.py PHONE VO OUT.mp4 960|3840` makes the reel: her sync on the talking shots (opening, "taste aur quality", sofa and
+call to action), the voice-over over matching B-roll elsewhere, soft transitions between parts, the Gritzo piano bed ducked under
+her voice, and two lines of text in DM Serif Display ("Mumma, Bahut Tasty Tha!" beside her head, "Try iD Fresh / Idly & Dosa Batter"
+above the pack). Set `WORK=` to a scratch folder for the temporary files.
+
+- v1 (preview, 1:19): first cut, waiting for her notes.
