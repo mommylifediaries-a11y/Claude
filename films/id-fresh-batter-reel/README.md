@@ -205,3 +205,15 @@ above the pack). Set `WORK=` to a scratch folder for the temporary files.
   low-colour areas only; the food keeps its texture), then lifted.
 - Dark dosa shots matched to the other food shots (pan 80 -> 86, flip 58 -> 75 mean brightness).
 - Dosa clip `previews/dosa-part-v30.mp4`: made from v29 frames; rings full size from the landing, only on the dosa.
+
+## v30 (2026-12-21)
+- Flip shot removed; the folded dosa with the spatula on it fills its time (steady x0.62, no ramp). Its grade is back
+  to the earlier lift (1.45).
+- Ring widths measured on the finished swirl (share of radius, centre to edge): white 0-28%, orange 28-43%,
+  yellow 43-59%, green 59-82%, pink to the rim.
+- `swirl_clip.py`: the rings-being-poured shot laid out in those rings on the batter ellipse (smoothed per frame);
+  her hand and the steel bowl are never painted.
+- `dosa_clip.py`: the folded dosa shows the same rings in the same widths around the middle of the fold, tracked on
+  the dosa, colour only on the dosa itself, its own grain kept.
+- `splice_frames.py` puts the worked frames back into the reel (frames 1240-1362 at 1080p).
+- Stills: `dosa-storyboard.jpg`. Previews: `previews/reel-v30.mp4`, `previews/dosa-part-v31.mp4`.
