@@ -7,7 +7,7 @@
 #        python edit.py still T [T ...]        -> out/still-T.jpg
 import math, os, subprocess, sys, numpy as np, cv2
 from PIL import Image, ImageDraw, ImageFont
-import gfx, fxref
+import gfx, fxref, capstyle
 
 HERE = os.path.dirname(os.path.abspath(__file__)); os.chdir(HERE)
 FONTS = '../screen-time-talk/fonts/'
@@ -37,33 +37,33 @@ TRANS = {1.26: 'punch', 3.50: 'punch', 24.60: 'punch', 38.30: 'blur', 83.23: 'fl
 
 # ---------------- running English captions (timed to the words they say) ----------------
 CAPS = [
-    (0.00, 1.10, 'Avni, look at this!'), (1.10, 3.45, "What's that on Sachin Tendulkar's arm?"),
-    (4.02, 4.65, 'Show me?'), (4.70, 7.35, 'Oh, this is SugarFit!'),
-    (7.40, 8.15, 'SugarFit?'), (8.18, 10.30, "Yes, I've heard of it,"), (10.34, 12.05, 'seen it on Insta too.'),
-    (12.10, 13.92, 'But does it actually work?'),
-    (13.96, 16.20, 'Remember Riya, my college friend?'), (16.26, 19.25, 'Yes, yes, your best friend Riya.'),
-    (19.30, 21.95, "She's lost 25 kgs in 4 months,"), (22.02, 24.45, 'literally with SugarFit.'),
-    (24.50, 25.35, 'Seriously?'), (25.39, 26.25, 'And look at us,'), (26.29, 28.22, 'our Monday diet plan'),
-    (28.26, 29.72, 'never even reaches Monday!'),
-    (29.78, 31.32, 'But Gagan,'), (31.37, 33.28, "it's not just about Riya."),
-    (33.32, 35.28, 'Over 1 lakh people'), (35.31, 38.00, 'have transformed their health with SugarFit.'),
-    (38.04, 40.00, 'Plus, they were awarded'), (40.03, 43.64, 'at the Times Network HealthVerse Awards 2026,'),
-    (43.68, 45.92, 'where Union Minister JP Nadda ji'), (45.95, 47.34, 'presented the award.'),
-    (47.38, 48.90, 'So what do they actually do?'), (48.94, 50.70, 'Just hand you a PDF diet chart?'),
-    (50.74, 51.45, 'Oh no!'), (51.48, 54.70, 'First, metabolic tests at your home,'),
-    (54.74, 57.08, 'then doctors decode the results.'),
-    (57.12, 58.54, 'After that, a nutritionist,'), (58.57, 61.28, 'as per your body, lifestyle and goals,'),
-    (61.32, 64.72, 'makes personalised nutrition and fitness plans.'),
-    (64.76, 66.46, 'But office, home, Udvir,'), (66.50, 69.70, "and now this, isn't it hard to manage?"),
-    (69.96, 71.04, 'Actually, no.'), (71.07, 73.25, 'You get dedicated coaches,'),
-    (73.28, 75.17, 'you get 24x7 support,'), (75.20, 77.70, 'guidance and accountability,'),
-    (77.72, 79.88, 'with a plan that fits your needs.'),
-    (79.92, 80.70, 'Wow!'), (80.74, 81.44, "Let's do it!"), (81.47, 83.02, 'No more Monday excuses.'),
-    (83.06, 83.55, 'Done!'), (83.58, 85.72, '2027 resolution decided.'),
-    (85.78, 86.88, 'Being parents,'), (86.91, 88.96, 'managing home, work and kids,'),
-    (89.00, 90.38, "it's often hard"), (90.40, 92.76, 'to make our own health a priority.'),
-    (92.80, 94.95, 'But with the right guidance and support by SugarFit,'),
-    (94.98, 97.90, "you don't have to figure it all out on your own."),
+    (0.00, 1.10, 'Avni, *look* at this!'), (1.10, 3.45, "What's that on *Sachin Tendulkar's* arm?"),
+    (4.02, 4.65, 'Show *me?*'), (4.70, 7.35, 'Oh, this is *SugarFit!*'),
+    (7.40, 8.15, '*SugarFit?*'), (8.18, 10.30, "Yes, I've *heard* of it,"), (10.34, 12.05, 'seen it on *Insta* too.'),
+    (12.10, 13.92, 'But does it actually *work?*'),
+    (13.96, 16.20, 'Remember *Riya,* my college friend?'), (16.26, 19.25, 'Yes, yes, your best friend *Riya.*'),
+    (19.30, 21.95, "She's lost *25 kgs* in 4 months,"), (22.02, 24.45, 'literally with *SugarFit.*'),
+    (24.50, 25.35, '*Seriously?*'), (25.39, 26.25, 'And look at *us,*'), (26.29, 28.22, 'our *Monday* diet plan'),
+    (28.26, 29.72, 'never even reaches *Monday!*'),
+    (29.78, 31.32, 'But *Gagan,*'), (31.37, 33.28, "it's not just about *Riya.*"),
+    (33.32, 35.28, 'Over *1 lakh* people'), (35.31, 38.00, 'have *transformed* their health with SugarFit.'),
+    (38.04, 40.00, 'Plus, they were *awarded*'), (40.03, 43.64, 'at the Times Network *HealthVerse* Awards 2026,'),
+    (43.68, 45.92, 'where Union Minister *JP Nadda* ji'), (45.95, 47.34, 'presented the *award.*'),
+    (47.38, 48.90, 'So what do they *actually* do?'), (48.94, 50.70, 'Just hand you a *PDF* diet chart?'),
+    (50.74, 51.45, 'Oh *no!*'), (51.48, 54.70, 'First, *metabolic tests* at your home,'),
+    (54.74, 57.08, 'then *doctors* decode the results.'),
+    (57.12, 58.54, 'After that, a *nutritionist,*'), (58.57, 61.28, 'as per your body, lifestyle and *goals,*'),
+    (61.32, 64.72, 'makes *personalised* nutrition and fitness plans.'),
+    (64.76, 66.46, 'But office, home, *Udvir,*'), (66.50, 69.70, "and now this, isn't it *hard* to manage?"),
+    (69.96, 71.04, 'Actually, *no.*'), (71.07, 73.25, 'You get dedicated *coaches,*'),
+    (73.28, 75.17, 'you get *24x7* support,'), (75.20, 77.70, 'guidance and *accountability,*'),
+    (77.72, 79.88, 'with a plan that *fits* your needs.'),
+    (79.92, 80.70, '*Wow!*'), (80.74, 81.44, "Let's *do it!*"), (81.47, 83.02, 'No more *Monday* excuses.'),
+    (83.06, 83.55, '*Done!*'), (83.58, 85.72, '*2027* resolution decided.'),
+    (85.78, 86.88, 'Being *parents,*'), (86.91, 88.96, 'managing home, work and *kids,*'),
+    (89.00, 90.38, "it's often *hard*"), (90.40, 92.76, 'to make our own *health* a priority.'),
+    (92.80, 94.95, 'But with the right guidance and support by *SugarFit,*'),
+    (94.98, 97.90, "you don't have to figure it all out on your *own.*"),
 ]
 
 # ---------------- media ----------------
@@ -214,19 +214,7 @@ def ad_tag(out):
 
 def caption(out, t):
     for t0, t1, text in CAPS:
-        if not t0 <= t < t1: continue
-        k = clamp((t - t0) / .12); ko = clamp((t - (t1 - .08)) / .08)
-        size = int(W * .052); rgb, a = text_img(text, size)
-        if a.shape[1] <= W * .86:
-            soft_text(out, rgb, a, W / 2, H * .80, k * (1 - ko)); continue
-        words = text.split(); best = None   # too long for one line: two balanced lines, same size
-        for i in range(1, len(words)):
-            l1, l2 = ' '.join(words[:i]), ' '.join(words[i:])
-            wmax = max(text_img(l1, size)[1].shape[1], text_img(l2, size)[1].shape[1])
-            if best is None or wmax < best[0]: best = (wmax, l1, l2)
-        for j, line in enumerate(best[1:]):
-            r2, a2 = text_img(line, size); fit = min(1., W * .9 / a2.shape[1])
-            soft_text(out, r2, a2, W / 2, H * .80 + (j - .5) * size * 1.25, k * (1 - ko), fit)
+        if t0 <= t < t1: capstyle.draw(out, t, t0, t1, text)
 
 def frame(img, t):
     b = broll(t)
