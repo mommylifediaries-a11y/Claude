@@ -91,7 +91,7 @@ A_, B_, C_ = 'raw/screen-app-signup.mp4', 'raw/screen-site-test.mp4', 'raw/scree
 # groups of screens: [(from, to, [(file, start in file, from, to), ...])]
 PHONE = [
     (6.18, 7.35, [(C_, 10.0, 6.18, 7.35)]),                                   # on the word "SugarFit" - the sugar.fit page
-    (33.32, 38.30, [(B_, 0.0, 33.32, 35.31), (C_, 10.7, 35.31, 38.30)]),      # "over 1 lakh people" - 150k+ users, 1.5 lakh+ trusted
+    (33.32, 35.31, [(B_, 0.0, 33.32, 35.31)]),                               # "over 1 lakh people" - 150k+ users (35.31+: before/after cards on the wall instead)
     (51.03, 64.72, [(B_, 3.2, 51.03, 54.74),                                  # "metabolic tests at your home" - what the test includes
                     (B_, 17.0, 54.74, 57.12),                                 # "doctors decode the results" - Doctor reviews your history
                     (B_, 20.7, 57.12, 58.57),                                 # "after that, a nutritionist" - Get your personalised plan
@@ -195,8 +195,8 @@ def scale_dial(out, t):
     M = project(S, S, W * .2, H * .185, rx=18, ry=-12, sc=sc)          # on the empty wall above their heads (her note: never on the body)
     paste(out, rgb, a, M, clamp(kin * 3) * (1 - kout), shadow=.45)
     k1 = clamp((t - 20.36) / .3); k2 = clamp((t - 21.19) / .35)
-    soft_text(out, f'-{int(round(n))} kg', F_POP, int(W * .085), W * .53, H * .172, k1 * (1 - kout), colour=(255, 140, 66))
-    soft_text(out, 'in 4 months', F_SANS, int(W * .05), W * .53, H * .215, k2 * (1 - kout), colour=(255, 140, 66))
+    soft_text(out, f'-{int(round(n))} kg', F_POP, int(W * .085), W * .53, H * .172, k1 * (1 - kout), colour=(150, 110, 235))
+    soft_text(out, 'in 4 months', F_SANS, int(W * .05), W * .53, H * .215, k2 * (1 - kout), colour=(150, 110, 235))
 
 # ---------------- 3. the Monday calendar (her diet plan never reaches Monday; later torn off) ----------------
 CAL_W, CAL_H = int(W * .25), int(W * .30)
