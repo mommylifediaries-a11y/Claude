@@ -31,10 +31,10 @@ FOCUS = [(.5, .36), (.45, .30), (.5, .30), (.5, .30), (.5, .36), (.5, .30), (.5,
 def shot_of(t): return max(i for i in range(len(CUTS) - 1) if CUTS[i] <= t + 1e-6)
 
 # her phone clips, full screen: (file, start in clip, from, to)
-BROLL = [('raw/IMG_1885.mov', 0.6, 1.26, 3.50)]    # "what's on Sachin Tendulkar's arm?" - the Instagram post on the phone
+BROLL = [('raw/IMG_1885.mov', 0.6, 1.26, 3.50), ('raw/IMG_1885.mov', 2.9, 4.75, 7.35)]   # 2nd: "Oh, this is SugarFit!" - same phone shot, pushing in on Sachin's arm (her note)    # "what's on Sachin Tendulkar's arm?" - the Instagram post on the phone
 
 # transitions on the cuts (most cuts stay plain, as in her edit)
-TRANS = {1.26: 'punch', 3.50: 'punch', 24.60: 'punch', 38.30: 'blur', 83.23: 'flash', 86.03: 'leak', 92.93: 'blur'}
+TRANS = {1.26: 'punch', 3.50: 'punch', 4.75: 'punch', 7.35: 'punch', 24.60: 'punch', 38.30: 'blur', 83.23: 'flash', 86.03: 'leak', 92.93: 'blur'}
 
 # ---------------- running English captions (timed to the words they say) ----------------
 CAPS = [
@@ -77,13 +77,15 @@ def read_frames(path, t0, t1, w, h):
 _CACHE = {}
 def broll(t):
     for src, ss, t0, t1 in BROLL:
+        second = ss > 2
         if t >= t1: _CACHE.pop((src, ss), None)
         if t0 <= t < t1:
             key = (src, ss)
             if key not in _CACHE: _CACHE[key] = read_frames(src, ss, ss + (t1 - t0) + .3, W, H)
             fr = _CACHE[key]; fr = fr[min(len(fr) - 1, int((t - t0) * FPS))]
-            z = 1.02 + .05 * ease((t - t0) / (t1 - t0))     # slow push, as on every shot
-            M = np.float32([[z, 0, W / 2 - z * W / 2], [0, z, H * .45 - z * H * .45]])
+            z = 1.02 + (.55 if second else .05) * ease((t - t0) / (t1 - t0))     # slow push; the 2nd one pushes in on his arm
+            fx, fy = (W * .4, H * .58) if second else (W / 2, H * .45)
+            M = np.float32([[z, 0, fx - z * fx], [0, z, fy - z * fy]])
             return cv2.warpAffine(fr, M, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
     return None
 
@@ -225,9 +227,9 @@ def frame(img, t):
     o = img.astype(np.float32)
     if not gfx.phone(o, t, base):
         # v6: only the 7 effects she kept (storyboard-v6), light orange + white
-        gfx.scale_dial(o, t); gfx.calendars(o, t, person_mask, base); themefx.doodle(o, t, person_mask, base)
+        gfx.scale_dial(o, t); gfx.calendars(o, t, person_mask, base);
         themefx.headlines(o, t, person_mask, base); (themefx.tile_wall if os.environ.get('ORBIT') == 'C' else themefx.orbit)(o, t, person_mask, base); themefx.before_after(o, t, person_mask, base)
-        themefx.word(o, t, person_mask, base, '24X7', 73.45, 77.65); themefx.year_flip(o, t, person_mask, base)
+        themefx.word(o, t, person_mask, base, '24X7', 73.45, 77.65); themefx.word(o, t, person_mask, base, '1 LAKH+', 33.32, 35.31, cy=.1); themefx.year_flip(o, t, person_mask, base)
     ad_tag(o)      # no captions until she picks a caption style
     return np.clip(o, 0, 255).astype(np.uint8)
 

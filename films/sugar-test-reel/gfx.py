@@ -90,8 +90,8 @@ PH_Y = .455   # centre: the phone spans about 14.5 % to 76.5 % of the height, th
 A_, B_, C_ = 'raw/screen-app-signup.mp4', 'raw/screen-site-test.mp4', 'raw/screen-site-doctors.mp4'
 # groups of screens: [(from, to, [(file, start in file, from, to), ...])]
 PHONE = [
-    (6.18, 7.35, [(C_, 10.0, 6.18, 7.35)]),                                   # on the word "SugarFit" - the sugar.fit page
-    (33.32, 35.31, [(B_, 0.0, 33.32, 35.31)]),                               # "over 1 lakh people" - 150k+ users (35.31+: before/after cards on the wall instead)
+    # (6.18 sugar.fit screenshot removed - her note: the Sachin clip shows there instead)
+    # (33.32 app screen removed - her note: it does not make sense there; a big '1 LAKH+' word instead)
     (51.03, 64.72, [(B_, 3.2, 51.03, 54.74),                                  # "metabolic tests at your home" - what the test includes
                     (B_, 17.0, 54.74, 57.12),                                 # "doctors decode the results" - Doctor reviews your history
                     (B_, 20.7, 57.12, 58.57),                                 # "after that, a nutritionist" - Get your personalised plan
@@ -205,7 +205,7 @@ def cal_page(day, note, note_col=None, head='MONDAY'):
     w, h = CAL_W, int(CAL_H * .78)
     rgb = np.full((h, w, 3), 252, np.float32); a = np.ones((h, w), np.float32)
     g = np.linspace(1, .93, h)[:, None, None]; rgb *= g
-    t1 = text_rgba(head if day != 'TODAY' else 'TODAY', F_SANS, int(w * .12 * min(1, 6.5 / len(head))), PURPLE if day != 'TODAY' else GREEN)
+    t1 = text_rgba(head if day != 'TODAY' else 'TODAY', F_SANS, int(w * .12 * min(1, 6.5 / len(head))), PURPLE[::-1] if day != 'TODAY' else GREEN)   # text_rgba takes RGB
     centre_into(rgb, *t1, w / 2, h * .16)
     t2 = text_rgba(day if day != 'TODAY' else '\u2713', F_POP if day != 'TODAY' else F_SANS, int(w * .36), INK if day != 'TODAY' else GREEN)
     centre_into(rgb, *t2, w / 2, h * .48)
