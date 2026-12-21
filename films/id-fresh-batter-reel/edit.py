@@ -44,25 +44,27 @@ SEQ = [
     ('vo', [(9.86, 14.50), (21.37, 27.28), (38.37, 45.16)], [   # (her note: the "Bas pack kholo" line is removed)
         (9.86, [(24.17, 26.17)]),               # "It's so convenient ki mujhe"   batter pours off the ladle
         (11.20, [(26.17, 28.60)]),              # "baar baar batter banane ki tension" (her note) batter into the idli mould
-        (13.40, [(28.60, 30.37), (30.37, 31.80), (31.80, 35.20), (35.20, 37.13)], 1.0, 2),  # "...nahi rehti / Aaj main bana rahi
+        (13.40, [(28.60, 30.37), (30.37, 31.80), (31.80, 34.03), (35.20, 37.13)], 1.0, 2),  # "...nahi rehti / Aaj main bana rahi
                                                 # hoon mere special"  corn petals, raisin eyes, steamer lid (back in, v8): soft dissolves
         (24.05, [(37.13, 38.63), (38.63, 41.57)], 1.0, True),  # "Sunflower Idlis"  steamed idlis (short, her note), lifted out
         (25.35, [(41.57, 43.87)], 1.0),         # "Panda Idlis"                    panda idli pulled apart; idli section ends here
-        (26.45, [(43.87, 46.30), (46.30, 47.67), (47.67, 51.43), (51.43, 53.40), (53.40, 55.17),
-                 (55.17, 60.57), (60.57, 63.40), (63.40, 64.97), (64.97, 68.33)])]),  # "& my Rainbow Dosa / Ek hi batter se
+        (26.45, [(43.87, 46.30), (46.30, 47.67), (49.37, 51.43), (51.43, 53.40), (53.40, 55.17),
+                 (56.93, 58.67), (60.57, 63.40), (63.40, 64.97), (66.33, 68.33)])]),  # "& my Rainbow Dosa / Ek hi batter se
                                                 # itni saari varieties... more exciting"  dosa process, quick cuts
     ('vo', (45.71, 51.40), [                    # packing, with her trust line under it (her pick)
         (45.71, [(72.50, 75.00), (75.00, 77.67), (77.67, 79.07), (79.07, 80.27), (80.27, 83.33), (83.33, 85.07)])]),
     ('sync', 68.40, 72.42),                     # her: "aur taste aur quality har baar consistently achhi rehti hai"
     ('sync', 85.05, 88.32),                     # her: "...mera morning rush bhi easily manage ho gaya"
     ('sync', 89.30, 101.21),                    # sofa: "ek mom ko sabse zyada khushi... So moms, do try..."
-    ('sync', 101.43, 104.43),                   # the pack, end words (held 3 s so they can be read)
+    ('sync', 103.43, 106.07),                   # the pack, end words (held so they can be read; her reel cuts at 103.40)
 ]
+# Her v11 note (the dosa jerk): her reel has cuts the first shot list missed, at 34.03, 49.37, 56.93, 58.67, 66.33 and
+# 103.40 (found by frame difference); every shot range above now stays inside one real shot.
 SHAKY = {20.90, 41.57}    # her v8 note: pack opening, panda break shake in her footage: use their steadiest part
 NOSOUND = [(89.30, 90.17), (101.43, 106.10)]   # stretches of her reel with no sound at all (her v9 check)
 TRANS = {}                 # her v3 note: fast cuts; no added transitions
 TEXTS = [((95.3, 97.13), ['"Mumma,', 'Bahut', 'Tasty Tha!"'], 0.71),   # beside her head, clear of her hair (v9 check)
-         ((101.65, 104.43), ['Try iD Fresh', 'Idly & Dosa Batter'], 0.47)]
+         ((103.60, 106.07), ['Try iD Fresh', 'Idly & Dosa Batter'], 0.47)]
 PLACEHOLDER = ['Udvir Ka Shot', 'Yahan Aayega']
 
 DZ = 6                     # dissolve length in frames
