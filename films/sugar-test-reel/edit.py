@@ -226,7 +226,7 @@ def frame(img, t):
     if not gfx.phone(o, t, base):
         # v6: only the 7 effects she kept (storyboard-v6), light orange + white
         gfx.scale_dial(o, t); gfx.calendars(o, t, person_mask, base); themefx.doodle(o, t, person_mask, base)
-        themefx.headlines(o, t, person_mask, base); themefx.orbit(o, t, person_mask, base)
+        themefx.headlines(o, t, person_mask, base); (themefx.tile_wall if os.environ.get('ORBIT') == 'C' else themefx.orbit)(o, t, person_mask, base); themefx.before_after(o, t, person_mask, base)
         themefx.word(o, t, person_mask, base, '24X7', 73.45, 77.65); themefx.year_flip(o, t, person_mask, base)
     ad_tag(o)      # no captions until she picks a caption style
     return np.clip(o, 0, 255).astype(np.uint8)

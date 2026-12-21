@@ -91,7 +91,7 @@ A_, B_, C_ = 'raw/screen-app-signup.mp4', 'raw/screen-site-test.mp4', 'raw/scree
 # groups of screens: [(from, to, [(file, start in file, from, to), ...])]
 PHONE = [
     (6.18, 7.35, [(C_, 10.0, 6.18, 7.35)]),                                   # on the word "SugarFit" - the sugar.fit page
-    (33.32, 38.30, [(B_, 0.0, 33.32, 35.31), (C_, 10.7, 35.31, 38.30)]),      # "over 1 lakh people" - 150k+ users, 1.5 lakh+ trusted
+    (33.32, 35.31, [(B_, 0.0, 33.32, 35.31)]),                               # "over 1 lakh people" - 150k+ users (35.31+: before/after cards on the wall instead)
     (51.03, 64.72, [(B_, 3.2, 51.03, 54.74),                                  # "metabolic tests at your home" - what the test includes
                     (B_, 17.0, 54.74, 57.12),                                 # "doctors decode the results" - Doctor reviews your history
                     (B_, 20.7, 57.12, 58.57),                                 # "after that, a nutritionist" - Get your personalised plan

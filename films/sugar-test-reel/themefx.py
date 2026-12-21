@@ -227,3 +227,73 @@ def _tile(kind, label, TW=230, TH=290):
     return rgba(im)
 _bubble_icons = _bubble
 _bubble = _tile          # tiles with photos now; icon bubbles kept above as the other option
+
+# ---------- "have transformed their health": before/after cards, a wipe shows the after (her photos) ----------
+BA = [('raw/before-after/before-1.png', 'raw/before-after/after-1.jpg', .21, .2, -4, 35.40),
+      ('raw/before-after/before-2.png', 'raw/before-after/after-2.jpg', .76, .22, 4, 36.30)]
+CROP = {'before-1': (0, .18, 1, .89), 'after-1': (.15, .27, .75, .84), 'before-2': (0, .08, 1, .79), 'after-2': (.2, .15, .8, .82)}   # head to waist
+def _fit(path, TW, TH):
+    from PIL import ImageOps
+    ph = ImageOps.exif_transpose(Image.open(path)).convert('RGB'); key = path.rsplit('/', 1)[-1].split('.')[0]   # phone photos carry a rotation tag
+    if key in CROP: x0, y0, x1, y1 = CROP[key]; ph = ph.crop((int(x0 * ph.width), int(y0 * ph.height), int(x1 * ph.width), int(y1 * ph.height)))
+    r = max(TW / ph.width, TH / ph.height)
+    ph = ph.resize((int(ph.width * r) + 1, int(ph.height * r) + 1), Image.LANCZOS)
+    top = int((ph.height - TH) * .2)
+    return ph.crop(((ph.width - TW) // 2, top, (ph.width - TW) // 2 + TW, top + TH))
+def _ba_card(b, a, wipe, TW=300, TH=380):
+    B = 10; im = Image.new('RGBA', (TW + 2 * B, TH + 2 * B + 50)); d = ImageDraw.Draw(im)
+    d.rounded_rectangle((0, 0, TW + 2 * B - 1, TH + 2 * B + 49), 22, fill=WHITE + (255,))
+    pb, pa = cached(('bb', b), lambda: _fit(b, TW, TH)), cached(('ba', a), lambda: _fit(a, TW, TH))
+    x = int(TW * wipe); ph = pb.copy()
+    if x > 0: ph.paste(pa.crop((0, 0, x, TH)), (0, 0))
+    m = Image.new('L', (TW, TH), 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, TW - 1, TH - 1), 16, fill=255); im.paste(ph, (B, B), m)
+    if 0 < wipe < 1: d.rectangle((B + x - 3, B, B + x + 3, B + TH), fill=WHITE + (255,)); d.ellipse((B + x - 16, B + TH / 2 - 16, B + x + 16, B + TH / 2 + 16), fill=ORANGE + (255,))
+    lab = 'After' if wipe >= .5 else 'Before'; fo = f(F_SANS, 30); tw = d.textlength(lab, font=fo); cx = im.width / 2; ly = TH + 2 * B + 22
+    d.rounded_rectangle((cx - tw / 2 - 18, ly - 21, cx + tw / 2 + 18, ly + 21), 21, fill=(ORANGE if wipe >= .5 else (170, 160, 185)) + (255,))
+    d.text((cx, ly), lab, font=fo, fill=WHITE + (255,), anchor='mm')
+    return rgba(im)
+def before_after(out, t, mask_fn, base, t0=35.31, t1=38.30):
+    if not t0 <= t < t1: return
+    kout = 1 - easeIn(clamp((t - (t1 - .3)) / .3))
+    def draw(lay):
+        for b, a, cx, cy, tilt, ta in BA:
+            k = (t - ta) / .35
+            if k <= 0: continue
+            wipe = clamp((t - ta - .55) / .5); wipe = wipe * wipe * (3 - 2 * wipe)
+            rgb, al = _ba_card(b, a, wipe)
+            M = project(rgb.shape[1], rgb.shape[0], W * cx, H * cy + (1 - easeOut(k)) * H * .03, rz=tilt, ry=-10 if cx < .5 else 10, sc=(1.25 - .25 * easeOut(k)) * .95)
+            paste(lay, rgb, al, M, clamp(k * 2) * kout, shadow=.4)
+    behind(out, base, mask_fn, draw)
+
+# ---------- option C for "office, home, Udvir": a wall of photo tiles fills in behind him and the camera pulls back ----------
+def _wall_tile(kind, i, TW=200, TH=250, label=None):
+    ph = Image.open(f'raw/stock/{kind}.jpg').convert('RGB')
+    if i % 2: ph = ph.transpose(Image.FLIP_LEFT_RIGHT)
+    z = 1 + .25 * (i % 3); r = max(TW / ph.width, TH / ph.height) * z
+    ph = ph.resize((int(ph.width * r) + 1, int(ph.height * r) + 1), Image.LANCZOS)
+    ox, oy = int((ph.width - TW) * (.2 + .3 * (i % 3))), int((ph.height - TH) * .5)
+    ph = ph.crop((ox, oy, ox + TW, oy + TH)); B = 8
+    im = Image.new('RGBA', (TW + 2 * B, TH + 2 * B)); d = ImageDraw.Draw(im); d.rounded_rectangle((0, 0, TW + 2 * B - 1, TH + 2 * B - 1), 18, fill=WHITE + (255,))
+    m = Image.new('L', (TW, TH), 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, TW - 1, TH - 1), 12, fill=255); im.paste(ph, (B, B), m)
+    if label:
+        fo = f(F_SANS, 34); tw = d.textlength(label, font=fo); cx = im.width / 2; ly = TH - 20
+        d.rounded_rectangle((cx - tw / 2 - 16, ly - 24, cx + tw / 2 + 16, ly + 24), 24, fill=ORANGE + (255,)); d.text((cx, ly), label, font=fo, fill=WHITE + (255,), anchor='mm')
+    return rgba(im)
+def tile_wall(out, t, mask_fn, base, t0=64.85, t1=69.80):
+    if not t0 <= t < t1: return
+    kout = 1 - easeIn(clamp((t - (t1 - .3)) / .3)); pull = 1.3 - .3 * easeOut(clamp((t - t0) / 1.6))
+    kinds = ['office', 'home', 'kid']; cx0, cy0 = W * .47, H * .2
+    cells = [(c, r) for r in range(-1, 3) for c in range(-2, 3)]
+    cells.sort(key=lambda p: abs(p[0]) + abs(p[1] - .5))
+    starts = {'office': 64.94, 'home': 65.55, 'kid': 65.81}
+    def draw(lay):
+        dim = .82 + .18 * (1 - clamp((t - t0) / .4) * kout); lay *= dim                  # the room dims a little under the tiles
+        for n, (c, r) in enumerate(cells):
+            kind = kinds[n % 3]; main = n < 3
+            ta = starts[kind] if main else 65.9 + .05 * n
+            k = (t - ta) / .3
+            if k <= 0: continue
+            rgb, a = cached(('wt', n), lambda: _wall_tile(kind, n, label={'office': 'Office', 'home': 'Home', 'kid': 'Udvir'}[kind] if main else None))
+            x = cx0 + c * 236 * pull; y = cy0 + (r - .5) * 286 * pull
+            paste(lay, rgb, a, flat(rgb, a, x, y, pull * (.6 + .4 * backOut(k, 2.0))), clamp(k * 2) * kout * (1 if main else .9), shadow=.3)
+    behind(out, base, mask_fn, draw)
