@@ -807,7 +807,18 @@ lift = {}
 for k, fr in enumerate(frames):
     g = next((g for (a, b), g in BGLIFT if not isinstance(fr[0], str) and a <= fr[0] < b), None)
     if g: lift.update({i: 1 + (g - 1) * STRENGTH for i in range(round(fstart[k] * FPS), round(fstart[k + 1] * FPS))})
-if lift:
+# v26 (her notes): the finished rainbow swirl gets a round white centre with even rings around it, and a soft
+# carrot-orange ring between the yellow and the white, its colour taken from her reference photo (red, green, yellow,
+# orange, white). The dosa shots after it show the cooked outside.
+sys.path.insert(0, HERE); from dosa_symmetry import build as sym_map, clean_core, lab_ring
+SYM, BLUE = set(), set()
+for k, fr in enumerate(frames):
+    if isinstance(fr[0], str): continue
+    rng = range(round(fstart[k] * FPS), round(fstart[k + 1] * FPS))
+    if 60.57 <= fr[0] < 61.35: SYM.update(rng)
+
+
+if lift or SYM or BLUE:
     dec = subprocess.Popen(['ffmpeg', '-v', 'error', '-i', f'{tmp}/pic0.mp4', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-'],
                            stdout=subprocess.PIPE)
     enc = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r',
@@ -817,6 +828,12 @@ if lift:
     while True:
         buf = dec.stdout.read(W * H * 3)
         if len(buf) < W * H * 3: break
+        if i in SYM or i in BLUE:
+            a = np.frombuffer(buf, np.uint8).reshape(H, W, 3)
+            if i in SYM:
+                a = clean_core(a); mx, my, _, geo = sym_map(a, 0.2)
+                a = lab_ring(cv2.remap(a, mx, my, cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT), geo, (0, 15, -4), 0.5, 7)
+            buf = a.tobytes()
         if i in lift:
             a = np.frombuffer(buf, np.uint8).reshape(H, W, 3)
             g = lift[i]

@@ -31,9 +31,9 @@ def build(a, keep=0.2):
         np.where(r < TY, RW + (r - TW) * (RY - RW) / (TY - TW),
         np.where(r < RO, RY + (r - TY) * (RO - RY) / (RO - TY), r)))
     mx = (cx + s * np.cos(th)).astype(np.float32); my = (cy + s * np.sin(th) * asp).astype(np.float32)
-    return mx, my, (cx, cy)
+    return mx, my, (cx, cy), (r, TW, TY, th)
 if __name__ == '__main__':
-    a = cv2.imread(sys.argv[1]); mx, my, c = build(a, float(sys.argv[3]) if len(sys.argv) > 3 else 0.2)
+    a = cv2.imread(sys.argv[1]); mx, my, c, _ = build(a, float(sys.argv[3]) if len(sys.argv) > 3 else 0.2)
     b = cv2.remap(a, mx, my, cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT)
     cv2.imwrite(sys.argv[2], b); print('centre', c)
 
@@ -50,3 +50,34 @@ def clean_core(a):
     b = cv2.inpaint(a, hole * 255, 15, cv2.INPAINT_TELEA)
     m = cv2.GaussianBlur(hole.astype(np.float32), (0, 0), 3)[..., None]
     return (b * m + a * (1 - m)).astype(np.uint8)
+
+
+def blue_ring(a, geo, frac=0.42, soft=14.0, hue=104, sat=0.75, val=0.88):
+    """after build's remap: a blue ring on the inner part of the yellow ring, right around the white centre
+    (red, green, yellow, blue, white from the outside in). Its outer edge wanders a little, like poured batter,
+    and fades softly into the yellow; only batter pixels inside that band are recoloured, keeping their texture."""
+    r, TW, TY, th = geo
+    wob = 1 + 0.10 * np.sin(3 * th + 0.7) + 0.06 * np.sin(5 * th + 2.1) + 0.04 * np.sin(8 * th + 4.0)
+    edge = TW + frac * (TY - TW) * wob
+    w = np.clip((r - TW) / 6 + 0.6, 0, 1) * np.clip((edge - r) / soft + 0.5, 0, 1)
+    hsv = cv2.cvtColor(a, cv2.COLOR_BGR2HSV).astype(np.float32)
+    Hh, Ss, Vv = hsv[..., 0], hsv[..., 1], hsv[..., 2]
+    w = w * np.clip((Ss - 50) / 30, 0, 1) * np.clip(1 - np.abs(Hh - 18) / 16, 0, 1)
+    w = cv2.GaussianBlur(w.astype(np.float32), (0, 0), 3)[..., None]
+    hb = hsv.copy(); hb[..., 0] = hue; hb[..., 1] = np.clip(Ss * sat, 0, 255); hb[..., 2] = np.clip(Vv * val, 0, 255)
+    return (cv2.cvtColor(hb.astype(np.uint8), cv2.COLOR_HSV2BGR) * w + a * (1 - w)).astype(np.uint8)
+
+
+def lab_ring(a, geo, shift, frac=0.42, soft=14.0):
+    """the same ring, coloured by moving the yellow batter's colour by `shift` in Lab (lightness, a, b): the
+    texture and light of her own batter stay, only its colour moves (to her reference's carrot orange)"""
+    r, TW, TY, th = geo
+    wob = 1 + 0.10 * np.sin(3 * th + 0.7) + 0.06 * np.sin(5 * th + 2.1) + 0.04 * np.sin(8 * th + 4.0)
+    edge = TW + frac * (TY - TW) * wob
+    w = np.clip((r - TW) / 6 + 0.6, 0, 1) * np.clip((edge - r) / soft + 0.5, 0, 1)
+    hsv = cv2.cvtColor(a, cv2.COLOR_BGR2HSV).astype(np.float32)
+    w = w * np.clip((hsv[..., 1] - 50) / 30, 0, 1) * np.clip(1 - np.abs(hsv[..., 0] - 18) / 16, 0, 1)
+    w = cv2.GaussianBlur(w.astype(np.float32), (0, 0), 3)[..., None]
+    lab = cv2.cvtColor(a, cv2.COLOR_BGR2LAB).astype(np.float32) + np.float32(shift)
+    b = cv2.cvtColor(np.clip(lab, 0, 255).astype(np.uint8), cv2.COLOR_LAB2BGR)
+    return (b * w + a * (1 - w)).astype(np.uint8)
