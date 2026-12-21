@@ -810,7 +810,7 @@ for k, fr in enumerate(frames):
 # v26 (her notes): the finished rainbow swirl gets a round white centre with even rings around it, and a soft
 # carrot-orange ring between the yellow and the white, its colour taken from her reference photo (red, green, yellow,
 # orange, white). The dosa shots after it show the cooked outside.
-sys.path.insert(0, HERE); from dosa_symmetry import build as sym_map, clean_core, soft_ring, orange_touch
+sys.path.insert(0, HERE); from dosa_symmetry import build as sym_map, clean_core, soft_ring, orange_touch, ring_centre, grow
 SYM, BLUE = set(), set()
 for k, fr in enumerate(frames):
     if isinstance(fr[0], str): continue
@@ -819,6 +819,32 @@ for k, fr in enumerate(frames):
     if 63.40 <= fr[0] < 66.33: BLUE.update(rng)      # the cooked dosa: an orange touch (her note)
 
 
+# the folded dosa (her note: the pink takes all the eye): its green-yellow-orange rings are grown gently around their
+# centre on the fold edge. Centres are found on every frame first, then smoothed so the rings never wobble.
+GROW = {}
+if BLUE:
+    bl = sorted(BLUE); f0 = bl[0]
+    dec = subprocess.Popen(['ffmpeg', '-v', 'error', '-ss', f'{f0 / FPS:.4f}', '-i', f'{tmp}/pic0.mp4', '-frames:v',
+                            str(bl[-1] - f0 + 1), '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-'], stdout=subprocess.PIPE)
+    cs = {}
+    for i in range(f0, bl[-1] + 1):
+        buf = dec.stdout.read(W * H * 3)
+        if len(buf) < W * H * 3: break
+        if i in BLUE:
+            sm = cv2.resize(np.frombuffer(buf, np.uint8).reshape(H, W, 3), (1080, 1080 * H // W))
+            c, ar = ring_centre(sm)
+            if c is not None and ar > 15000: cs[i] = c * W / 1080
+    dec.wait()
+    if cs:
+        ks = sorted(cs)
+        for i in bl:
+            near = [cs[k] for k in ks if abs(k - i) <= 4]
+            if near and min(abs(k - i) for k in ks) <= 2: GROW[i] = np.median(near, 0)
+        run_ = sorted(GROW)                  # ease the growth in and out at the ends of each stretch: never a pop
+        for i in run_:
+            back = next(n for n in range(99) if i - n - 1 not in GROW)
+            ahead = next(n for n in range(99) if i + n + 1 not in GROW)
+            GROW[i] = (GROW[i], min(1.0, (back + 1) / 5, (ahead + 1) / 5))
 if lift or SYM or BLUE:
     dec = subprocess.Popen(['ffmpeg', '-v', 'error', '-i', f'{tmp}/pic0.mp4', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-'],
                            stdout=subprocess.PIPE)
@@ -831,7 +857,9 @@ if lift or SYM or BLUE:
         if len(buf) < W * H * 3: break
         if i in SYM or i in BLUE:
             a = np.frombuffer(buf, np.uint8).reshape(H, W, 3)
-            if i in BLUE: a = orange_touch(a)
+            if i in BLUE:
+                a = orange_touch(a, pull_L=0.2, pull_ab=0.45)
+                if i in GROW: a = grow(a, GROW[i][0], 600 * W / 1080, 0.52 * GROW[i][1])
             if i in SYM:
                 a = clean_core(a); mx, my, _, geo = sym_map(a, 0.2)
                 a = soft_ring(cv2.remap(a, mx, my, cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT), geo, (187, 151, 174))

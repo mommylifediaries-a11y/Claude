@@ -159,3 +159,24 @@ def orange_touch(a, t=(187, 151, 174), pull_L=0.3, pull_ab=0.65):
     out[..., 0] += pull_L * (t[0] - low[..., 0]); out[..., 1:] += pull_ab * (t[1:] - low[..., 1:])
     b = cv2.cvtColor(np.clip(out, 0, 255).astype(np.uint8), cv2.COLOR_LAB2BGR)
     return (b * w + a * (1 - w)).astype(np.uint8)
+
+def ring_centre(a):
+    """the centre of the folded dosa's rings: the middle of its yellow-orange spot, moved onto the fold edge"""
+    hsv=cv2.cvtColor(a,cv2.COLOR_BGR2HSV).astype(np.float32); H,S,V=hsv[...,0],hsv[...,1],hsv[...,2]
+    m=((S>100)&(np.abs(H-20)<8)&(V>100)).astype(np.uint8)
+    m=cv2.morphologyEx(m,cv2.MORPH_OPEN,np.ones((7,7),np.uint8))
+    n,lab,st,cen=cv2.connectedComponentsWithStats(m)
+    if n<2: return None, 0
+    k=1+np.argmax(st[1:,cv2.CC_STAT_AREA]); c=cen[k]; area=st[k,cv2.CC_STAT_AREA]
+    dosa=((S>60)&(V>60)).astype(np.uint8); dosa=cv2.morphologyEx(dosa,cv2.MORPH_CLOSE,np.ones((15,15),np.uint8))
+    pan=np.argwhere(dosa==0)
+    if len(pan):
+        d=np.hypot(pan[:,1]-c[0],pan[:,0]-c[1]); j=np.argmin(d)
+        if d[j] < 250: e=np.array([pan[j,1],pan[j,0]],float); c=e+(c-e)/max(d[j],1)*8
+    return c, area
+def grow(a, c, R, amt=0.4, asp=0.8):
+    h,w=a.shape[:2]; yy,xx=np.mgrid[0:h,0:w].astype(np.float32)
+    dx=xx-c[0]; dy=(yy-c[1])/asp; r=np.hypot(dx,dy)+1e-6; u=np.clip(r/R,0,1)
+    s=r*(1-amt*(1-u)**2)
+    mx=(c[0]+dx*s/r).astype(np.float32); my=(c[1]+dy*s/r*asp).astype(np.float32)
+    return cv2.remap(a,mx,my,cv2.INTER_CUBIC,borderMode=cv2.BORDER_REFLECT)
