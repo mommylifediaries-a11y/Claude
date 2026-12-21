@@ -67,3 +67,20 @@ above the pack). Set `WORK=` to a scratch folder for the temporary files.
 ## v12 (2026-12-21)
 - Her note: a jerk between the two dosa shots. Her reel has six cuts the first shot list missed: 34.03, 49.37, 56.93, 58.67, 66.33 and 103.40. Three of our shots ran across one, so 1–3 frames of another angle flashed in: the dosa at 66.33, the batter bowls at 49.37, and the end pack at 103.40.
 - Every shot range now stays inside one real shot. A frame-difference scan of v12 finds no shot shorter than 4 frames.
+
+## v13 (2026-12-21): professional pass (her note: pacing, effects, transitions, 3D)
+- **Hook:** the first 1.3 s show the rainbow batter swirl (55.4) and the packed tiffin (82.45) while her first words play (J-cut). Both are parts no other shot uses.
+- **A move for every change of scene,** taken from her Gritzo transitions (`trans.py`, copied from `films/gritzo-spread-reel/render.py`, with the cube's darkening removed):
+  - Whip: swirl to tiffin, and Udvir to the pack.
+  - Zoom-through: tiffin to her, pour into the mould, and into the tiffin close-up.
+  - Camera tilt: up to her at the steamer, and in the packing.
+  - Steam glow: the lid to the idlis.
+  - 3D cube turn: idlis to Rainbow Dosa, and packing to her talking.
+  - Camera pans: inside the dosa montage.
+  - Speed-ramped whip: dosa to packing.
+  - Light leak: into Udvir and into the sofa.
+  - Focus pull: into the end pack.
+- Each move is made from the shots' own frames: half from the end of the outgoing shot, half from the start of the incoming one. No neighbouring footage is used and the length does not change.
+- **Sound:** a soft effect from her sound pack on each move (whoosh, zoom, swipe, sparkle, deep whoosh, reverse whoosh), well under her voice. Still no music.
+- The slow drift now happens inside each shot, so the moves carry it.
+- `REUSE=<folder>` re-joins a previous run without rendering the shots again.

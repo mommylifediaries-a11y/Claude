@@ -34,7 +34,9 @@ VO_PAUSES = [(0.13, 1.35), (9.43, 9.86), (14.44, 14.95), (15.99, 16.27), (17.05,
 # MAX_SPEED; if there is more footage than that, each shot is trimmed to its middle. 'UDVIR' = her clip C0249.mov.
 MAX_SPEED = 1.0            # her v6 note: speeding up made the shots judder; trim to the best part instead
 SEQ = [
-    ('sync', 0.0, 18.83),                       # her to camera: "Roz subah tiffin mein kya pack karna hai..."
+    ('sync', 0.0, 18.83, [(55.40, 0.60), (82.45, 0.70)]),   # her to camera: "Roz subah tiffin mein kya pack karna hai..."
+                                                # v13 hook: her first words play over the rainbow batter swirl and the
+                                                # packed tiffin (parts no other shot uses), then cut to her
     ('vo', (1.36, 9.43), [
         (1.36, ['UDVIR']),                      # "South Indian food is one thing my Udvir absolutely loves"
         (4.65, [(18.86, 20.90)]),               # "Isliye main apne kitchen mein"  (her v5 note) she puts the pack on the table
@@ -69,7 +71,7 @@ PLACEHOLDER = ['Udvir Ka Shot', 'Yahan Aayega']
 
 DZ = 6                     # dissolve length in frames
 snap = lambda x: round(x * FPS) / FPS
-tmp = tempfile.mkdtemp(prefix='idf_', dir=os.environ.get('WORK'))
+tmp = os.environ.get('REUSE') or tempfile.mkdtemp(prefix='idf_', dir=os.environ.get('WORK'))   # REUSE: a previous run's folder
 
 
 def run(cmd):
@@ -152,8 +154,11 @@ def text_png(lines, path, cx, bg=None, cy=0.16):
 pics, sounds = [], []
 for item in SEQ:
     if item[0] == 'sync':
-        _, a, b = item
-        pics.append((a, b - a, 'sync'))
+        _, a, b, *cover = item
+        lead = 0.0
+        for cp, cl in (cover[0] if cover else []):
+            pics.append((cp, cl, 'vo', 1.0, False)); lead += cl
+        pics.append((a + lead, b - a - lead, 'sync'))
         for s0, s1 in NOSOUND:       # her reel has dead silence there: soft room tone in its place
             if a < s1 and s0 < b:
                 if a < s0: sounds.append((PHONE, a, s0 - a))
@@ -206,14 +211,47 @@ for pin, ln, kind, *sp in pics:
                    sp[1] if len(sp) > 1 else False)); acc += ln
 TOTAL = sum(fr[1] for fr in frames) / FPS
 
+DRIFTS = [(0.2, 0.8, 0.5, 0.5), (0.8, 0.2, 0.5, 0.5), (0.5, 0.5, 0.75, 0.25), (0.5, 0.5, 0.25, 0.75)]
+def drift(k, T):
+    """E56/E62 (her references R11, R12): each B-roll shot drifts slowly, like a held camera; a drift, never a zoom
+    (her v12 rule). Worked at 2x on previews so the move is in sub-pixel steps."""
+    up = 2 if H < 2000 else 1
+    x0, x1, y0, y1 = DRIFTS[k % 4]
+    return (f'scale={W * up}:{H * up},crop=w={round(W * up / 1.06) // 2 * 2}:h={round(H * up / 1.06) // 2 * 2}:'
+            f"x='(iw-ow)*({x0}+({x1 - x0})*t/{T:.3f})':y='(ih-oh)*({y0}+({y1 - y0})*t/{T:.3f})',"
+            f'scale={W}:{H}:flags=bicubic')
+
+
+# v13 (her note "think like a professional editor"): every change of scene gets its own move, with a reason.
+# (rule on the incoming shot's phone in-point, kind, options, frames, sound)
+def in_shot(a, b): return lambda pin: not isinstance(pin, str) and a <= pin < b
+MOVES_AT = [
+    (in_shot(82.0, 83.33), 'whip', {'d': 1}, 9, 'whoosh-fast'),        # hook: swirl -> tiffin
+    (lambda pin: not isinstance(pin, str) and abs(pin - 1.30) < 0.02, 'zoomthru', {}, 12, 'zoom-in'),            # hook -> her (into the tiffin, out on her)
+    (in_shot(18.86, 20.90), 'whip', {'d': -1}, 9, 'whoosh-fast'),      # Udvir -> she puts the pack on the table
+    (in_shot(26.17, 28.60), 'zoomthru', {}, 12, 'zoom-in'),            # pour -> into the idli mould
+    (in_shot(35.20, 37.13), 'tilt', {'d': -1}, 11, 'swipe'),           # raisins -> camera tilts up to her at the steamer
+    (in_shot(37.13, 38.63), 'glow', {}, 14, 'sparkle'),                # lid comes off -> steam blooms into the idlis
+    (in_shot(43.87, 46.30), 'cube', {'d': 1}, 16, 'whoosh-deep'),      # idlis -> Rainbow Dosa: 3D cube turn (new recipe)
+    (in_shot(53.40, 55.17), 'slide', {'d': 1}, 11, 'swipe'),           # dosa montage: camera pans
+    (in_shot(60.57, 63.40), 'slide', {'d': -1}, 11, 'swipe'),
+    (in_shot(72.50, 75.00), 'ramp', {}, 12, 'whoosh-fast'),            # dosa done -> packing: speed-ramped whip
+    (in_shot(77.67, 79.07), 'tilt', {'d': 1}, 11, 'swipe'),            # packing
+    (in_shot(83.33, 85.00), 'zoomthru', {}, 12, 'zoom-in'),            # into the tiffin close-up
+    (in_shot(68.40, 68.60), 'cube', {'d': -1}, 16, 'whoosh-deep'),     # packing -> her again: 3D cube turn
+]
+
+
 # ---- 2. pictures, joined with plain cuts (soft 0.2 s dissolves inside a dissolve group)
-pieces = []
+import json
+pieces = json.load(open(f'{tmp}/pieces.json')) if os.path.exists(f'{tmp}/pieces.json') else []
 for k, (pin, n, kind, speed, dz) in enumerate(frames):
+    if len(pieces) > k: continue      # rendered by an earlier run with the same cut (REUSE)
     f = f'{tmp}/v{k:03d}.mp4'
     hd = DZ if dz else 0
     if pin == 'UDVIR':      # her clip, slowed just enough to fill the line (shot at 100 fps)
         run(['ffmpeg', '-v', 'error', '-y', '-i', UDVIR, '-vf', f'scale={W}:{H},setpts=PTS*{n / FPS / 2.70:.4f},'
-             f'fps={FPS},{GRADE}', '-frames:v', str(n), '-an', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18',
+             f'fps={FPS},{GRADE},{drift(k, n / FPS)}', '-frames:v', str(n), '-an', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18',
              '-pix_fmt', 'yuv420p', f])
         pieces.append((f, n, 0)); continue
     if pin is None:
@@ -232,6 +270,7 @@ for k, (pin, n, kind, speed, dz) in enumerate(frames):
     best = None
     for c, stab in enumerate(cands):
         vf, extra = f'scale={SW}:{SH},{stab}scale={W}:{H},setpts=PTS/{speed:.4f},fps={FPS},{GRADE}', []
+        if kind == 'vo': vf += ',' + drift(k, (n + hd) / FPS)
         for (ta, tb), lines, cx in TEXTS:
             if kind == 'sync' and pin <= ta < pin + ln:
                 png = f'{tmp}/t{k}.png'; text_png(lines, png, cx)
@@ -251,32 +290,77 @@ for k, (pin, n, kind, speed, dz) in enumerate(frames):
         print(f'  shot at {pin:6.2f}: shake raw {jr:.2f}, kept #{best[2]} {best[0]:.2f}', file=sys.stderr)
         f = best[1]
     pieces.append((f, n, hd))
+json.dump(pieces, open(f'{tmp}/pieces.json', 'w'))
+
+import numpy as np
+sys.path.insert(0, HERE)
+import trans
+
+
+def read_frames(path, first, count):
+    raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', path, '-vf', f"select='gte(n\\,{first})',setpts=N/{FPS}/TB",
+                          '-frames:v', str(count), '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-'], capture_output=True).stdout
+    fr = np.frombuffer(raw, np.uint8).reshape(-1, H, W, 3)
+    return [fr[min(i, len(fr) - 1)] for i in range(count)]
+
+
+# the scene moves: composited frame by frame (half the move from the end of the outgoing shot, half from the start of
+# the incoming one, so no frame of a neighbouring shot is ever used and the length does not change)
+trim = [[0, 0] for _ in pieces]           # frames cut from the start / end of each piece
+tclip, sfx, tstart = {}, [], 0
+starts = []
+for k, (f, n, hd) in enumerate(pieces):
+    starts.append(tstart); tstart += n
+for k in range(1, len(pieces)):
+    if pieces[k - 1][2]: continue          # a soft dissolve already joins these
+    mv = next((m for m in MOVES_AT if m[0](frames[k][0])), None)
+    if mv is None: continue
+    _, kind, opt, h, snd = mv
+    ha, hb = h // 2, h - h // 2
+    fa, na, _ = pieces[k - 1]; fb, nb, _ = pieces[k]
+    A = read_frames(fa, na - ha, ha); B = read_frames(fb, 0, hb)
+    out = f'{tmp}/T{k:03d}.mp4'
+    p = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r', str(FPS),
+                          '-i', '-', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '16', '-pix_fmt', 'yuv420p', out],
+                         stdin=subprocess.PIPE)
+    for j in range(h):
+        fA, fB = A[min(j, ha - 1)], B[max(0, j - ha)]
+        p.stdin.write(np.ascontiguousarray(trans._transition(kind, dict(opt), fA, fB, (j + 0.5) / h, 0.5)).tobytes())
+    p.stdin.close(); p.wait()
+    trim[k - 1][1] += ha; trim[k][0] += hb
+    tclip[k] = (out, h)
+    sfx.append((starts[k] / FPS, snd, kind))
+print('moves:', ' '.join(f'{t:.2f}{k[0]}' for t, _, k in sfx), file=sys.stderr)
 
 inputs, chain = [], ''
-# Her references R11/R12 (2026-12-21): every B-roll shot drifts slowly like a held camera (E56, her v12 rule: a drift,
-# never a magnifier zoom); sections change through a warm light-leak burn (T49); the end pack shot pulls into focus (E63).
-DRIFTS = [(0.2, 0.8, 0.5, 0.5), (0.8, 0.2, 0.5, 0.5), (0.5, 0.5, 0.75, 0.25), (0.5, 0.5, 0.25, 0.75)]
-up = 2 if H < 2000 else 1                  # work at 2x on previews so the slow drift moves in sub-pixel steps
 for k, (f, n, hd) in enumerate(pieces):
     inputs += ['-i', f]
     move = ''
-    if frames[k][2] == 'vo':
-        x0, x1, y0, y1 = DRIFTS[k % 4]; T = (n + hd) / FPS
-        move = (f'scale={W * up}:{H * up},crop=w={round(W * up / 1.06) // 2 * 2}:h={round(H * up / 1.06) // 2 * 2}:'
-                f"x='(iw-ow)*({x0}+({x1 - x0})*t/{T:.3f})':y='(ih-oh)*({y0}+({y1 - y0})*t/{T:.3f})',"
-                f'scale={W}:{H}:flags=bicubic,')
-    if k == len(pieces) - 1:               # end pack shot: comes into focus over 0.45 s
+    if k == len(pieces) - 1:               # E63, end pack shot: comes into focus over 0.45 s
         move = (f'split[e1][e2];[e2]gblur=sigma={H / 90:.1f}[e3];[e3][e1]blend=all_expr='
                 f"'A*(1-clip(T/0.45,0,1))+B*clip(T/0.45,0,1)',")
-    chain += f'[{k}:v]settb=AVTB,setpts=PTS-STARTPTS,fps={FPS},{move}settb=1/{FPS},format=yuv420p,setsar=1[i{k}];'
-cur, t = '[i0]', pieces[0][1]
+    s0, s1 = trim[k]
+    cut = f'trim=start_frame={s0}:end_frame={n + hd - s1},setpts=PTS-STARTPTS,' if s0 or s1 else ''
+    chain += (f'[{k}:v]settb=AVTB,setpts=PTS-STARTPTS,fps={FPS},{cut}{move}settb=1/{FPS},format=yuv420p,'
+              f'setsar=1,fps={FPS},settb=1/{FPS}[i{k}];')
+nin = len(pieces)
+for k, (out, h) in sorted(tclip.items()):
+    inputs += ['-i', out]
+    chain += f'[{nin}:v]settb=AVTB,setpts=PTS-STARTPTS,fps={FPS},settb=1/{FPS},format=yuv420p,setsar=1[t{k}];'
+    tclip[k] = (f'[t{k}]', h); nin += 1
+vis = lambda k: pieces[k][1] + pieces[k][2] - trim[k][0] - trim[k][1]
+cur, L = '[i0]', vis(0)
 for k in range(1, len(pieces)):
     if pieces[k - 1][2]:
-        chain += f'{cur}[i{k}]xfade=transition=fade:duration={pieces[k - 1][2] / FPS:.4f}:offset={t / FPS:.4f},settb=1/{FPS}[j{k}];'
+        hd = pieces[k - 1][2]
+        chain += (f'{cur}[i{k}]xfade=transition=fade:duration={hd / FPS:.4f}:offset={(L - hd) / FPS:.4f},'
+                  f'fps={FPS},settb=1/{FPS}[j{k}];'); L += vis(k) - hd
+    elif k in tclip:
+        chain += f'{cur}{tclip[k][0]}[i{k}]concat=n=3:v=1:a=0,fps={FPS},settb=1/{FPS}[j{k}];'; L += tclip[k][1] + vis(k)
     else:
-        chain += f'{cur}[i{k}]concat=n=2:v=1:a=0,settb=1/{FPS}[j{k}];'
-    cur, t = f'[j{k}]', t + pieces[k][1]
-chain = chain.rstrip(';').replace(cur, '[v]') if False else chain + f'{cur}null[v]'
+        chain += f'{cur}[i{k}]concat=n=2:v=1:a=0,fps={FPS},settb=1/{FPS}[j{k}];'; L += vis(k)
+    cur = f'[j{k}]'
+chain += f'{cur}null[v]'
 run(['ffmpeg', '-v', 'error', '-y', *inputs, '-filter_complex', chain, '-map', '[v]', '-c:v', 'libx264',
      '-preset', 'veryfast', '-crf', '18' if H < 2000 else '14', '-pix_fmt', 'yuv420p', f'{tmp}/pic0.mp4'])
 
@@ -304,8 +388,7 @@ def leak_clip(path, n=18, cut=6):
     return cut / FPS
 
 
-LEAK_BEFORE = lambda pin: pin == 'UDVIR' or not isinstance(pin, str) and (
-    43.87 <= pin < 46.30 or 72.50 <= pin < 75.0 or pin in (68.40, 89.30))   # Udvir, Rainbow Dosa, packing, her talk, sofa
+LEAK_BEFORE = lambda pin: pin == 'UDVIR' or pin == 89.30   # v13: light leak into Udvir and into the sofa; other parts have moves
 lead = leak_clip(f'{tmp}/leak')
 cuts, t = [], 0
 for k, (pin, n, kind, speed, dz) in enumerate(frames):
@@ -365,6 +448,22 @@ with open(f'{tmp}/alist.txt', 'w') as fh:
     fh.writelines(f"file '{f}'\n" for f in afiles)
 run(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', f'{tmp}/alist.txt',
      '-af', 'loudnorm=I=-15:TP=-1.5:LRA=6,alimiter=limit=0.89', '-ar', '48000', f'{tmp}/voice.wav'])
+# v13: each move gets its own soft sound (her sound pack, my-styles/reel-moves/sfx), well under her voice; the light
+# leaks an airy reverse whoosh. Each sound is placed so its loudest moment lands on the cut.
+SFXDIR = os.path.join(HERE, '..', '..', 'my-styles', 'reel-moves', 'sfx', 'sounds')
+PEAK = {'whoosh-fast': 0.12, 'zoom-in': 0.25, 'swipe': 0.10, 'sparkle': 0.11, 'whoosh-deep': 0.24, 'reverse-whoosh': 0.34}
+GAIN = {'whoosh-fast': 0.30, 'zoom-in': 0.28, 'swipe': 0.30, 'sparkle': 0.22, 'whoosh-deep': 0.35, 'reverse-whoosh': 0.20}
+sfx += [(c, 'reverse-whoosh', 'leak') for c in cuts]
+if sfx:
+    ins, mixc = [], ''
+    for i, (t0, name, _) in enumerate(sfx):
+        ins += ['-i', os.path.join(SFXDIR, name + '.wav')]
+        d = max(0, int((t0 - PEAK[name]) * 1000))
+        mixc += f'[{i + 1}:a]aformat=sample_rates=48000:channel_layouts=stereo,volume={GAIN[name]},adelay={d}|{d}[s{i}];'
+    mixc += '[0:a]' + ''.join(f'[s{i}]' for i in range(len(sfx))) + f'amix=inputs={len(sfx) + 1}:normalize=0:duration=first[a]'
+    run(['ffmpeg', '-v', 'error', '-y', '-i', f'{tmp}/voice.wav', *ins, '-filter_complex', mixc, '-map', '[a]',
+         '-ar', '48000', f'{tmp}/mix.wav'])
+    os.replace(f'{tmp}/mix.wav', f'{tmp}/voice.wav')
 run(['ffmpeg', '-v', 'error', '-y', '-i', f'{tmp}/pic.mp4', '-i', f'{tmp}/voice.wav', '-map', '0:v', '-map', '1:a',
      '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', OUT])
 
