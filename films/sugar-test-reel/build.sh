@@ -1,13 +1,22 @@
 #!/bin/sh
-# Builds the SugarFit reel: picture (edit.py) + her own sound with a few soft effects.
-set -e; cd "$(dirname "$0")"; mkdir -p out
+# Builds the SugarFit reel: picture (edit.py + gfx.py) + her own sound with a few soft effects at the big moments.
+# Needs the Blender renders first: blender -b -P blender/trophy.py -- trophy out/blender ; ... -- digits out/blender
+# Usage: sh build.sh draft        (LOW=1 sh build.sh low  -> a small 540p copy as well)
+set -e; cd "$(dirname "$0")"; mkdir -p out; NAME=${1:-draft}
 P=~/lemo-opuscar/.venv/bin/python
 SRC=${SRC:-raw/couple-1080p.mp4}
-$P edit.py render "$SRC" out/video.mp4
+[ -n "$SKIP_RENDER" ] || $P edit.py render "$SRC" out/video.mp4
 FX=$(find ~/.claude/plugins -path '*media-use/audio/assets/sfx' | head -1)
-# whooshes on the two whips, a soft pop for "-25 kg" and the SugarFit card, a chime on "Done!"
-ffmpeg -loglevel error -y -i "$SRC" -i "$FX/whoosh-short.mp3" -i "$FX/whoosh-short.mp3" -i "$FX/pop.mp3" -i "$FX/pop.mp3" -i "$FX/chime.mp3" -filter_complex \
- "[1]adelay=33150|33150,volume=0.35[a1];[2]adelay=70850|70850,volume=0.35[a2];[3]adelay=20300|20300,volume=0.4[a3];[4]adelay=94440|94440,volume=0.4[a4];[5]adelay=83060|83060,volume=0.25[a5];\
-[0:a][a1][a2][a3][a4][a5]amix=inputs=6:normalize=0,afade=t=out:st=97.9:d=0.6[a]" -map "[a]" -c:a pcm_s16le out/audio.wav
-ffmpeg -loglevel error -y -i out/video.mp4 -i out/audio.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192k -shortest "sugarfit-${1:-draft}.mp4"
-echo "wrote sugarfit-${1:-draft}.mp4"
+# (sound, time in s, volume): each big moment gets its own sound, none on every cut
+set -- whoosh-short 4.62 .3  pop 20.25 .35  click-soft 26.29 .4  click-soft 28.26 .35  click-soft 28.85 .35 \
+       whoosh-short 33.24 .25  sparkle 38.55 .3  whoosh 48.94 .25  impact-bass-2 50.74 .3  whoosh-short 50.95 .25 \
+       ping 73.45 .22  whoosh-short 81.6 .3  chime 83.06 .25  sparkle 83.58 .25  pop 94.44 .35
+IN="-i $SRC"; FC=""; MIX="[0:a]"; n=1
+while [ $# -gt 0 ]; do
+  ms=$(echo "$2*1000/1" | bc); IN="$IN -i $FX/$1.mp3"
+  FC="$FC[$n]adelay=$ms|$ms,volume=$3[s$n];"; MIX="$MIX[s$n]"; n=$((n+1)); shift 3
+done
+ffmpeg -loglevel error -y $IN -filter_complex "${FC}${MIX}amix=inputs=$n:normalize=0,afade=t=out:st=97.9:d=0.6[a]" -map "[a]" -c:a pcm_s16le out/audio.wav
+ffmpeg -loglevel error -y -i out/video.mp4 -i out/audio.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192k -shortest "sugarfit-$NAME.mp4"
+[ -z "$LOW" ] || ffmpeg -loglevel error -y -i "sugarfit-$NAME.mp4" -vf scale=540:-2 -c:v libx264 -crf 28 -preset fast -c:a aac -b:a 96k "sugarfit-$NAME-low.mp4"
+echo "wrote sugarfit-$NAME.mp4"

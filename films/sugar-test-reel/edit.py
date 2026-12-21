@@ -1,10 +1,13 @@
 # SugarFit reel: the user's sofa-chat video (Gagan and his wife, 98 s) edited in her Family Link style (Reel Moves):
 # running white English captions low in the frame, a slow push on every shot, her phone clips full screen as B-roll,
-# a few soft transitions (punch, whip, blur, flash, light leak), tick pills, "#Ad" in the corner and a SugarFit card at the end.
+# a few soft transitions (punch, blur, flash, light leak), "#Ad" in the corner; her screen recordings on a phone that rises in,
+# and a graphic for each idea (gfx.py): scale dial, Monday calendar, gold trophy, PDF with a red cross, icons round him,
+# 24x7 ring, 3D 2027 with confetti, the SugarFit card.
 # Usage: python edit.py render raw/couple-1080p.mp4 out/video.mp4
 #        python edit.py still T [T ...]        -> out/still-T.jpg
 import math, os, subprocess, sys, numpy as np, cv2
 from PIL import Image, ImageDraw, ImageFont
+import gfx
 
 HERE = os.path.dirname(os.path.abspath(__file__)); os.chdir(HERE)
 FONTS = '../screen-time-talk/fonts/'
@@ -27,15 +30,10 @@ FOCUS = [(.5, .36), (.45, .30), (.5, .30), (.5, .30), (.5, .36), (.5, .30), (.5,
 def shot_of(t): return max(i for i in range(len(CUTS) - 1) if CUTS[i] <= t + 1e-6)
 
 # her phone clips, full screen: (file, start in clip, from, to)
-BROLL = [('raw/IMG_1885.mov', 0.6, 0.00, 3.50),    # "what's on Sachin Tendulkar's arm?" - the Instagram post on the phone
-         ('raw/IMG_1882.mp4', 0.0, 33.30, 38.30),  # "over 1 lakh people transformed their health"
-         ('raw/IMG_1878.mp4', 0.0, 50.90, 54.74),  # "first, metabolic tests at home"
-         ('raw/IMG_1880.mov', 0.0, 54.74, 58.10),  # "then doctors decode the results" - Here's How It Works
-         ('raw/IMG_1882.mp4', 7.0, 71.00, 73.40)]  # "you get dedicated coaches" - Meet our Doctors
+BROLL = [('raw/IMG_1885.mov', 0.6, 0.00, 3.50)]    # "what's on Sachin Tendulkar's arm?" - the Instagram post on the phone
 
 # transitions on the cuts (most cuts stay plain, as in her edit)
-TRANS = {3.50: 'punch', 24.60: 'punch', 33.30: 'whip', 38.30: 'blur', 50.90: 'blur', 58.10: 'blur', 71.00: 'whip',
-         73.40: 'blur', 83.23: 'flash', 86.03: 'leak', 92.93: 'blur'}
+TRANS = {3.50: 'punch', 24.60: 'punch', 38.30: 'blur', 83.23: 'flash', 86.03: 'leak', 92.93: 'blur'}
 
 # ---------------- running English captions (timed to the words they say) ----------------
 CAPS = [
@@ -68,10 +66,6 @@ CAPS = [
     (94.98, 97.90, "you don't have to figure it all out on your own."),
 ]
 
-# tick pills (as in her Family Link reel): the three steps, then the support
-STEPS = [(51.48, 'Metabolic tests at home'), (54.74, 'Doctors decode results'), (57.12, 'Personalised plan')]
-SUPPORT = [(71.07, 'Dedicated coaches'), (73.28, '24x7 support'), (75.20, 'Guidance & accountability')]
-
 # ---------------- media ----------------
 def read_frames(path, t0, t1, w, h):
     vf = f'scale={w}:{h}:force_original_aspect_ratio=increase,crop={w}:{h},fps={FPS}'
@@ -82,6 +76,7 @@ def read_frames(path, t0, t1, w, h):
 _CACHE = {}
 def broll(t):
     for src, ss, t0, t1 in BROLL:
+        if t >= t1: _CACHE.pop((src, ss), None)
         if t0 <= t < t1:
             key = (src, ss)
             if key not in _CACHE: _CACHE[key] = read_frames(src, ss, ss + (t1 - t0) + .3, W, H)
@@ -201,42 +196,17 @@ def transition(img, t):
             img = (img * (1 - band) + np.float32([170, 205, 255]) * band).astype(np.uint8)
     return img
 
-def pills(out, t, items, t_end, y0):
-    size = int(W * .038)
-    for j, (ts, txt) in enumerate(items):
-        k = clamp((t - ts) / .4); kout = easeIn(clamp((t - (t_end - .35)) / .35))
-        if k <= 0 or t >= t_end: continue
-        rgb, a, fg = pill_img(txt, size)
-        place(out, rgb, a, W * .06 + a.shape[1] / 2, H * (y0 + .066 * j) + (1 - easeOut(k)) * H * .02,
-              vis=clamp(k * 2) * (1 - kout), glass=True, fg=fg, shadow=.3)
-
-def big_number(out, t):
-    """'25 kg in 4 months' pops in over Riya's line, with a little overshoot"""
-    t0, t1 = 20.30, 24.45
-    if not t0 <= t < t1: return
-    k = (t - t0) / .45; kout = easeIn(clamp((t - (t1 - .3)) / .3))
-    sc = .6 + .4 * backOut(k)
-    rgb, a = text_img('-25 kg', int(W * .15))
-    soft_text(out, rgb, a, W / 2, H * .62, clamp(k * 3) * (1 - kout), sc)
-    k2 = clamp((t - 21.19) / .35)
-    rgb2, a2 = text_img('in 4 months', int(W * .06))
-    soft_text(out, rgb2, a2, W / 2, H * .62 + W * .13, k2 * (1 - kout))
-
-def award(out, t):
-    """a frosted pill over the paintings while she talks about the award"""
-    t0, t1 = 40.03, 47.34
-    if not t0 <= t < t1: return
-    k = clamp((t - t0) / .4); kout = easeIn(clamp((t - (t1 - .35)) / .35))
-    rgb, a, fg = pill_img('Times Network Health Awards 2026', int(W * .036))
-    place(out, rgb, a, W / 2, H * .15 + (1 - easeOut(k)) * H * .02, vis=clamp(k * 2) * (1 - kout), glass=True, fg=fg, shadow=.3)
-
-def card(out, t):
-    """the SugarFit card pops in on 'support by SugarFit' and stays to the end"""
-    t0 = 94.44
-    if t < t0: return
-    k = (t - t0) / .45; sc = .7 + .3 * backOut(k)
-    rgb, a = sugarfit_card()
-    place(out, rgb, a, W / 2, H * .66, sc=sc, vis=clamp(k * 3), shadow=.5)
+_SESS = None
+def person_mask(img):
+    """soft mask (h, w, 1) of the people (U2-Net small), so things can pass behind them"""
+    global _SESS
+    import onnxruntime as ort
+    if _SESS is None: _SESS = ort.InferenceSession('../screen-time-talk/tools/u2netp.onnx', providers=['CPUExecutionProvider'])
+    x = cv2.resize(img[..., ::-1], (320, 320)).astype(np.float32) / 255
+    x = ((x - [.485, .456, .406]) / [.229, .224, .225]).transpose(2, 0, 1)[None].astype(np.float32)
+    m = _SESS.run(None, {_SESS.get_inputs()[0].name: x})[0][0, 0]
+    m = (m - m.min()) / (m.max() - m.min() + 1e-6); m = np.clip((m - .3) / .3, 0, 1).astype(np.float32)
+    return cv2.GaussianBlur(cv2.resize(m, (W, H)), (0, 0), 2)[..., None]
 
 def ad_tag(out):
     rgb, a = text_img('#Ad', int(W * .03), bold=False)
@@ -262,24 +232,26 @@ def frame(img, t):
     b = broll(t)
     img = b if b is not None else push(img, t)
     img = transition(img, t)
+    base = img
     o = img.astype(np.float32)
-    big_number(o, t); award(o, t)
-    pills(o, t, STEPS, 64.72, .145)
-    pills(o, t, SUPPORT, 79.88, .145)
-    card(o, t); caption(o, t); ad_tag(o)
+    if not gfx.phone(o, t, base):
+        gfx.scale_dial(o, t); gfx.calendars(o, t); gfx.pdf(o, t); gfx.orbit(o, t, person_mask, base)
+        gfx.ring247(o, t); gfx.award(o, t); gfx.year2027(o, t); gfx.sugarfit_card(o, t)
+    caption(o, t); ad_tag(o)
     return np.clip(o, 0, 255).astype(np.uint8)
 
-def src_frames(src):
+def src_frames(src, ss=0.):
     """her video, scaled to 1080 wide and centre-cropped to 1080x1920"""
     vf = f'scale={W}:-2,crop={W}:{H}'
-    return subprocess.Popen(['ffmpeg', '-loglevel', 'error', '-i', src, '-vf', vf, '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-'], stdout=subprocess.PIPE)
+    return subprocess.Popen(['ffmpeg', '-loglevel', 'error', '-ss', str(ss), '-i', src, '-vf', vf, '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-'], stdout=subprocess.PIPE)
 
 TAIL = .6
-def render(src, dst):
-    rd = src_frames(src)
+def render(src, dst, start=0):
+    """start: first frame to make (to finish a render that stopped part way)"""
+    rd = src_frames(src, start / FPS)
     wr = subprocess.Popen(['ffmpeg', '-loglevel', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-',
                            '-c:v', 'libx264', '-crf', '19', '-preset', 'medium', '-pix_fmt', 'yuv420p', dst], stdin=subprocess.PIPE)
-    n = 0; last = None
+    n = start; last = None
     while True:
         b = rd.stdout.read(W * H * 3)
         if len(b) < W * H * 3: break
@@ -300,4 +272,4 @@ def stills(src, ts):
 
 if __name__ == '__main__':
     if sys.argv[1] == 'still': stills('raw/couple-1080p.mp4', [float(x) for x in sys.argv[2:]])
-    else: render(sys.argv[2], sys.argv[3])
+    else: render(sys.argv[2], sys.argv[3], int(sys.argv[4]) if len(sys.argv) > 4 else 0)
