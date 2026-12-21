@@ -22,3 +22,5 @@
 7. "25 kgs in 4 months": a real bathroom scale (platform, foot pads, rolling number window), on the empty wall above their heads, with "−25 kg / in 4 months" beside it. Never on the body.
 8. "Monday diet plan never reaches Monday": the calendar flips Thursday → Friday → Saturday → Sunday, Sunday tries to turn and falls back; Monday never comes. Gagan is cut out so the calendar sits on the wall behind his head.
 9. Award: the real JP Nadda photo flips onto the wall in 3D (white photo border, light sweep, gentle float), heads in front; on "awarded" a solid purple panel unfolds: "TIMES NETWORK / HealthVerse / Awards 2026"; on "JP Nadda" it turns to "PRESENTED BY / Union Minister / JP Nadda". Caption says "Times Network HealthVerse Awards 2026". Sample: award-sample-low.mp4.
+10. All words on the wall go on solid purple pills (24x7 words, orbit labels); the orbit icons move above Gagan's head, never across his face.
+11. 2027: a purple panel flips in on the wall above their heads, "2027" with the last digit rolling 6 → 7 and "NEW YEAR, NEW ME"; heads in front. No confetti.

@@ -329,11 +329,25 @@ def icon_img(kind, s):
 
 ORBIT = [('office', 'Office', 64.94), ('home', 'Home', 65.55), ('udvir', 'Udvir', 65.81), ('this', 'And this?', 66.77)]
 _IC = {}
+
+_PT = {}
+def pill_text(out, text, size, cx, cy, vis=1., sc=1.):
+    """white words on a solid purple pill, so they read on the light wall (her note)"""
+    k = (text, size)
+    if k not in _PT:
+        f = ImageFont.truetype(F_SANS, size); tw = ImageDraw.Draw(Image.new('L', (1, 1))).textlength(text, font=f)
+        w, h = int(tw + size * 1.1), int(size * 1.75)
+        im = Image.new('RGBA', (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+        d.rounded_rectangle((0, 0, w - 1, h - 1), h // 2, fill=(96, 48, 196, 238)); d.text((w / 2, h / 2), text, font=f, fill=(255, 255, 255, 255), anchor='mm')
+        a = np.asarray(im).astype(np.float32); _PT[k] = (a[..., 2::-1].copy(), a[..., 3] / 255)
+    rgb, a = _PT[k]
+    paste(out, rgb, a, flat(rgb, a, cx, cy, sc), vis, shadow=.3)
+
 def orbit(out, t, mask_fn, base):
     t0, t1 = 64.85, 69.80
     if not t0 <= t < t1: return
     kout = easeIn(clamp((t - (t1 - .3)) / .3))
-    cx, cy, rx, ry = W * .43, H * .435, W * .36, H * .025
+    cx, cy, rx, ry = W * .43, H * .165, W * .34, H * .012      # above his head, never across his face (her note)
     behind = out.copy(); front = out.copy(); any_behind = False
     items = []
     for j, (kind, label, ta) in enumerate(ORBIT):
@@ -343,7 +357,7 @@ def orbit(out, t, mask_fn, base):
         depth = math.sin(ang)                                     # +1 in front of him, -1 behind
         items.append((depth, kind, label, ang, k))
     for depth, kind, label, ang, k in sorted(items):
-        s = int(W * .14)
+        s = int(W * .11)
         if kind not in _IC: _IC[kind] = icon_img(kind, s)
         rgb, a = _IC[kind]
         sc = (.8 + .2 * depth) * backOut(k, 2.0) * (1 - .4 * kout)
@@ -351,7 +365,7 @@ def orbit(out, t, mask_fn, base):
         tgt = front if depth > -.15 else behind
         if depth <= -.15: any_behind = True
         paste(tgt, rgb, a, flat(rgb, a, x, y, sc), clamp(k * 3) * (1 - kout), shadow=.45)
-        soft_text(tgt, label, F_SANS, int(W * .042), x, y + s * sc * .72, clamp(k * 2 - .3) * (1 - kout), sc=max(.6, sc))
+        pill_text(tgt, label, int(W * .03), x, y + s * sc * .78, clamp(k * 2 - .3) * (1 - kout), sc=max(.7, sc))
     if any_behind:   # what is behind him is hidden by him
         m = mask_fn(base); behind = behind * (1 - m) + out * m
         # keep the front items drawn over the 'behind' result
@@ -388,7 +402,7 @@ def ring247(out, t):
     soft_text(out, '24x7', F_POP, int(W * .072), cx, cy, vis, sc=sc)
     for j, (w_, tw) in enumerate([('support', 73.9), ('guidance', 75.2), ('accountability', 76.31)]):
         k = clamp((t - tw) / .3)
-        soft_text(out, w_, F_SANS, int(W * .042), cx + (1 - easeOut(k)) * -40, cy + D * .64 + j * W * .052, k * (1 - kout))
+        pill_text(out, w_, int(W * .034), cx + (1 - easeOut(k)) * -40, cy + D * .66 + j * W * .068, k * (1 - kout))
 
 # ---------------- 7. the award: a 3D gold trophy (Blender) and the award's name ----------------
 def crop_union(frames, pad=6):
@@ -538,6 +552,31 @@ def award3d(out, t, mask_fn=None, base=None):
         rgb, a = A[key]; ki = backOut(clamp((t - a0) / .5), 1.2); ko = easeIn(clamp((t - a1) / .3)) if key == 'p1' else kout
         Mp = project(a.shape[1], a.shape[0], W * .49, H * .215, ry=-80 * (1 - ki) + 80 * ko - 8, anchor=(0, .5))
         paste(layer, rgb, a, Mp, clamp(ki * 3) * (1 - ko), shadow=.45)
+    if mask_fn is not None:
+        m = mask_fn(base); out[:] = layer * (1 - m) + out * m
+    else: out[:] = layer
+
+# ---------------- 2027 (her note: no confetti, nothing childish): a purple panel flips in on the wall, the last digit rolls 6 -> 7 ----------------
+def year3d(out, t, mask_fn=None, base=None):
+    t0, t1 = 83.45, 85.95
+    if not t0 <= t < t1: return
+    pw, ph = int(W * .46), int(H * .105)
+    roll = easeOut(clamp((t - 83.58) / .5))                     # on the word "2027"
+    im = Image.new('RGBA', (pw, ph), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    d.rounded_rectangle((0, 0, pw - 1, ph - 1), int(W * .024), fill=(96, 48, 196, 238))
+    f = ImageFont.truetype(F_POP, int(ph * .5)); tw = d.textlength('2027', font=f); x0 = pw / 2 - tw / 2; y = ph * .42
+    d.text((x0, y), '202', font=f, fill=(255, 255, 255, 255), anchor='lm'); xd = x0 + d.textlength('202', font=f)
+    dig = Image.new('RGBA', (pw, ph), (0, 0, 0, 0)); dd = ImageDraw.Draw(dig); step = ph * .55
+    dd.text((xd, y - step * roll), '6', font=f, fill=(255, 255, 255, 255), anchor='lm')
+    dd.text((xd, y + step * (1 - roll)), '7', font=f, fill=(255, 255, 255, 255), anchor='lm')
+    win = Image.new('L', (pw, ph), 0); ImageDraw.Draw(win).rectangle((0, y - ph * .3, pw, y + ph * .3), fill=255)
+    im.paste(dig, (0, 0), Image.fromarray(np.minimum(np.asarray(dig)[..., 3], np.asarray(win))))
+    d.text((pw / 2, ph * .82), 'NEW YEAR, NEW ME', font=ImageFont.truetype(F_SANS, int(ph * .13)), fill=(225, 210, 255, 255), anchor='mm')
+    a = np.asarray(im).astype(np.float32); rgb, a = a[..., 2::-1].copy(), a[..., 3] / 255
+    ki = backOut(clamp((t - t0) / .55), 1.2); ko = easeIn(clamp((t - (t1 - .3)) / .3))
+    layer = out.copy()
+    M = project(pw, ph, W * .45, H * .2, rx=-75 * (1 - ki) + 70 * ko + 4, ry=-6 + 2 * math.sin(t * 1.3), anchor=(.5, .5))
+    paste(layer, rgb, a, M, clamp(ki * 3) * (1 - ko), shadow=.45)
     if mask_fn is not None:
         m = mask_fn(base); out[:] = layer * (1 - m) + out * m
     else: out[:] = layer
