@@ -84,3 +84,18 @@ above the pack). Set `WORK=` to a scratch folder for the temporary files.
 - **Sound:** a soft effect from her sound pack on each move (whoosh, zoom, swipe, sparkle, deep whoosh, reverse whoosh), well under her voice. Still no music.
 - The slow drift now happens inside each shot, so the moves carry it.
 - `REUSE=<folder>` re-joins a previous run without rendering the shots again.
+
+## v14 (2026-12-21)
+- Her note: nothing happens at the start, and later every move is just left-right.
+- **Opening:**
+  - Spin whip at her cut from standing to sitting (from her own reel R12).
+  - On "Udvir ko roz variety chahiye" the picture flashes through the three dishes while her voice runs on: sunflower idlis, panda idli, rainbow dosa. It pushes in from her, has a white camera flash between dishes, spins into the round dosa, then lands back on her.
+  - Her jump cuts get a smooth zoom (10.67) and a focus pull (16.4).
+- **Camera moves:** each B-roll shot now has its own move, in turn: push in, rise, pull out, push to the top-left, sink, push to the bottom-right, pull out from the top-right. They are done frame by frame with sub-pixel accuracy. Her talking shots get a very slow push in.
+- **Transitions:** about 30 joins now use about 15 kinds, never the same twice in a row:
+  - whip, spin, push, zoom-through, zoom cut
+  - tilt, orbit, land
+  - focus pull, blur dissolve, cross-zoom
+  - steam glow, camera flash
+  - 3D cube, speed ramp, punch, light leak
+- The dosa swirl spins in, matched on the circle; her two talking shots are joined by a spin; the sofa shots get a land and a zoom cut.
