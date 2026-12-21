@@ -116,3 +116,13 @@ above the pack). Set `WORK=` to a scratch folder for the temporary files.
 - The hook is one tiffin shot (80.27–83.33) under her first words.
 - **v16: the opening.** Her 4 talking angles are each split into a wide and a tight (x1.2) framing on her face, at 2.10, 6.95 and 14.40, joined by a smooth zoom cut. The new angles come in with a spin whip (5.10), a whip pan (10.67) and a push-through (16.40); the hook zooms through into her. Her talking shots push in slowly.
 - Previews are now rendered at 1080p (the 540p ones looked soft on her phone).
+
+## v17 (her picks 1–8 except the end CTA; her note "text too big")
+- Subtitles in short phrases (DM Sans, one key word in peach), hook "Tiffin Mein Roz Kya Pack Karein?", brand pop
+  "iD Fresh / Idly & Dosa Batter" when she says it, "No Preservatives" on the trust line, dish names
+  (Sunflower Idli, Panda Idli, Rainbow Dosa), all popping in and out. All in one words layer (`WORDS`), kept small.
+- The three dishes stacked in one frame on "Rainbow Dosa… batter mein itni saari varieties" (`SPLIT`).
+- Batter pours in slow motion (x0.5, frames made in between with minterpolate).
+- Kitchen sounds made in code (`FOLEY`): pour, sizzle, steam, lid, clink, pack crinkle.
+- Udvir's clip in two parts; the second, with "Mumma, Bahut Tasty Tha!", on "tiffin khaali aaye".
+- Subtitles also written to an .srt next to the output.
