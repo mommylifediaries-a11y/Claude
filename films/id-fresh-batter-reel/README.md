@@ -46,3 +46,13 @@ above the pack). Set `WORK=` to a scratch folder for the temporary files.
 - Stabilising now runs at 1080p or larger. Each shaky shot tries three vid.stab settings (smoothing 30, smoothing 60, and a fixed 6 % zoom) and keeps the steadiest; the raw shot stays unless one is 20 % steadier.
   - Pack open: shake 1.64 → 1.28.
   - Panda break: still shakes (2.45); no setting helped on its trimmed part.
+
+## v10 (2026-12-21): self-review fixes
+- The dissolve from the raisins shot into the steamer-lid shot showed her face as a ghost over the idlis. It is now a plain cut; the dissolves stay only between the corn and raisin shots.
+- Flash shots (0.37–0.5 s: steamed idlis, several dosa shots) are gone. Each group now gives its shots equal time, about 0.6–1 s each.
+- Panda break and pack opening now use the steadiest part of the shot.
+- The ending was 1.5 s and the end words were barely readable. The end shot is now held for 3 s, with the sound fading out.
+- Her reel has dead silence on the sofa wide shot and the end shot, and there were gaps between voice-over sentences. These are now filled with soft room tone.
+- The voice-over was about 3 dB quieter than her talking shots. Each stretch of sound is now levelled to the same speech level.
+- "Mumma, Bahut Tasty Tha!" was cream on her white wall and touched her hair. It moved right and got a soft dark halo; the end text got the same halo.
+- Not fixable: her opening line ends abruptly ("…fresh, healthy aur tasty"), because her own reel cuts the sound there.
