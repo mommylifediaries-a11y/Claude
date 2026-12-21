@@ -63,3 +63,7 @@ above the pack). Set `WORK=` to a scratch folder for the temporary files.
 - A light-leak burn in the style of her own reel marks each new part: Udvir, Rainbow Dosa, packing, her "taste aur quality" line and the sofa.
 - The end pack shot now pulls into focus.
 - The process shots stay as fast cuts, as she asked earlier.
+
+## v12 (2026-12-21)
+- Her note: a jerk between the two dosa shots. Her reel has six cuts the first shot list missed: 34.03, 49.37, 56.93, 58.67, 66.33 and 103.40. Three of our shots ran across one, so 1–3 frames of another angle flashed in: the dosa at 66.33, the batter bowls at 49.37, and the end pack at 103.40.
+- Every shot range now stays inside one real shot. A frame-difference scan of v12 finds no shot shorter than 4 frames.
