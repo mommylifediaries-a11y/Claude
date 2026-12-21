@@ -195,8 +195,8 @@ def scale_dial(out, t):
     M = project(S, S, W * .2, H * .185, rx=18, ry=-12, sc=sc)          # on the empty wall above their heads (her note: never on the body)
     paste(out, rgb, a, M, clamp(kin * 3) * (1 - kout), shadow=.45)
     k1 = clamp((t - 20.36) / .3); k2 = clamp((t - 21.19) / .35)
-    soft_text(out, f'-{int(round(n))} kg', F_POP, int(W * .085), W * .53, H * .172, k1 * (1 - kout), colour=(104, 56, 214))
-    soft_text(out, 'in 4 months', F_SANS, int(W * .05), W * .53, H * .215, k2 * (1 - kout), colour=(104, 56, 214))
+    soft_text(out, f'-{int(round(n))} kg', F_POP, int(W * .085), W * .53, H * .172, k1 * (1 - kout), colour=(38, 32, 46))
+    soft_text(out, 'in 4 months', F_SANS, int(W * .05), W * .53, H * .215, k2 * (1 - kout), colour=(38, 32, 46))
 
 # ---------------- 3. the Monday calendar (her diet plan never reaches Monday; later torn off) ----------------
 CAL_W, CAL_H = int(W * .25), int(W * .30)
@@ -332,13 +332,13 @@ _IC = {}
 
 _PT = {}
 def pill_text(out, text, size, cx, cy, vis=1., sc=1.):
-    """white words on a solid purple pill, so they read on the light wall (her note)"""
+    """dark words on a frosted white pill (her notes: no purple pills, no white text on the light wall)"""
     k = (text, size)
     if k not in _PT:
         f = ImageFont.truetype(F_SANS, size); tw = ImageDraw.Draw(Image.new('L', (1, 1))).textlength(text, font=f)
         w, h = int(tw + size * 1.1), int(size * 1.75)
         im = Image.new('RGBA', (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
-        d.rounded_rectangle((0, 0, w - 1, h - 1), h // 2, fill=(96, 48, 196, 238)); d.text((w / 2, h / 2), text, font=f, fill=(255, 255, 255, 255), anchor='mm')
+        d.rounded_rectangle((0, 0, w - 1, h - 1), h // 2, fill=(255, 255, 255, 225), outline=(255, 255, 255, 255), width=2); d.text((w / 2, h / 2), text, font=f, fill=(34, 30, 40, 255), anchor='mm')
         a = np.asarray(im).astype(np.float32); _PT[k] = (a[..., 2::-1].copy(), a[..., 3] / 255)
     rgb, a = _PT[k]
     paste(out, rgb, a, flat(rgb, a, cx, cy, sc), vis, shadow=.3)
@@ -347,7 +347,7 @@ def orbit(out, t, mask_fn, base):
     t0, t1 = 64.85, 69.80
     if not t0 <= t < t1: return
     kout = easeIn(clamp((t - (t1 - .3)) / .3))
-    cx, cy, rx, ry = W * .43, H * .165, W * .34, H * .012      # above his head, never across his face (her note)
+    cx, cy, rx, ry = W * .43, H * .165, W * .34, H * .03      # above his head, never across his face (her note)
     behind = out.copy(); front = out.copy(); any_behind = False
     items = []
     for j, (kind, label, ta) in enumerate(ORBIT):

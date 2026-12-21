@@ -26,3 +26,15 @@
 11. 2027: a purple panel flips in on the wall above their heads, "2027" with the last digit rolling 6 → 7 and "NEW YEAR, NEW ME"; heads in front. No confetti.
 12. Her rule: no purple slides/pills/panels (robotic). Use the effects from her references R14/R15 instead: award = headline wall of newspaper clippings with the real photo (E68); 24x7 = backdrop word (E67); 2027 = flip-clock countdown (E69). All behind the people.
 13. Captions in her R16 "hierarchy" style: white sans words + one gold italic serif key word, word by word (E79).
+
+## v4: her reference pack's real effects
+Effects now come from @vibha.in.progress's pack (`vendor/claude-video-effects`, PolyForm Noncommercial; she confirmed this is a sample reel, not an ad). `fxpack.py` runs the pack's own effect code on our frames:
+- 10.34 "seen it on Insta": reel-frame (@sugarfit)
+- 24.50 "Seriously?": lean-in punch
+- 38.40 award: headline-wall, then 43.68 broll-split with the JP Nadda photo
+- 50.62 "Oh no!": reject stamp over the PDF chart
+- 64.80 "office, home, Udvir": iPhone toggles flip on per word (replaces the orbit and its purple pills)
+- 73.45 "24x7": backdrop word in red behind her
+- 83.45 "2027 resolution": red crayon writes 2027
+- 89.00 "our own health a priority": slow cinematic push
+Also: no yellow (caption key word now white italic), no purple (scale text dark).
