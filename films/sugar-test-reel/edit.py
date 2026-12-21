@@ -7,7 +7,7 @@
 #        python edit.py still T [T ...]        -> out/still-T.jpg
 import math, os, subprocess, sys, numpy as np, cv2
 from PIL import Image, ImageDraw, ImageFont
-import gfx
+import gfx, fxref
 
 HERE = os.path.dirname(os.path.abspath(__file__)); os.chdir(HERE)
 FONTS = '../screen-time-talk/fonts/'
@@ -236,7 +236,7 @@ def frame(img, t):
     o = img.astype(np.float32)
     if not gfx.phone(o, t, base):
         gfx.scale_dial(o, t); gfx.calendars(o, t, person_mask, base); gfx.pdf(o, t); gfx.orbit(o, t, person_mask, base)
-        gfx.ring247(o, t); gfx.award3d(o, t, person_mask, base); gfx.year3d(o, t, person_mask, base); gfx.sugarfit_card(o, t)
+        fxref.backdrop_word(o, t, person_mask, base, '24X7', 73.45, 77.65, W * .45, H * .165, W * .4); fxref.headline_wall(o, t, person_mask, base); fxref.countdown(o, t, person_mask, base); gfx.sugarfit_card(o, t)
     caption(o, t); ad_tag(o)
     return np.clip(o, 0, 255).astype(np.uint8)
 

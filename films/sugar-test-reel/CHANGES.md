@@ -24,3 +24,4 @@
 9. Award: the real JP Nadda photo flips onto the wall in 3D (white photo border, light sweep, gentle float), heads in front; on "awarded" a solid purple panel unfolds: "TIMES NETWORK / HealthVerse / Awards 2026"; on "JP Nadda" it turns to "PRESENTED BY / Union Minister / JP Nadda". Caption says "Times Network HealthVerse Awards 2026". Sample: award-sample-low.mp4.
 10. All words on the wall go on solid purple pills (24x7 words, orbit labels); the orbit icons move above Gagan's head, never across his face.
 11. 2027: a purple panel flips in on the wall above their heads, "2027" with the last digit rolling 6 → 7 and "NEW YEAR, NEW ME"; heads in front. No confetti.
+12. Her rule: no purple slides/pills/panels (robotic). Use the effects from her references R14/R15 instead: award = headline wall of newspaper clippings with the real photo (E68); 24x7 = backdrop word (E67); 2027 = flip-clock countdown (E69). All behind the people.
