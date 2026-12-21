@@ -6,7 +6,7 @@ from gfx import W, H, paste, flat, clamp, easeOut, backOut
 
 F_WORD = '../screen-time-talk/fonts/GoogleSans-700.ttf'
 F_KEY = '../screen-time-talk/fonts/PlayfairDisplay-800Italic.ttf'
-GOLD = (255, 204, 72)
+GOLD = (255, 255, 255)   # her note: no yellow; key word is white italic serif, set larger
 S_WORD, S_KEY = int(W * .05), int(W * .078)
 _T = {}
 def token(text, key):
