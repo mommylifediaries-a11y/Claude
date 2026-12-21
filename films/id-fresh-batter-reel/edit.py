@@ -315,6 +315,9 @@ if os.environ.get('CACHE') and os.path.exists(os.path.join(os.environ['CACHE'], 
 for k, (pin, n, kind, speed, dz) in enumerate(frames):
     if len(pieces) > k and pieces[k]: continue      # rendered by an earlier run with the same cut (REUSE; null = redo)
     hit = CACHE.get(pkey(pin, n, speed, dz))
+    if hit and os.path.exists(hit[0]) and subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_entries',
+            'stream=height', '-of', 'csv=p=0', hit[0]], capture_output=True, text=True).stdout.strip() != str(H):
+        hit = None                                  # saved at another size (a preview): make it again at this size
     if hit and pin != 'SPLIT' and not (isinstance(pin, float) and 20.8 < pin < 21.5) and os.path.exists(hit[0]):
         put(k, tuple(hit)); continue
     f = f'{tmp}/v{k:03d}.mp4'
