@@ -90,7 +90,7 @@ PH_Y = .455   # centre: the phone spans about 14.5 % to 76.5 % of the height, th
 A_, B_, C_ = 'raw/screen-app-signup.mp4', 'raw/screen-site-test.mp4', 'raw/screen-site-doctors.mp4'
 # groups of screens: [(from, to, [(file, start in file, from, to), ...])]
 PHONE = [
-    (4.70, 7.35, [(B_, 28.4, 4.70, 7.35)]),                                   # "Oh, this is SugarFit!" - Sachin on their page
+    (6.18, 7.35, [(C_, 10.0, 6.18, 7.35)]),                                   # on the word "SugarFit" - the sugar.fit page
     (33.32, 38.30, [(B_, 0.0, 33.32, 35.31), (C_, 10.7, 35.31, 38.30)]),      # "over 1 lakh people" - 150k+ users, 1.5 lakh+ trusted
     (51.03, 64.72, [(B_, 3.2, 51.03, 54.74),                                  # "metabolic tests at your home" - what the test includes
                     (B_, 17.0, 54.74, 57.12),                                 # "doctors decode the results" - Doctor reviews your history
@@ -157,48 +157,58 @@ def phone(out, t, base):
 
 # ---------------- 2. "She's lost 25 kgs in 4 months": a weighing-scale dial ----------------
 def scale_dial(out, t):
+    """a real bathroom scale: square platform, two foot pads, a window where the number tape rolls under a red needle"""
     t0, t1 = 20.25, 24.45
     if not t0 <= t < t1: return
-    D = int(W * .36); r = D / 2
+    S = int(W * .25)
     kin = (t - t0) / .5; kout = easeIn(clamp((t - (t1 - .3)) / .3))
-    n = 25 * easeOut(clamp((t - 20.36) / 1.3))       # counts up with the words "25 kgs"
-    im = Image.new('RGBA', (D, D), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
-    d.ellipse((0, 0, D - 1, D - 1), fill=(124, 76, 251, 255))                         # purple rim
-    d.ellipse((D * .045, D * .045, D * .955, D * .955), fill=(252, 250, 255, 255))      # white face
-    # ticks on a ring that turns as the weight drops (1 kg = 7 degrees)
-    f_small = ImageFont.truetype(F_SANS, int(D * .065))
-    for v in range(0, 121):
-        ang = math.radians(-90 + (v - (95 - n)) * 7)
-        if abs(math.degrees(ang) + 90) > 80: continue
-        r1 = r * .86; r2 = r * (.74 if v % 5 == 0 else .8)
-        d.line([(r + r1 * math.cos(ang), r + r1 * math.sin(ang)), (r + r2 * math.cos(ang), r + r2 * math.sin(ang))],
-               fill=(124, 76, 251, 255) if v % 5 == 0 else (190, 180, 210, 255), width=max(2, int(D * (.012 if v % 5 == 0 else .006))))
-        if v % 10 == 0:
-            rt = r * .63; d.text((r + rt * math.cos(ang), r + rt * math.sin(ang)), str(v), font=f_small, fill=(120, 110, 140, 255), anchor='mm')
-    # the pointer at the top
-    d.polygon([(r, D * .1), (r - D * .035, D * .02), (r + D * .035, D * .02)], fill=(230, 60, 90, 255))
-    # the number
-    f_big = ImageFont.truetype(F_POP, int(D * .25)); f_unit = ImageFont.truetype(F_SANS, int(D * .085))
-    d.text((r, r * 1.12), f'-{int(round(n))}', font=f_big, fill=(124, 76, 251, 255), anchor='mm')
-    d.text((r, r * 1.5), 'kg', font=f_unit, fill=(90, 80, 110, 255), anchor='mm')
+    n = 25 * easeOut(clamp((t - 20.36) / 1.3))       # 25 kg come off with the words "25 kgs"
+    q = 3; s = S * q
+    im = Image.new('RGBA', (s, s), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    d.rounded_rectangle((0, 0, s - 1, s - 1), int(s * .17), fill=(206, 206, 214, 255))                    # edge
+    for i in range(40):                                                                                    # glass top, light to grey
+        k = i / 39; c = int(252 - 26 * k)
+        d.rounded_rectangle((s * .02, s * .02 + k * s * .0, s * .98, s * .975), int(s * .155), fill=(c, c, c + 3, 255)) if i == 0 else None
+    top = Image.new('L', (s, s), 0); ImageDraw.Draw(top).rounded_rectangle((s * .025, s * .02, s * .975, s * .97), int(s * .155), fill=255)
+    grad = Image.fromarray(np.uint8(np.linspace(252, 222, s)[:, None].repeat(s, 1)))
+    im.paste(Image.merge('RGBA', (grad, grad, grad.point(lambda v: min(255, v + 4)), top)), (0, 0), top)
+    d = ImageDraw.Draw(im)
+    wx0, wy0, wx1, wy1 = s * .2, s * .1, s * .8, s * .36                                                   # the window
+    d.rounded_rectangle((wx0, wy0, wx1, wy1), int(s * .05), fill=(34, 34, 42, 255))
+    f = ImageFont.truetype(F_SANS, int(s * .085)); val = 95 - n; ppk = s * .045                           # pixels per kg on the tape
+    cxw = (wx0 + wx1) / 2
+    for v in range(int(val) - 9, int(val) + 10):
+        x = cxw + (v - val) * ppk
+        if not wx0 + s * .02 < x < wx1 - s * .02: continue
+        tall = v % 5 == 0
+        d.line([(x, wy1 - s * .02), (x, wy1 - s * (.09 if tall else .05))], fill=(235, 235, 240, 255), width=max(2, int(s * (.008 if tall else .004))))
+        if v % 5 == 0: d.text((x, wy0 + s * .08), str(v), font=f, fill=(245, 245, 250, 255), anchor='mm')
+    d.line([(cxw, wy0 + s * .015), (cxw, wy1 - s * .015)], fill=(235, 50, 70, 255), width=int(s * .012))     # red needle
+    sh = Image.new('L', (s, s), 0); ImageDraw.Draw(sh).rounded_rectangle((wx0, wy0, wx1, wy1), int(s * .05), fill=255)
+    for x0, x1 in [(.1, .46), (.54, .9)]:                                                                  # foot pads with ridges
+        d.rounded_rectangle((s * x0, s * .45, s * x1, s * .9), int(s * .07), fill=(196, 196, 206, 255))
+        for k in range(7):
+            y = s * (.5 + k * .055); d.line([(s * (x0 + .04), y), (s * (x1 - .04), y)], fill=(176, 176, 188, 255), width=int(s * .008))
+    im = im.resize((S, S), Image.LANCZOS)
     arr = np.asarray(im).astype(np.float32); rgb, a = arr[..., 2::-1].copy(), arr[..., 3] / 255
     sc = (.55 + .45 * backOut(kin)) * (1 - .3 * kout)
-    M = project(D, D, W * .655, H * .585, rx=10, ry=-14, sc=sc)      # tilted back a little: a dial lying in the hand of the room
-    paste(out, rgb, a, M, clamp(kin * 3) * (1 - kout), shadow=.5)
-    k2 = clamp((t - 21.19) / .35)
-    soft_text(out, 'in 4 months', F_SANS, int(W * .058), W * .655, H * .585 + D * .58, k2 * (1 - kout))
+    M = project(S, S, W * .2, H * .185, rx=18, ry=-12, sc=sc)          # on the empty wall above their heads (her note: never on the body)
+    paste(out, rgb, a, M, clamp(kin * 3) * (1 - kout), shadow=.45)
+    k1 = clamp((t - 20.36) / .3); k2 = clamp((t - 21.19) / .35)
+    soft_text(out, f'-{int(round(n))} kg', F_POP, int(W * .085), W * .53, H * .172, k1 * (1 - kout), colour=(104, 56, 214))
+    soft_text(out, 'in 4 months', F_SANS, int(W * .05), W * .53, H * .215, k2 * (1 - kout), colour=(104, 56, 214))
 
 # ---------------- 3. the Monday calendar (her diet plan never reaches Monday; later torn off) ----------------
 CAL_W, CAL_H = int(W * .25), int(W * .30)
-def cal_page(day, note, note_col=RED, tick=False):
+def cal_page(day, note, note_col=RED, head='MONDAY'):
     w, h = CAL_W, int(CAL_H * .78)
     rgb = np.full((h, w, 3), 252, np.float32); a = np.ones((h, w), np.float32)
     g = np.linspace(1, .93, h)[:, None, None]; rgb *= g
-    t1 = text_rgba('MONDAY' if day != 'TODAY' else 'TODAY', F_SANS, int(w * .12), PURPLE if day != 'TODAY' else GREEN)
+    t1 = text_rgba(head if day != 'TODAY' else 'TODAY', F_SANS, int(w * .12 * min(1, 6.5 / len(head))), PURPLE if day != 'TODAY' else GREEN)
     centre_into(rgb, *t1, w / 2, h * .16)
     t2 = text_rgba(day if day != 'TODAY' else '\u2713', F_POP if day != 'TODAY' else F_SANS, int(w * .36), INK if day != 'TODAY' else GREEN)
     centre_into(rgb, *t2, w / 2, h * .48)
-    t3 = text_rgba(note, F_HAND, int(w * .15), note_col)
+    t3 = text_rgba(note, F_HAND, int(w * .15 * min(1, 11.5 / len(note))), note_col)
     centre_into(rgb, *t3, w / 2, h * .82)
     return rgb, a * rounded(w, h, int(w * .05))
 
@@ -213,11 +223,12 @@ def cal_body():
         _CAL['b'] = (rgb, a)
     return _CAL['b']
 
-def calendar(out, t, t0, t1, pages, flips, tear=None):
+def calendar(out, t, t0, t1, pages, flips, tear=None, pos=(.155, .265), fail=None, mask=None):
     """pages: list of (day, note, colour); flips: times the page flips up to the next one; tear: time the page is torn off"""
     if not t0 <= t < t1: return
     kin = (t - t0) / .45; kout = easeIn(clamp((t - (t1 - .3)) / .3))
-    cx, cy = W * .155, H * .265
+    cx, cy = W * pos[0], H * pos[1]
+    if mask is not None: final = out; out = out.copy()
     sc = (.5 + .5 * backOut(kin)) * (1 - .3 * kout); vis = clamp(kin * 3) * (1 - kout)
     ry = 14 + 4 * math.sin(t * 1.4)
     body, ba = cal_body()
@@ -244,11 +255,19 @@ def calendar(out, t, t0, t1, pages, flips, tear=None):
         Mp = project(CAL_W, pr.shape[0], cx - W * .1 * k, top + H * .25 * easeIn(k), ry=ry + 40 * k, rx=-4 + 50 * k, rz=-35 * k, sc=sc, anchor=(.5, 0))
         paste(out, pr, pa, Mp, vis * (1 - easeIn(clamp((k - .6) / .4))), shadow=.3)
     else:
-        Mp = project(CAL_W, pr.shape[0], cx, top, ry=ry, rx=-4, sc=sc, anchor=(.5, 0))
-        paste(out, pr, pa, Mp, vis)
+        rx = -4
+        if fail and t >= fail:        # the page tries to turn to Monday, lifts, and falls back: Monday never comes
+            k = clamp((t - fail) / .7); rx = -4 + 75 * math.sin(math.pi * min(1, k / .45)) * (1 if k < .45 else 0) + (0 if k < .45 else 12 * math.sin((k - .45) / .55 * math.pi * 3) * (1 - (k - .45) / .55))
+        Mp = project(CAL_W, pr.shape[0], cx, top, ry=ry, rx=rx, sc=sc, anchor=(.5, 0))
+        paste(out, pr * (1 - .3 * math.sin(math.radians(max(0, min(rx, 90))))), pa, Mp, vis)
+    if mask is not None: final[:] = out * (1 - mask) + final * mask
 
-def calendars(out, t):
-    calendar(out, t, 26.29, 31.0, [('6', 'Diet starts!'), ('13', 'Diet starts!'), ('20', 'Diet starts!')], [28.26, 28.85])
+def calendars(out, t, mask_fn=None, base=None):
+    if 26.29 <= t < 31.0:            # "our Monday diet plan never reaches Monday": Thu, Fri, Sat, Sun... and it stops on Sunday
+        days = [('2', 'Diet from Monday!', RED, 'THURSDAY'), ('3', 'Diet from Monday!', RED, 'FRIDAY'),
+                ('4', 'Diet from Monday!', RED, 'SATURDAY'), ('5', 'Diet from Monday!', RED, 'SUNDAY')]
+        calendar(out, t, 26.29, 31.0, days, [26.74, 27.18, 27.72], pos=(.2, .245), fail=28.71,
+                 mask=mask_fn(base) if mask_fn is not None else None)
     calendar(out, t, 80.74, 83.15, [('6', 'Diet starts!'), ('TODAY', 'Diet started!', GREEN)], [], tear=81.6)
 
 # ---------------- 4. "Just hand you a PDF diet chart?": the PDF flies in, gets a red cross ----------------
@@ -310,11 +329,25 @@ def icon_img(kind, s):
 
 ORBIT = [('office', 'Office', 64.94), ('home', 'Home', 65.55), ('udvir', 'Udvir', 65.81), ('this', 'And this?', 66.77)]
 _IC = {}
+
+_PT = {}
+def pill_text(out, text, size, cx, cy, vis=1., sc=1.):
+    """white words on a solid purple pill, so they read on the light wall (her note)"""
+    k = (text, size)
+    if k not in _PT:
+        f = ImageFont.truetype(F_SANS, size); tw = ImageDraw.Draw(Image.new('L', (1, 1))).textlength(text, font=f)
+        w, h = int(tw + size * 1.1), int(size * 1.75)
+        im = Image.new('RGBA', (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+        d.rounded_rectangle((0, 0, w - 1, h - 1), h // 2, fill=(96, 48, 196, 238)); d.text((w / 2, h / 2), text, font=f, fill=(255, 255, 255, 255), anchor='mm')
+        a = np.asarray(im).astype(np.float32); _PT[k] = (a[..., 2::-1].copy(), a[..., 3] / 255)
+    rgb, a = _PT[k]
+    paste(out, rgb, a, flat(rgb, a, cx, cy, sc), vis, shadow=.3)
+
 def orbit(out, t, mask_fn, base):
     t0, t1 = 64.85, 69.80
     if not t0 <= t < t1: return
     kout = easeIn(clamp((t - (t1 - .3)) / .3))
-    cx, cy, rx, ry = W * .43, H * .435, W * .36, H * .025
+    cx, cy, rx, ry = W * .43, H * .165, W * .34, H * .012      # above his head, never across his face (her note)
     behind = out.copy(); front = out.copy(); any_behind = False
     items = []
     for j, (kind, label, ta) in enumerate(ORBIT):
@@ -324,7 +357,7 @@ def orbit(out, t, mask_fn, base):
         depth = math.sin(ang)                                     # +1 in front of him, -1 behind
         items.append((depth, kind, label, ang, k))
     for depth, kind, label, ang, k in sorted(items):
-        s = int(W * .14)
+        s = int(W * .11)
         if kind not in _IC: _IC[kind] = icon_img(kind, s)
         rgb, a = _IC[kind]
         sc = (.8 + .2 * depth) * backOut(k, 2.0) * (1 - .4 * kout)
@@ -332,7 +365,7 @@ def orbit(out, t, mask_fn, base):
         tgt = front if depth > -.15 else behind
         if depth <= -.15: any_behind = True
         paste(tgt, rgb, a, flat(rgb, a, x, y, sc), clamp(k * 3) * (1 - kout), shadow=.45)
-        soft_text(tgt, label, F_SANS, int(W * .042), x, y + s * sc * .72, clamp(k * 2 - .3) * (1 - kout), sc=max(.6, sc))
+        pill_text(tgt, label, int(W * .03), x, y + s * sc * .78, clamp(k * 2 - .3) * (1 - kout), sc=max(.7, sc))
     if any_behind:   # what is behind him is hidden by him
         m = mask_fn(base); behind = behind * (1 - m) + out * m
         # keep the front items drawn over the 'behind' result
@@ -369,7 +402,7 @@ def ring247(out, t):
     soft_text(out, '24x7', F_POP, int(W * .072), cx, cy, vis, sc=sc)
     for j, (w_, tw) in enumerate([('support', 73.9), ('guidance', 75.2), ('accountability', 76.31)]):
         k = clamp((t - tw) / .3)
-        soft_text(out, w_, F_SANS, int(W * .042), cx + (1 - easeOut(k)) * -40, cy + D * .64 + j * W * .052, k * (1 - kout))
+        pill_text(out, w_, int(W * .034), cx + (1 - easeOut(k)) * -40, cy + D * .66 + j * W * .068, k * (1 - kout))
 
 # ---------------- 7. the award: a 3D gold trophy (Blender) and the award's name ----------------
 def crop_union(frames, pad=6):
@@ -476,3 +509,74 @@ def sugarfit_card(out, t):
     rgb, a = _CARD['c']; k = (t - t0) / .45
     M = project(a.shape[1], a.shape[0], W / 2, H * .64, rx=12 * (1 - easeOut(k)), sc=.7 + .3 * backOut(k))
     paste(out, rgb, a, M, clamp(k * 3), shadow=.5)
+
+# ---------------- the award (her note: the real photo, 3D, readable text on a solid panel, never on a face or hand) ----------------
+_AW = {}
+def award_assets():
+    if not _AW:
+        ph = cv2.imread('raw/award-photo.jpg').astype(np.float32)
+        pw, phh, b = int(W * .40), int(W * .40 / 1.5), int(W * .012)
+        card = np.full((phh + 2 * b, pw + 2 * b, 3), 250, np.float32); card[b:b + phh, b:b + pw] = cv2.resize(ph, (pw, phh), interpolation=cv2.INTER_AREA)
+        _AW['card'] = (card, rounded(card.shape[1], card.shape[0], int(W * .014)))
+        pwid, phgt = int(W * .375), int(H * .118)
+        def panel(lines):
+            im = Image.new('RGBA', (pwid, phgt), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+            d.rounded_rectangle((0, 0, pwid - 1, phgt - 1), int(W * .022), fill=(96, 48, 196, 238))
+            for txt, f, s, y, col in lines:
+                d.text((pwid * .08, phgt * y), txt, font=ImageFont.truetype(f, int(W * s)), fill=col, anchor='lm')
+            a = np.asarray(im).astype(np.float32); return a[..., 2::-1].copy(), a[..., 3] / 255
+        L1 = [('TIMES NETWORK', F_SANS, .026, .2, (225, 210, 255, 255)), ('HealthVerse', F_POP, .05, .45, (255, 255, 255, 255)),
+              ('Awards 2026', F_SANS, .04, .72, (255, 255, 255, 255))]
+        _AW['p1'] = panel(L1)
+        _AW['p2'] = panel([('PRESENTED BY', F_SANS, .024, .3, (225, 210, 255, 255)), ('Union Minister', F_SANS, .034, .55, (255, 255, 255, 255)),
+                           ('JP Nadda', F_POP, .05, .8, (255, 255, 255, 255))])
+    return _AW
+
+def award3d(out, t, mask_fn=None, base=None):
+    t0, t1 = 38.55, 47.4
+    if not t0 <= t < t1: return
+    A = award_assets(); layer = out.copy()
+    kout = easeIn(clamp((t - (t1 - .35)) / .35))
+    # the photo flips in on the wall in 3D, then floats gently; a light sweep crosses it
+    card, ca = A['card']; k = clamp((t - t0) / .7)
+    ry = 85 * (1 - backOut(k, 1.2)) - 12 + 3 * math.sin(t * 1.3) - 70 * kout
+    M = project(card.shape[1], card.shape[0], W * .255, H * .215, rx=4 + 2 * math.sin(t * .9), ry=ry, rz=-2)
+    c = card.copy(); sx = (t - t0 - .9) / .7
+    if 0 < sx < 1:
+        xx = np.arange(card.shape[1])[None, :, None] / card.shape[1]; yy = np.arange(card.shape[0])[:, None, None] / card.shape[0]
+        c = np.clip(c + 120 * np.exp(-((xx + yy * .4 - sx * 1.6 + .2) / .07) ** 2), 0, 255)
+    paste(layer, c, ca, M, clamp(k * 4) * (1 - kout), shadow=.5)
+    # the text panel unfolds from its left edge on "awarded", the name panel swaps in on "JP Nadda"
+    for key, a0, a1 in (('p1', 39.47, 45.0), ('p2', 45.11, t1)):
+        if not a0 <= t < a1 + .3: continue
+        rgb, a = A[key]; ki = backOut(clamp((t - a0) / .5), 1.2); ko = easeIn(clamp((t - a1) / .3)) if key == 'p1' else kout
+        Mp = project(a.shape[1], a.shape[0], W * .49, H * .215, ry=-80 * (1 - ki) + 80 * ko - 8, anchor=(0, .5))
+        paste(layer, rgb, a, Mp, clamp(ki * 3) * (1 - ko), shadow=.45)
+    if mask_fn is not None:
+        m = mask_fn(base); out[:] = layer * (1 - m) + out * m
+    else: out[:] = layer
+
+# ---------------- 2027 (her note: no confetti, nothing childish): a purple panel flips in on the wall, the last digit rolls 6 -> 7 ----------------
+def year3d(out, t, mask_fn=None, base=None):
+    t0, t1 = 83.45, 85.95
+    if not t0 <= t < t1: return
+    pw, ph = int(W * .46), int(H * .105)
+    roll = easeOut(clamp((t - 83.58) / .5))                     # on the word "2027"
+    im = Image.new('RGBA', (pw, ph), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    d.rounded_rectangle((0, 0, pw - 1, ph - 1), int(W * .024), fill=(96, 48, 196, 238))
+    f = ImageFont.truetype(F_POP, int(ph * .5)); tw = d.textlength('2027', font=f); x0 = pw / 2 - tw / 2; y = ph * .42
+    d.text((x0, y), '202', font=f, fill=(255, 255, 255, 255), anchor='lm'); xd = x0 + d.textlength('202', font=f)
+    dig = Image.new('RGBA', (pw, ph), (0, 0, 0, 0)); dd = ImageDraw.Draw(dig); step = ph * .55
+    dd.text((xd, y - step * roll), '6', font=f, fill=(255, 255, 255, 255), anchor='lm')
+    dd.text((xd, y + step * (1 - roll)), '7', font=f, fill=(255, 255, 255, 255), anchor='lm')
+    win = Image.new('L', (pw, ph), 0); ImageDraw.Draw(win).rectangle((0, y - ph * .3, pw, y + ph * .3), fill=255)
+    im.paste(dig, (0, 0), Image.fromarray(np.minimum(np.asarray(dig)[..., 3], np.asarray(win))))
+    d.text((pw / 2, ph * .82), 'NEW YEAR, NEW ME', font=ImageFont.truetype(F_SANS, int(ph * .13)), fill=(225, 210, 255, 255), anchor='mm')
+    a = np.asarray(im).astype(np.float32); rgb, a = a[..., 2::-1].copy(), a[..., 3] / 255
+    ki = backOut(clamp((t - t0) / .55), 1.2); ko = easeIn(clamp((t - (t1 - .3)) / .3))
+    layer = out.copy()
+    M = project(pw, ph, W * .45, H * .2, rx=-75 * (1 - ki) + 70 * ko + 4, ry=-6 + 2 * math.sin(t * 1.3), anchor=(.5, .5))
+    paste(layer, rgb, a, M, clamp(ki * 3) * (1 - ko), shadow=.45)
+    if mask_fn is not None:
+        m = mask_fn(base); out[:] = layer * (1 - m) + out * m
+    else: out[:] = layer
