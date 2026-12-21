@@ -146,3 +146,16 @@ def soft_ring(a, geo, orange_lab, frac=0.45, pull_L=0.55, pull_ab=0.8):
     out[..., 1:] += pull_ab * (t[1:] - low[..., 1:])
     b = cv2.cvtColor(np.clip(out, 0, 255).astype(np.uint8), cv2.COLOR_LAB2BGR)
     return (b * w + a * (1 - w)).astype(np.uint8)
+
+
+def orange_touch(a, t=(187, 151, 174), pull_L=0.3, pull_ab=0.65):
+    """the cooked dosa (on the tawa, the flip): its deep-yellow centre near the fold moves towards the same carrot
+    orange, so the orange of the swirl still shows once it is cooked. Per pixel, so it follows the dosa as it moves."""
+    hsv = cv2.cvtColor(a, cv2.COLOR_BGR2HSV).astype(np.float32); H, S, V = hsv[..., 0], hsv[..., 1], hsv[..., 2]
+    w = np.clip((S - 100) / 30, 0, 1) * np.clip(1 - np.abs(H - 20) / 8, 0, 1) * np.clip((V - 100) / 30, 0, 1)
+    w = cv2.GaussianBlur(w.astype(np.float32), (0, 0), 3)[..., None]
+    lab = cv2.cvtColor(a, cv2.COLOR_BGR2LAB).astype(np.float32); low = cv2.GaussianBlur(lab, (0, 0), 7)
+    t = np.float32(t); out = lab.copy()
+    out[..., 0] += pull_L * (t[0] - low[..., 0]); out[..., 1:] += pull_ab * (t[1:] - low[..., 1:])
+    b = cv2.cvtColor(np.clip(out, 0, 255).astype(np.uint8), cv2.COLOR_LAB2BGR)
+    return (b * w + a * (1 - w)).astype(np.uint8)

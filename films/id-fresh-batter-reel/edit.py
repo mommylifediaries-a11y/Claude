@@ -810,12 +810,13 @@ for k, fr in enumerate(frames):
 # v26 (her notes): the finished rainbow swirl gets a round white centre with even rings around it, and a soft
 # carrot-orange ring between the yellow and the white, its colour taken from her reference photo (red, green, yellow,
 # orange, white). The dosa shots after it show the cooked outside.
-sys.path.insert(0, HERE); from dosa_symmetry import build as sym_map, clean_core, soft_ring
+sys.path.insert(0, HERE); from dosa_symmetry import build as sym_map, clean_core, soft_ring, orange_touch
 SYM, BLUE = set(), set()
 for k, fr in enumerate(frames):
     if isinstance(fr[0], str): continue
     rng = range(round(fstart[k] * FPS), round(fstart[k + 1] * FPS))
     if 60.57 <= fr[0] < 61.35: SYM.update(rng)
+    if 63.40 <= fr[0] < 66.33: BLUE.update(rng)      # the cooked dosa: an orange touch (her note)
 
 
 if lift or SYM or BLUE:
@@ -830,6 +831,7 @@ if lift or SYM or BLUE:
         if len(buf) < W * H * 3: break
         if i in SYM or i in BLUE:
             a = np.frombuffer(buf, np.uint8).reshape(H, W, 3)
+            if i in BLUE: a = orange_touch(a)
             if i in SYM:
                 a = clean_core(a); mx, my, _, geo = sym_map(a, 0.2)
                 a = soft_ring(cv2.remap(a, mx, my, cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT), geo, (187, 151, 174))
