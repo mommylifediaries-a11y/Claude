@@ -157,48 +157,58 @@ def phone(out, t, base):
 
 # ---------------- 2. "She's lost 25 kgs in 4 months": a weighing-scale dial ----------------
 def scale_dial(out, t):
+    """a real bathroom scale: square platform, two foot pads, a window where the number tape rolls under a red needle"""
     t0, t1 = 20.25, 24.45
     if not t0 <= t < t1: return
-    D = int(W * .36); r = D / 2
+    S = int(W * .25)
     kin = (t - t0) / .5; kout = easeIn(clamp((t - (t1 - .3)) / .3))
-    n = 25 * easeOut(clamp((t - 20.36) / 1.3))       # counts up with the words "25 kgs"
-    im = Image.new('RGBA', (D, D), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
-    d.ellipse((0, 0, D - 1, D - 1), fill=(124, 76, 251, 255))                         # purple rim
-    d.ellipse((D * .045, D * .045, D * .955, D * .955), fill=(252, 250, 255, 255))      # white face
-    # ticks on a ring that turns as the weight drops (1 kg = 7 degrees)
-    f_small = ImageFont.truetype(F_SANS, int(D * .065))
-    for v in range(0, 121):
-        ang = math.radians(-90 + (v - (95 - n)) * 7)
-        if abs(math.degrees(ang) + 90) > 80: continue
-        r1 = r * .86; r2 = r * (.74 if v % 5 == 0 else .8)
-        d.line([(r + r1 * math.cos(ang), r + r1 * math.sin(ang)), (r + r2 * math.cos(ang), r + r2 * math.sin(ang))],
-               fill=(124, 76, 251, 255) if v % 5 == 0 else (190, 180, 210, 255), width=max(2, int(D * (.012 if v % 5 == 0 else .006))))
-        if v % 10 == 0:
-            rt = r * .63; d.text((r + rt * math.cos(ang), r + rt * math.sin(ang)), str(v), font=f_small, fill=(120, 110, 140, 255), anchor='mm')
-    # the pointer at the top
-    d.polygon([(r, D * .1), (r - D * .035, D * .02), (r + D * .035, D * .02)], fill=(230, 60, 90, 255))
-    # the number
-    f_big = ImageFont.truetype(F_POP, int(D * .25)); f_unit = ImageFont.truetype(F_SANS, int(D * .085))
-    d.text((r, r * 1.12), f'-{int(round(n))}', font=f_big, fill=(124, 76, 251, 255), anchor='mm')
-    d.text((r, r * 1.5), 'kg', font=f_unit, fill=(90, 80, 110, 255), anchor='mm')
+    n = 25 * easeOut(clamp((t - 20.36) / 1.3))       # 25 kg come off with the words "25 kgs"
+    q = 3; s = S * q
+    im = Image.new('RGBA', (s, s), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    d.rounded_rectangle((0, 0, s - 1, s - 1), int(s * .17), fill=(206, 206, 214, 255))                    # edge
+    for i in range(40):                                                                                    # glass top, light to grey
+        k = i / 39; c = int(252 - 26 * k)
+        d.rounded_rectangle((s * .02, s * .02 + k * s * .0, s * .98, s * .975), int(s * .155), fill=(c, c, c + 3, 255)) if i == 0 else None
+    top = Image.new('L', (s, s), 0); ImageDraw.Draw(top).rounded_rectangle((s * .025, s * .02, s * .975, s * .97), int(s * .155), fill=255)
+    grad = Image.fromarray(np.uint8(np.linspace(252, 222, s)[:, None].repeat(s, 1)))
+    im.paste(Image.merge('RGBA', (grad, grad, grad.point(lambda v: min(255, v + 4)), top)), (0, 0), top)
+    d = ImageDraw.Draw(im)
+    wx0, wy0, wx1, wy1 = s * .2, s * .1, s * .8, s * .36                                                   # the window
+    d.rounded_rectangle((wx0, wy0, wx1, wy1), int(s * .05), fill=(34, 34, 42, 255))
+    f = ImageFont.truetype(F_SANS, int(s * .085)); val = 95 - n; ppk = s * .045                           # pixels per kg on the tape
+    cxw = (wx0 + wx1) / 2
+    for v in range(int(val) - 9, int(val) + 10):
+        x = cxw + (v - val) * ppk
+        if not wx0 + s * .02 < x < wx1 - s * .02: continue
+        tall = v % 5 == 0
+        d.line([(x, wy1 - s * .02), (x, wy1 - s * (.09 if tall else .05))], fill=(235, 235, 240, 255), width=max(2, int(s * (.008 if tall else .004))))
+        if v % 5 == 0: d.text((x, wy0 + s * .08), str(v), font=f, fill=(245, 245, 250, 255), anchor='mm')
+    d.line([(cxw, wy0 + s * .015), (cxw, wy1 - s * .015)], fill=(235, 50, 70, 255), width=int(s * .012))     # red needle
+    sh = Image.new('L', (s, s), 0); ImageDraw.Draw(sh).rounded_rectangle((wx0, wy0, wx1, wy1), int(s * .05), fill=255)
+    for x0, x1 in [(.1, .46), (.54, .9)]:                                                                  # foot pads with ridges
+        d.rounded_rectangle((s * x0, s * .45, s * x1, s * .9), int(s * .07), fill=(196, 196, 206, 255))
+        for k in range(7):
+            y = s * (.5 + k * .055); d.line([(s * (x0 + .04), y), (s * (x1 - .04), y)], fill=(176, 176, 188, 255), width=int(s * .008))
+    im = im.resize((S, S), Image.LANCZOS)
     arr = np.asarray(im).astype(np.float32); rgb, a = arr[..., 2::-1].copy(), arr[..., 3] / 255
     sc = (.55 + .45 * backOut(kin)) * (1 - .3 * kout)
-    M = project(D, D, W * .655, H * .585, rx=10, ry=-14, sc=sc)      # tilted back a little: a dial lying in the hand of the room
-    paste(out, rgb, a, M, clamp(kin * 3) * (1 - kout), shadow=.5)
-    k2 = clamp((t - 21.19) / .35)
-    soft_text(out, 'in 4 months', F_SANS, int(W * .058), W * .655, H * .585 + D * .58, k2 * (1 - kout))
+    M = project(S, S, W * .2, H * .185, rx=18, ry=-12, sc=sc)          # on the empty wall above their heads (her note: never on the body)
+    paste(out, rgb, a, M, clamp(kin * 3) * (1 - kout), shadow=.45)
+    k1 = clamp((t - 20.36) / .3); k2 = clamp((t - 21.19) / .35)
+    soft_text(out, f'-{int(round(n))} kg', F_POP, int(W * .085), W * .53, H * .172, k1 * (1 - kout), colour=(104, 56, 214))
+    soft_text(out, 'in 4 months', F_SANS, int(W * .05), W * .53, H * .215, k2 * (1 - kout), colour=(104, 56, 214))
 
 # ---------------- 3. the Monday calendar (her diet plan never reaches Monday; later torn off) ----------------
 CAL_W, CAL_H = int(W * .25), int(W * .30)
-def cal_page(day, note, note_col=RED, tick=False):
+def cal_page(day, note, note_col=RED, head='MONDAY'):
     w, h = CAL_W, int(CAL_H * .78)
     rgb = np.full((h, w, 3), 252, np.float32); a = np.ones((h, w), np.float32)
     g = np.linspace(1, .93, h)[:, None, None]; rgb *= g
-    t1 = text_rgba('MONDAY' if day != 'TODAY' else 'TODAY', F_SANS, int(w * .12), PURPLE if day != 'TODAY' else GREEN)
+    t1 = text_rgba(head if day != 'TODAY' else 'TODAY', F_SANS, int(w * .12 * min(1, 6.5 / len(head))), PURPLE if day != 'TODAY' else GREEN)
     centre_into(rgb, *t1, w / 2, h * .16)
     t2 = text_rgba(day if day != 'TODAY' else '\u2713', F_POP if day != 'TODAY' else F_SANS, int(w * .36), INK if day != 'TODAY' else GREEN)
     centre_into(rgb, *t2, w / 2, h * .48)
-    t3 = text_rgba(note, F_HAND, int(w * .15), note_col)
+    t3 = text_rgba(note, F_HAND, int(w * .15 * min(1, 11.5 / len(note))), note_col)
     centre_into(rgb, *t3, w / 2, h * .82)
     return rgb, a * rounded(w, h, int(w * .05))
 
@@ -213,11 +223,12 @@ def cal_body():
         _CAL['b'] = (rgb, a)
     return _CAL['b']
 
-def calendar(out, t, t0, t1, pages, flips, tear=None):
+def calendar(out, t, t0, t1, pages, flips, tear=None, pos=(.155, .265), fail=None, mask=None):
     """pages: list of (day, note, colour); flips: times the page flips up to the next one; tear: time the page is torn off"""
     if not t0 <= t < t1: return
     kin = (t - t0) / .45; kout = easeIn(clamp((t - (t1 - .3)) / .3))
-    cx, cy = W * .155, H * .265
+    cx, cy = W * pos[0], H * pos[1]
+    if mask is not None: final = out; out = out.copy()
     sc = (.5 + .5 * backOut(kin)) * (1 - .3 * kout); vis = clamp(kin * 3) * (1 - kout)
     ry = 14 + 4 * math.sin(t * 1.4)
     body, ba = cal_body()
@@ -244,11 +255,19 @@ def calendar(out, t, t0, t1, pages, flips, tear=None):
         Mp = project(CAL_W, pr.shape[0], cx - W * .1 * k, top + H * .25 * easeIn(k), ry=ry + 40 * k, rx=-4 + 50 * k, rz=-35 * k, sc=sc, anchor=(.5, 0))
         paste(out, pr, pa, Mp, vis * (1 - easeIn(clamp((k - .6) / .4))), shadow=.3)
     else:
-        Mp = project(CAL_W, pr.shape[0], cx, top, ry=ry, rx=-4, sc=sc, anchor=(.5, 0))
-        paste(out, pr, pa, Mp, vis)
+        rx = -4
+        if fail and t >= fail:        # the page tries to turn to Monday, lifts, and falls back: Monday never comes
+            k = clamp((t - fail) / .7); rx = -4 + 75 * math.sin(math.pi * min(1, k / .45)) * (1 if k < .45 else 0) + (0 if k < .45 else 12 * math.sin((k - .45) / .55 * math.pi * 3) * (1 - (k - .45) / .55))
+        Mp = project(CAL_W, pr.shape[0], cx, top, ry=ry, rx=rx, sc=sc, anchor=(.5, 0))
+        paste(out, pr * (1 - .3 * math.sin(math.radians(max(0, min(rx, 90))))), pa, Mp, vis)
+    if mask is not None: final[:] = out * (1 - mask) + final * mask
 
-def calendars(out, t):
-    calendar(out, t, 26.29, 31.0, [('6', 'Diet starts!'), ('13', 'Diet starts!'), ('20', 'Diet starts!')], [28.26, 28.85])
+def calendars(out, t, mask_fn=None, base=None):
+    if 26.29 <= t < 31.0:            # "our Monday diet plan never reaches Monday": Thu, Fri, Sat, Sun... and it stops on Sunday
+        days = [('2', 'Diet from Monday!', RED, 'THURSDAY'), ('3', 'Diet from Monday!', RED, 'FRIDAY'),
+                ('4', 'Diet from Monday!', RED, 'SATURDAY'), ('5', 'Diet from Monday!', RED, 'SUNDAY')]
+        calendar(out, t, 26.29, 31.0, days, [26.74, 27.18, 27.72], pos=(.2, .245), fail=28.71,
+                 mask=mask_fn(base) if mask_fn is not None else None)
     calendar(out, t, 80.74, 83.15, [('6', 'Diet starts!'), ('TODAY', 'Diet started!', GREEN)], [], tear=81.6)
 
 # ---------------- 4. "Just hand you a PDF diet chart?": the PDF flies in, gets a red cross ----------------

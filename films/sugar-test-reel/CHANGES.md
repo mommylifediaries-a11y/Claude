@@ -19,3 +19,5 @@
 4. Award name from her photo: **Times Network HealthVerse Awards 2026**, presented by JP Nadda. Real photo saved as `raw/award-photo.jpg`; use it in the award moment.
 5. Text must read clearly: no white text straight on the light wall. Put words on frosted glass (dark text on light glass, or white text on smoked glass) or on a darkened background.
 6. Wanted style: glass / transparent slides, mirror reflections, floating cards (round 2 ideas G1–G6 in `glass-ideas-sheet.jpg`, made after HyperFrames registry blocks liquid-glass-widgets, drift-hold, camera-rig-depth-stack, yt-vertical-fill, number-wheel, caption-parallax-layers).
+7. "25 kgs in 4 months": a real bathroom scale (platform, foot pads, rolling number window), on the empty wall above their heads, with "−25 kg / in 4 months" beside it. Never on the body.
+8. "Monday diet plan never reaches Monday": the calendar flips Thursday → Friday → Saturday → Sunday, Sunday tries to turn and falls back; Monday never comes. Gagan is cut out so the calendar sits on the wall behind his head.

@@ -235,7 +235,7 @@ def frame(img, t):
     base = img
     o = img.astype(np.float32)
     if not gfx.phone(o, t, base):
-        gfx.scale_dial(o, t); gfx.calendars(o, t); gfx.pdf(o, t); gfx.orbit(o, t, person_mask, base)
+        gfx.scale_dial(o, t); gfx.calendars(o, t, person_mask, base); gfx.pdf(o, t); gfx.orbit(o, t, person_mask, base)
         gfx.ring247(o, t); gfx.sugarfit_card(o, t)
     caption(o, t); ad_tag(o)
     return np.clip(o, 0, 255).astype(np.uint8)
