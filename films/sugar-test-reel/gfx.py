@@ -495,3 +495,49 @@ def sugarfit_card(out, t):
     rgb, a = _CARD['c']; k = (t - t0) / .45
     M = project(a.shape[1], a.shape[0], W / 2, H * .64, rx=12 * (1 - easeOut(k)), sc=.7 + .3 * backOut(k))
     paste(out, rgb, a, M, clamp(k * 3), shadow=.5)
+
+# ---------------- the award (her note: the real photo, 3D, readable text on a solid panel, never on a face or hand) ----------------
+_AW = {}
+def award_assets():
+    if not _AW:
+        ph = cv2.imread('raw/award-photo.jpg').astype(np.float32)
+        pw, phh, b = int(W * .40), int(W * .40 / 1.5), int(W * .012)
+        card = np.full((phh + 2 * b, pw + 2 * b, 3), 250, np.float32); card[b:b + phh, b:b + pw] = cv2.resize(ph, (pw, phh), interpolation=cv2.INTER_AREA)
+        _AW['card'] = (card, rounded(card.shape[1], card.shape[0], int(W * .014)))
+        pwid, phgt = int(W * .375), int(H * .118)
+        def panel(lines):
+            im = Image.new('RGBA', (pwid, phgt), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+            d.rounded_rectangle((0, 0, pwid - 1, phgt - 1), int(W * .022), fill=(96, 48, 196, 238))
+            for txt, f, s, y, col in lines:
+                d.text((pwid * .08, phgt * y), txt, font=ImageFont.truetype(f, int(W * s)), fill=col, anchor='lm')
+            a = np.asarray(im).astype(np.float32); return a[..., 2::-1].copy(), a[..., 3] / 255
+        L1 = [('TIMES NETWORK', F_SANS, .026, .2, (225, 210, 255, 255)), ('HealthVerse', F_POP, .05, .45, (255, 255, 255, 255)),
+              ('Awards 2026', F_SANS, .04, .72, (255, 255, 255, 255))]
+        _AW['p1'] = panel(L1)
+        _AW['p2'] = panel([('PRESENTED BY', F_SANS, .024, .3, (225, 210, 255, 255)), ('Union Minister', F_SANS, .034, .55, (255, 255, 255, 255)),
+                           ('JP Nadda', F_POP, .05, .8, (255, 255, 255, 255))])
+    return _AW
+
+def award3d(out, t, mask_fn=None, base=None):
+    t0, t1 = 38.55, 47.4
+    if not t0 <= t < t1: return
+    A = award_assets(); layer = out.copy()
+    kout = easeIn(clamp((t - (t1 - .35)) / .35))
+    # the photo flips in on the wall in 3D, then floats gently; a light sweep crosses it
+    card, ca = A['card']; k = clamp((t - t0) / .7)
+    ry = 85 * (1 - backOut(k, 1.2)) - 12 + 3 * math.sin(t * 1.3) - 70 * kout
+    M = project(card.shape[1], card.shape[0], W * .255, H * .215, rx=4 + 2 * math.sin(t * .9), ry=ry, rz=-2)
+    c = card.copy(); sx = (t - t0 - .9) / .7
+    if 0 < sx < 1:
+        xx = np.arange(card.shape[1])[None, :, None] / card.shape[1]; yy = np.arange(card.shape[0])[:, None, None] / card.shape[0]
+        c = np.clip(c + 120 * np.exp(-((xx + yy * .4 - sx * 1.6 + .2) / .07) ** 2), 0, 255)
+    paste(layer, c, ca, M, clamp(k * 4) * (1 - kout), shadow=.5)
+    # the text panel unfolds from its left edge on "awarded", the name panel swaps in on "JP Nadda"
+    for key, a0, a1 in (('p1', 39.47, 45.0), ('p2', 45.11, t1)):
+        if not a0 <= t < a1 + .3: continue
+        rgb, a = A[key]; ki = backOut(clamp((t - a0) / .5), 1.2); ko = easeIn(clamp((t - a1) / .3)) if key == 'p1' else kout
+        Mp = project(a.shape[1], a.shape[0], W * .49, H * .215, ry=-80 * (1 - ki) + 80 * ko - 8, anchor=(0, .5))
+        paste(layer, rgb, a, Mp, clamp(ki * 3) * (1 - ko), shadow=.45)
+    if mask_fn is not None:
+        m = mask_fn(base); out[:] = layer * (1 - m) + out * m
+    else: out[:] = layer

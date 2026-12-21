@@ -47,7 +47,7 @@ CAPS = [
     (28.26, 29.72, 'never even reaches Monday!'),
     (29.78, 31.32, 'But Gagan,'), (31.37, 33.28, "it's not just about Riya."),
     (33.32, 35.28, 'Over 1 lakh people'), (35.31, 38.00, 'have transformed their health with SugarFit.'),
-    (38.04, 40.00, 'Plus, they were awarded'), (40.03, 43.64, 'at the Times Network Health Summit & Awards 2026,'),
+    (38.04, 40.00, 'Plus, they were awarded'), (40.03, 43.64, 'at the Times Network HealthVerse Awards 2026,'),
     (43.68, 45.92, 'where Union Minister JP Nadda ji'), (45.95, 47.34, 'presented the award.'),
     (47.38, 48.90, 'So what do they actually do?'), (48.94, 50.70, 'Just hand you a PDF diet chart?'),
     (50.74, 51.45, 'Oh no!'), (51.48, 54.70, 'First, metabolic tests at your home,'),
@@ -236,7 +236,7 @@ def frame(img, t):
     o = img.astype(np.float32)
     if not gfx.phone(o, t, base):
         gfx.scale_dial(o, t); gfx.calendars(o, t, person_mask, base); gfx.pdf(o, t); gfx.orbit(o, t, person_mask, base)
-        gfx.ring247(o, t); gfx.sugarfit_card(o, t)
+        gfx.ring247(o, t); gfx.award3d(o, t, person_mask, base); gfx.sugarfit_card(o, t)
     caption(o, t); ad_tag(o)
     return np.clip(o, 0, 255).astype(np.uint8)
 
