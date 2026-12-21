@@ -34,7 +34,9 @@ VO_PAUSES = [(0.13, 1.35), (9.43, 9.86), (14.44, 14.95), (15.99, 16.27), (17.05,
 # MAX_SPEED; if there is more footage than that, each shot is trimmed to its middle. 'UDVIR' = her clip C0249.mov.
 MAX_SPEED = 1.0            # her v6 note: speeding up made the shots judder; trim to the best part instead
 SEQ = [
-    ('sync', 0.0, 18.83, [(0.0, [(81.10, 1.30)])]),   # hook (v15): her first words over the packed tiffin (a tiffin shot
+    ('sync', 0.0, 18.83, [(0.0, [(81.10, 1.30)])],    # hook (v15): her first words over the packed tiffin
+     [2.10, 5.10, 6.95, 10.67, 14.40, 16.40]),        # v16 (her note: the start is all talking angles, put the effects
+                                                      # there): her 4 angles, each split into a wide and a tight framing   # hook (v15): her first words over the packed tiffin (a tiffin shot
                                                       # the packing part no longer uses)                                           # her own cuts: each gets a move (v14)   # her to camera: "Roz subah tiffin mein kya pack karna hai..."
                                                 # v13 hook: her first words play over the rainbow batter swirl and the
                                                 # packed tiffin (parts no other shot uses), then cut to her
@@ -227,7 +229,16 @@ CAMS = [('in', 1.00, 1.06, 0.5, 0.5, 0.5, 0.5), ('in', 1.00, 1.06, 0.5, 0.5, 0.5
 # (rule on the incoming shot's phone in-point, kind, options, frames, sound)
 def in_shot(a, b): return lambda pin: not isinstance(pin, str) and a <= pin < b
 def at(x): return lambda pin: not isinstance(pin, str) and abs(pin - x) < 0.03
+TIGHT = {2.10: (0.55, 0.35), 6.95: (0.53, 0.43), 14.40: (0.42, 0.45)}   # v16: tight framing (x1.2) on her face
 MOVES_AT = [      # v15 (her v14 note "itne jhatke"): clean cuts like her references, a move only where the scene changes
+    # v16, the opening (her talking angles): a reframe on each new thought, a different move on each new angle
+    (at(1.30), 'zoomthru', {}, 12, 'zoom-in'),                               # hook tiffin -> her
+    (at(2.10), 'zoomcut', {'z': 1.2, 'f': (0.55, 0.30)}, 10, None),          # -> tight on "ye sawaal toh har mom ko..."
+    (at(5.10), 'spin', {'d': 1}, 10, 'reverse-whoosh'),                     # standing -> sitting: spin whip (her own reel)
+    (at(6.95), 'zoomcut', {'z': 1.2, 'f': (0.53, 0.38)}, 10, None),          # -> tight on "Udvir ko roz variety..."
+    (at(10.67), 'whip', {'d': -1}, 9, 'whoosh-fast'),                       # new angle: whip pan
+    (at(14.40), 'zoomcut', {'z': 1.2, 'f': (0.42, 0.40)}, 10, None),         # -> tight
+    (at(16.40), 'push', {'f': (0.5, 0.35)}, 10, 'zoom-in'),                 # new angle: push through
     (in_shot(37.13, 38.63), 'glow', {}, 14, 'sparkle'),            # lid comes off -> steam blooms into the idlis
     (in_shot(43.87, 46.30), 'cube', {'d': 1}, 16, 'whoosh-deep'),  # idlis -> Rainbow Dosa: the one 3D cube turn
 ]
@@ -315,8 +326,11 @@ ci = 0
 for k, (f, n, hd) in enumerate(pieces):
     if frames[k][2] == 'vo':
         pieces[k] = (camera(k, f, n + hd, CAMS[ci % len(CAMS)]), n, hd); ci += 1
-    elif n > 2 * FPS:          # her talking: a very slow push in
-        pieces[k] = (camera(k, f, n + hd, ('talk', 1.0, 1.035, 0.5, 0.4, 0.5, 0.4)), n, hd)
+    elif any(abs(frames[k][0] - t) < 0.03 for t in TIGHT):   # v16: tight framing, still drifting in a little
+        cx, cy = next(v for t, v in TIGHT.items() if abs(frames[k][0] - t) < 0.03)
+        pieces[k] = (camera(k, f, n + hd, ('tight', 1.20, 1.24, cx, cy, cx, cy)), n, hd)
+    elif n > FPS:              # her talking: a slow push in
+        pieces[k] = (camera(k, f, n + hd, ('talk', 1.0, 1.05, 0.5, 0.4, 0.5, 0.4)), n, hd)
 
 
 def read_frames(path, first, count):

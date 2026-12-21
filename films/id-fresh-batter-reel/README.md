@@ -99,3 +99,20 @@ above the pack). Set `WORK=` to a scratch folder for the temporary files.
   - steam glow, camera flash
   - 3D cube, speed ramp, punch, light leak
 - The dosa swirl spins in, matched on the circle; her two talking shots are joined by a spin; the sofa shots get a land and a zoom cut.
+
+## v15 / v16 (2026-12-21)
+- Her v14 notes: too many jerks; one shot repeated over and over; not aesthetic; the effects belong at the start, where it is all talking angles.
+- **v15: one shot per step.** Her reel has look-alike shots one after another. Dropped:
+  - the second corn shot (30.37) and the second raisin shot (34.03)
+  - the idli lift (38.63)
+  - two bowl shots (46.30, 49.37) and her wide pouring shot (53.40)
+  - two swirl shots (56.93, 58.67) and the dosa flip (64.97)
+  - two tiffin shots (77.67, 80.27)
+- Shots now run 1.1–1.6 s each. B-roll gets a calm push in (now and then a pull out), never sideways.
+- Moves only where the scene changes:
+  - light leak into Udvir, the packing, her, and the sofa
+  - steam glow
+  - one 3D cube into Rainbow Dosa
+- The hook is one tiffin shot (80.27–83.33) under her first words.
+- **v16: the opening.** Her 4 talking angles are each split into a wide and a tight (x1.2) framing on her face, at 2.10, 6.95 and 14.40, joined by a smooth zoom cut. The new angles come in with a spin whip (5.10), a whip pan (10.67) and a push-through (16.40); the hook zooms through into her. Her talking shots push in slowly.
+- Previews are now rendered at 1080p (the 540p ones looked soft on her phone).
