@@ -812,12 +812,13 @@ LOOK = 'eq=saturation=1.12,colorbalance=rm=0.035:gm=0.005:bm=-0.03:rh=0.02:bh=-0
 # Soft film curve that lifts the mids (faces brighter by about 3%) and rolls the highlights off (faces never clip), a
 # warm skin tone, gentle vibrance (food colours richer, skin left alone), fine grain. The sofa shots are lifted to match
 # the kitchen (her face there was 6-7% darker). Shown to her as before/after stills first (grade-before-after.jpg).
-if os.environ.get('GRADE2'):
+# v24 (her pick: option 3 'Bright natural' from grade-options.pdf; no skin or white above 250 on any shot)
+if True:
     sofa = [(fstart[k], fstart[k + 1]) for k, fr in enumerate(frames) if fr[2] == 'sync' and fr[0] >= 90]
     en = '+'.join(f'between(t,{a:.3f},{b:.3f})' for a, b in sofa) or '0'
     LOOK = (f"curves=master='0/0 0.42/0.47 0.8/0.82 1/1':enable='{en}',"
-            "curves=master='0/0.035 0.25/0.285 0.5/0.55 0.75/0.79 0.9/0.91 1/0.975',"
-            "colorbalance=rm=0.025:gm=0.005:bm=-0.02:rh=0.015:bh=-0.015,vibrance=intensity=0.16,eq=contrast=1.04,"
+            "curves=master='0/0.02 0.25/0.30 0.5/0.575 0.75/0.81 0.9/0.92 1/0.975',"
+            "colorbalance=rm=0.015:bm=-0.012:rh=0.01:bh=-0.01,eq=saturation=1.05,"
             "noise=alls=3:allf=t")
 lch += f'[{nl}:v]setpts=PTS-STARTPTS[wl];{cur}{LOOK}[gr];[gr][wl]overlay=0:0:format=auto,'
 p = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-i', f'{tmp}/pic0.mp4', *lin, '-filter_complex', lch + 'format=yuv420p[v]',
