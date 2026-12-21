@@ -1,10 +1,11 @@
-"""Storyboard v5: where each effect goes and how it looks. Rough mock-ups on her real frames, maroon/pink/white only.
+"""Storyboard v6 (purple + white; her notes dropped frame break, phone mockup, cover, zoom-through and the caption style): where each effect goes and how it looks. Rough mock-ups on her real frames, maroon/pink/white only.
 Usage: python storyboard.py  -> storyboard-v5.jpg"""
 import subprocess, numpy as np, cv2
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 import edit, capstyle
 W, H = 1080, 1920
-MAROON, PINK, WHITE, INK = (110, 20, 45), (232, 120, 150), (255, 255, 255), (35, 25, 30)
+PURPLE, WHITE, INK = (104, 56, 214), (255, 255, 255), (35, 25, 30)
+MAROON = PINK = PURPLE   # her note: only the SugarFit purple and white
 F_ANTON, F_SANS, F_HAND = '../santa-land-reel/fonts/Anton-Regular.ttf', '../screen-time-talk/fonts/GoogleSans-700.ttf', '../carmesi-razor/edit/fonts/Caveat.ttf'
 F_SER = '../screen-time-talk/fonts/PlayfairDisplay-800Italic.ttf'
 f = lambda p, s: ImageFont.truetype(p, int(s))
@@ -29,6 +30,7 @@ def card(w, h, fill=WHITE, r=26, shadow=True):
 def paste_rot(layer, im, cx, cy, ang):
     im = im.rotate(ang, expand=True, resample=Image.BICUBIC); layer.alpha_composite(im, (int(cx - im.width / 2), int(cy - im.height / 2)))
 def cap(bgr, t):
+    return bgr.astype(np.float32)   # no captions in this board (caption style still to decide)
     o = bgr.astype(np.float32)
     for t0, t1, text in edit.CAPS:
         if t0 <= t < t1: capstyle.draw(o, t1 - .05, t0, t1, text)
@@ -60,7 +62,7 @@ P.append((cap(front(g, lay), 6.8), '6.2 s, 33.3 s, 51 - 64.7 s, 71 s, 77.7 s', "
 # 3 weighing scale (kept, recoloured)
 st = cv2.imread('out/still-21.0.jpg')
 P.append((st.astype(np.float32), '19.3 - 24.5 s', "She's lost 25 kgs in 4 months", 'WEIGHING SCALE (kept)',
-          'Scale on the wall above you, numbers roll 95 to 70. "-25 kg" text in maroon.'))
+          'Scale on the wall above you, numbers roll 95 to 70. "-25 kg" text in purple.'))
 
 # 4 calendar + doodle boil
 b = base(27.6); lay = Image.new('RGBA', (W, H)); d = ImageDraw.Draw(lay)
@@ -72,7 +74,7 @@ d.text((W * .73, H * .225), 'never\nMonday', font=f(F_HAND, 70), fill=MAROON, an
 for x, y in [(W * .47, H * .14), (W * .94, H * .32)]:
     r1, r2 = 34, 9; d.polygon([(x + (r1 if k % 2 == 0 else r2) * np.cos(k * np.pi / 4), y + (r1 if k % 2 == 0 else r2) * np.sin(k * np.pi / 4)) for k in range(8)], fill=PINK)
 P.append((cap(behind(b, lay), 28.0), '26.3 - 29.7 s', 'Our Monday diet plan never reaches Monday!', 'CALENDAR + DOODLE BOIL',
-          'Thu, Fri, Sat, Sun flip, then stop. Pink hand-drawn circle and "never Monday" wobble on the wall.'))
+          'Thu, Fri, Sat, Sun flip, then stop. Purple hand-drawn circle and "never Monday" wobble on the wall.'))
 
 # 5 headline wall
 b = base(41.0); lay = Image.new('RGBA', (W, H))
@@ -83,7 +85,7 @@ for (w_, h_, fill, txt, col, cx, cy, ang, fs) in [
     c_, cd = card(w_, h_, fill); cd.text((30 + w_ / 2, 30 + h_ / 2), txt, font=f(F_ANTON, fs), fill=col, anchor='mm', align='center', spacing=4)
     paste_rot(lay, c_, cx, cy, ang)
 P.append((cap(behind(b, lay), 41.5), '38.4 - 43.6 s', 'Awarded at the Times Network HealthVerse Awards 2026', 'HEADLINE WALL',
-          'White, maroon and pink news clippings slap onto the wall behind you, one per word.'))
+          'Purple and white news clippings slap onto the wall behind you, one per word.'))
 
 # 6 award photo clipping
 b = base(45.0); lay = Image.new('RGBA', (W, H)); ph_ = cv2.resize(cv2.imread('raw/award-photo-x4.jpg'), (560, 373))
@@ -101,13 +103,13 @@ for i, it in enumerate(['Office', 'Home', 'Udvir']):
     cd.text((140, y), it, font=f(F_SANS, 38), fill=INK, anchor='lm')
 paste_rot(lay, c_, W * .5, H * .135, 0)
 P.append((cap(front(b.astype(np.float32), lay), 66.0), '64.8 - 69.8 s', 'But office, home, Udvir, and now this...', 'CHECKLIST',
-          'A white card above his head; each item gets a pink tick on its word.'))
+          'A white card above his head; each item gets a purple tick on its word.'))
 
 # 8 + 9 word behind head
 for t, word, line, tm in [(75.0, '24X7', 'You get 24x7 support', '73.5 - 77.7 s'), (84.6, '2027', '2027 resolution decided', '83.5 - 85.8 s')]:
     b = base(t); lay = Image.new('RGBA', (W, H)); d = ImageDraw.Draw(lay)
     d.text((W / 2, H * .2), word, font=f(F_ANTON, 360), fill=MAROON, anchor='mm')
-    P.append((cap(behind(b, lay), t), tm, line, 'WORD BEHIND HEAD', f'A huge maroon "{word}" rises up behind your head. Same style both times.'))
+    P.append((cap(behind(b, lay), t), tm, line, 'WORD BEHIND HEAD', f'A huge purple "{word}" rises up behind your head. Same style both times.'))
 
 # 10 cover story
 b = base(95.5); g = np.full((H, W, 3), 0, np.float32) + np.float32([45, 20, 70])[::-1] * 0 + np.float32([60, 30, 110])
@@ -133,10 +135,12 @@ P.append((cap(base(21.0), 21.0), 'whole reel', "She's lost 25 kgs in 4 months", 
 
 # sheet
 tw, th, capH, pad, cols = 405, 720, 230, 18, 4
+P = P[2:9]
 rows = (len(P) + cols - 1) // cols
+
 sheet = Image.new('RGB', (cols * tw + (cols + 1) * pad, 150 + rows * (th + capH + pad)), WHITE); d = ImageDraw.Draw(sheet)
-d.text((pad, 25), 'Storyboard v5: where each effect goes', font=f(F_SANS, 46), fill=MAROON)
-d.text((pad, 90), 'Colours: maroon, pink, white. Everything on the wall, never on faces or hands.', font=f(F_SANS, 28), fill=(70, 70, 70))
+d.text((pad, 25), 'Storyboard v6: purple + white', font=f(F_SANS, 46), fill=MAROON)
+d.text((pad, 90), 'Only SugarFit purple and white. Everything on the wall, never on faces or hands.', font=f(F_SANS, 28), fill=(70, 70, 70))
 for i, (img, tm, line, fx, how) in enumerate(P):
     x = pad + (i % cols) * (tw + pad); y = 150 + (i // cols) * (th + capH + pad)
     sheet.paste(Image.fromarray(cv2.cvtColor(np.clip(img, 0, 255).astype(np.uint8), cv2.COLOR_BGR2RGB)).resize((tw, th)), (x, y))
@@ -149,4 +153,4 @@ for i, (img, tm, line, fx, how) in enumerate(P):
             if d.textlength(ln + ' ' + w_, font=fo) > tw - 4: d.text((x, yy), ln, font=fo, fill=col); yy += 25; ln = w_
             else: ln = (ln + ' ' + w_).strip()
         d.text((x, yy), ln, font=fo, fill=col); yy += 32
-sheet.save('storyboard-v5.jpg', quality=85); print('wrote storyboard-v5.jpg', sheet.size)
+sheet.save('storyboard-v6.jpg', quality=85); print('wrote storyboard-v5.jpg', sheet.size)

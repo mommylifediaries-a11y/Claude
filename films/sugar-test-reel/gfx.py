@@ -195,12 +195,13 @@ def scale_dial(out, t):
     M = project(S, S, W * .2, H * .185, rx=18, ry=-12, sc=sc)          # on the empty wall above their heads (her note: never on the body)
     paste(out, rgb, a, M, clamp(kin * 3) * (1 - kout), shadow=.45)
     k1 = clamp((t - 20.36) / .3); k2 = clamp((t - 21.19) / .35)
-    soft_text(out, f'-{int(round(n))} kg', F_POP, int(W * .085), W * .53, H * .172, k1 * (1 - kout), colour=(38, 32, 46))
-    soft_text(out, 'in 4 months', F_SANS, int(W * .05), W * .53, H * .215, k2 * (1 - kout), colour=(38, 32, 46))
+    soft_text(out, f'-{int(round(n))} kg', F_POP, int(W * .085), W * .53, H * .172, k1 * (1 - kout), colour=(255, 140, 66))
+    soft_text(out, 'in 4 months', F_SANS, int(W * .05), W * .53, H * .215, k2 * (1 - kout), colour=(255, 140, 66))
 
 # ---------------- 3. the Monday calendar (her diet plan never reaches Monday; later torn off) ----------------
 CAL_W, CAL_H = int(W * .25), int(W * .30)
-def cal_page(day, note, note_col=RED, head='MONDAY'):
+def cal_page(day, note, note_col=None, head='MONDAY'):
+    note_col = RED if note_col is None else note_col
     w, h = CAL_W, int(CAL_H * .78)
     rgb = np.full((h, w, 3), 252, np.float32); a = np.ones((h, w), np.float32)
     g = np.linspace(1, .93, h)[:, None, None]; rgb *= g
