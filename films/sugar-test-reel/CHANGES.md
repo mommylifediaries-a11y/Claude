@@ -12,3 +12,6 @@
    - She may send a new screenshot for this; use hers if it comes.
    - Otherwise, from her recordings: the sugar.fit page that has just opened (`raw/screen-site-doctors.mp4` at about 8.6 s:
      only the URL and the sugar.fit logo on white), zoomed in on the phone so the logo is big.
+3. Her verdict on v2's graphics: the award (gold trophy + plate) and the 2027 with confetti look childish ("kiddish"),
+   not aesthetic reel editing. She is sending screenshots of what she doesn't like. She wants IDEAS first: other,
+   more aesthetic ways to show these elements, before anything is built. No confetti, no cartoon-like 3D objects.
