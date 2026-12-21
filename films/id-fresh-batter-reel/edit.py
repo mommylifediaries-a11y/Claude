@@ -18,7 +18,7 @@ W = H * 9 // 16
 FPS = 30
 HERE = os.path.dirname(os.path.abspath(__file__))
 FONT = os.path.join(HERE, 'fonts', 'DMSerifDisplay-Regular.ttf')
-GRADE = 'eq=contrast=1.04:saturation=1.07:gamma=0.98,vignette=PI/6'
+GRADE = 'null'              # her v6 note: no added darkness; her footage keeps its own look
 KEEP_PAUSE = 0.12          # a pause inside a voice-over sentence is shortened to this
 VO_GAP = 0.12              # breath between two voice-over sentences
 
@@ -32,7 +32,7 @@ VO_PAUSES = [(0.13, 1.35), (9.43, 9.86), (14.44, 14.95), (15.99, 16.27), (17.05,
 # ('vo', voice-over range(s) in C0373, groups): each group (word time in C0373, [phone (in, out), ...]) starts on its
 # word; its shots share the time until the next group, in order, sped up together (her v4 note: quick shots) by up to
 # MAX_SPEED; if there is more footage than that, each shot is trimmed to its middle. 'UDVIR' = her clip C0249.mov.
-MAX_SPEED = 1.8
+MAX_SPEED = 1.0            # her v6 note: speeding up made the shots judder; trim to the best part instead
 SEQ = [
     ('sync', 0.0, 18.83),                       # her to camera: "Roz subah tiffin mein kya pack karna hai..."
     ('vo', (1.36, 9.43), [
@@ -44,10 +44,10 @@ SEQ = [
     ('vo', [(9.86, 14.50), (21.37, 27.28), (38.37, 45.16)], [   # (her note: the "Bas pack kholo" line is removed)
         (9.86, [(24.17, 26.17)]),               # "It's so convenient ki mujhe"   batter pours off the ladle
         (11.20, [(26.17, 28.60)]),              # "baar baar batter banane ki tension" (her note) batter into the idli mould
-        (13.40, [(28.60, 30.37), (30.37, 31.80), (31.80, 35.20)], 1.3, True),  # "...nahi rehti / Aaj main bana rahi
+        (13.40, [(28.60, 30.37), (30.37, 31.80), (31.80, 35.20)], 1.0, True),  # "...nahi rehti / Aaj main bana rahi
                                                 # hoon mere special"  corn petals, raisin eyes: slower, soft dissolves (her v5 note)
-        (24.05, [(37.13, 38.63), (38.63, 41.57)], 1.3, True),  # "Sunflower Idlis"  steamed idlis (short, her note), lifted out
-        (25.35, [(41.57, 43.87)], 1.3),         # "Panda Idlis"                    panda idli pulled apart; idli section ends here
+        (24.05, [(37.13, 38.63), (38.63, 41.57)], 1.0, True),  # "Sunflower Idlis"  steamed idlis (short, her note), lifted out
+        (25.35, [(41.57, 43.87)], 1.0),         # "Panda Idlis"                    panda idli pulled apart; idli section ends here
         (26.45, [(43.87, 46.30), (46.30, 47.67), (47.67, 51.43), (51.43, 53.40), (53.40, 55.17),
                  (55.17, 60.57), (60.57, 63.40), (63.40, 64.97), (64.97, 68.33)])]),  # "& my Rainbow Dosa / Ek hi batter se
                                                 # itni saari varieties... more exciting"  dosa process, quick cuts
@@ -81,6 +81,21 @@ def kept(a, b):
             out.append((cur, s + KEEP_PAUSE / 2)); cur = e - KEEP_PAUSE / 2
     out.append((cur, b))
     return out
+
+
+def jitter(path):
+    """camera shake: mean frame-to-frame change of the picture's motion (phase correlation), smooth pans don't count"""
+    import numpy as np
+    raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', path, '-vf', 'scale=270:480,format=gray', '-f', 'rawvideo', '-'],
+                         capture_output=True).stdout
+    fr = np.frombuffer(raw, np.uint8).reshape(-1, 480, 270).astype(float)
+    mv = []
+    for a, b in zip(fr[:-1], fr[1:]):
+        R = np.fft.fft2(a - a.mean()) * np.conj(np.fft.fft2(b - b.mean())); R /= np.abs(R) + 1e-9
+        y, x = np.unravel_index(np.abs(np.fft.ifft2(R)).argmax(), R.shape)
+        mv.append((x - 270 if x > 135 else x, y - 480 if y > 240 else y))
+    mv = np.array([m for m in mv if abs(m[0]) + abs(m[1]) < 20], float)   # a jump this big is a cut, not shake
+    return float(np.abs(np.diff(mv, axis=0)).sum(1).mean()) if len(mv) > 2 else 0.0
 
 
 def text_png(lines, path, cx, bg=None, cy=0.16):
@@ -157,7 +172,13 @@ for k, (pin, n, kind, speed, dz) in enumerate(frames):
              '-vf', f'scale={W}:{H},format=yuv420p', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18', f])
         pieces.append((f, n, 0)); continue
     ln = n / FPS
-    vf, extra = f'scale={W}:{H},setpts=PTS/{speed:.4f},fps={FPS},{GRADE}', []
+    stab = ''
+    if kind == 'vo':           # her v6 note: shaky shots; two-pass stabilising (vid.stab), slight auto zoom hides the edges
+        trf = f'{tmp}/s{k}.trf'
+        run(['ffmpeg', '-v', 'error', '-y', '-ss', f'{pin:.3f}', '-t', f'{(ln + hd / FPS) * speed + 0.1:.3f}', '-i', PHONE,
+             '-vf', f'scale={W}:{H},vidstabdetect=shakiness=8:accuracy=15:stepsize=6:result={trf}', '-f', 'null', '-'])
+        stab = f'vidstabtransform=input={trf}:smoothing=30:optzoom=1:interpol=bicubic,'
+    vf, extra = f'scale={W}:{H},{stab}setpts=PTS/{speed:.4f},fps={FPS},{GRADE}', []
     for (ta, tb), lines, cx in TEXTS:
         if kind == 'sync' and pin <= ta < pin + ln:
             png = f'{tmp}/t{k}.png'; text_png(lines, png, cx)
@@ -168,6 +189,14 @@ for k, (pin, n, kind, speed, dz) in enumerate(frames):
     run(['ffmpeg', '-v', 'error', '-y', '-ss', f'{pin:.3f}', '-t', f'{(ln + hd / FPS) * speed + 0.1:.3f}', '-i', PHONE, *extra,
          '-filter_complex' if extra else '-vf', vf, '-frames:v', str(n + hd), '-an', '-c:v', 'libx264',
          '-preset', 'veryfast', '-crf', '18', '-pix_fmt', 'yuv420p', f])
+    if stab:                   # keep the stabilised piece only if it really is steadier (on hands moving close to the
+        f2 = f'{tmp}/v{k:03d}r.mp4'  # lens the tracker can make it worse)
+        run(['ffmpeg', '-v', 'error', '-y', '-ss', f'{pin:.3f}', '-t', f'{(ln + hd / FPS) * speed + 0.1:.3f}', '-i', PHONE,
+             '-vf', vf.replace(stab, ''), '-frames:v', str(n + hd), '-an', '-c:v', 'libx264', '-preset', 'veryfast',
+             '-crf', '18', '-pix_fmt', 'yuv420p', f2])
+        js, jr = jitter(f), jitter(f2)
+        print(f'  shot at {pin:6.2f}: shake raw {jr:.2f}, stabilised {js:.2f}', file=sys.stderr)
+        if jr <= js: f = f2
     pieces.append((f, n, hd))
 
 inputs, chain = [], ''

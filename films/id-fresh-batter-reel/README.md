@@ -32,3 +32,8 @@ above the pack). Set `WORK=` to a scratch folder for the temporary files.
 - v6 (her notes on v5): "Isliye main apne kitchen mein" on her putting the pack on the table (not the end pack shot);
   the steam shot short; all idli shots end before "Rainbow Dosa"; the decorating shots slower (1.3x, not 2.3x) and
   joined by 0.2 s dissolves so they do not jump.
+- v7 (her notes on v6: darkness added, shots shaking, make it look professional): no grade at all (the vignette and
+  gamma that darkened her shots are gone); no speed-up (MAX_SPEED 1.0: the 1.3-1.8x speed-up made the footage judder),
+  each shot trimmed to its middle instead; every B-roll shot is stabilised with vid.stab (two passes, auto zoom) and
+  the steadier of the stabilised and untouched versions is kept, measured by phase correlation (`jitter()`), because
+  on hands moving close to the lens the tracker can make it worse.
