@@ -251,9 +251,22 @@ for k, (pin, n, kind, speed, dz) in enumerate(frames):
     pieces.append((f, n, hd))
 
 inputs, chain = [], ''
+# Her references R11/R12 (2026-12-21): every B-roll shot drifts slowly like a held camera (E56, her v12 rule: a drift,
+# never a magnifier zoom); sections change through a warm light-leak burn (T49); the end pack shot pulls into focus (E63).
+DRIFTS = [(0.2, 0.8, 0.5, 0.5), (0.8, 0.2, 0.5, 0.5), (0.5, 0.5, 0.75, 0.25), (0.5, 0.5, 0.25, 0.75)]
+up = 2 if H < 2000 else 1                  # work at 2x on previews so the slow drift moves in sub-pixel steps
 for k, (f, n, hd) in enumerate(pieces):
     inputs += ['-i', f]
-    chain += f'[{k}:v]settb=AVTB,setpts=PTS-STARTPTS,fps={FPS},settb=1/{FPS},format=yuv420p,setsar=1[i{k}];'
+    move = ''
+    if frames[k][2] == 'vo':
+        x0, x1, y0, y1 = DRIFTS[k % 4]; T = (n + hd) / FPS
+        move = (f'scale={W * up}:{H * up},crop=w={round(W * up / 1.06) // 2 * 2}:h={round(H * up / 1.06) // 2 * 2}:'
+                f"x='(iw-ow)*({x0}+({x1 - x0})*t/{T:.3f})':y='(ih-oh)*({y0}+({y1 - y0})*t/{T:.3f})',"
+                f'scale={W}:{H}:flags=bicubic,')
+    if k == len(pieces) - 1:               # end pack shot: comes into focus over 0.45 s
+        move = (f'split[e1][e2];[e2]gblur=sigma={H / 90:.1f}[e3];[e3][e1]blend=all_expr='
+                f"'A*(1-clip(T/0.45,0,1))+B*clip(T/0.45,0,1)',")
+    chain += f'[{k}:v]settb=AVTB,setpts=PTS-STARTPTS,fps={FPS},{move}settb=1/{FPS},format=yuv420p,setsar=1[i{k}];'
 cur, t = '[i0]', pieces[0][1]
 for k in range(1, len(pieces)):
     if pieces[k - 1][2]:
@@ -263,7 +276,49 @@ for k in range(1, len(pieces)):
     cur, t = f'[j{k}]', t + pieces[k][1]
 chain = chain.rstrip(';').replace(cur, '[v]') if False else chain + f'{cur}null[v]'
 run(['ffmpeg', '-v', 'error', '-y', *inputs, '-filter_complex', chain, '-map', '[v]', '-c:v', 'libx264',
-     '-preset', 'veryfast', '-crf', '20' if H < 2000 else '16', '-pix_fmt', 'yuv420p', f'{tmp}/pic.mp4'])
+     '-preset', 'veryfast', '-crf', '18' if H < 2000 else '14', '-pix_fmt', 'yuv420p', f'{tmp}/pic0.mp4'])
+
+
+def leak_clip(path, n=18, cut=6):
+    """T49, from her own iD Fresh reel (R12): the picture burns to warm peach-white for a frame or two on the cut,
+    then an orange-red glow from the top-left (violet at the right edge) washes over the new shot and fades."""
+    import numpy as np
+    w, h = 540, 960
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    def blob(cx, cy, r): return np.exp(-(((xx - cx * w) ** 2 + (yy - cy * h) ** 2) / (r * h) ** 2))
+    hot, orange, violet = blob(0.75, 0.25, 0.9), blob(0.05, 0.12, 0.65), blob(1.05, 0.35, 0.45)
+    os.makedirs(path, exist_ok=True)
+    for f in range(n):
+        tau = (f - cut) / FPS
+        burn = 0.92 * np.exp(-(tau / 0.05) ** 2) * (0.6 + 0.4 * hot)
+        glow = (0.0 if tau < -0.12 else min(1, (tau + 0.12) / 0.12) if tau < 0 else np.exp(-tau / 0.17)) * 0.62
+        a_o, a_v = glow * orange, glow * 0.8 * violet
+        rgb = np.zeros((h, w, 3), np.float32); a = np.zeros((h, w), np.float32)
+        for col, al in (((255, 120, 55), a_o), ((175, 90, 220), a_v), ((255, 238, 220), burn)):
+            rgb = rgb * (1 - al[..., None]) + np.array(col, np.float32) * al[..., None]
+            a = a + al * (1 - a)
+        rgb = np.where(a[..., None] > 1e-4, rgb / np.maximum(a[..., None], 1e-4), 0)
+        Image.fromarray(np.dstack([rgb.clip(0, 255), a[..., None] * 255]).astype(np.uint8), 'RGBA').save(f'{path}/{f:03d}.png')
+    return cut / FPS
+
+
+LEAK_BEFORE = lambda pin: pin == 'UDVIR' or not isinstance(pin, str) and (
+    43.87 <= pin < 46.30 or 72.50 <= pin < 75.0 or pin in (68.40, 89.30))   # Udvir, Rainbow Dosa, packing, her talk, sofa
+lead = leak_clip(f'{tmp}/leak')
+cuts, t = [], 0
+for k, (pin, n, kind, speed, dz) in enumerate(frames):
+    if k and LEAK_BEFORE(pin) and not LEAK_BEFORE(frames[k - 1][0]): cuts.append(t / FPS)
+    t += n
+lin, lch, cur = [], '', '[0:v]'
+for i, c in enumerate(cuts):
+    lin += ['-framerate', str(FPS), '-i', f'{tmp}/leak/%03d.png']
+    lch += (f'[{i + 1}:v]scale={W}:{H},format=rgba,setpts=PTS-STARTPTS+{c - lead:.4f}/TB[l{i}];'
+            f'{cur}[l{i}]overlay=eof_action=pass:format=auto[o{i}];')
+    cur = f'[o{i}]'
+print('light leaks at', ' '.join(f'{c:.2f}' for c in cuts), file=sys.stderr)
+run(['ffmpeg', '-v', 'error', '-y', '-i', f'{tmp}/pic0.mp4', *lin, '-filter_complex', lch + f'{cur}format=yuv420p[v]',
+     '-map', '[v]', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20' if H < 2000 else '16', '-pix_fmt', 'yuv420p',
+     f'{tmp}/pic.mp4'])
 
 # ---- 3. sound: her voice only (no music), pieces end to end with tiny fades so no click, levelled
 def speech_db(src, parts):

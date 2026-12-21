@@ -56,3 +56,10 @@ above the pack). Set `WORK=` to a scratch folder for the temporary files.
 - The voice-over was about 3 dB quieter than her talking shots. Each stretch of sound is now levelled to the same speech level.
 - "Mumma, Bahut Tasty Tha!" was cream on her white wall and touched her hair. It moved right and got a soft dark halo; the end text got the same halo.
 - Not fixable: her opening line ends abruptly ("…fresh, healthy aur tasty"), because her own reel cuts the sound there.
+
+## v11 (2026-12-21): her two reference reels
+- References R11 (another creator's iD Fresh podi idli reel) and R12 (her own iD Fresh coconut chutney reel). Both are saved in `my-styles/reel-moves/references/`, and their moves (T49, T50, E61–E64) are added to MOVES.md.
+- Every B-roll shot now drifts slowly, like a held camera: a 6 % crop that drifts left, right, up or down, alternating from shot to shot.
+- A light-leak burn in the style of her own reel marks each new part: Udvir, Rainbow Dosa, packing, her "taste aur quality" line and the sofa.
+- The end pack shot now pulls into focus.
+- The process shots stay as fast cuts, as she asked earlier.
