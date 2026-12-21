@@ -1113,7 +1113,9 @@ if sfx:
          '-ar', '48000', f'{tmp}/mix.wav'])
     os.replace(f'{tmp}/mix.wav', f'{tmp}/voice.wav')
 run(['ffmpeg', '-v', 'error', '-y', '-i', f'{tmp}/pic.mp4', '-i', f'{tmp}/voice.wav', '-map', '0:v', '-map', '1:a',
-     '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', OUT])
+     '-c:v', 'copy', '-bsf:v', 'h264_metadata=video_full_range_flag=0:colour_primaries=1:transfer_characteristics=1:matrix_coefficients=1',
+     '-color_range', 'tv', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709',   # v33g: label the colours, or phones show blacks grey and blotchy
+     '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', OUT])
 
 t = 0                          # cut list for checking: output time, phone in-point, length
 for pin, n, kind, speed, dz in frames:

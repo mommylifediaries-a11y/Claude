@@ -15,3 +15,8 @@ pacing, sound (loudness, peaks, silences).
 ## Fine
 No stray frames, no frozen frames, no black frames. Every cut is where it was planned. Loudness -14.2 LUFS (right for
 Instagram). Talking shots keep her own cuts. The dosa part and split screen are as approved.
+
+## v33g (voice + picture check)
+- Voice: light hiss removal (DeepFilterNet, 12 dB limit); real sounds (knife 10 s, tiffin box/lid 58-60 s) kept at original level. No clipping, no crackle, no added warble. -15.3 LUFS, peak -1.5 dB. Speech level even shot to shot (within ~2 dB); quiet spots are the real sounds and the planned pause before the idli break.
+- Sharpened mould pour (28.4 s), sunflower corn (31.7 s), idli torn (35.8 s): mild unsharp, luma only.
+- Grey/blotchy blacks on iPhone: files had no colour labels. Now tagged BT.709 TV range (also in edit.py final mux). Low-res re-made at CRF 20.
