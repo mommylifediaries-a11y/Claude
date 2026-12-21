@@ -13,3 +13,8 @@ above the pack). Set `WORK=` to a scratch folder for the temporary files.
 - v2 (her notes on v1: "so slow", lines cut while she speaks, shots not matching her words): voice-over cut only in her
   pauses, every pause shortened to 0.12 s, the 1.3 s of handling noise at its start removed, retakes dropped; each B-roll
   shot lands on the word that names it (`VO_BLOCK`); quick packing montage; transitions only between parts.
+- v3 (her notes on v2: keep her compiled reel's order, the idli and dosa processes as fast cuts, no music, ask where
+  there is no shot): `SEQ` follows her shot order; idli process (8 shots) and dosa process (8 shots) at 0.5–1.4 s each;
+  her trust line under the packing shots (her pick), then her own "taste aur quality" shot so the sentence reads in
+  order; no music, no added transitions. Her Udvir clip `C0249.mov` (sent in chat; pass it as `UDVIR=`) on
+  "South Indian food is one thing my Udvir absolutely loves".
