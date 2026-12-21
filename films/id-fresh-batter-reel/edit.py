@@ -804,8 +804,8 @@ lead = leak_clip(f'{tmp}/leak')
 # (dosa, batter, corn, raisins, hands) is masked out and left exactly as shot. Shown to her in dark-shots-v2.pdf.
 BGLIFT = [((23.10, 24.17), 1.25), ((28.60, 29.25), 1.40), ((30.37, 31.80), 1.35), ((33.40, 34.03), 1.50),
           ((34.03, 35.20), 1.35), ((55.17, 56.93), 1.30), ((59.30, 60.57), 1.35), ((60.57, 61.35), 1.35),
-          ((63.40, 64.97), 1.45), ((64.97, 66.33), 1.60), ((75.00, 77.67), 1.25), ((79.07, 80.27), 1.25),
-          ((83.33, 85.07), 1.30)]
+          ((63.40, 64.97), 1.80), ((64.97, 66.33), 2.30), ((75.00, 77.67), 1.40), ((79.07, 80.27), 1.40),   # v29: matched
+          ((83.33, 85.07), 1.40)]
 STRENGTH = 0.6        # a gentle lift: the strong one made the tawa flat grey
 lift = {}
 for k, fr in enumerate(frames):
@@ -899,7 +899,7 @@ nl = len(cuts) + 1                     # the words layer comes in last, as raw f
 lin += ['-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-']
 # v18 (her note: no cinematic feel): one warm, rich food look over the whole reel (never darker: brightness untouched)
 # and a fine film grain, under the words
-LOOK = 'eq=saturation=1.12,colorbalance=rm=0.035:gm=0.005:bm=-0.03:rh=0.02:bh=-0.02,noise=alls=3:allf=t'
+LOOK = 'eq=saturation=1.12,colorbalance=rm=0.035:gm=0.005:bm=-0.03:rh=0.02:bh=-0.02'
 # v23 (her note: cinematic, professional grade, but never darker and never her face blown out). GRADE2=1 uses it.
 # Soft film curve that lifts the mids (faces brighter by about 3%) and rolls the highlights off (faces never clip), a
 # warm skin tone, gentle vibrance (food colours richer, skin left alone), fine grain. The sofa shots are lifted to match
@@ -911,7 +911,7 @@ if True:
     LOOK = (f"curves=master='0/0 0.42/0.47 0.8/0.82 1/1':enable='{en}',"
             "curves=master='0/0.02 0.25/0.30 0.5/0.575 0.75/0.81 0.9/0.92 1/0.975',"
             "colorbalance=rm=0.015:bm=-0.012:rh=0.01:bh=-0.01,eq=saturation=1.05,"
-            "noise=alls=3:allf=t")
+            "hqdn3d=1.5:1.5:4:4")
 lch += f'[{nl}:v]setpts=PTS-STARTPTS[wl];{cur}{LOOK}[gr];[gr][wl]overlay=0:0:format=auto,'
 p = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-i', f'{tmp}/pic0.mp4', *lin, '-filter_complex', lch + 'format=yuv420p[v]',
                       '-map', '[v]', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20' if H < 2000 else '16',

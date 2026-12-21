@@ -49,7 +49,7 @@ for i in range(first, last + 1):
     if i >= start:
         M = sm[i - start].reshape(2, 3); sc = np.hypot(M[0, 0], M[1, 0])
         c = M @ np.r_[c_ref, 1]
-        st = min(1.0, (i - start + 1) / 6) if start > first else 1.0
+        st = 1.0   # her note (v28: 'it spreads at once after the drop'): full from the landing, never growing on screen
         gg = grow(a, c, 400 * w / 1080 * sc, 0.55 * st)   # only the inner rings grow: the dosa's own edge never moves
         # her note (v27: 'what is changed?'): the yellow ring made clearly yellow, same hue, more vivid and lighter
         hsv = cv2.cvtColor(gg, cv2.COLOR_BGR2HSV).astype(np.float32)
@@ -65,6 +65,11 @@ for i in range(first, last + 1):
         lo, la = cv2.cvtColor(o, cv2.COLOR_BGR2LAB).astype(np.float32), cv2.cvtColor(a, cv2.COLOR_BGR2LAB).astype(np.float32)
         lo[..., 0] = cv2.GaussianBlur(lo[..., 0], (0, 0), 4) + la[..., 0] - cv2.GaussianBlur(la[..., 0], (0, 0), 4)
         lo[..., 1:] = cv2.GaussianBlur(lo[..., 1:], (0, 0), 1.5)
-        a = cv2.cvtColor(np.clip(lo, 0, 255).astype(np.uint8), cv2.COLOR_LAB2BGR)
+        o = cv2.cvtColor(np.clip(lo, 0, 255).astype(np.uint8), cv2.COLOR_LAB2BGR)
+        hsv0 = cv2.cvtColor(a, cv2.COLOR_BGR2HSV)    # only on the dosa itself: the spatula and pan are never touched
+        dm = ((hsv0[..., 1] > 60) & (hsv0[..., 2] > 45)).astype(np.uint8)
+        dm = cv2.morphologyEx(dm, cv2.MORPH_OPEN, np.ones((5, 5), np.uint8))
+        dm = cv2.GaussianBlur(dm.astype(np.float32), (0, 0), 2)[..., None]
+        a = (o * dm + a * (1 - dm)).astype(np.uint8)
     cv2.imwrite(f'{dst}/{i:03d}.png', a)
 print('tracked', len(P), 'of', last - start + 1, 'frames', file=sys.stderr)
