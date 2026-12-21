@@ -51,14 +51,15 @@ SEQ = [
         # on the pan are back; the three-dish frame is gone; the panda idli torn open (how soft it is) lands on a beat.
         (9.86, [(24.17, 26.17)]),               # "It's so convenient ki mujhe"           batter pours off the ladle (ramp)
         (11.20, [(26.17, 28.60)]),              # "baar baar batter banane ki"            batter into the mould (ramp)
-        (13.40, [(28.60, 30.37)]),              # "tension hi nahi rehti / main bana rahi hoon mere special"
-                                                #                                          corn petals around it (ramp)
-        (24.05, [(30.37, 31.80)]),              # "Sunflower Idlis"   eyes and nose go on: the sunflower face
-        (25.35, [(32.70, 34.03)]),              # "Panda Idlis"       raisin eyes go on: the panda face
-        (26.45, [(60.57, 63.40), (47.67, 49.37)]),   # "& my Rainbow Dosa / batter mein itni saari varieties"
-                                                #                     the rainbow swirl on the tawa; the coloured batters
-        (39.80, [(37.13, 38.63)]),              # "aur mere bachche ke"                    the steamed idlis
-        (41.60, [(41.57, 43.87)]),              # "regular breakfast aur lunch"           panda idli torn open: so soft
+        # v20 (her notes): the corn only a glimpse; the panda runs until its nose is on; the dosa in her order:
+        # colours mixed, poured on the pan, the swirl, the dosa on the pan, flipped
+        (21.42, [(28.60, 30.37)]),              # "main bana rahi hoon"                   corn petals (a glimpse)
+        (23.13, [(30.37, 31.80)]),              # "mere special Sunflower Idlis"          eyes and nose: the sunflower face
+        (24.90, [(32.95, 34.03), (34.03, 35.20)]),   # "Panda Idlis & my Rainbow Dosa"   raisins on, nose on: the panda
+        (27.05, [(41.57, 43.87)]),              # "batter mein"                           the panda idli torn open: so soft
+        (39.20, [(47.67, 49.37)]),              # "itni saari varieties"                  the colours mixed
+        (40.40, [(55.17, 56.93)]),              # "aur mere bachche ke"                   poured on the pan
+        (41.60, [(60.57, 63.40)]),              # "regular breakfast aur lunch"           the rainbow swirl
         (42.95, [(63.40, 64.97), (64.97, 66.33)])]),   # "ban jaate hain more exciting"  the dosa on the pan, flipped
     ('vo', (45.71, 51.40), [                    # packing, with her trust line under it (her pick)
         (45.71, [(72.50, 75.00), (75.00, 77.67), (79.07, 80.27), (83.33, 85.07)])]),   # v15: one tiffin shot each
@@ -70,7 +71,7 @@ SEQ = [
 ]
 # Her v11 note (the dosa jerk): her reel has cuts the first shot list missed, at 34.03, 49.37, 56.93, 58.67, 66.33 and
 # 103.40 (found by frame difference); every shot range above now stays inside one real shot.
-SLOW = {24.17: 0.625, 26.17: 0.625, 28.60: 0.45}   # v17 (her pick 5): the batter pours in slow motion (frames made in between)
+SLOW = {24.17: 0.625, 26.17: 0.625, 30.37: 0.75}   # v17 (her pick 5): the batter pours in slow motion (frames made in between)
 RAMP_MIN = 0.25            # v18 (cinematic): a speed ramp, full speed -> x0.25 in the middle of the pour -> full speed
 UPARTS = {'UDVIR': (0.0, 1.9), 'UDVIR2': (1.9, 2.7)}   # her Udvir clip, in two parts: first bite / happy chewing
 # v17 (her pick 3), the three-dish frame, top to bottom: (phone in, out, zoom, centre x, centre y)
@@ -255,7 +256,7 @@ MOVES_AT = [      # v15 (her v14 note "itne jhatke"): clean cuts like her refere
     (at(10.67), 'whip', {'d': -1}, 9, 'whoosh-fast'),                       # new angle: whip pan
     (at(16.40), 'push', {'f': (0.5, 0.35)}, 10, 'zoom-in'),                 # new angle: push through
     (in_shot(37.13, 38.63), 'glow', {}, 14, 'sparkle'),            # lid comes off -> steam blooms into the idlis
-    (in_shot(60.57, 63.40), 'cube', {'d': 1}, 16, 'whoosh-deep'),  # idlis -> Rainbow Dosa: the one 3D cube turn
+    (in_shot(47.67, 49.37), 'cube', {'d': 1}, 16, 'whoosh-deep'),  # idlis -> Rainbow Dosa: the one 3D cube turn
 ]
 
 
@@ -643,7 +644,6 @@ def cost_maps(path, fps=6, w=135, h=240):
     return np.array(out, np.float32), fps
 
 
-CMAP, CFPS = cost_maps(f'{tmp}/pic0.mp4')
 
 
 def best_y(t0, t1, img, cands, cx=0.47, avoid=()):
@@ -655,6 +655,7 @@ def best_y(t0, t1, img, cands, cx=0.47, avoid=()):
     xa, xb = int((cx - ww / 2) * mw), int((cx + ww / 2) * mw)
     best = None
     for cy in cands:
+        cy = min(max(cy, hh / 2 + 0.02), 0.98 - hh / 2)
         ya, yb = int((cy - hh / 2) * mh), max(int((cy - hh / 2) * mh) + 1, int((cy + hh / 2) * mh))
         c = float(m[ya:yb, max(0, xa):xb].mean())
         if any(lo - hh / 2 < cy < hi + hh / 2 for lo, hi in avoid): c += 10
@@ -668,52 +669,76 @@ def add(t0, t1, lines, size, pref, keys='', font=BOLD, cx=0.47, s0=0.6, pout=5, 
         SPECS.append([t0, t1, text_rgba(lines, font, int(H * size), keys, tag), cx, pref, s0, pout, kind])
 
 
-# 6. the hook, on her first words
-add(0.03, 1.95, ['Tiffin Mein Roz', 'Kya Pack Karein?'], 0.040, 0.56)
-# 7. the brand, the moment she says it
-add(out_of('V', 6.28), out_of('V', 8.25), ['iD Fresh', 'Idly & Dosa Batter'], 0.036, 0.17)
-add(out_of('V', 49.75), out_of('V', 51.39) + 0.35, ['No Preservatives'], 0.034, 'auto')
-# 2. the dish names, on the shots where she makes each one
-a, b = shot_t(in_shot(30.37, 31.80)); add(a + 0.1, b, ['Sunflower Idli'], 0.036, 'auto')
-a, b = shot_t(in_shot(32.70, 34.03)); add(a + 0.1, b, ['Panda Idli'], 0.036, 'auto')
-a, b = shot_t(in_shot(60.57, 63.40)); add(a + 0.3, b, ['Rainbow Dosa'], 0.036, 'auto')
-# 8. Udvir's verdict on his own shot
-a, b = shot_t(lambda p: p == 'UDVIR2'); add(a + 0.15, b - 0.05, ['"Mumma, Bahut Tasty Tha!"'], 0.030, 0.15, cx=0.5)
+# v20 (her note, angry: never on her head, her body, her hands, the food, the vegetables or the pack): every place
+# is chosen by eye, shot by shot, on the empty part of that picture: the shelves and wall above her head, the dark
+# table, the dark stove. A shot with no empty part gets no words at all (the voice still says them).
+# shot start in the reel -> (centre x, centre y, widest line as a share of the width), or None: no words on it
+SPOT = {0.00: (0.5, 0.06, 0.8), 2.10: (0.5, 0.06, 0.8), 5.10: (0.5, 0.11, 0.8), 6.93: (0.5, 0.11, 0.8),
+        10.67: (0.5, 0.10, 0.8), 16.40: (0.5, 0.10, 0.8),
+        18.83: (0.15, 0.22, 0.28),    # Udvir: the wall left of his head
+        22.13: (0.5, 0.93, 0.85),     # pack held up: the dark table under it
+        24.03: (0.55, 0.935, 0.8), 25.67: (0.22, 0.14, 0.38), 27.03: (0.45, 0.08, 0.8),
+        28.37: None, 31.70: (0.5, 0.90, 0.8), 33.33: (0.5, 0.935, 0.8), 35.03: None, 35.97: None,
+        37.00: None,                  # panda torn open: her face and body fill it
+        38.23: (0.5, 0.82, 0.8), 39.43: (0.5, 0.06, 0.8), 40.63: (0.5, 0.05, 0.8), 41.97: None,
+        43.13: (0.5, 0.92, 0.8), 44.30: (0.5, 0.17, 0.8), 45.90: None, 47.47: None, 48.53: None,
+        50.13: (0.5, 0.16, 0.8), 54.13: (0.5, 0.06, 0.8), 57.40: (0.5, 0.10, 0.8), 58.27: (0.5, 0.15, 0.8),
+        63.40: (0.5, 0.05, 0.8), 65.23: (0.5, 0.14, 0.8), 69.33: None}
+def spot(k):
+    hit = [v for t, v in SPOT.items() if abs(t - fstart[k]) < 0.06]
+    if not hit: raise SystemExit(f'no SPOT for the shot at {fstart[k]:.2f}')
+    return hit[0]
+
+
+WORDS = []      # (from, to, picture, centre x, centre y, pop size, pop-out frames)
+def title(t0, t1, lines, size, cx, cy):
+    if t1 > t0 + 0.1: WORDS.append((t0, t1, text_rgba(lines, BOLD, int(H * size), tag=True), cx, cy, 0.6, 5))
+
+
+# the hook, on her first words: on the shelves above her head
+title(0.03, 1.95, ['Tiffin Mein Roz', 'Kya Pack Karein?'], 0.028, 0.5, 0.055)
+# the brand, the moment she says it: one line on the dark table under the pack
+# (the pack held up is the last shot with room for it, so it comes in there, a moment before she says it)
+a, b = shot_t(in_shot(18.86, 20.97)); title(b - 1.05, b, ['iD Fresh Idly & Dosa Batter'], 0.024, 0.5, 0.93)
+# the dish names, on the dark table under each plate
+a, b = shot_t(in_shot(30.37, 31.80)); title(a + 0.1, b, ['Sunflower Idli'], 0.034, 0.5, 0.85)
+a, b = shot_t(in_shot(32.95, 34.03))[0], shot_t(in_shot(34.03, 35.20))[1]; title(a + 0.1, b, ['Panda Idli'], 0.034, 0.5, 0.85)
+a, b = shot_t(in_shot(60.57, 63.40)); title(a + 0.3, b, ['Rainbow Dosa'], 0.034, 0.5, 0.88)
+a = shot_t(in_shot(83.33, 85.07))[0]; title(a + 0.05, out_of('V', 51.39) + 0.35, ['No Preservatives'], 0.032, 0.5, 0.91)
+# Udvir's verdict above his head
+a, b = shot_t(lambda p: p == 'UDVIR2'); title(a + 0.15, b - 0.05, ['"Mumma, Bahut Tasty Tha!"'], 0.028, 0.5, 0.13)
 # the end words
-a, b = shot_t(at(103.43)); add(a + 0.45, b + 1, ['Try iD Fresh', 'Idly & Dosa Batter'], 0.036, 0.17)
-# 1. subtitles: short phrases, the next one replaces the last without a gap
+a, b = shot_t(at(103.43)); title(a + 0.45, b + 1, ['Try iD Fresh', 'Idly & Dosa Batter'], 0.036, 0.5, 0.17)
+
+# subtitles: short phrases, the next one replaces the last without a gap; each shot shows its part in that shot's
+# empty place, and the shot with no empty place shows none
 subs = [(out_of(src, s0), out_of(src, s1), txt, keys) for src, s0, s1, txt, keys in SUBS]
-srt = []
+srt, fsub = [], ImageFont.truetype(SANS, int(H * 0.025))
 for i, (t0, t1, txt, keys) in enumerate(subs):
     nxt = subs[i + 1][0] if i + 1 < len(subs) else 1e9
     t1 = nxt if nxt - t1 < 0.35 else t1 + 0.12
-    f = ImageFont.truetype(SANS, int(H * 0.025))
-    w = txt.split(' ')
-    lines = [txt] if f.getlength(txt) < W * 0.72 else [' '.join(w[:(len(w) + 1) // 2]), ' '.join(w[(len(w) + 1) // 2:])]
-    add(t0, t1, lines, 0.025, 0.72, keys, SANS, s0=0.85, pout=0 if t1 == nxt else 3, tag=False, kind='sub')
     srt.append((t0, t1, txt))
+    for k in range(len(frames)):
+        a, b = max(t0, fstart[k]), min(t1, fstart[k + 1])
+        if b - a < 0.35: continue
+        sp = spot(k)
+        if sp is None: continue
+        cx, cy, mw = sp
+        for w in [w for w in WORDS if w[5] == 0.6 and abs(w[4] - cy) < 0.05 and w[0] < b and a < w[1]]:
+            b = min(b, w[0]) if a < w[0] else a    # a title in the same place takes over from the subtitle
+        if b - a < 0.35: continue
+        lines, cur = [], ''
+        for wd in txt.split(' '):
+            if cur and fsub.getlength(cur + ' ' + wd) > mw * W: lines.append(cur); cur = wd
+            else: cur = (cur + ' ' + wd).strip()
+        lines.append(cur)
+        if len(lines) == 2 and mw >= 0.7 and fsub.getlength(txt) < 0.72 * W: lines = [txt]
+        WORDS.append((a, b, text_rgba(lines, SANS, int(H * 0.025), keys), cx, cy,
+                      0.85 if a == t0 else 1.0, 0 if b == nxt else 3))
 with open(os.path.splitext(OUT)[0] + '.srt', 'w') as fh:
     st = lambda t: f'{int(t // 3600):02d}:{int(t % 3600 // 60):02d}:{int(t % 60):02d},{int(t * 1000 % 1000):03d}'
     fh.writelines(f'{i + 1}\n{st(a)} --> {st(b)}\n{x}\n\n' for i, (a, b, x) in enumerate(srt))
-
-WORDS, placed = [], []
-for k in range(len(frames)):              # subtitles: one place per shot
-    a, b = fstart[k], fstart[k + 1]
-    here = [sp for sp in SPECS if sp[7] == 'sub' and a <= (sp[0] + sp[1]) / 2 < b]
-    if not here: continue
-    big = max((sp[2] for sp in here), key=lambda im: im.shape[0] * im.shape[1])
-    talk = frames[k][2] == 'sync'
-    ta, tb = max(a, min(sp[0] for sp in here)), min(b, max(sp[1] for sp in here))
-    fixed = [(q[4] - 0.08, q[4] + 0.08) for q in SPECS if q[7] != 'sub' and isinstance(q[4], float) and q[0] < tb and ta < q[1]]
-    cy = best_y(ta, tb, big, [0.56] if talk else [0.2, 0.77], avoid=fixed)   # never on a fixed title (Udvir's line)
-    for sp in here:
-        WORDS.append((sp[0], sp[1], sp[2], sp[3], cy, sp[5], sp[6])); placed.append((sp[0], sp[1], cy, sp[2].shape[0] / H))
-for sp in SPECS:                          # titles: their own quiet place, never on a subtitle
-    if sp[7] == 'sub': continue
-    av = [(cy - h * 0.4, cy + h * 0.4) for t0, t1, cy, h in placed if t0 < sp[1] and sp[0] < t1]
-    cands = [sp[4]] if isinstance(sp[4], float) else [0.17, 0.77]
-    WORDS.append((sp[0], sp[1], sp[2], sp[3], best_y(sp[0], sp[1], sp[2], cands, sp[3], av), sp[5], sp[6]))
-print('words at', ' '.join(f'{w[0]:.1f}:{w[4]:.2f}' for w in WORDS), file=sys.stderr)
+print('words at', ' '.join(f'{w[0]:.1f}:{w[3]:.2f},{w[4]:.2f}' for w in WORDS), file=sys.stderr)
 
 
 def words_frame(t, canvas):

@@ -144,3 +144,7 @@ above the pack). Set `WORK=` to a scratch folder for the temporary files.
 - Words never on the food, hands, faces or pack: her talking shots carry subtitles on her shirt (above the board);
   food shots use the quieter of a top and a bottom band (measured from the picture), titles the other band.
 - CACHE=<earlier run folder> reuses every shot cut the same way.
+
+## v20 (2026-12-21)
+- Text is placed by eye, shot by shot (`SPOT` in `edit.py`): only on empty places (shelves and wall above her head, the dark table, the dark stove). It never goes on her head, body, hands, the food or the pack. A shot with no empty place gets no words.
+- The corn shot is a short glimpse. The panda runs until it is complete with its nose. The dosa follows the order mix → pour on the pan → swirl → dosa on the pan → flip.
