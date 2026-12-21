@@ -73,11 +73,14 @@ SEQ = [
            (43.95, [(66.40, 68.30)])]            # "...more exciting"                      the cooked dosa lying on the pan
           if os.environ.get('DOSA_C') else
           [(40.40, [(55.17, 56.93)]),            # "...ke"                                 poured on the pan
-           *([(41.60, [(59.30, 60.57), (60.57, 63.40)]),   # v32 idea B (her note: no spatula shot): the finished swirl held longer
-           (43.70, [(66.40, 68.30)])]                # "...more exciting"  the cooked dosa lying on the pan, swirl melts into it
-          if os.environ.get('DOSA_B') else
-          [(41.60, [(59.30, 60.57), (60.57, 61.35)]),   # v23 (her note: blur): the swirl's sharp part              # "regular breakfast aur lunch"           the rainbow swirl
-           (42.95, [(63.40, 64.97)])])])]),   # "ban jaate hain more exciting"  the dosa on the pan, spatula on it (v30: her note, the flip shot removed)
+           *([(41.60, [(59.30, 60.57), (60.57, 61.35)]),   # v32 (her pick): her own pour and swirl shots as before,
+              (42.95, [(66.40, 68.30)])]                  # then the one cooked dosa lying on the pan (no spatula on it)
+             if os.environ.get('DOSA_D') else
+             [(41.60, [(59.30, 60.57), (60.57, 63.40)]),   # v32 idea B (her note: no spatula shot): the finished swirl held longer
+              (43.70, [(66.40, 68.30)])]                # "...more exciting"  the cooked dosa lying on the pan, swirl melts into it
+             if os.environ.get('DOSA_B') else
+             [(41.60, [(59.30, 60.57), (60.57, 61.35)]),   # v23 (her note: blur): the swirl's sharp part              # "regular breakfast aur lunch"           the rainbow swirl
+              (42.95, [(63.40, 64.97)])])])]),   # "ban jaate hain more exciting"  the dosa on the pan, spatula on it (v30: her note, the flip shot removed)
     ('vo', (45.71, 51.40), [                    # packing, with her trust line under it (her pick)
         (45.71, [(72.50, 75.00), (75.00, 77.67), (79.07, 80.27), (83.33, 85.07)])]),   # v15: one tiffin shot each
     ('sync', 68.40, 72.42),                     # her: "aur taste aur quality har baar consistently achhi rehti hai"
@@ -465,16 +468,13 @@ def make_split(k, n):
         fr = back.copy()
         y = 0
         for i, bh in enumerate(hs):
-            u = min(1.0, max(0.0, (j - 3 * i) / 12))
-            e = 1 - (1 - u) ** 3                                          # v27 (her note: it jerked): smooth ease out, no bounce
-            if u > 0:
-                d = -1 if i % 2 else 1
-                off = int(round(d * W * (1 - e)))
-                img = bands[i][j]
-                if off >= 0: fr[y:y + bh, off:] = img[:, :W - off]
-                else: fr[y:y + bh, :W + off] = img[:, -off:]
-                if j >= 3 * i + 12 and i < len(hs) - 1: fr[y + bh:y + bh + g] = (255, 255, 255)   # thin white line between bands
+            # v32 (her note): both halves on the screen at the same time, no top-then-bottom: they come in together
+            # with one short soft fade from the shot before
+            img = bands[i][j]
+            fr[y:y + bh] = img
+            if i < len(hs) - 1: fr[y + bh:y + bh + g] = (255, 255, 255)   # thin white line between bands
             y += bh + g
+        if j < 5: fr = (fr.astype(np.float32) * (j + 1) / 6 + back.astype(np.float32) * (1 - (j + 1) / 6)).astype(np.uint8)
         enc.stdin.write(np.ascontiguousarray(fr).tobytes())
     enc.stdin.close(); enc.wait()
     return out
@@ -920,7 +920,7 @@ if lift or SYM or BLUE:
 DOSA_PART = lambda p: p in ('C16PINK', 'C16YEL', 'C16WHITE') or in_shot(56.0, 56.7)(p) or in_shot(60.5, 63.4)(p) \
     or in_shot(66.3, 68.4)(p)
 MELTS = []
-if os.environ.get('DOSA_C'):
+if os.environ.get('DOSA_C') or os.environ.get('DOSA_D'):
     for k in range(1, len(frames)):
         if DOSA_PART(frames[k][0]) and DOSA_PART(frames[k - 1][0]):
             last = in_shot(66.3, 68.4)(frames[k][0])
