@@ -1,11 +1,11 @@
-"""v6 effects in her chosen theme: light orange + white only (storyboard-v6, recoloured on her note).
+"""v6 effects in her chosen theme: light purple + white only (storyboard-v6; her note: light purple).
 Calendar doodle, headline wall + award print, checklist, big word behind the head. Everything sits on the wall, never on faces or hands."""
 import math, numpy as np, cv2
 from PIL import Image, ImageDraw, ImageFont
 import gfx
 from gfx import W, H, paste, flat, project, clamp, easeOut, easeIn, backOut
 
-ORANGE = (255, 140, 66)                      # RGB, light orange
+ORANGE = (150, 110, 235)                     # RGB, light purple (name kept so the code below stays as is)
 ORANGE_BGR = np.float32(ORANGE[::-1]); WHITE = (255, 255, 255)
 gfx.PURPLE = gfx.RED = gfx.GREEN = ORANGE_BGR  # calendar header, note and TODAY tick in the same orange
 F_ANTON, F_SANS, F_HAND = '../santa-land-reel/fonts/Anton-Regular.ttf', '../screen-time-talk/fonts/GoogleSans-700.ttf', '../carmesi-razor/edit/fonts/Caveat.ttf'
@@ -38,7 +38,7 @@ def doodle(out, t, mask_fn, base, t0=26.45, t1=29.72):
     rng = np.random.RandomState(boil)
     def draw(lay):
         im = Image.new('RGBA', (W, H)); d = ImageDraw.Draw(im)
-        cx, cy, rx, ry = W * .73, H * .225, W * .22, H * .072
+        cx, cy, rx, ry = W * .62, H * .155, W * .16, H * .05   # high on the wall, clear of both faces
         n = int(80 * easeOut(k)); pts = []
         for i in range(n + 1):
             a = -math.pi * .6 + 2.15 * math.pi * i / 80
@@ -46,9 +46,9 @@ def doodle(out, t, mask_fn, base, t0=26.45, t1=29.72):
         if len(pts) > 1: d.line(pts, fill=ORANGE + (255,), width=10, joint='curve')
         tk = clamp((t - t0 - .45) / .35)
         if tk > 0:
-            d.multiline_text((cx + rng.uniform(-2, 2), cy + rng.uniform(-2, 2)), 'never\nMonday', font=f(F_HAND, W * .075),
+            d.multiline_text((cx + rng.uniform(-2, 2), cy + rng.uniform(-2, 2)), 'never\nMonday', font=f(F_HAND, W * .06),
                              fill=ORANGE + (int(255 * tk),), anchor='mm', align='center', spacing=-6)
-        for i, (x, y) in enumerate([(W * .47, H * .14), (W * .95, H * .31)]):
+        for i, (x, y) in enumerate([(W * .42, H * .1), (W * .83, H * .11)]):
             s = (30 + 6 * ((boil + i) % 2)) * backOut(clamp((t - t0 - .6 - .15 * i) / .3)); r2 = s * .28
             if s > 1: d.polygon([(x + (s if q % 2 == 0 else r2) * math.cos(q * math.pi / 4), y + (s if q % 2 == 0 else r2) * math.sin(q * math.pi / 4)) for q in range(8)], fill=ORANGE + (255,))
         rgb, a = rgba(im); lay[:] = lay * (1 - a[..., None] * kout) + rgb * a[..., None] * kout
