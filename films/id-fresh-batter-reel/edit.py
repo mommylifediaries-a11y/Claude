@@ -37,15 +37,15 @@ SEQ = [
     ('sync', 0.0, 18.83),                       # her to camera: "Roz subah tiffin mein kya pack karna hai..."
     ('vo', (1.36, 9.43), [
         (1.36, ['UDVIR']),                      # "South Indian food is one thing my Udvir absolutely loves"
-        (4.45, [(18.86, 20.90)]),               # "Isliye main apne kitchen mein"  (her v5 note) she puts the pack on the table
-        (6.25, [(20.90, 22.67), (22.67, 24.17)])]),  # "iD Fresh Idli & Dosa Batter..." (her note) she opens it, shows the batter
+        (4.65, [(18.86, 20.90)]),               # "Isliye main apne kitchen mein"  (her v5 note) she puts the pack on the table
+        (6.55, [(20.90, 22.67), (22.67, 24.17)])]),  # "iD Fresh Idli & Dosa Batter..." (her note) she opens it, shows the batter
     # One run of voice (three sentences, a short breath between them). Her v6 notes: the idli shots all fall before
     # "Rainbow Dosa"; the steam shot short; the decorating shots slower, joined by soft dissolves so they do not jump.
     ('vo', [(9.86, 14.50), (21.37, 27.28), (38.37, 45.16)], [   # (her note: the "Bas pack kholo" line is removed)
         (9.86, [(24.17, 26.17)]),               # "It's so convenient ki mujhe"   batter pours off the ladle
         (11.20, [(26.17, 28.60)]),              # "baar baar batter banane ki tension" (her note) batter into the idli mould
-        (13.40, [(28.60, 30.37), (30.37, 31.80), (31.80, 35.20)], 1.0, True),  # "...nahi rehti / Aaj main bana rahi
-                                                # hoon mere special"  corn petals, raisin eyes: slower, soft dissolves (her v5 note)
+        (13.40, [(28.60, 30.37), (30.37, 31.80), (31.80, 35.20), (35.20, 37.13)], 1.0, True),  # "...nahi rehti / Aaj main bana rahi
+                                                # hoon mere special"  corn petals, raisin eyes, steamer lid (back in, v8): soft dissolves
         (24.05, [(37.13, 38.63), (38.63, 41.57)], 1.0, True),  # "Sunflower Idlis"  steamed idlis (short, her note), lifted out
         (25.35, [(41.57, 43.87)], 1.0),         # "Panda Idlis"                    panda idli pulled apart; idli section ends here
         (26.45, [(43.87, 46.30), (46.30, 47.67), (47.67, 51.43), (51.43, 53.40), (53.40, 55.17),
@@ -63,6 +63,7 @@ TEXTS = [((95.3, 97.13), ['"Mumma,', 'Bahut', 'Tasty Tha!"'], 0.64),   # beside 
          ((101.55, 103.0), ['Try iD Fresh', 'Idly & Dosa Batter'], 0.47)]
 PLACEHOLDER = ['Udvir Ka Shot', 'Yahan Aayega']
 
+DZ = 6                     # dissolve length in frames
 snap = lambda x: round(x * FPS) / FPS
 tmp = tempfile.mkdtemp(prefix='idf_', dir=os.environ.get('WORK'))
 
@@ -134,19 +135,29 @@ for item in SEQ:
     for (s, e) in segs:
         sounds.append((VO, s, e - s))
     sounds.append((None, 0, VO_GAP))
+    # Her v7 note (jerks, "the same shot again and again"): every shot keeps 2 frames clear of its neighbours in her
+    # reel (no stray frame of the next shot), plays at normal speed, and is never slowed down: when a group's footage is
+    # shorter than its words, the next group simply starts earlier; only the last group of a sentence may be slowed.
+    M = 2 / FPS
+    start = 0.0
     for g, (w, clips, *opt) in enumerate(shots):
-        mx, dz = (opt + [MAX_SPEED, False])[:2] if opt else (MAX_SPEED, False)
-        t0 = 0.0 if g == 0 else out_t(w)
-        t1 = out_t(shots[g + 1][0]) if g + 1 < len(shots) else total
+        dz = opt[1] if len(opt) > 1 else False
+        slot_end = out_t(shots[g + 1][0]) if g + 1 < len(shots) else total
+        avail = slot_end - start
         if clips == ['UDVIR']:
-            pics.append(('UDVIR', t1 - t0, 'vo', 1.0)); continue
-        src = sum(b - a for a, b in clips)
-        speed = min(mx, src / (t1 - t0))
-        keep = (t1 - t0) * speed / src          # share of each shot used (1.0 = all of it)
-        for c, (a, b) in enumerate(clips):
-            ln = (b - a) * keep
-            mid = a + 0.04 + (b - a - 0.08 - ln) / 2 if keep < 1 else a + 0.04
-            pics.append((mid, ln / speed, 'vo', speed, dz and c + 1 < len(clips)))
+            pics.append(('UDVIR', avail, 'vo', 1.0)); start = slot_end; continue
+        last = g + 1 == len(shots)
+        use = [(b - a - 2 * M) - (DZ / FPS if dz and c + 1 < len(clips) else 0) for c, (a, b) in enumerate(clips)]
+        U = sum(use)
+        if U >= avail or last:
+            keep, speed = (avail / U, 1.0) if U >= avail else (1.0, U / avail)
+            start = slot_end
+        else:
+            keep, speed = 1.0, 1.0
+            start += U
+        for c, ((a, b), u) in enumerate(zip(clips, use)):
+            ln = u * keep
+            pics.append((a + M + (u - ln) / 2, ln / speed, 'vo', speed, dz and c + 1 < len(clips)))
 
 acc, frames = 0.0, []          # snap to whole frames, keeping the running total exact
 for pin, ln, kind, *sp in pics:
@@ -156,7 +167,6 @@ for pin, ln, kind, *sp in pics:
 TOTAL = sum(fr[1] for fr in frames) / FPS
 
 # ---- 2. pictures, joined with plain cuts (soft 0.2 s dissolves inside a dissolve group)
-DZ = 6
 pieces = []
 for k, (pin, n, kind, speed, dz) in enumerate(frames):
     f = f'{tmp}/v{k:03d}.mp4'
@@ -172,31 +182,34 @@ for k, (pin, n, kind, speed, dz) in enumerate(frames):
              '-vf', f'scale={W}:{H},format=yuv420p', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18', f])
         pieces.append((f, n, 0)); continue
     ln = n / FPS
-    stab = ''
-    if kind == 'vo':           # her v6 note: shaky shots; two-pass stabilising (vid.stab), slight auto zoom hides the edges
-        trf = f'{tmp}/s{k}.trf'
+    SW, SH = (W, H) if H >= 1920 else (1080, 1920)   # stabilise at 1080p at least: the tracker misses at preview size
+    trf, cands = f'{tmp}/s{k}.trf', ['']
+    if kind == 'vo':           # her notes: shaky shots. Two-pass vid.stab; try three settings, keep the steadiest
         run(['ffmpeg', '-v', 'error', '-y', '-ss', f'{pin:.3f}', '-t', f'{(ln + hd / FPS) * speed + 0.1:.3f}', '-i', PHONE,
-             '-vf', f'scale={W}:{H},vidstabdetect=shakiness=8:accuracy=15:stepsize=6:result={trf}', '-f', 'null', '-'])
-        stab = f'vidstabtransform=input={trf}:smoothing=30:optzoom=1:interpol=bicubic,'
-    vf, extra = f'scale={W}:{H},{stab}setpts=PTS/{speed:.4f},fps={FPS},{GRADE}', []
-    for (ta, tb), lines, cx in TEXTS:
-        if kind == 'sync' and pin <= ta < pin + ln:
-            png = f'{tmp}/t{k}.png'; text_png(lines, png, cx)
-            st, en = ta - pin, min(tb, pin + ln) - pin
-            extra = ['-loop', '1', '-framerate', str(FPS), '-t', f'{ln:.3f}', '-i', png]
-            vf = (f'[0:v]{vf}[b];[1:v]format=rgba,fade=in:st={st:.3f}:d=0.2:alpha=1,'
-                  f'fade=out:st={en - 0.2:.3f}:d=0.2:alpha=1[t];[b][t]overlay=0:0')
-    run(['ffmpeg', '-v', 'error', '-y', '-ss', f'{pin:.3f}', '-t', f'{(ln + hd / FPS) * speed + 0.1:.3f}', '-i', PHONE, *extra,
-         '-filter_complex' if extra else '-vf', vf, '-frames:v', str(n + hd), '-an', '-c:v', 'libx264',
-         '-preset', 'veryfast', '-crf', '18', '-pix_fmt', 'yuv420p', f])
-    if stab:                   # keep the stabilised piece only if it really is steadier (on hands moving close to the
-        f2 = f'{tmp}/v{k:03d}r.mp4'  # lens the tracker can make it worse)
+             '-vf', f'scale={SW}:{SH},vidstabdetect=shakiness=10:accuracy=15:stepsize=4:result={trf}', '-f', 'null', '-'])
+        cands += [f'vidstabtransform=input={trf}:{o}:interpol=bicubic,' for o in
+                  ('smoothing=30:optzoom=1', 'smoothing=60:optzoom=1', 'smoothing=30:optzoom=0:zoom=6')]
+    best = None
+    for c, stab in enumerate(cands):
+        vf, extra = f'scale={SW}:{SH},{stab}scale={W}:{H},setpts=PTS/{speed:.4f},fps={FPS},{GRADE}', []
+        for (ta, tb), lines, cx in TEXTS:
+            if kind == 'sync' and pin <= ta < pin + ln:
+                png = f'{tmp}/t{k}.png'; text_png(lines, png, cx)
+                st, en = ta - pin, min(tb, pin + ln) - pin
+                extra = ['-loop', '1', '-framerate', str(FPS), '-t', f'{ln:.3f}', '-i', png]
+                vf = (f'[0:v]{vf}[b];[1:v]format=rgba,fade=in:st={st:.3f}:d=0.2:alpha=1,'
+                      f'fade=out:st={en - 0.2:.3f}:d=0.2:alpha=1[t];[b][t]overlay=0:0')
+        fc = f if c == 0 else f'{tmp}/v{k:03d}s{c}.mp4'
         run(['ffmpeg', '-v', 'error', '-y', '-ss', f'{pin:.3f}', '-t', f'{(ln + hd / FPS) * speed + 0.1:.3f}', '-i', PHONE,
-             '-vf', vf.replace(stab, ''), '-frames:v', str(n + hd), '-an', '-c:v', 'libx264', '-preset', 'veryfast',
-             '-crf', '18', '-pix_fmt', 'yuv420p', f2])
-        js, jr = jitter(f), jitter(f2)
-        print(f'  shot at {pin:6.2f}: shake raw {jr:.2f}, stabilised {js:.2f}', file=sys.stderr)
-        if jr <= js: f = f2
+             *extra, '-filter_complex' if extra else '-vf', vf, '-frames:v', str(n + hd), '-an', '-c:v', 'libx264',
+             '-preset', 'veryfast', '-crf', '18', '-pix_fmt', 'yuv420p', fc])
+        if len(cands) == 1: break
+        j = jitter(fc)         # raw wins unless a stabilised take is clearly steadier
+        if best is None or j < (0.8 if best[2] == 0 else 1.0) * best[0]: best = (j, fc, c)
+        if c == 0: jr = j
+    if best:
+        print(f'  shot at {pin:6.2f}: shake raw {jr:.2f}, kept #{best[2]} {best[0]:.2f}', file=sys.stderr)
+        f = best[1]
     pieces.append((f, n, hd))
 
 inputs, chain = [], ''
