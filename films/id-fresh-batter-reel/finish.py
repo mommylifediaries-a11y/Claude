@@ -1,14 +1,14 @@
 """Finishing pass on a full render of the reel (any size): the sharpening that was approved on the previews, the
 studio-cleaned voice, colour labels, and a size cap so the 4K file stays under 100 MB.
 
-usage: python3 finish.py render.mp4 voice_mix.wav out.mp4 [maxrate, default 10M]
+usage: [PRESET=slow CRF=17] python3 finish.py render.mp4 voice_mix.wav out.mp4 [maxrate, default 10M; 'none' = no cap]
 
 - Swirl with the orange ring (frames 1273-1300): luma sharpen, fading out over the last 9 frames, captions left alone.
 - Mould pour, sunflower corn (851-976) and idli torn (1073-1115): mild luma unsharp.
 - voice_mix.wav: the voice with light hiss removal (DeepFilterNet, 12 dB limit, real sounds put back), gentle studio
   EQ/compression, mixed with the natural sounds and limited (see review-v33.md, v33g).
 """
-import sys, subprocess, numpy as np, cv2
+import os, sys, subprocess, numpy as np, cv2
 
 src, wav, out = sys.argv[1:4]
 maxrate = sys.argv[4] if len(sys.argv) > 4 else '10M'
@@ -36,8 +36,8 @@ def soft(a):                                     # same as ffmpeg unsharp=5:5:0.
 
 dec = subprocess.Popen(['ffmpeg', '-v', 'error', '-i', src, '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-'], stdout=subprocess.PIPE)
 enc = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{w}x{h}', '-r', '30',
-                        '-i', '-', '-i', wav, '-map', '0:v', '-map', '1:a', '-c:v', 'libx264', '-preset', 'slow',
-                        '-crf', '17', '-maxrate', maxrate, '-bufsize', '20M', '-pix_fmt', 'yuv420p',
+                        '-i', '-', '-i', wav, '-map', '0:v', '-map', '1:a', '-c:v', 'libx264', '-preset', os.environ.get('PRESET', 'slow'),
+                        '-crf', os.environ.get('CRF', '17'), *([] if maxrate == 'none' else ['-maxrate', maxrate, '-bufsize', '20M']), '-pix_fmt', 'yuv420p',
                         '-vf', 'scale=out_color_matrix=bt709:out_range=tv',
                         '-color_range', 'tv', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709',
                         '-c:a', 'aac', '-b:a', '256k', '-shortest', '-movflags', '+faststart', out], stdin=subprocess.PIPE)
