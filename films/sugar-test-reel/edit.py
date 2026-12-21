@@ -7,7 +7,7 @@
 #        python edit.py still T [T ...]        -> out/still-T.jpg
 import math, os, subprocess, sys, numpy as np, cv2
 from PIL import Image, ImageDraw, ImageFont
-import gfx, fxref, capstyle, fxpack
+import gfx, fxref, capstyle, themefx
 
 HERE = os.path.dirname(os.path.abspath(__file__)); os.chdir(HERE)
 FONTS = '../screen-time-talk/fonts/'
@@ -223,10 +223,11 @@ def frame(img, t):
     base = img
     o = img.astype(np.float32)
     if not gfx.phone(o, t, base):
-        gfx.scale_dial(o, t); gfx.calendars(o, t, person_mask, base); gfx.pdf(o, t)
-        gfx.sugarfit_card(o, t)
-        fxpack.apply(o, t, base, person_mask)      # her pack's real effects (fxpack.PLAN)
-    caption(o, t); ad_tag(o)
+        # v6: only the 7 effects she kept (storyboard-v6), light orange + white
+        gfx.scale_dial(o, t); gfx.calendars(o, t, person_mask, base); themefx.doodle(o, t, person_mask, base)
+        themefx.headlines(o, t, person_mask, base); themefx.checklist(o, t)
+        themefx.word(o, t, person_mask, base, '24X7', 73.45, 77.65); themefx.word(o, t, person_mask, base, '2027', 83.45, 85.80)
+    ad_tag(o)      # no captions until she picks a caption style
     return np.clip(o, 0, 255).astype(np.uint8)
 
 def src_frames(src, ss=0.):
