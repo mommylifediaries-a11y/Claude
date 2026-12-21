@@ -15,3 +15,7 @@
 3. Her verdict on v2's graphics: the award (gold trophy + plate) and the 2027 with confetti look childish ("kiddish"),
    not aesthetic reel editing. She is sending screenshots of what she doesn't like. She wants IDEAS first: other,
    more aesthetic ways to show these elements, before anything is built. No confetti, no cartoon-like 3D objects.
+
+4. Award name from her photo: **Times Network HealthVerse Awards 2026**, presented by JP Nadda. Real photo saved as `raw/award-photo.jpg`; use it in the award moment.
+5. Text must read clearly: no white text straight on the light wall. Put words on frosted glass (dark text on light glass, or white text on smoked glass) or on a darkened background.
+6. Wanted style: glass / transparent slides, mirror reflections, floating cards (round 2 ideas G1–G6 in `glass-ideas-sheet.jpg`, made after HyperFrames registry blocks liquid-glass-widgets, drift-hold, camera-rig-depth-stack, yt-vertical-fill, number-wheel, caption-parallax-layers).
