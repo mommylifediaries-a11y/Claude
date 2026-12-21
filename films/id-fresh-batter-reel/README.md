@@ -169,3 +169,8 @@ above the pack). Set `WORK=` to a scratch folder for the temporary files.
 - Softer light leaks. Both split halves cut together. Sharper swirl and ladle shots.
 - SFX for review: caption pops, batter pours, stir, squish on the break, swoosh on the split, sizzle, flip, steel clink, sparkle on the end pack (CC0 Freesound + HyperFrames, see sfx/SOURCES.md).
 - New grade proposal (GRADE2=1, brighter and warmer, sofa faces lifted) waits for approval: grade-before-after.jpg.
+
+## v24
+- Grade: her pick, option 3 "Bright natural" (grade-options.pdf): lifted mids, soft highlight roll-off, light warmth, saturation 1.05; sofa shots lifted to match. No skin or white above 250 on any shot.
+- Sounds: only real ones (pack crinkle, steel lid, steam, sizzle, dosa flip). No pops, squish, swoosh, pour, stir, sparkle or whooshes on cuts.
+- Captions up off the bottom: South Indian Food / Udvir's Favourite in green above Udvir's head; brand big on her shirt above the pack; Morning Rush Sorted small, green, on the wall; No Preservatives and Consistent Taste & Quality higher.
