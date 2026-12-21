@@ -1,0 +1,53 @@
+"""Finishing pass on a full render of the reel (any size): the sharpening that was approved on the previews, the
+studio-cleaned voice, colour labels, and a size cap so the 4K file stays under 100 MB.
+
+usage: python3 finish.py render.mp4 voice_mix.wav out.mp4 [maxrate, default 10M]
+
+- Swirl with the orange ring (frames 1273-1300): luma sharpen, fading out over the last 9 frames, captions left alone.
+- Mould pour, sunflower corn (851-976) and idli torn (1073-1115): mild luma unsharp.
+- voice_mix.wav: the voice with light hiss removal (DeepFilterNet, 12 dB limit, real sounds put back), gentle studio
+  EQ/compression, mixed with the natural sounds and limited (see review-v33.md, v33g).
+"""
+import sys, subprocess, numpy as np, cv2
+
+src, wav, out = sys.argv[1:4]
+maxrate = sys.argv[4] if len(sys.argv) > 4 else '10M'
+w, h = map(int, subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height',
+                                '-of', 'csv=p=0', src], capture_output=True, text=True).stdout.strip().split(','))
+k = h / 1920                                     # previews were tuned at 1920 high
+SWIRL = range(1273, 1301)
+SOFT = [range(851, 977), range(1073, 1116)]
+cap = np.ones((h, w), np.float32); cap[int(h * 0.84):int(h * 0.92)] = 0; cap = cv2.GaussianBlur(cap, (0, 0), 8 * k)
+
+
+def swirl(a, i):
+    s = 1.0 if i < 1292 else max(0.0, 1 - (i - 1291) / 9)
+    lab = cv2.cvtColor(a, cv2.COLOR_BGR2LAB).astype(np.float32); L = lab[..., 0]
+    Ls = L + s * (0.7 * (L - cv2.GaussianBlur(L, (0, 0), 1.6 * k)) + 0.25 * (L - cv2.GaussianBlur(L, (0, 0), 6 * k)))
+    lab[..., 0] = np.clip(L * (1 - cap) + Ls * cap, 0, 255)
+    return cv2.cvtColor(lab.astype(np.uint8), cv2.COLOR_LAB2BGR)
+
+
+def soft(a):                                     # same as ffmpeg unsharp=5:5:0.75 at 1920, luma only
+    lab = cv2.cvtColor(a, cv2.COLOR_BGR2LAB).astype(np.float32); L = lab[..., 0]
+    lab[..., 0] = np.clip(L + 0.75 * (L - cv2.GaussianBlur(L, (0, 0), 1.0 * k)), 0, 255)
+    return cv2.cvtColor(lab.astype(np.uint8), cv2.COLOR_LAB2BGR)
+
+
+dec = subprocess.Popen(['ffmpeg', '-v', 'error', '-i', src, '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-'], stdout=subprocess.PIPE)
+enc = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{w}x{h}', '-r', '30',
+                        '-i', '-', '-i', wav, '-map', '0:v', '-map', '1:a', '-c:v', 'libx264', '-preset', 'slow',
+                        '-crf', '17', '-maxrate', maxrate, '-bufsize', '20M', '-pix_fmt', 'yuv420p',
+                        '-vf', 'scale=out_color_matrix=bt709:out_range=tv',
+                        '-color_range', 'tv', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709',
+                        '-c:a', 'aac', '-b:a', '256k', '-shortest', '-movflags', '+faststart', out], stdin=subprocess.PIPE)
+i = 0
+while True:
+    buf = dec.stdout.read(w * h * 3)
+    if len(buf) < w * h * 3: break
+    if i in SWIRL or any(i in r for r in SOFT):
+        a = np.frombuffer(buf, np.uint8).reshape(h, w, 3)
+        buf = (swirl(a, i) if i in SWIRL else soft(a)).tobytes()
+    enc.stdin.write(buf); i += 1
+enc.stdin.close(); enc.wait(); dec.wait()
+print('frames', i, file=sys.stderr)
