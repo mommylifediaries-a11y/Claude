@@ -148,3 +148,8 @@ above the pack). Set `WORK=` to a scratch folder for the temporary files.
 ## v20 (2026-12-21)
 - Text is placed by eye, shot by shot (`SPOT` in `edit.py`): only on empty places (shelves and wall above her head, the dark table, the dark stove). It never goes on her head, body, hands, the food or the pack. A shot with no empty place gets no words.
 - The corn shot is a short glimpse. The panda runs until it is complete with its nose. The dosa follows the order mix → pour on the pan → swirl → dosa on the pan → flip.
+
+## v21 (2026-12-21)
+- Words are only subtitles, only the main lines (`KEEP`), always in the lower third (`LOW = 0.72`). There are no titles or tags.
+- The panda idli torn open is shown for a moment on "panda idlis".
+- On "rainbow dosa", her three mixing shots share one screen until "itni saari varieties": red stirred, green stirred, white poured.
