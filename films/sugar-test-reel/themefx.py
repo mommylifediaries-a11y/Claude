@@ -297,3 +297,27 @@ def tile_wall(out, t, mask_fn, base, t0=64.85, t1=69.80):
             x = cx0 + c * 236 * pull; y = cy0 + (r - .5) * 286 * pull
             paste(lay, rgb, a, flat(rgb, a, x, y, pull * (.6 + .4 * backOut(k, 2.0))), clamp(k * 2) * kout * (1 if main else .9), shadow=.3)
     behind(out, base, mask_fn, draw)
+
+# her note: Before on the left, After on the right; pair 1 first, then pair 2 replaces it
+PAIRS = [('raw/before-after/before-1.png', 'raw/before-after/after-1.jpg', 35.40, 36.80),
+         ('raw/before-after/before-2.png', 'raw/before-after/after-2.jpg', 36.85, 38.30)]
+def _one_card(path, label, TW=300, TH=380):
+    B = 10; im = Image.new('RGBA', (TW + 2 * B, TH + 2 * B + 50)); d = ImageDraw.Draw(im)
+    d.rounded_rectangle((0, 0, TW + 2 * B - 1, TH + 2 * B + 49), 22, fill=WHITE + (255,))
+    m = Image.new('L', (TW, TH), 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, TW - 1, TH - 1), 16, fill=255); im.paste(_fit(path, TW, TH), (B, B), m)
+    fo = f(F_SANS, 30); tw = d.textlength(label, font=fo); cx = im.width / 2; ly = TH + 2 * B + 22
+    d.rounded_rectangle((cx - tw / 2 - 18, ly - 21, cx + tw / 2 + 18, ly + 21), 21, fill=(ORANGE if label == 'After' else (170, 160, 185)) + (255,))
+    d.text((cx, ly), label, font=fo, fill=WHITE + (255,), anchor='mm')
+    return rgba(im)
+def before_after(out, t, mask_fn, base):
+    for b, a, ta, tb in PAIRS:
+        if not ta <= t < tb: continue
+        kout = 1 - easeIn(clamp((t - (tb - .2)) / .2))
+        def draw(lay):
+            for path, label, cx, cy, tin in [(b, 'Before', .21, .2, ta), (a, 'After', .76, .2, ta + .45)]:
+                k = (t - tin) / .35
+                if k <= 0: continue
+                rgb, al = cached(('one', path), lambda: _one_card(path, label))
+                M = project(rgb.shape[1], rgb.shape[0], W * cx, H * cy + (1 - easeOut(k)) * H * .03, sc=(1.25 - .25 * easeOut(k)) * .95)
+                paste(lay, rgb, al, M, clamp(k * 2) * kout, shadow=.4)
+        behind(out, base, mask_fn, draw)
