@@ -10,3 +10,6 @@ her voice, and two lines of text in DM Serif Display ("Mumma, Bahut Tasty Tha!" 
 above the pack). Set `WORK=` to a scratch folder for the temporary files.
 
 - v1 (preview, 1:19): first cut, waiting for her notes.
+- v2 (her notes on v1: "so slow", lines cut while she speaks, shots not matching her words): voice-over cut only in her
+  pauses, every pause shortened to 0.12 s, the 1.3 s of handling noise at its start removed, retakes dropped; each B-roll
+  shot lands on the word that names it (`VO_BLOCK`); quick packing montage; transitions only between parts.
