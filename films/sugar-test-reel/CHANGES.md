@@ -6,3 +6,9 @@
    The Sachin clip (`raw/IMG_1885.mov`) comes in only when he says "Sachin ke arm pe kya hai"
    ("Sachin" at 1.26 s; "ke haath/arm" 2.28-2.67 s), not before. (Her line: he says "Arre Avni, ye dekho, Sachin ke arm pe kya hai".)
    - Her name is **Avni** (the speech model heard "अम्मी"): first caption becomes "Avni, look at this!".
+2. At "Show me?" (4.02 s) she takes the phone: stay on the two of them, nothing over it.
+   The phone screen comes in only on the word "SugarFit" in "ye to SugarFit hai" (6.18 s), and shows a screen where
+   the SugarFit name is clearly readable. The Sachin page from 4.70 s is removed from the start.
+   - She may send a new screenshot for this; use hers if it comes.
+   - Otherwise, from her recordings: the sugar.fit page that has just opened (`raw/screen-site-doctors.mp4` at about 8.6 s:
+     only the URL and the sugar.fit logo on white), zoomed in on the phone so the logo is big.
