@@ -14,7 +14,7 @@ from dosa_symmetry import ring_centre, grow, cooked_ring
 
 src, dst, first, last, ref = sys.argv[1], sys.argv[2], *map(int, sys.argv[3:6])
 start = int(sys.argv[6]) if len(sys.argv) > 6 else first
-ORANGE = (128, 143, 176)       # carrot orange (Lab), the hue of the swirl ring, a little darker as the batter cooks
+ORANGE = (140, 150, 178)       # carrot orange (Lab), the hue of the swirl ring, a little darker as the batter cooks
 rd = lambda i: cv2.imread(f'{src}/{i:03d}.png')
 A = rd(ref); h, w = A.shape[:2]
 c_ref, _ = ring_centre(A)
@@ -46,7 +46,15 @@ for i in range(first, last + 1):
         M = sm[i - start].reshape(2, 3); sc = np.hypot(M[0, 0], M[1, 0])
         c = M @ np.r_[c_ref, 1]
         st = min(1.0, (i - start + 1) / 4) if start > first else 1.0
-        gg = grow(a, c, 560 * w / 1080 * sc, 0.48 * st)
-        a = (cooked_ring(gg, c, t=ORANGE, inner=0.5, pull_L=0.4, pull_ab=0.85) * st + gg * (1 - st)).astype(np.uint8)
+        gg = grow(a, c, 620 * w / 1080 * sc, 0.62 * st)
+        # her note (v27: 'what is changed?'): the yellow ring made clearly yellow, same hue, more vivid and lighter
+        hsv = cv2.cvtColor(gg, cv2.COLOR_BGR2HSV).astype(np.float32)
+        yel = (np.clip((hsv[..., 1] - 70) / 30, 0, 1) * np.clip(1 - np.abs(hsv[..., 0] - 21) / 10, 0, 1)
+               * np.clip((hsv[..., 2] - 70) / 30, 0, 1))
+        yel = cv2.GaussianBlur(yel, (0, 0), 3)[..., None] * st
+        lab = cv2.cvtColor(gg, cv2.COLOR_BGR2LAB).astype(np.float32)
+        lab[..., 0] += 22 * yel[..., 0]; lab[..., 1:] = 128 + (lab[..., 1:] - 128) * (1 + 0.45 * yel)
+        gg = cv2.cvtColor(np.clip(lab, 0, 255).astype(np.uint8), cv2.COLOR_LAB2BGR)
+        a = (cooked_ring(gg, c, t=ORANGE, inner=0.55, pull_L=0.5, pull_ab=1.0) * st + gg * (1 - st)).astype(np.uint8)
     cv2.imwrite(f'{dst}/{i:03d}.png', a)
 print('tracked', len(P), 'of', last - start + 1, 'frames', file=sys.stderr)
