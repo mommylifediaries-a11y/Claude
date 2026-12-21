@@ -78,7 +78,7 @@ SEQ = [
 # Her v11 note (the dosa jerk): her reel has cuts the first shot list missed, at 34.03, 49.37, 56.93, 58.67, 66.33 and
 # 103.40 (found by frame difference); every shot range above now stays inside one real shot.
 SLOW = {24.17: 0.625, 26.17: 0.625, 30.37: 0.65, 28.60: 0.6}   # v27 (her note): the idli torn at its own speed   # v25: one clean corn placed, the idli torn in slow motion   # v17 (her pick 5): the batter pours in slow motion (frames made in between)
-RAMP_MIN = 1.00            # v27 (her note: the 'motion effect' warped the picture): a steady slow speed, no extra-slow middle
+RAMP_MIN = 0.25            # v18 (cinematic): a speed ramp, full speed -> x0.25 in the middle of the pour -> full speed
 UPARTS = {'UDVIR': (0.0, 1.9), 'UDVIR2': (1.9, 2.7)}   # her Udvir clip, in two parts: first bite / happy chewing
 # v17 (her pick 3), the three-dish frame, top to bottom: (phone in, out, zoom, centre x, centre y)
 # v18 (her note: the dosa and idli were cut off): each band is framed so the whole dish shows
@@ -251,8 +251,10 @@ TOTAL = sum(fr[1] for fr in frames) / FPS
 
 # v14 (her note: "left right, left right"): each shot gets its own camera move, never the same twice in a row:
 # push in, pull out, rise, sink, push to a corner. Her talking shots get a very slow push in.
-CAMS = [('still', 1.00, 1.00, 0.5, 0.5, 0.5, 0.5)]   # v27 (her note): no drifting zoom on the food shots
-FRAME = {42.00: ('still', 1.30, 1.30, 0.40, 0.53, 0.40, 0.53)}   # v27: the idli she tears, in the centre of the screen     # v15 (her v14 note, R11): a calm push in, now and then a pull out
+CAMS = [('in', 1.00, 1.06, 0.5, 0.5, 0.5, 0.5), ('in', 1.00, 1.06, 0.5, 0.5, 0.5, 0.5),
+        ('out', 1.06, 1.00, 0.5, 0.5, 0.5, 0.5)]     # v15 (her v14 note, R11): a calm push in, now and then a pull out
+FRAME = {42.00: ('still', 1.30, 1.30, 0.40, 0.53, 0.40, 0.53),   # v27: the idli she tears, in the centre of the screen
+         26.33: ('tilt', 1.20, 1.23, 0.5, 0.41, 0.5, 0.59)}      # v28 (her note): the idli pour, camera moving top to bottom     # v15 (her v14 note, R11): a calm push in, now and then a pull out
 
 
 # v13 (her note "think like a professional editor"): every change of scene gets its own move, with a reason.

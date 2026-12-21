@@ -1,0 +1,52 @@
+"""The folded rainbow dosa, worked on apart from the main reel (her note, v27).
+
+Its green-yellow-orange rings are grown around one fixed point on the dosa, tracked with the camera, so the rings never
+move on their own (her note: the dosa went up and down). The inner part of the yellow half-ring turns a clear natural
+carrot orange, like the swirl; the yellow keeps its colour.
+
+usage: python3 dosa_clip.py frames_in/ frames_out/ first last ref [start_full]
+  frames numbered %03d.png; first..last is one shot; ref is a still frame of it where the rings show;
+  frames before start_full (the dosa in the air) are left as they are, and it eases in over 4 frames.
+"""
+import sys, os, cv2, numpy as np
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from dosa_symmetry import ring_centre, grow, cooked_ring
+
+src, dst, first, last, ref = sys.argv[1], sys.argv[2], *map(int, sys.argv[3:6])
+start = int(sys.argv[6]) if len(sys.argv) > 6 else first
+ORANGE = (128, 143, 176)       # carrot orange (Lab), the hue of the swirl ring, a little darker as the batter cooks
+rd = lambda i: cv2.imread(f'{src}/{i:03d}.png')
+A = rd(ref); h, w = A.shape[:2]
+c_ref, _ = ring_centre(A)
+orb = cv2.ORB_create(3000)
+g = lambda a: cv2.cvtColor(a, cv2.COLOR_BGR2GRAY)
+kr, dr = orb.detectAndCompute(g(A), None)
+bf = cv2.BFMatcher(cv2.NORM_HAMMING, crossCheck=True)
+
+# camera move from the reference to every frame: a similarity (shift, scale, turn), outliers (the spatula) dropped
+P = {}
+for i in range(start, last + 1):
+    k, d = orb.detectAndCompute(g(rd(i)), None)
+    if d is None: continue
+    m = bf.match(dr, d)
+    if len(m) < 30: continue
+    s = np.float32([kr[x.queryIdx].pt for x in m]); t = np.float32([k[x.trainIdx].pt for x in m])
+    M, inl = cv2.estimateAffinePartial2D(s, t, ransacReprojThreshold=4)
+    if M is not None and inl.sum() > 25: P[i] = M
+ks = sorted(P)
+# smooth each number of the transform over time so the rings ride with the dosa without any shake of their own
+arr = np.array([P[i].ravel() for i in ks])
+full = np.array([np.array([np.interp(i, ks, arr[:, j]) for j in range(6)]) for i in range(start, last + 1)])
+sm = np.array([np.convolve(np.pad(full[:, j], 3, mode='edge'), np.ones(7) / 7, 'valid') for j in range(6)]).T
+
+os.makedirs(dst, exist_ok=True)
+for i in range(first, last + 1):
+    a = rd(i)
+    if i >= start:
+        M = sm[i - start].reshape(2, 3); sc = np.hypot(M[0, 0], M[1, 0])
+        c = M @ np.r_[c_ref, 1]
+        st = min(1.0, (i - start + 1) / 4) if start > first else 1.0
+        gg = grow(a, c, 560 * w / 1080 * sc, 0.48 * st)
+        a = (cooked_ring(gg, c, t=ORANGE, inner=0.5, pull_L=0.4, pull_ab=0.85) * st + gg * (1 - st)).astype(np.uint8)
+    cv2.imwrite(f'{dst}/{i:03d}.png', a)
+print('tracked', len(P), 'of', last - start + 1, 'frames', file=sys.stderr)
