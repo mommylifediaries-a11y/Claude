@@ -30,14 +30,14 @@ FOCUS = [(.5, .36), (.45, .30), (.5, .30), (.5, .30), (.5, .36), (.5, .30), (.5,
 def shot_of(t): return max(i for i in range(len(CUTS) - 1) if CUTS[i] <= t + 1e-6)
 
 # her phone clips, full screen: (file, start in clip, from, to)
-BROLL = [('raw/IMG_1885.mov', 0.6, 0.00, 3.50)]    # "what's on Sachin Tendulkar's arm?" - the Instagram post on the phone
+BROLL = [('raw/IMG_1885.mov', 0.6, 1.26, 3.50)]    # "what's on Sachin Tendulkar's arm?" - the Instagram post on the phone
 
 # transitions on the cuts (most cuts stay plain, as in her edit)
-TRANS = {3.50: 'punch', 24.60: 'punch', 38.30: 'blur', 83.23: 'flash', 86.03: 'leak', 92.93: 'blur'}
+TRANS = {1.26: 'punch', 3.50: 'punch', 24.60: 'punch', 38.30: 'blur', 83.23: 'flash', 86.03: 'leak', 92.93: 'blur'}
 
 # ---------------- running English captions (timed to the words they say) ----------------
 CAPS = [
-    (0.00, 1.10, 'Hey, look at this!'), (1.10, 3.45, "What's that on Sachin Tendulkar's arm?"),
+    (0.00, 1.10, 'Avni, look at this!'), (1.10, 3.45, "What's that on Sachin Tendulkar's arm?"),
     (4.02, 4.65, 'Show me?'), (4.70, 7.35, 'Oh, this is SugarFit!'),
     (7.40, 8.15, 'SugarFit?'), (8.18, 10.30, "Yes, I've heard of it,"), (10.34, 12.05, 'seen it on Insta too.'),
     (12.10, 13.92, 'But does it actually work?'),
@@ -236,7 +236,7 @@ def frame(img, t):
     o = img.astype(np.float32)
     if not gfx.phone(o, t, base):
         gfx.scale_dial(o, t); gfx.calendars(o, t); gfx.pdf(o, t); gfx.orbit(o, t, person_mask, base)
-        gfx.ring247(o, t); gfx.award(o, t); gfx.year2027(o, t); gfx.sugarfit_card(o, t)
+        gfx.ring247(o, t); gfx.sugarfit_card(o, t)
     caption(o, t); ad_tag(o)
     return np.clip(o, 0, 255).astype(np.uint8)
 

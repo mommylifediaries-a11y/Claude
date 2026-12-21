@@ -90,7 +90,7 @@ PH_Y = .455   # centre: the phone spans about 14.5 % to 76.5 % of the height, th
 A_, B_, C_ = 'raw/screen-app-signup.mp4', 'raw/screen-site-test.mp4', 'raw/screen-site-doctors.mp4'
 # groups of screens: [(from, to, [(file, start in file, from, to), ...])]
 PHONE = [
-    (4.70, 7.35, [(B_, 28.4, 4.70, 7.35)]),                                   # "Oh, this is SugarFit!" - Sachin on their page
+    (6.18, 7.35, [(C_, 10.0, 6.18, 7.35)]),                                   # on the word "SugarFit" - the sugar.fit page
     (33.32, 38.30, [(B_, 0.0, 33.32, 35.31), (C_, 10.7, 35.31, 38.30)]),      # "over 1 lakh people" - 150k+ users, 1.5 lakh+ trusted
     (51.03, 64.72, [(B_, 3.2, 51.03, 54.74),                                  # "metabolic tests at your home" - what the test includes
                     (B_, 17.0, 54.74, 57.12),                                 # "doctors decode the results" - Doctor reviews your history
