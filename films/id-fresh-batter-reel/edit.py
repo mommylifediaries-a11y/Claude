@@ -32,6 +32,7 @@ VO_PAUSES = [(0.13, 1.35), (9.43, 9.86), (14.44, 14.95), (15.99, 16.27), (17.05,
 # ('vo', voice-over range(s) in C0373, groups): each group (word time in C0373, [phone (in, out), ...]) starts on its
 # word; its shots share the time until the next group, in order, sped up together (her v4 note: quick shots) by up to
 # MAX_SPEED; if there is more footage than that, each shot is trimmed to its middle. 'UDVIR' = her clip C0249.mov.
+HOLD = {25.66: 0.55}       # v23: voice-over time -> seconds held with no words (the panda torn open, on its beat)
 MAX_SPEED = 1.0            # her v6 note: speeding up made the shots judder; trim to the best part instead
 SEQ = [
     ('sync', 0.0, 18.83, [],                          # v19 (her note): the reel opens on her, no food shot first
@@ -43,7 +44,7 @@ SEQ = [
     ('vo', (1.36, 9.43), [
         (1.36, ['UDVIR']),                      # "South Indian food is one thing my Udvir absolutely loves"
         (4.65, [(18.86, 20.90)]),               # "Isliye main apne kitchen mein"  (her v5 note) she puts the pack on the table
-        (6.55, [(20.90, 22.67), (22.67, 24.17)])]),  # "iD Fresh Idli & Dosa Batter..." (her note) she opens it, shows the batter
+        (6.55, [(20.90, 22.67), (23.10, 24.17)])]),  # "iD Fresh Idli & Dosa Batter..." (her note) she opens it, shows the batter
     # One run of voice (three sentences, a short breath between them). Her v6 notes: the idli shots all fall before
     # "Rainbow Dosa"; the steam shot short; the decorating shots slower, joined by soft dissolves so they do not jump.
     ('vo', [(9.86, 14.50), (21.37, 27.28), (38.37, 45.16)], [   # (her note: the "Bas pack kholo" line is removed)
@@ -56,20 +57,23 @@ SEQ = [
         # v21 (her notes): the panda torn open only a moment, on "panda idlis"; on "rainbow dosa" her three mixing
         # shots share one screen (red stirred, green stirred, white poured), held through "itni saari varieties"
         (21.42, [(28.60, 30.37)]),              # "main bana rahi hoon"                   corn petals (a glimpse)
+        # v23 (her notes): the panda a little longer; the panda torn open gets its own beat (HOLD: a moment with
+        # no words under it) before "and my rainbow dosa"
         (22.90, [(30.37, 31.80)]),              # "mere special Sunflower Idlis"          eyes and nose: the sunflower face
-        (24.20, [(33.40, 34.03), (34.03, 35.20)]),   # "Panda Idlis"                      raisins on, the panda done
-        (25.62, [(41.57, 43.87)]),              # "...idlis and my"                       the panda idli torn open: a moment
+        (24.09, [(33.40, 34.03), (34.03, 35.20)]),   # "Panda Idlis"                      raisins on, the panda done
+        (25.66, [(41.57, 43.87)]),              # (a held beat) "and my"                  the panda idli torn open: so soft
         (26.18, ['SPLIT']),                     # "Rainbow Dosa... itni saari varieties"  red and green mixed, two halves
         (40.40, [(55.17, 56.93)]),              # "...ke"                                 poured on the pan
-        (41.60, [(60.57, 63.40)]),              # "regular breakfast aur lunch"           the rainbow swirl
+        (41.60, [(59.30, 60.57), (60.57, 61.35)]),   # v23 (her note: blur): the swirl's sharp part              # "regular breakfast aur lunch"           the rainbow swirl
         (42.95, [(63.40, 64.97), (64.97, 66.33)])]),   # "ban jaate hain more exciting"  the dosa on the pan, flipped
     ('vo', (45.71, 51.40), [                    # packing, with her trust line under it (her pick)
         (45.71, [(72.50, 75.00), (75.00, 77.67), (79.07, 80.27), (83.33, 85.07)])]),   # v15: one tiffin shot each
     ('sync', 68.40, 72.42),                     # her: "aur taste aur quality har baar consistently achhi rehti hai"
     ('sync', 85.05, 88.32),                     # her: "...mera morning rush bhi easily manage ho gaya"
-    ('sync', 89.30, 101.21, [(95.30, [('UDVIR2', 1.83)])], [90.17, 97.13]),   # v17 (her pick 8): Udvir on "tiffin khaali aaye"
+    # v23 (her notes): the silent sofa moment before "ek mom ko" is gone; the pack comes in on "iD Fresh" under her
+    # voice and the reel ends on her last word, no longer
+    ('sync', 90.17, 101.21, [(95.30, [('UDVIR2', 1.83)]), (98.10, [(103.48, 3.11, 0.84)])], [97.13]),   # v17 (her pick 8): Udvir on "tiffin khaali aaye"
                       # sofa: "ek mom ko sabse zyada khushi... So moms, do try..."
-    ('sync', 103.43, 106.07),                   # the pack, end words (held so they can be read; her reel cuts at 103.40)
 ]
 # Her v11 note (the dosa jerk): her reel has cuts the first shot list missed, at 34.03, 49.37, 56.93, 58.67, 66.33 and
 # 103.40 (found by frame difference); every shot range above now stays inside one real shot.
@@ -84,6 +88,7 @@ UPARTS = {'UDVIR': (0.0, 1.9), 'UDVIR2': (1.9, 2.7)}   # her Udvir clip, in two 
 # [(phone in, out, zoom, centre x, centre y), ...] played one after the other)
 SPLIT = [(0.5, [(44.55, 46.15, 1.0, 0.5, 0.45), (46.35, 47.60, 1.0, 0.5, 0.47)]),   # red
          (0.5, [(49.70, 51.35, 1.0, 0.5, 0.47), (51.50, 53.00, 1.0, 0.5, 0.52)])]   # green
+SPLIT_CUT = 0.55           # share of the split before both halves cut from the pour to the stirring
 SHAKY = {20.90, 41.57}    # her v8 note: pack opening, panda break shake in her footage: use their steadiest part
 NOSOUND = [(89.30, 90.17), (101.43, 106.10)]   # stretches of her reel with no sound at all (her v9 check)
 TRANS = {}                 # her v3 note: fast cuts; no added transitions
@@ -183,8 +188,8 @@ for item in SEQ:
             if at > t: pics.append((t, at - t, 'sync'))
             t = max(t, at)
             if what == 'cover':
-                for cp, cl in c: pics.append((cp, cl, 'vo', 1.0, False)); t += cl
-        pics.append((t, b - t, 'sync'))
+                for cp, cl, *csp in c: pics.append((cp, cl, 'vo', csp[0] if csp else 1.0, False)); t += cl
+        if b - t > 0.02: pics.append((t, b - t, 'sync'))      # (a cover may run to the very end)
         for s0, s1 in NOSOUND:       # her reel has dead silence there: soft room tone in its place
             if a < s1 and s0 < b:
                 if a < s0: sounds.append((PHONE, a, s0 - a))
@@ -193,16 +198,21 @@ for item in SEQ:
         continue
     _, ranges, shots = item
     ranges = ranges if isinstance(ranges, list) else [ranges]
-    segs = [sg for a, b in ranges for sg in kept(a, b)]
+    segs = []
+    for a, b in ranges:
+        for s, e in kept(a, b):           # a HOLD splits a piece: words, then a moment of room tone
+            for h in [h for h in HOLD if s < h < e]: segs.append((s, h)); s = h
+            segs.append((s, e))
     def out_t(t, segs=segs):          # time inside this sentence after its pauses are shortened
         acc = 0.0
         for s, e in segs:
             if t <= e: return acc + max(0.0, t - s)
-            acc += e - s
+            acc += e - s + HOLD.get(e, 0)
         return acc
-    total = sum(e - s for s, e in segs) + VO_GAP
+    total = sum(e - s + HOLD.get(e, 0) for s, e in segs) + VO_GAP
     for (s, e) in segs:
         sounds.append((VO, s, e - s))
+        if e in HOLD: sounds.append(('TONE', 0, HOLD[e]))
     sounds.append(('TONE', 0, VO_GAP))
     # Her v7 note (jerks, "the same shot again and again"): every shot keeps 2 frames clear of its neighbours in her
     # reel (no stray frame of the next shot), plays at normal speed, and is never slowed down: when a group's footage is
@@ -405,7 +415,7 @@ def make_split(k, n):
     for (_, segs), bh in zip(SPLIT, hs):
         tot, fr_all = sum(b - a for a, b, *_ in segs), []
         for j, (a, b, z, cx, cy) in enumerate(segs):
-            m = n - len(fr_all) if j == len(segs) - 1 else round(n * (b - a) / tot)
+            m = n - len(fr_all) if j == len(segs) - 1 else round(n * SPLIT_CUT)   # v23: both halves cut together
             sw, sh = int(W * z) // 2 * 2, int(H * z) // 2 * 2
             x0 = int(min(max(cx * sw - W / 2, 0), sw - W)); y0 = int(min(max(cy * sh - bh / 2, 0), sh - bh))
             f = m / FPS / (b - a)
@@ -531,8 +541,8 @@ def leak_clip(path, n=18, cut=6):
     os.makedirs(path, exist_ok=True)
     for f in range(n):
         tau = (f - cut) / FPS
-        burn = 0.92 * np.exp(-(tau / 0.05) ** 2) * (0.6 + 0.4 * hot)
-        glow = (0.0 if tau < -0.12 else min(1, (tau + 0.12) / 0.12) if tau < 0 else np.exp(-tau / 0.17)) * 0.62
+        burn = 0.30 * np.exp(-(tau / 0.05) ** 2) * (0.6 + 0.4 * hot)    # v23 (her note): it washed her face out
+        glow = (0.0 if tau < -0.12 else min(1, (tau + 0.12) / 0.12) if tau < 0 else np.exp(-tau / 0.17)) * 0.30
         a_o, a_v = glow * orange, glow * 0.8 * violet
         rgb = np.zeros((h, w, 3), np.float32); a = np.zeros((h, w), np.float32)
         for col, al in (((255, 120, 55), a_o), ((175, 90, 220), a_v), ((255, 238, 220), burn)):
@@ -673,30 +683,83 @@ def add(t0, t1, lines, size, pref, keys='', font=BOLD, cx=0.47, s0=0.6, pout=5, 
         SPECS.append([t0, t1, text_rgba(lines, font, int(H * size), keys, tag), cx, pref, s0, pout, kind])
 
 
-# v21 (her note): words only as subtitles, only the main lines, always in the same place: the lower third.
-# No titles, no tags. (v20 placed them by hand above her head; she did not like words on her head.)
-KEEP = ['Har Mom Ko Pareshaan Karta Hai', 'Apne Tiffin Mein Roz Variety', 'Chahiye Hoti Hai',
-        'Wo Fresh, Healthy Aur Tasty Ho', 'Tension Hi Nahi Rehti',   # (not 'itni saari varieties': it would sit on the green bowl)
-        'Mujhe iD Par Isliye Trust Hai', 'Ismein Koi Preservatives Nahi Hai', 'Har Baar Consistently',
-        'Mera Morning Rush Bhi', 'Easily Manage Ho Gaya', 'Jab Uske Bachche Ka', 'Tiffin Khaali Aaye',
-        'Do Try iD Fresh', 'Idly Aur Dosa Batter']
-LOW = 0.72                 # centre height of the subtitle: the lower third, above Instagram's caption
+# v23 (her notes): short captions of 2-3 words, never on her, her son, the food or the pack: low in the frame where it
+# is empty (the brand line may go high and bigger, where there is room). Captions: elegant serif (Playfair Display),
+# white with a short iD-green underline; the brand: soft serif (Fraunces), "iD Fresh" on an iD-green pill with
+# "Idly & Dosa Batter" close under it. Every place below was chosen by eye on that shot.
+CAPF = os.path.join(HERE, 'fonts', 'PlayfairDisplay-VF.ttf')
+BRANDF = os.path.join(HERE, 'fonts', 'Fraunces-VF.ttf')
+def vfont(path, size, axes):
+    f = ImageFont.truetype(path, size); f.set_variation_by_axes(axes); return f
 
-WORDS = []      # (from, to, picture, centre x, centre y, pop size, pop-out frames)
-subs = [(out_of(src, s0), out_of(src, s1), txt, keys) for src, s0, s1, txt, keys in SUBS]
-srt, fsub = [], ImageFont.truetype(SANS, int(H * 0.025))
-for i, (t0, t1, txt, keys) in enumerate(subs):
-    nxt = subs[i + 1][0] if i + 1 < len(subs) else 1e9
-    t1 = nxt if nxt - t1 < 0.35 else t1 + 0.12
-    if txt not in KEEP: continue
-    srt.append((t0, t1, txt))
-    nxt_kept = i + 1 < len(subs) and subs[i + 1][2] in KEEP and t1 == nxt
-    w = txt.split(' ')
-    lines = [txt] if fsub.getlength(txt) < W * 0.72 else [' '.join(w[:(len(w) + 1) // 2]), ' '.join(w[(len(w) + 1) // 2:])]
-    WORDS.append((t0, t1, text_rgba(lines, SANS, int(H * 0.025), keys), 0.5, LOW, 0.85, 0 if nxt_kept else 3))
+
+def soft(fg, size):
+    """fg with a soft dark shadow under it"""
+    a = np.array(fg)[..., 3]
+    sh = Image.new('RGBA', fg.size, SHADE + (0,)); sh.putalpha(Image.fromarray((a * 0.75).astype(np.uint8)))
+    sh = sh.transform(fg.size, Image.AFFINE, (1, 0, 0, 0, 1, -size * 0.05)).filter(ImageFilter.GaussianBlur(size * 0.14))
+    sh.alpha_composite(fg); return sh
+
+
+def cap_rgba(lines, size, color=WHITE):
+    f = vfont(CAPF, size, [800])
+    lh, pad = int(size * 1.18), int(size * 0.6)
+    w = int(max(f.getlength(l) for l in lines)) + 2 * pad
+    h = lh * len(lines) + int(size * 0.35) + 2 * pad
+    fg = Image.new('RGBA', (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(fg)
+    for i, l in enumerate(lines):
+        d.text((w / 2, pad + i * lh), l, font=f, fill=color + (255,), anchor='mt')
+    ul = min(w - 2 * pad, size * 3.2); y = pad + len(lines) * lh + size * 0.12
+    d.rounded_rectangle((w / 2 - ul / 2, y, w / 2 + ul / 2, y + max(3, size * 0.09)), radius=size * 0.05,
+                        fill=(GREEN if color == WHITE else WHITE) + (255,))
+    return np.array(soft(fg, size))
+
+
+def brand_rgba(size, inline=False):
+    fp, fs = vfont(BRANDF, size, [72, 800, 100, 0]), vfont(BRANDF, int(size * 0.74), [72, 600, 100, 0])
+    a, b = 'iD Fresh', 'Idly & Dosa Batter'
+    px, py, pad = size * 0.45, size * 0.16, int(size * 0.6)
+    wa, wb = fp.getlength(a) + 2 * px, fs.getlength(b)
+    if inline:
+        w, h = int(wa + size * 0.35 + wb) + 2 * pad, int(size * 1.2 + 2 * py) + 2 * pad
+    else:   # (her note: the gap between the two lines was too big) the second line sits close under the pill
+        w, h = int(max(wa, wb)) + 2 * pad, int(size * 1.2 + 2 * py + size * 0.95) + 2 * pad
+    fg = Image.new('RGBA', (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(fg)
+    x0 = pad if inline else (w - wa) / 2
+    d.rounded_rectangle((x0, pad, x0 + wa, pad + size * 1.2 + 2 * py), radius=(size * 1.2 + 2 * py) / 2, fill=GREEN + (255,))
+    d.text((x0 + wa / 2, pad + py + size * 0.6), a, font=fp, fill=WHITE + (255,), anchor='mm')
+    if inline: d.text((x0 + wa + size * 0.35, pad + py + size * 0.6), b, font=fs, fill=WHITE + (255,), anchor='lm')
+    else: d.text((w / 2, pad + size * 1.2 + 2 * py + size * 0.08), b, font=fs, fill=WHITE + (255,), anchor='mt')
+    return np.array(soft(fg, size))
+
+
+WORDS, pops = [], []      # (from, to, picture, centre x, centre y, pop size, pop-out frames); the soft pop sounds
+def cap(t0, t1, img, cx, cy):
+    if t0 is not None and t1 is not None and t1 > t0 + 0.2:
+        WORDS.append((t0, t1, img, cx, cy, 0.85, 4)); pops.append(t0)
+
+
+C = int(H * 0.030)
+# "South Indian food... my Udvir absolutely loves": on the empty table under his plate, in green (the table is light)
+cap(out_of('V', 1.39), out_of('V', 2.80), cap_rgba(['South Indian Food'], int(C * 0.9), GREEN), 0.26, 0.935)
+cap(out_of('V', 2.80), out_of('V', 4.42), cap_rgba(["Udvir's Favourite"], int(C * 0.9), GREEN), 0.26, 0.935)
+# the brand, while she holds the pack up: one line on the dark table under the pack
+a, b = shot_t(in_shot(18.86, 20.97)); cap(a + 0.25, b, brand_rgba(int(H * 0.030), inline=True), 0.5, 0.945)
+a, b = shot_t(in_shot(30.37, 31.80)); cap(a + 0.1, b, cap_rgba(['Sunflower Idlis'], C), 0.5, 0.86)
+a, b = shot_t(in_shot(33.40, 34.03))[0], shot_t(in_shot(34.03, 35.20))[1]; cap(a + 0.1, b, cap_rgba(['Panda Idlis'], C), 0.5, 0.86)
+a, b = shot_t(in_shot(59.0, 60.57))[0], shot_t(in_shot(60.57, 63.40))[1]; cap(a + 0.1, b, cap_rgba(['Rainbow Dosa'], C), 0.5, 0.88)
+a, b = shot_t(in_shot(83.33, 85.07)); cap(a + 0.05, b, cap_rgba(['No Preservatives'], C), 0.5, 0.91)
+cap(out_of('P', 69.40), out_of('P', 71.95), cap_rgba(['Consistent Taste & Quality'], C), 0.5, 0.93)
+cap(out_of('P', 85.96), out_of('P', 88.25), cap_rgba(['Morning Rush', 'Sorted'], C), 0.79, 0.915)
+# "tiffin khaali aaye", on Udvir: there is no empty place low in his shot, so above his head
+a, b = shot_t(lambda p: p == 'UDVIR2'); cap(a + 0.15, b - 0.05, cap_rgba(['Finished Lunch'], C), 0.5, 0.10)
+# the end: the brand, bigger, on the soft wall above the pack
+a, b = shot_t(in_shot(103.40, 106.1)); cap(a + 0.3, b, brand_rgba(int(H * 0.046)), 0.5, 0.25)
+srt = [(out_of(src, s0), out_of(src, s1), txt) for src, s0, s1, txt, _ in SUBS]   # her words, for Instagram's captions
+srt = [(a, b, x) for a, b, x in srt if a is not None and b is not None and b > a]
 with open(os.path.splitext(OUT)[0] + '.srt', 'w') as fh:
     st = lambda t: f'{int(t // 3600):02d}:{int(t % 3600 // 60):02d}:{int(t % 60):02d},{int(t * 1000 % 1000):03d}'
-    fh.writelines(f'{i + 1}\n{st(a)} --> {st(b)}\n{x}\n\n' for i, (a, b, x) in enumerate(srt))
+    fh.writelines(f'{i + 1}\n{st(a)} --> {st(b)}\n{x}\n\n' for i, (a, b, x) in enumerate(srt) if x)
 print('words at', ' '.join(f'{w[0]:.1f}:{w[3]:.2f},{w[4]:.2f}' for w in WORDS), file=sys.stderr)
 
 
@@ -727,7 +790,7 @@ def words_frame(t, canvas):
     return any_
 
 
-LEAK_BEFORE = lambda pin: pin == 'UDVIR' or in_shot(72.50, 75.0)(pin) or at(68.40)(pin) or at(89.30)(pin)   # v15: Udvir, packing, her, sofa   # v13: light leak into Udvir and into the sofa; other parts have moves
+LEAK_BEFORE = lambda pin: pin == 'UDVIR' or in_shot(72.50, 75.0)(pin) or at(68.40)(pin)   # v15: Udvir, packing, her, sofa   # v13: light leak into Udvir and into the sofa; other parts have moves
 lead = leak_clip(f'{tmp}/leak')
 cuts, t = [], 0
 for k, (pin, n, kind, speed, dz) in enumerate(frames):
@@ -745,6 +808,17 @@ lin += ['-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', f'{W}x{H}', '-r', str(FPS), 
 # v18 (her note: no cinematic feel): one warm, rich food look over the whole reel (never darker: brightness untouched)
 # and a fine film grain, under the words
 LOOK = 'eq=saturation=1.12,colorbalance=rm=0.035:gm=0.005:bm=-0.03:rh=0.02:bh=-0.02,noise=alls=3:allf=t'
+# v23 (her note: cinematic, professional grade, but never darker and never her face blown out). GRADE2=1 uses it.
+# Soft film curve that lifts the mids (faces brighter by about 3%) and rolls the highlights off (faces never clip), a
+# warm skin tone, gentle vibrance (food colours richer, skin left alone), fine grain. The sofa shots are lifted to match
+# the kitchen (her face there was 6-7% darker). Shown to her as before/after stills first (grade-before-after.jpg).
+if os.environ.get('GRADE2'):
+    sofa = [(fstart[k], fstart[k + 1]) for k, fr in enumerate(frames) if fr[2] == 'sync' and fr[0] >= 90]
+    en = '+'.join(f'between(t,{a:.3f},{b:.3f})' for a, b in sofa) or '0'
+    LOOK = (f"curves=master='0/0 0.42/0.47 0.8/0.82 1/1':enable='{en}',"
+            "curves=master='0/0.035 0.25/0.285 0.5/0.55 0.75/0.79 0.9/0.91 1/0.975',"
+            "colorbalance=rm=0.025:gm=0.005:bm=-0.02:rh=0.015:bh=-0.015,vibrance=intensity=0.16,eq=contrast=1.04,"
+            "noise=alls=3:allf=t")
 lch += f'[{nl}:v]setpts=PTS-STARTPTS[wl];{cur}{LOOK}[gr];[gr][wl]overlay=0:0:format=auto,'
 p = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-i', f'{tmp}/pic0.mp4', *lin, '-filter_complex', lch + 'format=yuv420p[v]',
                       '-map', '[v]', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20' if H < 2000 else '16',
@@ -804,7 +878,8 @@ run(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', f'{tmp}/
 # batter hitting the hot tawa and the sizzle. No sound where the real action is silent (cold batter pouring).
 FOLEY = [(in_shot(20.90, 22.67), 'pack-crinkle', 0.2, -33), (in_shot(35.20, 37.13), 'steel-lid', 0.0, -27),
          (in_shot(37.13, 38.63), 'steam', 0.5, -36), (in_shot(55.17, 56.93), 'dosa-pour-sizzle', 0.0, -30),
-         (in_shot(60.57, 63.40), 'tawa-sizzle', 1.0, -32)]
+         (in_shot(58.67, 63.40), 'tawa-sizzle', 1.0, -32),
+         (in_shot(24.17, 26.17), 'batter-pour', 0.3, -38), (in_shot(26.17, 28.60), 'batter-pour', 2.5, -38)]   # v23
 
 
 def foley(name, dur, start, db):
@@ -825,6 +900,20 @@ for k, (pin, n, kind, speed, dz) in enumerate(frames):
     if hit and kind == 'vo':
         y = foley(hit[1], n / FPS, hit[2], hit[3]); i = int(fstart[k] * 48000)
         ftrack[i:i + len(y)] += y
+# v23 (her note: show me the sound effects): single sounds on the moments they belong to
+def place(t, name, db, dur=3.0, start=0.0):
+    if t is None: return
+    y = foley(name, dur, start, db); i = int(t * 48000)
+    ftrack[i:i + len(y)] += y[:max(0, len(ftrack) - i)]
+for t in pops: place(t, 'caption-pop', -34, 0.4)                              # each caption: a very soft pop
+a, b = shot_t(in_shot(41.57, 43.87)); place(a + 0.2, 'soft-squish', -27, 1.4)   # the panda torn open: soft
+a, b = shot_t(lambda p: p == 'SPLIT')
+place(a, 'split-swoosh', -26, 0.8)                                            # the two halves slide in
+place(a + 0.35, 'batter-pour-short', -34, (b - a) * SPLIT_CUT - 0.35)          # white batter poured into both
+place(a + (b - a) * SPLIT_CUT, 'spoon-stir', -32, (b - a) * (1 - SPLIT_CUT))   # both stirred
+a, b = shot_t(in_shot(64.97, 66.33)); place(a + 0.25, 'spatula-flip', -28, 1.0)  # the dosa flipped
+a, b = shot_t(in_shot(75.00, 77.67)); place(a + 0.45, 'steel-clink', -32, 0.6)  # idlis into the steel tiffin
+a, b = shot_t(in_shot(103.40, 106.1)); place(a, 'pack-sparkle', -30, 2.0)      # the pack at the end
 import wave
 with wave.open(f'{tmp}/foley.wav', 'wb') as wf:
     wf.setnchannels(1); wf.setsampwidth(2); wf.setframerate(48000)
