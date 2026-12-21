@@ -198,3 +198,10 @@ above the pack). Set `WORK=` to a scratch folder for the temporary files.
 - Folded dosa worked on apart (`dosa_clip.py`): rings tracked on the dosa itself so they never move on their own,
   only the inner rings grow (the dosa's edge stays put), vivid yellow, clear carrot-orange centre, the dosa's own
   grain kept at its own size. Clip: `previews/dosa-part-v28.mp4`; stills: `dosa-before-now.jpg`.
+
+## v29 (2026-12-21)
+- No added film grain; gentle hqdn3d clean-up in the grade.
+- Pan and dark background on the food shots cleaned of compression blotches (edge-keeping smooth on the
+  low-colour areas only; the food keeps its texture), then lifted.
+- Dark dosa shots matched to the other food shots (pan 80 -> 86, flip 58 -> 75 mean brightness).
+- Dosa clip `previews/dosa-part-v30.mp4`: made from v29 frames; rings full size from the landing, only on the dosa.

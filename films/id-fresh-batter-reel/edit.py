@@ -879,7 +879,12 @@ if lift or SYM or BLUE:
             sat = cv2.cvtColor(sm, cv2.COLOR_BGR2HSV)[..., 1].astype(np.float32) / 255
             w = cv2.GaussianBlur(np.clip((sat - 0.22) / 0.18, 0, 1), (0, 0), 1.5)
             w = cv2.resize(w, (W, H), interpolation=cv2.INTER_LINEAR)[..., None]
-            buf = (a * w + cv2.LUT(a, luts[g]) * (1 - w)).astype(np.uint8).tobytes()
+            # v29 (her note: blotchy grain in strips on the pan and black areas): the pan and background are cleaned
+            # with an edge-keeping smooth before they are lifted; the food (coloured) keeps its own texture
+            bg = cv2.bilateralFilter(cv2.resize(a, (W // 2, H // 2), interpolation=cv2.INTER_AREA), 9, 18, 6)
+            bg = cv2.bilateralFilter(bg, 9, 14, 6)
+            bg = cv2.resize(bg, (W, H), interpolation=cv2.INTER_CUBIC)
+            buf = (a * w + cv2.LUT(bg, luts[g]) * (1 - w)).astype(np.uint8).tobytes()
         enc.stdin.write(buf); i += 1
     enc.stdin.close(); enc.wait(); dec.wait()
     os.replace(f'{tmp}/pic0b.mp4', f'{tmp}/pic0.mp4')
