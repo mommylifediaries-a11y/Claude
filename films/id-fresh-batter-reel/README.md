@@ -18,3 +18,7 @@ above the pack). Set `WORK=` to a scratch folder for the temporary files.
   her trust line under the packing shots (her pick), then her own "taste aur quality" shot so the sentence reads in
   order; no music, no added transitions. Her Udvir clip `C0249.mov` (sent in chat; pass it as `UDVIR=`) on
   "South Indian food is one thing my Udvir absolutely loves".
+- v4 (her notes on v3): "Isliye main apne kitchen mein" on the pack on the table; "iD Fresh ... Batter" on her opening
+  the pack and showing the batter; "baar baar batter banane ki tension" on the batter going into the idli mould; the
+  "Bas pack kholo" line removed; quick shots: each line's shots are sped up together (up to 1.8x, `MAX_SPEED`) and
+  trimmed to their middle when there is more footage than that. 1:11.

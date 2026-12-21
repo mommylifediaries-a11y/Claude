@@ -28,47 +28,35 @@ VO_PAUSES = [(0.13, 1.35), (9.43, 9.86), (14.44, 14.95), (15.99, 16.27), (17.05,
              (37.93, 38.43), (45.16, 45.71), (51.40, 51.86), (52.19, 52.57), (55.94, 57.30), (64.17, 64.61),
              (67.00, 67.57), (69.74, 69.96)]
 
-# The reel, in her order. ('sync', in, out): her own shot and sound. ('vo', (start, end in C0373), shots):
-# a voice-over sentence over her shots, each shot (word time in C0373, phone in-point) starting on its word.
-# A phone in-point of None is the placeholder card for a shot she will send.
+# The reel, in her order. ('sync', in, out): her own shot and sound.
+# ('vo', voice-over range(s) in C0373, groups): each group (word time in C0373, [phone (in, out), ...]) starts on its
+# word; its shots share the time until the next group, in order, sped up together (her v4 note: quick shots) by up to
+# MAX_SPEED; if there is more footage than that, each shot is trimmed to its middle. 'UDVIR' = her clip C0249.mov.
+MAX_SPEED = 1.8
 SEQ = [
-    ('sync', 0.0, 18.83),                    # her to camera: "Roz subah tiffin mein kya pack karna hai..."
-    ('vo', (1.36, 9.43), [(1.36, None),      # "South Indian food is one thing my Udvir absolutely loves"  her Udvir clip
-                          (4.45, 18.83),     # "Isliye main apne kitchen mein"  the pack in her hands
-                          (6.52, 103.05)]),  # "iD Fresh Idli & Dosa Batter hamesha rakhti hoon"  the pack
-    ('vo', (9.86, 18.30), [(9.86, 20.95),    # "It's so convenient..."           the pack opens
-                           (11.55, 22.70),   # "...baar baar batter banane ki"  ladle into the pack
-                           (13.00, 24.20),   # "...tension nahi rehti"           batter pours off the ladle
-                           (15.32, 26.18)]), # "Bas pack kholo aur idli aur dosa" batter into the idli plates
-    # idli process, fast cuts in her order
-    ('vo', (21.43, 27.22), [(21.43, 28.65),  # "Aaj main bana rahi hoon"        corn petals
-                            (22.20, 30.40),  #                                 corn on the second idli
-                            (22.90, 32.10),  # "mere special"                   raisin eyes
-                            (23.55, 35.25),  #                                 lid off the steamer
-                            (24.05, 37.15),  # "Sunflower Idlis"                the steamed idlis
-                            (25.35, 38.70),  # "Panda Idlis"                    lifted out
-                            (25.95, 41.60),  #                                 panda idli pulled apart
-                            (26.45, 43.90)]),# "& my Rainbow Dosa"              dosa process starts: beet batter
-    # dosa process, fast cuts in her order
-    ('vo', (38.43, 45.16), [(38.43, 46.35),  # "Ek hi batter se"                pink batter by the pack
-                            (39.10, 47.70),  # "itni saari varieties"           white, green, pink
-                            (39.85, 51.45),  # "aur mere bachche ka"            green batter
-                            (40.60, 53.45),  #                                 she pours at the table
-                            (41.30, 55.20),  # "regular breakfast aur lunch"    rainbow swirl on the tawa
-                            (42.70, 60.60),  # "ban jaate hain"                 the swirl spreads
-                            (43.50, 63.45),  # "more"                           turned
-                            (44.10, 64.97)]),# "exciting"                       the folded rainbow dosa
-    # packing, with her trust line under it (her pick)
-    ('vo', (45.71, 51.40), [(45.71, 72.55),  # "Mujhe iD par isliye trust hai"  packing the tiffin
-                            (46.55, 75.05),  # "kyunki iska batter"            idlis in the box
-                            (47.45, 77.70),  # "fresh aur tasty hai"            chutney
-                            (48.35, 79.10),  #                                 tomato chutney
-                            (49.15, 80.30),  # "ismein koi preservatives"       the packed box
-                            (50.30, 83.35)]),# "nahi hai"                       dosa into the yellow box
-    ('sync', 68.40, 72.42),                  # her: "aur taste aur quality har baar consistently achhi rehti hai"
-    ('sync', 85.05, 88.32),                  # her: "...mera morning rush bhi easily manage ho gaya"
-    ('sync', 89.30, 101.21),                 # sofa: "ek mom ko sabse zyada khushi... So moms, do try..."
-    ('sync', 101.43, 103.00),                # the pack, end words
+    ('sync', 0.0, 18.83),                       # her to camera: "Roz subah tiffin mein kya pack karna hai..."
+    ('vo', (1.36, 9.43), [
+        (1.36, ['UDVIR']),                      # "South Indian food is one thing my Udvir absolutely loves"
+        (4.45, [(103.05, 106.08)]),             # "Isliye main apne kitchen mein"  (her note) the pack on the table
+        (6.25, [(20.90, 22.67), (22.67, 24.17)])]),  # "iD Fresh Idli & Dosa Batter..." (her note) she opens it, shows the batter
+    ('vo', (9.86, 14.44), [                     # (her note: the "Bas pack kholo" line is removed)
+        (9.86, [(24.17, 26.17)]),               # "It's so convenient ki mujhe"   batter pours off the ladle
+        (11.20, [(26.17, 28.60)]),              # "baar baar batter banane ki tension" (her note) batter into the idli mould
+        (13.40, [(28.60, 30.37)])]),            # "...nahi rehti"                  idli process: corn petals
+    ('vo', (21.43, 27.22), [                    # idli process, her order
+        (21.43, [(30.37, 31.80), (31.80, 35.20), (35.20, 37.13)]),  # "Aaj main bana rahi hoon mere special" eyes, lid
+        (24.05, [(37.13, 38.63), (38.63, 41.57)]),  # "Sunflower Idlis"            steamed, lifted out
+        (25.35, [(41.57, 43.87)]),              # "Panda Idlis"                    panda idli pulled apart
+        (26.45, [(43.87, 46.30)])]),            # "& my Rainbow Dosa"              dosa process: beet batter
+    ('vo', (38.43, 45.16), [                    # dosa process, her order
+        (38.43, [(46.30, 47.67), (47.67, 51.43), (51.43, 53.40), (53.40, 55.17)]),  # "Ek hi batter se itni saari varieties"
+        (41.30, [(55.17, 60.57), (60.57, 63.40), (63.40, 64.97), (64.97, 68.33)])]),  # "breakfast aur lunch... exciting"
+    ('vo', (45.71, 51.40), [                    # packing, with her trust line under it (her pick)
+        (45.71, [(72.50, 75.00), (75.00, 77.67), (77.67, 79.07), (79.07, 80.27), (80.27, 83.33), (83.33, 85.07)])]),
+    ('sync', 68.40, 72.42),                     # her: "aur taste aur quality har baar consistently achhi rehti hai"
+    ('sync', 85.05, 88.32),                     # her: "...mera morning rush bhi easily manage ho gaya"
+    ('sync', 89.30, 101.21),                    # sofa: "ek mom ko sabse zyada khushi... So moms, do try..."
+    ('sync', 101.43, 103.00),                   # the pack, end words
 ]
 TRANS = {}                 # her v3 note: fast cuts; no added transitions
 TEXTS = [((95.3, 97.13), ['"Mumma,', 'Bahut', 'Tasty Tha!"'], 0.64),   # beside her head, not over it
@@ -118,8 +106,9 @@ for item in SEQ:
         _, a, b = item
         pics.append((a, b - a, 'sync')); sounds.append((PHONE, a, b - a))
         continue
-    _, (a, b), shots = item
-    segs = kept(a, b)
+    _, ranges, shots = item
+    ranges = ranges if isinstance(ranges, list) else [ranges]
+    segs = [sg for a, b in ranges for sg in kept(a, b)]
     def out_t(t, segs=segs):          # time inside this sentence after its pauses are shortened
         acc = 0.0
         for s, e in segs:
@@ -130,22 +119,30 @@ for item in SEQ:
     for (s, e) in segs:
         sounds.append((VO, s, e - s))
     sounds.append((None, 0, VO_GAP))
-    for k, (w, pin) in enumerate(shots):
-        t0 = 0.0 if k == 0 else out_t(w)
-        t1 = out_t(shots[k + 1][0]) if k + 1 < len(shots) else total
-        pics.append((pin, t1 - t0, 'vo'))
+    for g, (w, clips) in enumerate(shots):
+        t0 = 0.0 if g == 0 else out_t(w)
+        t1 = out_t(shots[g + 1][0]) if g + 1 < len(shots) else total
+        if clips == ['UDVIR']:
+            pics.append(('UDVIR', t1 - t0, 'vo', 1.0)); continue
+        src = sum(b - a for a, b in clips)
+        speed = min(MAX_SPEED, src / (t1 - t0))
+        keep = (t1 - t0) * speed / src          # share of each shot used (1.0 = all of it)
+        for a, b in clips:
+            ln = (b - a) * keep
+            mid = a + 0.04 + (b - a - 0.08 - ln) / 2 if keep < 1 else a + 0.04
+            pics.append((mid, ln / speed, 'vo', speed))
 
 acc, frames = 0.0, []          # snap to whole frames, keeping the running total exact
-for pin, ln, kind in pics:
+for pin, ln, kind, *sp in pics:
     n = round((acc + ln) * FPS) - round(acc * FPS)
-    frames.append((None if pin is None else snap(pin), n, kind)); acc += ln
-TOTAL = sum(n for _, n, _ in frames) / FPS
+    frames.append((pin if isinstance(pin, str) else snap(pin), n, kind, sp[0] if sp else 1.0)); acc += ln
+TOTAL = sum(fr[1] for fr in frames) / FPS
 
 # ---- 2. pictures, joined with plain cuts
 pieces = []
-for k, (pin, n, kind) in enumerate(frames):
+for k, (pin, n, kind, speed) in enumerate(frames):
     f = f'{tmp}/v{k:03d}.mp4'
-    if pin is None and UDVIR:      # her clip, slowed just enough to fill the line (shot at 100 fps)
+    if pin == 'UDVIR':      # her clip, slowed just enough to fill the line (shot at 100 fps)
         run(['ffmpeg', '-v', 'error', '-y', '-i', UDVIR, '-vf', f'scale={W}:{H},setpts=PTS*{n / FPS / 2.70:.4f},'
              f'fps={FPS},{GRADE}', '-frames:v', str(n), '-an', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18',
              '-pix_fmt', 'yuv420p', f])
@@ -156,7 +153,7 @@ for k, (pin, n, kind) in enumerate(frames):
              '-vf', f'scale={W}:{H},format=yuv420p', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18', f])
         pieces.append(f); continue
     ln = n / FPS
-    vf, extra = f'scale={W}:{H},fps={FPS},{GRADE}', []
+    vf, extra = f'scale={W}:{H},setpts=PTS/{speed:.4f},fps={FPS},{GRADE}', []
     for (ta, tb), lines, cx in TEXTS:
         if kind == 'sync' and pin <= ta < pin + ln:
             png = f'{tmp}/t{k}.png'; text_png(lines, png, cx)
@@ -164,7 +161,7 @@ for k, (pin, n, kind) in enumerate(frames):
             extra = ['-loop', '1', '-framerate', str(FPS), '-t', f'{ln:.3f}', '-i', png]
             vf = (f'[0:v]{vf}[b];[1:v]format=rgba,fade=in:st={st:.3f}:d=0.2:alpha=1,'
                   f'fade=out:st={en - 0.2:.3f}:d=0.2:alpha=1[t];[b][t]overlay=0:0')
-    run(['ffmpeg', '-v', 'error', '-y', '-ss', f'{pin:.3f}', '-t', f'{ln + 0.1:.3f}', '-i', PHONE, *extra,
+    run(['ffmpeg', '-v', 'error', '-y', '-ss', f'{pin:.3f}', '-t', f'{ln * speed + 0.1:.3f}', '-i', PHONE, *extra,
          '-filter_complex' if extra else '-vf', vf, '-frames:v', str(n), '-an', '-c:v', 'libx264',
          '-preset', 'veryfast', '-crf', '18', '-pix_fmt', 'yuv420p', f])
     pieces.append(f)
@@ -195,6 +192,6 @@ run(['ffmpeg', '-v', 'error', '-y', '-i', f'{tmp}/pic.mp4', '-i', f'{tmp}/voice.
      '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', OUT])
 
 t = 0                          # cut list for checking: output time, phone in-point, length
-for pin, n, kind in frames:
-    print(f'{t / FPS:6.2f}  phone {pin if pin is not None else -1:6.2f}  {n / FPS:4.2f}s  {kind}'); t += n
+for pin, n, kind, speed in frames:
+    print(f'{t / FPS:6.2f}  phone {pin if not isinstance(pin, str) else -1:6.2f}  {n / FPS:4.2f}s  x{speed:.2f}  {kind}'); t += n
 print(OUT, f'{TOTAL:.2f}s')
