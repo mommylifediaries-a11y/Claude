@@ -153,3 +153,10 @@ above the pack). Set `WORK=` to a scratch folder for the temporary files.
 - Words are only subtitles, only the main lines (`KEEP`), always in the lower third (`LOW = 0.72`). There are no titles or tags.
 - The panda idli torn open is shown for a moment on "panda idlis".
 - On "rainbow dosa", her three mixing shots share one screen until "itni saari varieties": red stirred, green stirred, white poured.
+
+## v22 (2026-12-21)
+- On "rainbow dosa" the screen is split in two halves (`SPLIT`), each showing her mixing in order:
+  - top: white batter poured onto the beetroot, then stirred red;
+  - bottom: white batter poured onto the green chutney, then stirred green.
+- The split now lasts until "...ke", about 3.1 s.
+- The "itni saari varieties" subtitle is dropped, because it would sit on the green bowl.

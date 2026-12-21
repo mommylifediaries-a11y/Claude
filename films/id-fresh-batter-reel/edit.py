@@ -59,8 +59,8 @@ SEQ = [
         (22.90, [(30.37, 31.80)]),              # "mere special Sunflower Idlis"          eyes and nose: the sunflower face
         (24.20, [(33.40, 34.03), (34.03, 35.20)]),   # "Panda Idlis"                      raisins on, the panda done
         (25.62, [(41.57, 43.87)]),              # "...idlis and my"                       the panda idli torn open: a moment
-        (26.18, ['SPLIT']),                     # "Rainbow Dosa... batter mein itni saari varieties"   the three mixes
-        (39.80, [(55.17, 56.93)]),              # "aur mere bachche ke"                   poured on the pan
+        (26.18, ['SPLIT']),                     # "Rainbow Dosa... itni saari varieties"  red and green mixed, two halves
+        (40.40, [(55.17, 56.93)]),              # "...ke"                                 poured on the pan
         (41.60, [(60.57, 63.40)]),              # "regular breakfast aur lunch"           the rainbow swirl
         (42.95, [(63.40, 64.97), (64.97, 66.33)])]),   # "ban jaate hain more exciting"  the dosa on the pan, flipped
     ('vo', (45.71, 51.40), [                    # packing, with her trust line under it (her pick)
@@ -79,10 +79,11 @@ UPARTS = {'UDVIR': (0.0, 1.9), 'UDVIR2': (1.9, 2.7)}   # her Udvir clip, in two 
 # v17 (her pick 3), the three-dish frame, top to bottom: (phone in, out, zoom, centre x, centre y)
 # v18 (her note: the dosa and idli were cut off): each band is framed so the whole dish shows
 # (zoom below 1: the whole dish, with a soft blurred copy of the same shot filling the sides)
-# v21 (her note): the three-screen frame is for her three mixing shots on "Rainbow Dosa", in her order
-SPLIT = [(46.30, 47.62, 1.0, 0.5, 0.45, 0.333),     # beetroot batter stirred: red
-         (51.45, 53.30, 1.0, 0.5, 0.67, 0.333),     # spinach batter stirred: green
-         (49.42, 51.38, 1.0, 0.5, 0.46, 0.334)]     # white batter poured in
+# v22 (her note): the screen in two halves, each her mixing in order: top, white batter poured onto the beetroot and
+# stirred red; bottom, white batter poured onto the green chutney and stirred green. Each half: (height share,
+# [(phone in, out, zoom, centre x, centre y), ...] played one after the other)
+SPLIT = [(0.5, [(44.55, 46.15, 1.0, 0.5, 0.45), (46.35, 47.60, 1.0, 0.5, 0.47)]),   # red
+         (0.5, [(49.70, 51.35, 1.0, 0.5, 0.47), (51.50, 53.00, 1.0, 0.5, 0.52)])]   # green
 SHAKY = {20.90, 41.57}    # her v8 note: pack opening, panda break shake in her footage: use their steadiest part
 NOSOUND = [(89.30, 90.17), (101.43, 106.10)]   # stretches of her reel with no sound at all (her v9 check)
 TRANS = {}                 # her v3 note: fast cuts; no added transitions
@@ -394,27 +395,27 @@ def read_frames(path, first, count):
 
 
 def make_split(k, n):
-    """the three dishes, one band each, sliding in one after the other over the last frame of the shot before"""
+    """the split screen, one band per SPLIT entry, sliding in one after the other over the last frame of the shot before"""
     out = f'{tmp}/split{k:03d}.mp4'
     if os.path.exists(out): return out
     g = max(2, H // 320)
-    hs = [int((H - 2 * g) * sp[5]) // 2 * 2 for sp in SPLIT[:2]]; hs.append(H - 2 * g - sum(hs))   # even (4:2:0)
+    hs = [int((H - g * (len(SPLIT) - 1)) * sp[0]) // 2 * 2 for sp in SPLIT[:-1]]
+    hs.append(H - g * (len(SPLIT) - 1) - sum(hs))                     # even heights (4:2:0)
     bands = []
-    for (a, b, z, cx, cy, _), bh in zip(SPLIT, hs):
-        sw, sh = int(W * z) // 2 * 2, int(H * z) // 2 * 2
-        cw = min(W, sw)
-        x0 = int(min(max(cx * sw - cw / 2, 0), sw - cw)); y0 = int(min(max(cy * sh - bh / 2, 0), sh - bh))
-        f = n / FPS / (b - a)
-        mi = (f'minterpolate=fps={FPS}:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1' if f > 1.1 else f'fps={FPS}')
-        vf = f'scale={sw}:{sh},crop={cw}:{bh}:{x0}:{y0}'
-        if cw < W:                     # the whole dish, sides filled with a soft blurred copy
-            vf += (f',split[s][f];[f]scale={W}:-2,crop={W}:{bh},gblur=sigma={H / 60:.0f}[bg];'
-                   f'[bg][s]overlay={(W - cw) // 2}:0')
-        raw = subprocess.run(['ffmpeg', '-v', 'error', '-ss', f'{a:.3f}', '-t', f'{b - a:.3f}', '-i', PHONE,
-                              '-filter_complex', f'[0:v]{vf},setpts=PTS*{f:.4f},{mi}', '-frames:v', str(n),
-                              '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-'], capture_output=True).stdout
-        fr = np.frombuffer(raw, np.uint8).reshape(-1, bh, W, 3)
-        bands.append([fr[min(i, len(fr) - 1)] for i in range(n)])
+    for (_, segs), bh in zip(SPLIT, hs):
+        tot, fr_all = sum(b - a for a, b, *_ in segs), []
+        for j, (a, b, z, cx, cy) in enumerate(segs):
+            m = n - len(fr_all) if j == len(segs) - 1 else round(n * (b - a) / tot)
+            sw, sh = int(W * z) // 2 * 2, int(H * z) // 2 * 2
+            x0 = int(min(max(cx * sw - W / 2, 0), sw - W)); y0 = int(min(max(cy * sh - bh / 2, 0), sh - bh))
+            f = m / FPS / (b - a)
+            mi = (f'minterpolate=fps={FPS}:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1' if f > 1.1 else f'fps={FPS}')
+            raw = subprocess.run(['ffmpeg', '-v', 'error', '-ss', f'{a:.3f}', '-t', f'{b - a:.3f}', '-i', PHONE,
+                                  '-filter_complex', f'[0:v]scale={sw}:{sh},crop={W}:{bh}:{x0}:{y0},setpts=PTS*{f:.4f},{mi}',
+                                  '-frames:v', str(m), '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-'], capture_output=True).stdout
+            fr = np.frombuffer(raw, np.uint8).reshape(-1, bh, W, 3)
+            fr_all += [fr[min(i, len(fr) - 1)] for i in range(m)]
+        bands.append(fr_all)
     back = read_frames(pieces[k - 1][0], pieces[k - 1][1] + pieces[k - 1][2] - 1, 1)[0]
     enc = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r',
                             str(FPS), '-i', '-', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '16', '-pix_fmt',
@@ -432,7 +433,7 @@ def make_split(k, n):
                 img = bands[i][j]
                 if off >= 0: fr[y:y + bh, off:] = img[:, :W - off]
                 else: fr[y:y + bh, :W + off] = img[:, -off:]
-                if j >= 3 * i + 9 and i < 2: fr[y + bh:y + bh + g] = (255, 255, 255)   # thin white line between bands
+                if j >= 3 * i + 9 and i < len(hs) - 1: fr[y + bh:y + bh + g] = (255, 255, 255)   # thin white line between bands
             y += bh + g
         enc.stdin.write(np.ascontiguousarray(fr).tobytes())
     enc.stdin.close(); enc.wait()
@@ -675,7 +676,7 @@ def add(t0, t1, lines, size, pref, keys='', font=BOLD, cx=0.47, s0=0.6, pout=5, 
 # v21 (her note): words only as subtitles, only the main lines, always in the same place: the lower third.
 # No titles, no tags. (v20 placed them by hand above her head; she did not like words on her head.)
 KEEP = ['Har Mom Ko Pareshaan Karta Hai', 'Apne Tiffin Mein Roz Variety', 'Chahiye Hoti Hai',
-        'Wo Fresh, Healthy Aur Tasty Ho', 'Tension Hi Nahi Rehti', 'Batter Mein Itni Saari Varieties',
+        'Wo Fresh, Healthy Aur Tasty Ho', 'Tension Hi Nahi Rehti',   # (not 'itni saari varieties': it would sit on the green bowl)
         'Mujhe iD Par Isliye Trust Hai', 'Ismein Koi Preservatives Nahi Hai', 'Har Baar Consistently',
         'Mera Morning Rush Bhi', 'Easily Manage Ho Gaya', 'Jab Uske Bachche Ka', 'Tiffin Khaali Aaye',
         'Do Try iD Fresh', 'Idly Aur Dosa Batter']
