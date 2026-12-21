@@ -37,21 +37,20 @@ SEQ = [
     ('sync', 0.0, 18.83),                       # her to camera: "Roz subah tiffin mein kya pack karna hai..."
     ('vo', (1.36, 9.43), [
         (1.36, ['UDVIR']),                      # "South Indian food is one thing my Udvir absolutely loves"
-        (4.45, [(103.05, 106.08)]),             # "Isliye main apne kitchen mein"  (her note) the pack on the table
+        (4.45, [(18.86, 20.90)]),               # "Isliye main apne kitchen mein"  (her v5 note) she puts the pack on the table
         (6.25, [(20.90, 22.67), (22.67, 24.17)])]),  # "iD Fresh Idli & Dosa Batter..." (her note) she opens it, shows the batter
-    # her v5 note: show the Sunflower and Panda idli shots in full. One run of voice (three sentences, a short breath
-    # between them) over the idli process, so "Ek hi batter se itni saari varieties" falls on the panda idli.
+    # One run of voice (three sentences, a short breath between them). Her v6 notes: the idli shots all fall before
+    # "Rainbow Dosa"; the steam shot short; the decorating shots slower, joined by soft dissolves so they do not jump.
     ('vo', [(9.86, 14.50), (21.37, 27.28), (38.37, 45.16)], [   # (her note: the "Bas pack kholo" line is removed)
         (9.86, [(24.17, 26.17)]),               # "It's so convenient ki mujhe"   batter pours off the ladle
         (11.20, [(26.17, 28.60)]),              # "baar baar batter banane ki tension" (her note) batter into the idli mould
-        (13.40, [(28.60, 30.37), (30.37, 31.80), (31.80, 35.20), (35.20, 37.13)], 2.3),  # "...nahi rehti / Aaj main
-                                                # bana rahi hoon mere special"  corn petals, raisin eyes, steamer lid (all)
-        (24.05, [(37.13, 38.63)], 2.3),         # "Sunflower Idlis"                the steamed idlis (full shot)
-        (25.35, [(38.63, 41.57)], 2.3),         # "Panda Idlis & my Rainbow Dosa"  lifted out (full shot)
-        (38.43, [(41.57, 43.87)], 2.3),         # "Ek hi batter se itni saari varieties"  panda idli pulled apart (full)
-        (40.10, [(43.87, 46.30), (46.30, 47.67), (47.67, 51.43), (51.43, 53.40), (53.40, 55.17),
-                 (55.17, 60.57), (60.57, 63.40), (63.40, 64.97), (64.97, 68.33)])]),  # "aur mere bachche ka regular
-                                                # breakfast aur lunch... more exciting"  dosa process, quick cuts
+        (13.40, [(28.60, 30.37), (30.37, 31.80), (31.80, 35.20)], 1.3, True),  # "...nahi rehti / Aaj main bana rahi
+                                                # hoon mere special"  corn petals, raisin eyes: slower, soft dissolves (her v5 note)
+        (24.05, [(37.13, 38.63), (38.63, 41.57)], 1.3, True),  # "Sunflower Idlis"  steamed idlis (short, her note), lifted out
+        (25.35, [(41.57, 43.87)], 1.3),         # "Panda Idlis"                    panda idli pulled apart; idli section ends here
+        (26.45, [(43.87, 46.30), (46.30, 47.67), (47.67, 51.43), (51.43, 53.40), (53.40, 55.17),
+                 (55.17, 60.57), (60.57, 63.40), (63.40, 64.97), (64.97, 68.33)])]),  # "& my Rainbow Dosa / Ek hi batter se
+                                                # itni saari varieties... more exciting"  dosa process, quick cuts
     ('vo', (45.71, 51.40), [                    # packing, with her trust line under it (her pick)
         (45.71, [(72.50, 75.00), (75.00, 77.67), (77.67, 79.07), (79.07, 80.27), (80.27, 83.33), (83.33, 85.07)])]),
     ('sync', 68.40, 72.42),                     # her: "aur taste aur quality har baar consistently achhi rehti hai"
@@ -120,39 +119,43 @@ for item in SEQ:
     for (s, e) in segs:
         sounds.append((VO, s, e - s))
     sounds.append((None, 0, VO_GAP))
-    for g, (w, clips, *mx) in enumerate(shots):
+    for g, (w, clips, *opt) in enumerate(shots):
+        mx, dz = (opt + [MAX_SPEED, False])[:2] if opt else (MAX_SPEED, False)
         t0 = 0.0 if g == 0 else out_t(w)
         t1 = out_t(shots[g + 1][0]) if g + 1 < len(shots) else total
         if clips == ['UDVIR']:
             pics.append(('UDVIR', t1 - t0, 'vo', 1.0)); continue
         src = sum(b - a for a, b in clips)
-        speed = min(mx[0] if mx else MAX_SPEED, src / (t1 - t0))
+        speed = min(mx, src / (t1 - t0))
         keep = (t1 - t0) * speed / src          # share of each shot used (1.0 = all of it)
-        for a, b in clips:
+        for c, (a, b) in enumerate(clips):
             ln = (b - a) * keep
             mid = a + 0.04 + (b - a - 0.08 - ln) / 2 if keep < 1 else a + 0.04
-            pics.append((mid, ln / speed, 'vo', speed))
+            pics.append((mid, ln / speed, 'vo', speed, dz and c + 1 < len(clips)))
 
 acc, frames = 0.0, []          # snap to whole frames, keeping the running total exact
 for pin, ln, kind, *sp in pics:
     n = round((acc + ln) * FPS) - round(acc * FPS)
-    frames.append((pin if isinstance(pin, str) else snap(pin), n, kind, sp[0] if sp else 1.0)); acc += ln
+    frames.append((pin if isinstance(pin, str) else snap(pin), n, kind, sp[0] if sp else 1.0,
+                   sp[1] if len(sp) > 1 else False)); acc += ln
 TOTAL = sum(fr[1] for fr in frames) / FPS
 
-# ---- 2. pictures, joined with plain cuts
+# ---- 2. pictures, joined with plain cuts (soft 0.2 s dissolves inside a dissolve group)
+DZ = 6
 pieces = []
-for k, (pin, n, kind, speed) in enumerate(frames):
+for k, (pin, n, kind, speed, dz) in enumerate(frames):
     f = f'{tmp}/v{k:03d}.mp4'
+    hd = DZ if dz else 0
     if pin == 'UDVIR':      # her clip, slowed just enough to fill the line (shot at 100 fps)
         run(['ffmpeg', '-v', 'error', '-y', '-i', UDVIR, '-vf', f'scale={W}:{H},setpts=PTS*{n / FPS / 2.70:.4f},'
              f'fps={FPS},{GRADE}', '-frames:v', str(n), '-an', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18',
              '-pix_fmt', 'yuv420p', f])
-        pieces.append(f); continue
+        pieces.append((f, n, 0)); continue
     if pin is None:
         png = f'{tmp}/ph{k}.png'; text_png(PLACEHOLDER, png, 0.5, bg=(46, 38, 32, 255), cy=0.45)
         run(['ffmpeg', '-v', 'error', '-y', '-loop', '1', '-framerate', str(FPS), '-i', png, '-frames:v', str(n),
              '-vf', f'scale={W}:{H},format=yuv420p', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18', f])
-        pieces.append(f); continue
+        pieces.append((f, n, 0)); continue
     ln = n / FPS
     vf, extra = f'scale={W}:{H},setpts=PTS/{speed:.4f},fps={FPS},{GRADE}', []
     for (ta, tb), lines, cx in TEXTS:
@@ -162,16 +165,23 @@ for k, (pin, n, kind, speed) in enumerate(frames):
             extra = ['-loop', '1', '-framerate', str(FPS), '-t', f'{ln:.3f}', '-i', png]
             vf = (f'[0:v]{vf}[b];[1:v]format=rgba,fade=in:st={st:.3f}:d=0.2:alpha=1,'
                   f'fade=out:st={en - 0.2:.3f}:d=0.2:alpha=1[t];[b][t]overlay=0:0')
-    run(['ffmpeg', '-v', 'error', '-y', '-ss', f'{pin:.3f}', '-t', f'{ln * speed + 0.1:.3f}', '-i', PHONE, *extra,
-         '-filter_complex' if extra else '-vf', vf, '-frames:v', str(n), '-an', '-c:v', 'libx264',
+    run(['ffmpeg', '-v', 'error', '-y', '-ss', f'{pin:.3f}', '-t', f'{(ln + hd / FPS) * speed + 0.1:.3f}', '-i', PHONE, *extra,
+         '-filter_complex' if extra else '-vf', vf, '-frames:v', str(n + hd), '-an', '-c:v', 'libx264',
          '-preset', 'veryfast', '-crf', '18', '-pix_fmt', 'yuv420p', f])
-    pieces.append(f)
+    pieces.append((f, n, hd))
 
 inputs, chain = [], ''
-for k, f in enumerate(pieces):
+for k, (f, n, hd) in enumerate(pieces):
     inputs += ['-i', f]
-    chain += f'[{k}:v]settb=AVTB,setpts=PTS-STARTPTS,fps={FPS},format=yuv420p,setsar=1[i{k}];'
-chain += ''.join(f'[i{k}]' for k in range(len(pieces))) + f'concat=n={len(pieces)}:v=1:a=0[v]'
+    chain += f'[{k}:v]settb=AVTB,setpts=PTS-STARTPTS,fps={FPS},settb=1/{FPS},format=yuv420p,setsar=1[i{k}];'
+cur, t = '[i0]', pieces[0][1]
+for k in range(1, len(pieces)):
+    if pieces[k - 1][2]:
+        chain += f'{cur}[i{k}]xfade=transition=fade:duration={pieces[k - 1][2] / FPS:.4f}:offset={t / FPS:.4f},settb=1/{FPS}[j{k}];'
+    else:
+        chain += f'{cur}[i{k}]concat=n=2:v=1:a=0,settb=1/{FPS}[j{k}];'
+    cur, t = f'[j{k}]', t + pieces[k][1]
+chain = chain.rstrip(';').replace(cur, '[v]') if False else chain + f'{cur}null[v]'
 run(['ffmpeg', '-v', 'error', '-y', *inputs, '-filter_complex', chain, '-map', '[v]', '-c:v', 'libx264',
      '-preset', 'veryfast', '-crf', '20' if H < 2000 else '16', '-pix_fmt', 'yuv420p', f'{tmp}/pic.mp4'])
 
@@ -193,6 +203,6 @@ run(['ffmpeg', '-v', 'error', '-y', '-i', f'{tmp}/pic.mp4', '-i', f'{tmp}/voice.
      '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', OUT])
 
 t = 0                          # cut list for checking: output time, phone in-point, length
-for pin, n, kind, speed in frames:
+for pin, n, kind, speed, dz in frames:
     print(f'{t / FPS:6.2f}  phone {pin if not isinstance(pin, str) else -1:6.2f}  {n / FPS:4.2f}s  x{speed:.2f}  {kind}'); t += n
 print(OUT, f'{TOTAL:.2f}s')

@@ -29,3 +29,6 @@ above the pack). Set `WORK=` to a scratch folder for the temporary files.
   batter blown out), corn decorating (hand in front out of focus), the first moment of lifting the idlis out (motion);
   slightly soft: steamer (steam), dosa swirl spreading, tiffin close-up (shallow focus). Her Udvir clip is 838 px wide,
   so it is soft at 4K.
+- v6 (her notes on v5): "Isliye main apne kitchen mein" on her putting the pack on the table (not the end pack shot);
+  the steam shot short; all idli shots end before "Rainbow Dosa"; the decorating shots slower (1.3x, not 2.3x) and
+  joined by 0.2 s dissolves so they do not jump.
