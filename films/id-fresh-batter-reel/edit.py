@@ -8,7 +8,7 @@ Her rules (v1, v2 notes): keep her shot order (the idli process and the dosa pro
 shortened into fast cuts; never break a line while she speaks (cuts in the voice only fall in her pauses); no dead air;
 no music; where her reel has no shot for a line, ask her (a placeholder card marks the spot until she sends one).
 """
-import os, subprocess, sys, tempfile
+import os, shutil, subprocess, sys, tempfile
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 PHONE, VO, OUT = sys.argv[1:4]
@@ -61,7 +61,7 @@ SEQ = [
         # no words under it) before "and my rainbow dosa"
         (22.90, [(30.37, 31.80)]),              # "mere special Sunflower Idlis"          eyes and nose: the sunflower face
         (24.09, [(33.40, 34.03), (34.03, 35.20)]),   # "Panda Idlis"                      raisins on, the panda done
-        (25.66, [(42.00, 43.00)]),              # (a held beat) "and my"                  the panda idli torn open: so soft
+        (25.66, [(42.00, 43.55)]),              # (a held beat) "and my"                  the panda idli torn open: so soft
         (26.18, ['SPLIT']),                     # "Rainbow Dosa... itni saari varieties"  red and green mixed, two halves
         (40.40, [(55.17, 56.93)]),              # "...ke"                                 poured on the pan
         (41.60, [(59.30, 60.57), (60.57, 61.35)]),   # v23 (her note: blur): the swirl's sharp part              # "regular breakfast aur lunch"           the rainbow swirl
@@ -77,8 +77,8 @@ SEQ = [
 ]
 # Her v11 note (the dosa jerk): her reel has cuts the first shot list missed, at 34.03, 49.37, 56.93, 58.67, 66.33 and
 # 103.40 (found by frame difference); every shot range above now stays inside one real shot.
-SLOW = {24.17: 0.625, 26.17: 0.625, 30.37: 0.65, 28.60: 0.6, 42.00: 0.5}   # v25: one clean corn placed, the idli torn in slow motion   # v17 (her pick 5): the batter pours in slow motion (frames made in between)
-RAMP_MIN = 0.25            # v18 (cinematic): a speed ramp, full speed -> x0.25 in the middle of the pour -> full speed
+SLOW = {24.17: 0.625, 26.17: 0.625, 30.37: 0.65, 28.60: 0.6}   # v27 (her note): the idli torn at its own speed   # v25: one clean corn placed, the idli torn in slow motion   # v17 (her pick 5): the batter pours in slow motion (frames made in between)
+RAMP_MIN = 1.00            # v27 (her note: the 'motion effect' warped the picture): a steady slow speed, no extra-slow middle
 UPARTS = {'UDVIR': (0.0, 1.9), 'UDVIR2': (1.9, 2.7)}   # her Udvir clip, in two parts: first bite / happy chewing
 # v17 (her pick 3), the three-dish frame, top to bottom: (phone in, out, zoom, centre x, centre y)
 # v18 (her note: the dosa and idli were cut off): each band is framed so the whole dish shows
@@ -251,8 +251,8 @@ TOTAL = sum(fr[1] for fr in frames) / FPS
 
 # v14 (her note: "left right, left right"): each shot gets its own camera move, never the same twice in a row:
 # push in, pull out, rise, sink, push to a corner. Her talking shots get a very slow push in.
-CAMS = [('in', 1.00, 1.06, 0.5, 0.5, 0.5, 0.5), ('in', 1.00, 1.06, 0.5, 0.5, 0.5, 0.5),
-        ('out', 1.06, 1.00, 0.5, 0.5, 0.5, 0.5)]     # v15 (her v14 note, R11): a calm push in, now and then a pull out
+CAMS = [('still', 1.00, 1.00, 0.5, 0.5, 0.5, 0.5)]   # v27 (her note): no drifting zoom on the food shots
+FRAME = {42.00: ('still', 1.30, 1.30, 0.40, 0.53, 0.40, 0.53)}   # v27: the idli she tears, in the centre of the screen     # v15 (her v14 note, R11): a calm push in, now and then a pull out
 
 
 # v13 (her note "think like a professional editor"): every change of scene gets its own move, with a reason.
@@ -438,15 +438,15 @@ def make_split(k, n):
         fr = back.copy()
         y = 0
         for i, bh in enumerate(hs):
-            u = min(1.0, max(0.0, (j - 3 * i) / 9))
-            e = 1 + (c1 + 1) * (u - 1) ** 3 + c1 * (u - 1) ** 2           # ease out with a little overshoot
+            u = min(1.0, max(0.0, (j - 3 * i) / 12))
+            e = 1 - (1 - u) ** 3                                          # v27 (her note: it jerked): smooth ease out, no bounce
             if u > 0:
                 d = -1 if i % 2 else 1
                 off = int(round(d * W * (1 - e)))
                 img = bands[i][j]
                 if off >= 0: fr[y:y + bh, off:] = img[:, :W - off]
                 else: fr[y:y + bh, :W + off] = img[:, -off:]
-                if j >= 3 * i + 9 and i < len(hs) - 1: fr[y + bh:y + bh + g] = (255, 255, 255)   # thin white line between bands
+                if j >= 3 * i + 12 and i < len(hs) - 1: fr[y + bh:y + bh + g] = (255, 255, 255)   # thin white line between bands
             y += bh + g
         enc.stdin.write(np.ascontiguousarray(fr).tobytes())
     enc.stdin.close(); enc.wait()
@@ -459,7 +459,9 @@ for k, (f, n, hd) in enumerate(pieces):
     if f == 'SPLIT':
         pieces[k] = (make_split(k, n), n, hd); continue
     if frames[k][2] == 'vo':
-        pieces[k] = (camera(k, f, n + hd, CAMS[ci % len(CAMS)]), n, hd); ci += 1
+        mv = next((v for t, v in FRAME.items() if not isinstance(frames[k][0], str) and abs(frames[k][0] - t) < 0.03),
+                  CAMS[ci % len(CAMS)])
+        pieces[k] = (camera(k, f, n + hd, mv), n, hd); ci += 1
     elif any(abs(frames[k][0] - t) < 0.03 for t in PUNCH):
         (cx, cy), steps = next(v for t, v in PUNCH.items() if abs(frames[k][0] - t) < 0.03)
         fk = [(round((tp - frames[k][0]) * FPS), zk) for tp, zk in steps]
@@ -816,9 +818,11 @@ for k, fr in enumerate(frames):
     if isinstance(fr[0], str): continue
     rng = range(round(fstart[k] * FPS), round(fstart[k + 1] * FPS))
     if 60.57 <= fr[0] < 61.35: SYM.update(rng)
-    if 63.40 <= fr[0] < 66.33: BLUE.update(rng)      # the cooked dosa: an orange touch (her note)
+    # v27 (her note): the folded-dosa work is done separately, not in the main video      # the cooked dosa: an orange touch (her note)
 
 
+shutil.copy(f'{tmp}/pic0.mp4', f'{tmp}/pic0raw.mp4')
+if os.environ.get('STOP_RAW'): print('raw', tmp, file=sys.stderr); sys.exit(0)
 # the folded dosa (her note: the pink takes all the eye): its green-yellow-orange rings are grown gently around their
 # centre on the fold edge. Centres are found on every frame first, then smoothed so the rings never wobble.
 GROW = {}

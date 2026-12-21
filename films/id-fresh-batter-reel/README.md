@@ -183,3 +183,11 @@ above the pack). Set `WORK=` to a scratch folder for the temporary files.
 - Rainbow dosa swirl made symmetric with a soft natural orange ring (`dosa_symmetry.py`).
 - Folded dosa: green/yellow/orange rings grown bigger, yellow kept, natural orange on the inner part.
 - Previews: `previews/reel-v26.mp4`, `previews/dosa-part-v26.mp4`.
+
+## v27 (2026-12-21)
+- Idli break at normal speed, framed with the idli in the centre (x1.3).
+- Slow pours play at a steady speed (no extra-slow middle that warped the picture).
+- Food shots hold still: no drifting zoom.
+- Split screen slides in smoothly, no bounce.
+- Folded-dosa ring work kept out of the main video (done separately).
+- Preview: `previews/reel-v27.mp4`.
