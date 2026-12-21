@@ -261,7 +261,7 @@ def before_after(out, t, mask_fn, base, t0=35.31, t1=38.30):
             if k <= 0: continue
             wipe = clamp((t - ta - .55) / .5); wipe = wipe * wipe * (3 - 2 * wipe)
             rgb, al = _ba_card(b, a, wipe)
-            M = project(rgb.shape[1], rgb.shape[0], W * cx, H * cy + (1 - easeOut(k)) * H * .03, rz=tilt, ry=-10 if cx < .5 else 10, sc=(1.25 - .25 * easeOut(k)) * .95)
+            M = project(rgb.shape[1], rgb.shape[0], W * cx, H * cy + (1 - easeOut(k)) * H * .03, sc=(1.25 - .25 * easeOut(k)) * .95)   # straight, no tilt (her note)
             paste(lay, rgb, al, M, clamp(k * 2) * kout, shadow=.4)
     behind(out, base, mask_fn, draw)
 
