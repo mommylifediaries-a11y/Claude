@@ -20,13 +20,17 @@ A = rd(ref); h, w = A.shape[:2]
 c_ref, _ = ring_centre(A)
 orb = cv2.ORB_create(3000)
 g = lambda a: cv2.cvtColor(a, cv2.COLOR_BGR2GRAY)
-kr, dr = orb.detectAndCompute(g(A), None)
+def on_dosa(a):          # track the dosa itself (it slides and settles on the pan), not the pan or the spatula
+    hsv = cv2.cvtColor(a, cv2.COLOR_BGR2HSV)
+    m = ((hsv[..., 1] > 70) & (hsv[..., 2] > 50)).astype(np.uint8) * 255
+    return cv2.erode(m, np.ones((15, 15), np.uint8))
+kr, dr = orb.detectAndCompute(g(A), on_dosa(A))
 bf = cv2.BFMatcher(cv2.NORM_HAMMING, crossCheck=True)
 
 # camera move from the reference to every frame: a similarity (shift, scale, turn), outliers (the spatula) dropped
 P = {}
 for i in range(start, last + 1):
-    k, d = orb.detectAndCompute(g(rd(i)), None)
+    b_ = rd(i); k, d = orb.detectAndCompute(g(b_), on_dosa(b_))
     if d is None: continue
     m = bf.match(dr, d)
     if len(m) < 30: continue
@@ -45,8 +49,8 @@ for i in range(first, last + 1):
     if i >= start:
         M = sm[i - start].reshape(2, 3); sc = np.hypot(M[0, 0], M[1, 0])
         c = M @ np.r_[c_ref, 1]
-        st = min(1.0, (i - start + 1) / 4) if start > first else 1.0
-        gg = grow(a, c, 620 * w / 1080 * sc, 0.62 * st)
+        st = min(1.0, (i - start + 1) / 6) if start > first else 1.0
+        gg = grow(a, c, 400 * w / 1080 * sc, 0.55 * st)   # only the inner rings grow: the dosa's own edge never moves
         # her note (v27: 'what is changed?'): the yellow ring made clearly yellow, same hue, more vivid and lighter
         hsv = cv2.cvtColor(gg, cv2.COLOR_BGR2HSV).astype(np.float32)
         yel = (np.clip((hsv[..., 1] - 70) / 30, 0, 1) * np.clip(1 - np.abs(hsv[..., 0] - 21) / 10, 0, 1)
@@ -55,6 +59,12 @@ for i in range(first, last + 1):
         lab = cv2.cvtColor(gg, cv2.COLOR_BGR2LAB).astype(np.float32)
         lab[..., 0] += 22 * yel[..., 0]; lab[..., 1:] = 128 + (lab[..., 1:] - 128) * (1 + 0.45 * yel)
         gg = cv2.cvtColor(np.clip(lab, 0, 255).astype(np.uint8), cv2.COLOR_LAB2BGR)
-        a = (cooked_ring(gg, c, t=ORANGE, inner=0.55, pull_L=0.5, pull_ab=1.0) * st + gg * (1 - st)).astype(np.uint8)
+        o = (cooked_ring(gg, c, t=ORANGE, inner=0.55, pull_L=0.5, pull_ab=1.0) * st + gg * (1 - st)).astype(np.uint8)
+        # her note ('see the grains'): the dosa's own grain stays at its own size and place; only the colours and
+        # the soft light of the rings come from the grown picture
+        lo, la = cv2.cvtColor(o, cv2.COLOR_BGR2LAB).astype(np.float32), cv2.cvtColor(a, cv2.COLOR_BGR2LAB).astype(np.float32)
+        lo[..., 0] = cv2.GaussianBlur(lo[..., 0], (0, 0), 4) + la[..., 0] - cv2.GaussianBlur(la[..., 0], (0, 0), 4)
+        lo[..., 1:] = cv2.GaussianBlur(lo[..., 1:], (0, 0), 1.5)
+        a = cv2.cvtColor(np.clip(lo, 0, 255).astype(np.uint8), cv2.COLOR_LAB2BGR)
     cv2.imwrite(f'{dst}/{i:03d}.png', a)
 print('tracked', len(P), 'of', last - start + 1, 'frames', file=sys.stderr)

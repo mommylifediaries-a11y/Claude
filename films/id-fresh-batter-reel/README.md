@@ -191,3 +191,10 @@ above the pack). Set `WORK=` to a scratch folder for the temporary files.
 - Split screen slides in smoothly, no bounce.
 - Folded-dosa ring work kept out of the main video (done separately).
 - Preview: `previews/reel-v27.mp4`.
+
+## v28 (2026-12-21)
+- Drifting zoom on every shot restored (her note); only the idli pour changed: the camera tilts from top to bottom.
+- Idli break centred at normal speed; split slides in smoothly (kept from v27).
+- Folded dosa worked on apart (`dosa_clip.py`): rings tracked on the dosa itself so they never move on their own,
+  only the inner rings grow (the dosa's edge stays put), vivid yellow, clear carrot-orange centre, the dosa's own
+  grain kept at its own size. Clip: `previews/dosa-part-v28.mp4`; stills: `dosa-before-now.jpg`.
