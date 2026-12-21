@@ -65,7 +65,7 @@ SEQ = [
         (26.18, ['SPLIT']),                     # "Rainbow Dosa... itni saari varieties"  red and green mixed, two halves
         (40.40, [(55.17, 56.93)]),              # "...ke"                                 poured on the pan
         (41.60, [(59.30, 60.57), (60.57, 61.35)]),   # v23 (her note: blur): the swirl's sharp part              # "regular breakfast aur lunch"           the rainbow swirl
-        (42.95, [(63.40, 64.97), (64.97, 66.33)])]),   # "ban jaate hain more exciting"  the dosa on the pan, flipped
+        (42.95, [(63.40, 64.97)])]),   # "ban jaate hain more exciting"  the dosa on the pan, spatula on it (v30: her note, the flip shot removed)
     ('vo', (45.71, 51.40), [                    # packing, with her trust line under it (her pick)
         (45.71, [(72.50, 75.00), (75.00, 77.67), (79.07, 80.27), (83.33, 85.07)])]),   # v15: one tiffin shot each
     ('sync', 68.40, 72.42),                     # her: "aur taste aur quality har baar consistently achhi rehti hai"
@@ -349,7 +349,8 @@ for k, (pin, n, kind, speed, dz) in enumerate(frames):
         import numpy as np
         fs, F4 = f'{tmp}/v{k:03d}m.mp4', FPS * 4
         N = n + hd
-        sp = 1 - (1 - RAMP_MIN) * np.sin(np.pi * (np.arange(N) + 0.5) / N) ** 2
+        rmin = 1.0 if 63.3 < pin < 63.7 else RAMP_MIN    # v30: the dosa with the spatula on it, a steady gentle slow
+        sp = 1 - (1 - rmin) * np.sin(np.pi * (np.arange(N) + 0.5) / N) ** 2
         sp *= speed * N / sp.sum()                     # same length of her shot as a steady x{speed}
         idx = np.round(np.r_[0, np.cumsum(sp)[:-1]] * 4).astype(int)
         dec = subprocess.Popen(['ffmpeg', '-v', 'error', '-i', f, '-vf', f'minterpolate=fps={F4}:mi_mode=mci:mc_mode=aobmc:'
@@ -1003,7 +1004,7 @@ def place(t, name, db, dur=3.0, start=0.0):
     y = foley(name, dur, start, db); i = int(t * 48000)
     ftrack[i:i + len(y)] += y[:max(0, len(ftrack) - i)]
 # v24 (her note): no pops, squish, swoosh, pour, stir or sparkle: only the flip, a real utensil on the tawa
-a, b = shot_t(in_shot(64.97, 66.33)); place(a + 0.25, 'spatula-flip', -30, 1.0)
+# v30: the flip shot is gone, and its spatula sound with it
 import wave
 with wave.open(f'{tmp}/foley.wav', 'wb') as wf:
     wf.setnchannels(1); wf.setsampwidth(2); wf.setframerate(48000)
