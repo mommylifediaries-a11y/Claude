@@ -267,7 +267,7 @@ def calendars(out, t, mask_fn=None, base=None):
     if 26.29 <= t < 31.0:            # "our Monday diet plan never reaches Monday": Thu, Fri, Sat, Sun... and it stops on Sunday
         days = [('2', 'Diet from Monday!', RED, 'THURSDAY'), ('3', 'Diet from Monday!', RED, 'FRIDAY'),
                 ('4', 'Diet from Monday!', RED, 'SATURDAY'), ('5', 'Diet from Monday!', RED, 'SUNDAY')]
-        calendar(out, t, 26.29, 31.0, days, [26.74, 27.18, 27.72], fail=28.71, pos=(.75, .15),
+        calendar(out, t, 26.29, 31.0, days, [26.74, 27.18, 27.72], fail=28.71, pos=(.69, .125), size=1.15,
                  mask=mask_fn(base) if mask_fn is not None else None)
     calendar(out, t, 80.74, 83.15, [('6', 'Diet starts!'), ('TODAY', 'Diet started!', GREEN)], [], tear=81.6,
              mask=mask_fn(base) if mask_fn is not None else None)
