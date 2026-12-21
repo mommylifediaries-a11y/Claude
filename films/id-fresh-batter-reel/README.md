@@ -174,3 +174,12 @@ above the pack). Set `WORK=` to a scratch folder for the temporary files.
 - Grade: her pick, option 3 "Bright natural" (grade-options.pdf): lifted mids, soft highlight roll-off, light warmth, saturation 1.05; sofa shots lifted to match. No skin or white above 250 on any shot.
 - Sounds: only real ones (pack crinkle, steel lid, steam, sizzle, dosa flip). No pops, squish, swoosh, pour, stir, sparkle or whooshes on cuts.
 - Captions up off the bottom: South Indian Food / Udvir's Favourite in green above Udvir's head; brand big on her shirt above the pack; Morning Rush Sorted small, green, on the wall; No Preservatives and Consistent Taste & Quality higher.
+
+## v25 / v26 (2026-12-21)
+- All captions white at the bottom (0.5, 0.88), like "Rainbow Dosa"; brand on the shirt and the end brand made bigger.
+- Idli break in slow motion (x0.5); corn shot trimmed to the clean placing part.
+- Bright natural grade, plus a background-only lift on 13 dark food shots (food colour unchanged).
+- Only real sounds kept: pack crinkle, lid, steam, sizzles, spatula flip.
+- Rainbow dosa swirl made symmetric with a soft natural orange ring (`dosa_symmetry.py`).
+- Folded dosa: green/yellow/orange rings grown bigger, yellow kept, natural orange on the inner part.
+- Previews: `previews/reel-v26.mp4`, `previews/dosa-part-v26.mp4`.
