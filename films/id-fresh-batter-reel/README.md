@@ -215,5 +215,5 @@ above the pack). Set `WORK=` to a scratch folder for the temporary files.
   her hand and the steel bowl are never painted.
 - `dosa_clip.py`: the folded dosa shows the same rings in the same widths around the middle of the fold, tracked on
   the dosa, colour only on the dosa itself, its own grain kept.
-- `splice_frames.py` puts the worked frames back into the reel (frames 1240-1362 at 1080p).
+- `splice_frames.py` can put the worked frames back into the reel later; NOT used in the main reel yet (her note: dosa work stays separate until she says).
 - Stills: `dosa-storyboard.jpg`. Previews: `previews/reel-v30.mp4`, `previews/dosa-part-v31.mp4`.
