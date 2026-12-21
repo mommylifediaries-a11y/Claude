@@ -63,9 +63,20 @@ SEQ = [
         (24.09, [(33.40, 34.03), (34.03, 35.20)]),   # "Panda Idlis"                      raisins on, the panda done
         (25.66, [(42.00, 43.55)]),              # (a held beat) "and my"                  the panda idli torn open: so soft
         (26.18, ['SPLIT']),                     # "Rainbow Dosa... itni saari varieties"  red and green mixed, two halves
-        (40.40, [(55.17, 56.93)]),              # "...ke"                                 poured on the pan
-        (41.60, [(59.30, 60.57), (60.57, 61.35)]),   # v23 (her note: blur): the swirl's sharp part              # "regular breakfast aur lunch"           the rainbow swirl
-        (42.95, [(63.40, 64.97)])]),   # "ban jaate hain more exciting"  the dosa on the pan, spatula on it (v30: her note, the flip shot removed)
+        # v32 (her note, DOSA_C): the rings built up one colour at a time, only shots without her hands:
+        # pink (her clip C0316.mov), green, yellow, white (her clip C0316.mp4), then the swirl with its orange ring
+        *([(40.40, ['C16PINK']),                 # "...ke"                                 pink batter on the tawa
+           (40.95, [(56.05, 56.50)]),            #                                         green ring round the pink
+           (41.60, ['C16YEL']),                  # "regular breakfast aur lunch"           yellow in the middle
+           (42.28, ['C16WHITE']),                #                                         white in the middle
+           (42.95, [(60.57, 63.40)])]            # "ban jaate hain more exciting"          the swirl, orange ring
+          if os.environ.get('DOSA_C') else
+          [(40.40, [(55.17, 56.93)]),            # "...ke"                                 poured on the pan
+           *([(41.60, [(59.30, 60.57), (60.57, 63.40)]),   # v32 idea B (her note: no spatula shot): the finished swirl held longer
+           (43.70, [(66.40, 68.30)])]                # "...more exciting"  the cooked dosa lying on the pan, swirl melts into it
+          if os.environ.get('DOSA_B') else
+          [(41.60, [(59.30, 60.57), (60.57, 61.35)]),   # v23 (her note: blur): the swirl's sharp part              # "regular breakfast aur lunch"           the rainbow swirl
+           (42.95, [(63.40, 64.97)])])])]),   # "ban jaate hain more exciting"  the dosa on the pan, spatula on it (v30: her note, the flip shot removed)
     ('vo', (45.71, 51.40), [                    # packing, with her trust line under it (her pick)
         (45.71, [(72.50, 75.00), (75.00, 77.67), (79.07, 80.27), (83.33, 85.07)])]),   # v15: one tiffin shot each
     ('sync', 68.40, 72.42),                     # her: "aur taste aur quality har baar consistently achhi rehti hai"
@@ -80,6 +91,11 @@ SEQ = [
 SLOW = {24.17: 0.625, 26.17: 0.625, 30.37: 0.65, 28.60: 0.6}   # v27 (her note): the idli torn at its own speed   # v25: one clean corn placed, the idli torn in slow motion   # v17 (her pick 5): the batter pours in slow motion (frames made in between)
 RAMP_MIN = 0.25            # v18 (cinematic): a speed ramp, full speed -> x0.25 in the middle of the pour -> full speed
 UPARTS = {'UDVIR': (0.0, 1.9), 'UDVIR2': (1.9, 2.7)}   # her Udvir clip, in two parts: first bite / happy chewing
+# v32 (her note): her clips C0316 (upright), the swirl ones framed on the tawa: (file, in, out, crop)
+C16 = os.environ.get('C16DIR', '')
+EXTS = {'C16PINK': (os.path.join(C16, 'C0316.mov'), 0.8, 1.5, 'null'),                         # pink on the tawa (100 fps, upright)
+        'C16YEL': (os.path.join(C16, 'C0316.mp4'), 0.3, 1.0, 'crop=600:1066:60:130'),          # yellow in the middle
+        'C16WHITE': (os.path.join(C16, 'C0316.mp4'), 8.3, 9.0, 'crop=600:1066:60:130')}        # white in the middle
 # v17 (her pick 3), the three-dish frame, top to bottom: (phone in, out, zoom, centre x, centre y)
 # v18 (her note: the dosa and idli were cut off): each band is framed so the whole dish shows
 # (zoom below 1: the whole dish, with a soft blurred copy of the same shot filling the sides)
@@ -254,6 +270,7 @@ TOTAL = sum(fr[1] for fr in frames) / FPS
 CAMS = [('in', 1.00, 1.06, 0.5, 0.5, 0.5, 0.5), ('in', 1.00, 1.06, 0.5, 0.5, 0.5, 0.5),
         ('out', 1.06, 1.00, 0.5, 0.5, 0.5, 0.5)]     # v15 (her v14 note, R11): a calm push in, now and then a pull out
 FRAME = {42.00: ('still', 1.30, 1.30, 0.40, 0.53, 0.40, 0.53),   # v27: the idli she tears, in the centre of the screen
+         56.12: ('still', 1.35, 1.38, 0.63, 0.55, 0.63, 0.55),   # v32: the green ring, her ladle kept out of frame
          26.33: ('tilt', 1.20, 1.23, 0.5, 0.41, 0.5, 0.59)}      # v28 (her note): the idli pour, camera moving top to bottom     # v15 (her v14 note, R11): a calm push in, now and then a pull out
 
 
@@ -300,6 +317,12 @@ for k, (pin, n, kind, speed, dz) in enumerate(frames):
     hd = DZ if dz else 0
     if pin == 'SPLIT':      # made after the camera moves (it starts on the last frame of the shot before)
         put(k, (pin, n, 0)); continue
+    if pin in EXTS:         # her C0316 clips, upright, at their own speed
+        src_, ua, ub, crop = EXTS[pin]
+        run(['ffmpeg', '-v', 'error', '-y', '-ss', f'{ua:.3f}', '-i', src_, '-vf',
+             f'{crop},scale={W}:{H}:flags=lanczos,unsharp=5:5:0.6,fps={FPS},{GRADE}', '-frames:v', str(n), '-an',
+             '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18', '-pix_fmt', 'yuv420p', f])
+        put(k, (f, n, 0)); continue
     if pin in UPARTS:       # her clip, slowed just enough to fill the line (shot at 100 fps)
         ua, ub = UPARTS[pin]
         run(['ffmpeg', '-v', 'error', '-y', '-ss', f'{ua:.3f}', '-t', f'{ub - ua:.3f}', '-i', UDVIR, '-vf',
@@ -755,7 +778,7 @@ cap(out_of('V', 2.80), out_of('V', 4.42), cap_rgba(["Udvir's Favourite"], C), 0.
 a, b = shot_t(in_shot(18.86, 20.97)); cap(a + 0.25, b, brand_rgba(int(H * 0.052)), 0.5, 0.40)   # v24 her note: big, on her shirt above the pack
 a, b = shot_t(in_shot(30.37, 31.80)); cap(a + 0.1, b, cap_rgba(['Sunflower Idlis'], C), 0.5, 0.86)
 a, b = shot_t(in_shot(33.40, 34.03))[0], shot_t(in_shot(34.03, 35.20))[1]; cap(a + 0.1, b, cap_rgba(['Panda Idlis'], C), 0.5, 0.86)
-a, b = shot_t(in_shot(59.0, 60.57))[0], shot_t(in_shot(60.57, 63.40))[1]; cap(a + 0.1, b, cap_rgba(['Rainbow Dosa'], C), 0.5, 0.88)
+a, b = (shot_t(lambda p: p == 'C16YEL')[0] if os.environ.get('DOSA_C') else shot_t(in_shot(59.0, 60.57))[0]), shot_t(in_shot(60.57, 63.40))[1]; cap(a + 0.1, b, cap_rgba(['Rainbow Dosa'], C), 0.5, 0.88)
 a, b = shot_t(in_shot(83.33, 85.07)); cap(a + 0.05, b, cap_rgba(['No Preservatives'], C), 0.5, 0.88)
 cap(out_of('P', 69.40), out_of('P', 71.95), cap_rgba(['Consistent Taste & Quality'], C), 0.5, 0.88)
 cap(out_of('P', 85.96), out_of('P', 88.25), cap_rgba(['Morning Rush Sorted'], C), 0.5, 0.88)   # v24: small, up on the wall
@@ -805,7 +828,7 @@ lead = leak_clip(f'{tmp}/leak')
 # (dosa, batter, corn, raisins, hands) is masked out and left exactly as shot. Shown to her in dark-shots-v2.pdf.
 BGLIFT = [((23.10, 24.17), 1.25), ((28.60, 29.25), 1.40), ((30.37, 31.80), 1.35), ((33.40, 34.03), 1.50),
           ((34.03, 35.20), 1.35), ((55.17, 56.93), 1.30), ((59.30, 60.57), 1.35), ((60.57, 61.35), 1.35),
-          ((63.40, 64.97), 1.45), ((64.97, 66.33), 1.60), ((75.00, 77.67), 1.40), ((79.07, 80.27), 1.40),   # v29: matched
+          ((63.40, 64.97), 1.45), ((64.97, 66.33), 1.60), ((66.33, 68.40), 1.45), ((75.00, 77.67), 1.40), ((79.07, 80.27), 1.40),   # v29: matched
           ((83.33, 85.07), 1.40)]
 STRENGTH = 0.6        # a gentle lift: the strong one made the tawa flat grey
 lift = {}
@@ -820,7 +843,7 @@ SYM, BLUE = set(), set()
 for k, fr in enumerate(frames):
     if isinstance(fr[0], str): continue
     rng = range(round(fstart[k] * FPS), round(fstart[k + 1] * FPS))
-    if 60.57 <= fr[0] < 61.35: SYM.update(rng)
+    if 60.57 <= fr[0] < (63.40 if os.environ.get('DOSA_B') or os.environ.get('DOSA_C') else 61.35): SYM.update(rng)
     # v27 (her note): the folded-dosa work is done separately, not in the main video      # the cooked dosa: an orange touch (her note)
 
 
