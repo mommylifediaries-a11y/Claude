@@ -795,6 +795,41 @@ def words_frame(t, canvas):
 
 LEAK_BEFORE = lambda pin: pin == 'UDVIR' or in_shot(72.50, 75.0)(pin) or at(68.40)(pin)   # v15: Udvir, packing, her, sofa   # v13: light leak into Udvir and into the sofa; other parts have moves
 lead = leak_clip(f'{tmp}/leak')
+# v25 (her note: the idli and dosa shots look darker than the talking shots, but the dosa's colour must not change):
+# only the dull background (tawa, plate, table) is lifted, gently, keeping pure black black; anything with colour
+# (dosa, batter, corn, raisins, hands) is masked out and left exactly as shot. Shown to her in dark-shots-v2.pdf.
+BGLIFT = [((23.10, 24.17), 1.25), ((28.60, 29.25), 1.40), ((30.37, 31.80), 1.35), ((33.40, 34.03), 1.50),
+          ((34.03, 35.20), 1.35), ((55.17, 56.93), 1.30), ((59.30, 60.57), 1.35), ((60.57, 61.35), 1.35),
+          ((63.40, 64.97), 1.45), ((64.97, 66.33), 1.60), ((75.00, 77.67), 1.25), ((79.07, 80.27), 1.25),
+          ((83.33, 85.07), 1.30)]
+STRENGTH = 0.6        # a gentle lift: the strong one made the tawa flat grey
+lift = {}
+for k, fr in enumerate(frames):
+    g = next((g for (a, b), g in BGLIFT if not isinstance(fr[0], str) and a <= fr[0] < b), None)
+    if g: lift.update({i: 1 + (g - 1) * STRENGTH for i in range(round(fstart[k] * FPS), round(fstart[k + 1] * FPS))})
+if lift:
+    dec = subprocess.Popen(['ffmpeg', '-v', 'error', '-i', f'{tmp}/pic0.mp4', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-'],
+                           stdout=subprocess.PIPE)
+    enc = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r',
+                            str(FPS), '-i', '-', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18' if H < 2000 else '14',
+                            '-pix_fmt', 'yuv420p', f'{tmp}/pic0b.mp4'], stdin=subprocess.PIPE)
+    luts, i = {}, 0
+    while True:
+        buf = dec.stdout.read(W * H * 3)
+        if len(buf) < W * H * 3: break
+        if i in lift:
+            a = np.frombuffer(buf, np.uint8).reshape(H, W, 3)
+            g = lift[i]
+            if g not in luts: luts[g] = np.clip(255 * ((np.arange(256) / 255) ** (1 / g)), 0, 255).astype(np.uint8)
+            sm = cv2.resize(a, (W // 4, H // 4), interpolation=cv2.INTER_AREA)
+            sat = cv2.cvtColor(sm, cv2.COLOR_BGR2HSV)[..., 1].astype(np.float32) / 255
+            w = cv2.GaussianBlur(np.clip((sat - 0.22) / 0.18, 0, 1), (0, 0), 1.5)
+            w = cv2.resize(w, (W, H), interpolation=cv2.INTER_LINEAR)[..., None]
+            buf = (a * w + cv2.LUT(a, luts[g]) * (1 - w)).astype(np.uint8).tobytes()
+        enc.stdin.write(buf); i += 1
+    enc.stdin.close(); enc.wait(); dec.wait()
+    os.replace(f'{tmp}/pic0b.mp4', f'{tmp}/pic0.mp4')
+    print(f'background lift on {len(lift)} frames', file=sys.stderr)
 cuts, t = [], 0
 for k, (pin, n, kind, speed, dz) in enumerate(frames):
     if k and LEAK_BEFORE(pin) and not LEAK_BEFORE(frames[k - 1][0]): cuts.append(t / FPS)
