@@ -34,8 +34,8 @@ VO_PAUSES = [(0.13, 1.35), (9.43, 9.86), (14.44, 14.95), (15.99, 16.27), (17.05,
 # MAX_SPEED; if there is more footage than that, each shot is trimmed to its middle. 'UDVIR' = her clip C0249.mov.
 MAX_SPEED = 1.0            # her v6 note: speeding up made the shots judder; trim to the best part instead
 SEQ = [
-    ('sync', 0.0, 18.83, [(0.0, [(81.10, 1.30)])],    # hook (v15): her first words over the packed tiffin
-     [2.10, 5.10, 6.95, 10.67, 14.40, 16.40]),        # v16 (her note: the start is all talking angles, put the effects
+    ('sync', 0.0, 18.83, [],                          # v19 (her note): the reel opens on her, no food shot first
+     [2.10, 5.10, 6.95, 10.67, 16.40]),        # v16 (her note: the start is all talking angles, put the effects
                                                       # there): her 4 angles, each split into a wide and a tight framing   # hook (v15): her first words over the packed tiffin (a tiffin shot
                                                       # the packing part no longer uses)                                           # her own cuts: each gets a move (v14)   # her to camera: "Roz subah tiffin mein kya pack karna hai..."
                                                 # v13 hook: her first words play over the rainbow batter swirl and the
@@ -47,16 +47,19 @@ SEQ = [
     # One run of voice (three sentences, a short breath between them). Her v6 notes: the idli shots all fall before
     # "Rainbow Dosa"; the steam shot short; the decorating shots slower, joined by soft dissolves so they do not jump.
     ('vo', [(9.86, 14.50), (21.37, 27.28), (38.37, 45.16)], [   # (her note: the "Bas pack kholo" line is removed)
-        (9.86, [(24.17, 26.17)]),               # "It's so convenient ki mujhe"   batter pours off the ladle
-        (11.20, [(26.17, 28.60)]),              # "baar baar batter banane ki tension" (her note) batter into the idli mould
-        (13.40, [(28.60, 30.37), (31.80, 34.03), (35.20, 37.13)], 1.0, 1),   # v15: one corn shot, one raisin shot  # "...nahi rehti / Aaj main bana rahi
-                                                # hoon mere special"  corn petals, raisin eyes, steamer lid (back in, v8): soft dissolves
-        (24.05, [(37.13, 38.63)], 1.0),  # "Sunflower Idlis"  steamed idlis (short, her note), lifted out
-        (25.35, [(41.57, 43.87)], 1.0),         # "Panda Idlis"                    panda idli pulled apart; idli section ends here
-        (26.45, ['SPLIT']),                     # v17 (her pick 3): "& my Rainbow Dosa / batter mein itni saari
-                                                # varieties": the three dishes stacked in one frame
-        (39.80, [(43.87, 46.30), (51.43, 53.40), (55.17, 56.93), (60.57, 63.40)])]),   # "aur mere bachche ke regular
-                                                # breakfast aur lunch... more exciting": the rainbow dosa being made
+        # v19 (her notes): every shot on the words she says; her decorating shots (eyes, nose) and the two dosa shots
+        # on the pan are back; the three-dish frame is gone; the panda idli torn open (how soft it is) lands on a beat.
+        (9.86, [(24.17, 26.17)]),               # "It's so convenient ki mujhe"           batter pours off the ladle (ramp)
+        (11.20, [(26.17, 28.60)]),              # "baar baar batter banane ki"            batter into the mould (ramp)
+        (13.40, [(28.60, 30.37)]),              # "tension hi nahi rehti / main bana rahi hoon mere special"
+                                                #                                          corn petals around it (ramp)
+        (24.05, [(30.37, 31.80)]),              # "Sunflower Idlis"   eyes and nose go on: the sunflower face
+        (25.35, [(32.70, 34.03)]),              # "Panda Idlis"       raisin eyes go on: the panda face
+        (26.45, [(60.57, 63.40), (47.67, 49.37)]),   # "& my Rainbow Dosa / batter mein itni saari varieties"
+                                                #                     the rainbow swirl on the tawa; the coloured batters
+        (39.80, [(37.13, 38.63)]),              # "aur mere bachche ke"                    the steamed idlis
+        (41.60, [(41.57, 43.87)]),              # "regular breakfast aur lunch"           panda idli torn open: so soft
+        (42.95, [(63.40, 64.97), (64.97, 66.33)])]),   # "ban jaate hain more exciting"  the dosa on the pan, flipped
     ('vo', (45.71, 51.40), [                    # packing, with her trust line under it (her pick)
         (45.71, [(72.50, 75.00), (75.00, 77.67), (79.07, 80.27), (83.33, 85.07)])]),   # v15: one tiffin shot each
     ('sync', 68.40, 72.42),                     # her: "aur taste aur quality har baar consistently achhi rehti hai"
@@ -67,7 +70,7 @@ SEQ = [
 ]
 # Her v11 note (the dosa jerk): her reel has cuts the first shot list missed, at 34.03, 49.37, 56.93, 58.67, 66.33 and
 # 103.40 (found by frame difference); every shot range above now stays inside one real shot.
-SLOW = {24.17: 0.625, 26.17: 0.625}   # v17 (her pick 5): the batter pours in slow motion (frames made in between)
+SLOW = {24.17: 0.625, 26.17: 0.625, 28.60: 0.45}   # v17 (her pick 5): the batter pours in slow motion (frames made in between)
 RAMP_MIN = 0.25            # v18 (cinematic): a speed ramp, full speed -> x0.25 in the middle of the pour -> full speed
 UPARTS = {'UDVIR': (0.0, 1.9), 'UDVIR2': (1.9, 2.7)}   # her Udvir clip, in two parts: first bite / happy chewing
 # v17 (her pick 3), the three-dish frame, top to bottom: (phone in, out, zoom, centre x, centre y)
@@ -241,18 +244,18 @@ CAMS = [('in', 1.00, 1.06, 0.5, 0.5, 0.5, 0.5), ('in', 1.00, 1.06, 0.5, 0.5, 0.5
 # (rule on the incoming shot's phone in-point, kind, options, frames, sound)
 def in_shot(a, b): return lambda pin: not isinstance(pin, str) and a <= pin < b
 def at(x): return lambda pin: not isinstance(pin, str) and abs(pin - x) < 0.03
-TIGHT = {2.10: (0.55, 0.35), 6.95: (0.53, 0.43), 14.40: (0.42, 0.45)}   # v16: tight framing (x1.2) on her face
+TIGHT = {2.10: (0.55, 0.35), 6.95: (0.53, 0.43)}
+# v19 (her note): "Wo fresh, healthy aur tasty ho": the camera steps in on her face on each word, on the beat
+PUNCH = {10.67: ((0.44, 0.36), [(14.18, 1.12), (14.73, 1.24), (15.46, 1.36)])}   # v16: tight framing (x1.2) on her face
 MOVES_AT = [      # v15 (her v14 note "itne jhatke"): clean cuts like her references, a move only where the scene changes
     # v16, the opening (her talking angles): a reframe on each new thought, a different move on each new angle
-    (at(1.30), 'zoomthru', {}, 12, 'zoom-in'),                               # hook tiffin -> her
     (at(2.10), 'zoomcut', {'z': 1.2, 'f': (0.55, 0.30)}, 10, None),          # -> tight on "ye sawaal toh har mom ko..."
     (at(5.10), 'spin', {'d': 1}, 10, 'reverse-whoosh'),                     # standing -> sitting: spin whip (her own reel)
     (at(6.95), 'zoomcut', {'z': 1.2, 'f': (0.53, 0.38)}, 10, None),          # -> tight on "Udvir ko roz variety..."
     (at(10.67), 'whip', {'d': -1}, 9, 'whoosh-fast'),                       # new angle: whip pan
-    (at(14.40), 'zoomcut', {'z': 1.2, 'f': (0.42, 0.40)}, 10, None),         # -> tight
     (at(16.40), 'push', {'f': (0.5, 0.35)}, 10, 'zoom-in'),                 # new angle: push through
     (in_shot(37.13, 38.63), 'glow', {}, 14, 'sparkle'),            # lid comes off -> steam blooms into the idlis
-    (in_shot(43.87, 46.30), 'cube', {'d': 1}, 16, 'whoosh-deep'),  # idlis -> Rainbow Dosa: the one 3D cube turn
+    (in_shot(60.57, 63.40), 'cube', {'d': 1}, 16, 'whoosh-deep'),  # idlis -> Rainbow Dosa: the one 3D cube turn
 ]
 
 
@@ -264,8 +267,17 @@ def put(k, v):
     else: pieces.append(v)
 
 
+# CACHE=<folder of an earlier run>: a shot cut the same way there (same in-point, length, speed) is reused
+pkey = lambda pin, n, speed, dz: f"{pin if isinstance(pin, str) else f'{pin:.2f}'}|{n}|{speed:.2f}|{int(bool(dz))}"
+CACHE = {}
+if os.environ.get('CACHE') and os.path.exists(os.path.join(os.environ['CACHE'], 'cache.json')):
+    CACHE = json.load(open(os.path.join(os.environ['CACHE'], 'cache.json')))
+
+
 for k, (pin, n, kind, speed, dz) in enumerate(frames):
     if len(pieces) > k and pieces[k]: continue      # rendered by an earlier run with the same cut (REUSE; null = redo)
+    hit = CACHE.get(pkey(pin, n, speed, dz))
+    if hit and pin != 'SPLIT' and os.path.exists(hit[0]): put(k, tuple(hit)); continue
     f = f'{tmp}/v{k:03d}.mp4'
     hd = DZ if dz else 0
     if pin == 'SPLIT':      # made after the camera moves (it starts on the last frame of the shot before)
@@ -336,6 +348,7 @@ for k, (pin, n, kind, speed, dz) in enumerate(frames):
         f = fs
     put(k, (f, n, hd))
 json.dump(pieces, open(f'{tmp}/pieces.json', 'w'))
+json.dump({pkey(fr[0], fr[1], fr[3], fr[4]): pc for fr, pc in zip(frames, pieces)}, open(f'{tmp}/cache.json', 'w'))
 
 import numpy as np, cv2
 sys.path.insert(0, HERE)
@@ -344,7 +357,7 @@ import trans
 
 def camera(k, f, total, move):
     """rewrite piece f with a slow camera move, frame by frame with sub-pixel accuracy (no stepping)"""
-    name, z0, z1, x0, y0, x1, y1 = move
+    name, z0, z1, x0, y0, x1, y1 = move[:7]
     out = f'{tmp}/c{k:03d}.mp4'
     dec = subprocess.Popen(['ffmpeg', '-v', 'error', '-i', f, '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-'], stdout=subprocess.PIPE)
     enc = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r', str(FPS),
@@ -356,6 +369,9 @@ def camera(k, f, total, move):
         if len(buf) < W * H * 3: break
         u = i / max(1, total - 1); e = u * u * (3 - 2 * u) * 0.35 + u * 0.65       # nearly constant speed, soft ends
         z = z0 + (z1 - z0) * e
+        for tk, zk in (move[7] if len(move) > 7 else []):      # punch-ins: a quick eased step to zk at frame tk
+            v = min(1.0, max(0.0, (i - tk) / 5)); v = 1 - (1 - v) ** 3
+            if v > 0: z = z + (zk - z) * v
         cx, cy = (x0 + (x1 - x0) * e) * W, (y0 + (y1 - y0) * e) * H
         cx = min(max(cx, W / 2 / z), W - W / 2 / z); cy = min(max(cy, H / 2 / z), H - H / 2 / z)   # never past the edge
         M = np.float32([[z, 0, W / 2 - z * cx], [0, z, H / 2 - z * cy]])
@@ -419,12 +435,18 @@ def make_split(k, n):
     return out
 
 
-ci = 0
+ci, sfx = 0, []
+fstart0 = [sum(fr[1] for fr in frames[:k]) / FPS for k in range(len(frames) + 1)]
 for k, (f, n, hd) in enumerate(pieces):
     if f == 'SPLIT':
         pieces[k] = (make_split(k, n), n, hd); continue
     if frames[k][2] == 'vo':
         pieces[k] = (camera(k, f, n + hd, CAMS[ci % len(CAMS)]), n, hd); ci += 1
+    elif any(abs(frames[k][0] - t) < 0.03 for t in PUNCH):
+        (cx, cy), steps = next(v for t, v in PUNCH.items() if abs(frames[k][0] - t) < 0.03)
+        fk = [(round((tp - frames[k][0]) * FPS), zk) for tp, zk in steps]
+        pieces[k] = (camera(k, f, n + hd, ('punch', 1.0, 1.03, cx, cy, cx, cy, fk)), n, hd)
+        sfx.extend((fstart0[k] + tk / FPS, 'punch', 'beat') for tk, _ in fk)
     elif any(abs(frames[k][0] - t) < 0.03 for t in TIGHT):   # v16: tight framing, still drifting in a little
         cx, cy = next(v for t, v in TIGHT.items() if abs(frames[k][0] - t) < 0.03)
         pieces[k] = (camera(k, f, n + hd, ('tight', 1.20, 1.24, cx, cy, cx, cy)), n, hd)
@@ -435,7 +457,7 @@ for k, (f, n, hd) in enumerate(pieces):
 # the scene moves: composited frame by frame (half the move from the end of the outgoing shot, half from the start of
 # the incoming one, so no frame of a neighbouring shot is ever used and the length does not change)
 trim = [[0, 0] for _ in pieces]           # frames cut from the start / end of each piece
-tclip, sfx, tstart = {}, [], 0
+tclip, tstart = {}, 0
 starts = []
 for k, (f, n, hd) in enumerate(pieces):
     starts.append(tstart); tstart += n
@@ -600,24 +622,63 @@ def text_rgba(lines, font, size, keys='', tag=False):
     return np.array(out)
 
 
-WORDS = []      # (from, to, picture, centre x, centre y, pop size at start, frames to pop out)
-def add(t0, t1, lines, size, cy, keys='', font=BOLD, cx=0.47, s0=0.6, pout=5, tag=True):
+# v19 (her notes: words sat on the food, the vegetables, her hands): every word is placed where the picture is
+# emptiest at that moment: a map of what matters in each frame (detail, colour, skin: food, hands, face, the pack) is
+# made from the finished picture, and the words go to the quietest place inside the Instagram safe area. Subtitles
+# keep one place for a whole shot so they never jump about.
+def cost_maps(path, fps=6, w=135, h=240):
+    raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', path, '-vf', f'fps={fps},scale={w}:{h}', '-f', 'rawvideo',
+                          '-pix_fmt', 'bgr24', '-'], capture_output=True).stdout
+    fr = np.frombuffer(raw, np.uint8).reshape(-1, h, w, 3)
+    out = []
+    for im in fr:
+        g = cv2.GaussianBlur(cv2.cvtColor(im, cv2.COLOR_BGR2GRAY).astype(np.float32), (3, 3), 0)
+        e = np.hypot(cv2.Sobel(g, cv2.CV_32F, 1, 0), cv2.Sobel(g, cv2.CV_32F, 0, 1))
+        e = np.clip(e / 60, 0, 1)
+        hsv = cv2.cvtColor(im, cv2.COLOR_BGR2HSV); sat = hsv[..., 1] / 255 * (hsv[..., 2] > 40)
+        ycc = cv2.cvtColor(im, cv2.COLOR_BGR2YCrCb)
+        skin = ((ycc[..., 0] > 90) & (ycc[..., 1] > 138) & (ycc[..., 1] < 175) & (ycc[..., 2] > 80) & (ycc[..., 2] < 128)).astype(np.float32)
+        c = 0.9 * e + 0.6 * sat + 1.2 * cv2.GaussianBlur(skin, (9, 9), 0)
+        out.append(cv2.blur(c, (9, 9)))
+    return np.array(out, np.float32), fps
+
+
+CMAP, CFPS = cost_maps(f'{tmp}/pic0.mp4')
+
+
+def best_y(t0, t1, img, cands, cx=0.47, avoid=()):
+    """centre height for img shown from t0 to t1: the quietest of the candidate places, clear of the bands in avoid"""
+    n, mh, mw = CMAP.shape
+    a, b = int(t0 * CFPS), max(int(t0 * CFPS) + 1, int(t1 * CFPS))
+    m = CMAP[min(a, n - 1):min(b, n)].mean(0)
+    hh, ww = img.shape[0] / H * 0.62, img.shape[1] / W * 0.85     # the letters, not the empty margin around them
+    xa, xb = int((cx - ww / 2) * mw), int((cx + ww / 2) * mw)
+    best = None
+    for cy in cands:
+        ya, yb = int((cy - hh / 2) * mh), max(int((cy - hh / 2) * mh) + 1, int((cy + hh / 2) * mh))
+        c = float(m[ya:yb, max(0, xa):xb].mean())
+        if any(lo - hh / 2 < cy < hi + hh / 2 for lo, hi in avoid): c += 10
+        if best is None or c < best[0]: best = (c, cy)
+    return best[1]
+
+
+SPECS = []      # (from, to, picture, centre x, preferred height, pop size, pop-out frames, kind)
+def add(t0, t1, lines, size, pref, keys='', font=BOLD, cx=0.47, s0=0.6, pout=5, tag=True, kind='title'):
     if t0 is not None and t1 is not None and t1 > t0 + 0.1:
-        WORDS.append((t0, t1, text_rgba(lines, font, int(H * size), keys, tag), cx, cy, s0, pout))
+        SPECS.append([t0, t1, text_rgba(lines, font, int(H * size), keys, tag), cx, pref, s0, pout, kind])
 
 
-# 6. the hook, over the packed tiffin and her first words (below her face)
-add(0.03, 1.95, ['Tiffin Mein Roz', 'Kya Pack Karein?'], 0.040, 0.62)
-# 7. the brand, the moment she says it (above the pack, never on it)
-add(out_of('V', 6.28), out_of('V', 8.25), ['iD Fresh'], 0.046, 0.15)
-add(out_of('V', 6.28) + 0.1, out_of('V', 8.25), ['Idly & Dosa Batter'], 0.030, 0.205)
-add(out_of('V', 49.75), out_of('V', 51.39) + 0.35, ['No Preservatives'], 0.034, 0.16)
-# 2. the dish names
-a, b = shot_t(in_shot(37.13, 38.63)); add(a + 0.3, b, ['Sunflower Idli'], 0.036, 0.16)
-a, b = shot_t(in_shot(41.57, 43.87)); add(a + 0.1, b, ['Panda Idli'], 0.036, 0.66)
-a, b = shot_t(lambda p: p == 'SPLIT'); add(a + 0.5, b - 0.05, ['Rainbow Dosa'], 0.036, 0.60)   # on the line above the dosa
-# 8. Udvir's verdict on his own shot, above his head
-a, b = shot_t(lambda p: p == 'UDVIR2'); add(a + 0.15, b - 0.05, ['"Mumma, Bahut Tasty Tha!"'], 0.030, 0.155, cx=0.5)
+# 6. the hook, on her first words
+add(0.03, 1.95, ['Tiffin Mein Roz', 'Kya Pack Karein?'], 0.040, 0.56)
+# 7. the brand, the moment she says it
+add(out_of('V', 6.28), out_of('V', 8.25), ['iD Fresh', 'Idly & Dosa Batter'], 0.036, 0.17)
+add(out_of('V', 49.75), out_of('V', 51.39) + 0.35, ['No Preservatives'], 0.034, 'auto')
+# 2. the dish names, on the shots where she makes each one
+a, b = shot_t(in_shot(30.37, 31.80)); add(a + 0.1, b, ['Sunflower Idli'], 0.036, 'auto')
+a, b = shot_t(in_shot(32.70, 34.03)); add(a + 0.1, b, ['Panda Idli'], 0.036, 'auto')
+a, b = shot_t(in_shot(60.57, 63.40)); add(a + 0.3, b, ['Rainbow Dosa'], 0.036, 'auto')
+# 8. Udvir's verdict on his own shot
+a, b = shot_t(lambda p: p == 'UDVIR2'); add(a + 0.15, b - 0.05, ['"Mumma, Bahut Tasty Tha!"'], 0.030, 0.15, cx=0.5)
 # the end words
 a, b = shot_t(at(103.43)); add(a + 0.45, b + 1, ['Try iD Fresh', 'Idly & Dosa Batter'], 0.036, 0.17)
 # 1. subtitles: short phrases, the next one replaces the last without a gap
@@ -629,11 +690,30 @@ for i, (t0, t1, txt, keys) in enumerate(subs):
     f = ImageFont.truetype(SANS, int(H * 0.025))
     w = txt.split(' ')
     lines = [txt] if f.getlength(txt) < W * 0.72 else [' '.join(w[:(len(w) + 1) // 2]), ' '.join(w[(len(w) + 1) // 2:])]
-    add(t0, t1, lines, 0.025, 0.75, keys, SANS, s0=0.85, pout=0 if t1 == nxt else 3, tag=False)
+    add(t0, t1, lines, 0.025, 0.72, keys, SANS, s0=0.85, pout=0 if t1 == nxt else 3, tag=False, kind='sub')
     srt.append((t0, t1, txt))
 with open(os.path.splitext(OUT)[0] + '.srt', 'w') as fh:
     st = lambda t: f'{int(t // 3600):02d}:{int(t % 3600 // 60):02d}:{int(t % 60):02d},{int(t * 1000 % 1000):03d}'
     fh.writelines(f'{i + 1}\n{st(a)} --> {st(b)}\n{x}\n\n' for i, (a, b, x) in enumerate(srt))
+
+WORDS, placed = [], []
+for k in range(len(frames)):              # subtitles: one place per shot
+    a, b = fstart[k], fstart[k + 1]
+    here = [sp for sp in SPECS if sp[7] == 'sub' and a <= (sp[0] + sp[1]) / 2 < b]
+    if not here: continue
+    big = max((sp[2] for sp in here), key=lambda im: im.shape[0] * im.shape[1])
+    talk = frames[k][2] == 'sync'
+    ta, tb = max(a, min(sp[0] for sp in here)), min(b, max(sp[1] for sp in here))
+    fixed = [(q[4] - 0.08, q[4] + 0.08) for q in SPECS if q[7] != 'sub' and isinstance(q[4], float) and q[0] < tb and ta < q[1]]
+    cy = best_y(ta, tb, big, [0.56] if talk else [0.2, 0.77], avoid=fixed)   # never on a fixed title (Udvir's line)
+    for sp in here:
+        WORDS.append((sp[0], sp[1], sp[2], sp[3], cy, sp[5], sp[6])); placed.append((sp[0], sp[1], cy, sp[2].shape[0] / H))
+for sp in SPECS:                          # titles: their own quiet place, never on a subtitle
+    if sp[7] == 'sub': continue
+    av = [(cy - h * 0.4, cy + h * 0.4) for t0, t1, cy, h in placed if t0 < sp[1] and sp[0] < t1]
+    cands = [sp[4]] if isinstance(sp[4], float) else [0.17, 0.77]
+    WORDS.append((sp[0], sp[1], sp[2], sp[3], best_y(sp[0], sp[1], sp[2], cands, sp[3], av), sp[5], sp[6]))
+print('words at', ' '.join(f'{w[0]:.1f}:{w[4]:.2f}' for w in WORDS), file=sys.stderr)
 
 
 def words_frame(t, canvas):
@@ -773,7 +853,7 @@ os.replace(f'{tmp}/voicef.wav', f'{tmp}/voice.wav')
 # leaks an airy reverse whoosh. Each sound is placed so its loudest moment lands on the cut.
 SFXDIR = os.path.join(HERE, '..', '..', 'my-styles', 'reel-moves', 'sfx', 'sounds')
 PEAK = {'punch': 0.01, 'camera-shutter': 0.09, 'whoosh-fast': 0.12, 'zoom-in': 0.25, 'swipe': 0.10, 'sparkle': 0.11, 'whoosh-deep': 0.24, 'reverse-whoosh': 0.34}
-GAIN = {'punch': 0.25, 'camera-shutter': 0.30, 'whoosh-fast': 0.30, 'zoom-in': 0.28, 'swipe': 0.30, 'sparkle': 0.22, 'whoosh-deep': 0.35, 'reverse-whoosh': 0.20}
+GAIN = {'punch': 0.14, 'camera-shutter': 0.30, 'whoosh-fast': 0.30, 'zoom-in': 0.28, 'swipe': 0.30, 'sparkle': 0.22, 'whoosh-deep': 0.35, 'reverse-whoosh': 0.20}
 sfx += [(c, 'reverse-whoosh', 'leak') for c in cuts]
 if sfx:
     ins, mixc = [], ''

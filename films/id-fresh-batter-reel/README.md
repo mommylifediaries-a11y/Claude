@@ -134,3 +134,13 @@ above the pack). Set `WORK=` to a scratch folder for the temporary files.
 - Speed ramp on the two batter pours (full speed -> x0.25 -> full speed), a warm food look and fine film grain.
 - The made-up sounds are gone; real recorded public-domain kitchen sounds (sfx/SOURCES.md) only where the action
   makes a sound: the pack, the steel lid, steam, batter on the hot tawa, sizzle.
+
+## v19 (her 9 notes on v18)
+- Opens on her (no food shot first). On "wo fresh, healthy aur tasty ho" the camera steps in on her face on each word.
+- Shots follow her words: corn petals (ramp), the sunflower face (eyes, nose) on "Sunflower Idlis", the panda face
+  (raisin eyes) on "Panda Idlis", the rainbow swirl on "Rainbow Dosa", the coloured batters on "varieties", the
+  steamed idlis, the panda idli torn open (how soft) on "regular breakfast", the dosa on the pan and flipped on
+  "more exciting". The three-dish frame is gone.
+- Words never on the food, hands, faces or pack: her talking shots carry subtitles on her shirt (above the board);
+  food shots use the quieter of a top and a bottom band (measured from the picture), titles the other band.
+- CACHE=<earlier run folder> reuses every shot cut the same way.
