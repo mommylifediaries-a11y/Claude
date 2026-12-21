@@ -457,7 +457,16 @@ def make_split(k, n):
                                   '-filter_complex', f'[0:v]scale={sw}:{sh},crop={W}:{bh}:{x0}:{y0},setpts=PTS*{f:.4f},{mi}',
                                   '-frames:v', str(m), '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-'], capture_output=True).stdout
             fr = np.frombuffer(raw, np.uint8).reshape(-1, bh, W, 3)
-            fr_all += [fr[min(i, len(fr) - 1)] for i in range(m)]
+            new = [fr[min(i, len(fr) - 1)] for i in range(m)]
+            if fr_all:       # v33 check (her note): a soft dissolve where each half changes clip, not a jump
+                K, hh = len(fr_all), 6
+                A, B = fr_all[K - 1].astype(np.float32), new[0].astype(np.float32)
+                for q in range(-hh, hh):
+                    e = (q + hh + 0.5) / (2 * hh); e = e * e * (3 - 2 * e)
+                    x = (A * (1 - e) + B * e).astype(np.uint8)
+                    if q < 0: fr_all[K + q] = x
+                    else: new[q] = x
+            fr_all += new
         bands.append(fr_all)
     back = read_frames(pieces[k - 1][0], pieces[k - 1][1] + pieces[k - 1][2] - 1, 1)[0]
     enc = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r',
@@ -829,7 +838,8 @@ lead = leak_clip(f'{tmp}/leak')
 # (dosa, batter, corn, raisins, hands) is masked out and left exactly as shot. Shown to her in dark-shots-v2.pdf.
 BGLIFT = [((23.10, 24.17), 1.25), ((28.60, 29.25), 1.40), ((30.37, 31.80), 1.35), ((33.40, 34.03), 1.50),
           ((34.03, 35.20), 1.35), ((55.17, 56.93), 1.30), ((59.30, 60.57), 1.35), ((60.57, 61.35), 1.35),
-          ((63.40, 64.97), 1.45), ((64.97, 66.33), 1.60), ((66.33, 68.40), 1.45), ((75.00, 77.67), 1.40), ((79.07, 80.27), 1.40),   # v29: matched
+          ((63.40, 64.97), 1.45), ((64.97, 66.33), 1.60), ((66.33, 68.40), 2.10),   # v33 check: brighter, it was the darkest shot
+          ((75.00, 77.67), 1.40), ((79.07, 80.27), 1.40),   # v29: matched
           ((83.33, 85.07), 1.40)]
 STRENGTH = 0.6        # a gentle lift: the strong one made the tawa flat grey
 lift = {}
@@ -1082,7 +1092,8 @@ with wave.open(f'{tmp}/foley.wav', 'wb') as wf:
     wf.setnchannels(1); wf.setsampwidth(2); wf.setframerate(48000)
     wf.writeframes((ftrack.clip(-1, 1) * 32767).astype(np.int16).tobytes())
 run(['ffmpeg', '-v', 'error', '-y', '-i', f'{tmp}/voice.wav', '-i', f'{tmp}/foley.wav', '-filter_complex',
-     '[1:a]aformat=sample_rates=48000:channel_layouts=stereo[f];[0:a][f]amix=inputs=2:normalize=0:duration=first[a]',
+     '[1:a]aformat=sample_rates=48000:channel_layouts=stereo[f];[0:a][f]amix=inputs=2:normalize=0:duration=first,'
+     'alimiter=limit=0.85:level=false[a]',      # v33 check: peaks kept under -1 dB (Instagram's re-encode can crackle)
      '-map', '[a]', '-ar', '48000', f'{tmp}/voicef.wav'])
 os.replace(f'{tmp}/voicef.wav', f'{tmp}/voice.wav')
 # v13: each move gets its own soft sound (her sound pack, my-styles/reel-moves/sfx), well under her voice; the light
