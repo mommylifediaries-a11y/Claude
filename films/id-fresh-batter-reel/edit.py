@@ -32,7 +32,7 @@ VO_PAUSES = [(0.13, 1.35), (9.43, 9.86), (14.44, 14.95), (15.99, 16.27), (17.05,
 # ('vo', voice-over range(s) in C0373, groups): each group (word time in C0373, [phone (in, out), ...]) starts on its
 # word; its shots share the time until the next group, in order, sped up together (her v4 note: quick shots) by up to
 # MAX_SPEED; if there is more footage than that, each shot is trimmed to its middle. 'UDVIR' = her clip C0249.mov.
-HOLD = {25.66: 0.55}       # v23: voice-over time -> seconds held with no words (the panda torn open, on its beat)
+HOLD = {25.66: 1.10}       # v23: voice-over time -> seconds held with no words (the panda torn open, on its beat)
 MAX_SPEED = 1.0            # her v6 note: speeding up made the shots judder; trim to the best part instead
 SEQ = [
     ('sync', 0.0, 18.83, [],                          # v19 (her note): the reel opens on her, no food shot first
@@ -56,12 +56,12 @@ SEQ = [
         # colours mixed, poured on the pan, the swirl, the dosa on the pan, flipped
         # v21 (her notes): the panda torn open only a moment, on "panda idlis"; on "rainbow dosa" her three mixing
         # shots share one screen (red stirred, green stirred, white poured), held through "itni saari varieties"
-        (21.42, [(28.60, 30.37)]),              # "main bana rahi hoon"                   corn petals (a glimpse)
+        (21.42, [(28.60, 29.25)]),              # "main bana rahi hoon"                   corn petals (a glimpse)
         # v23 (her notes): the panda a little longer; the panda torn open gets its own beat (HOLD: a moment with
         # no words under it) before "and my rainbow dosa"
         (22.90, [(30.37, 31.80)]),              # "mere special Sunflower Idlis"          eyes and nose: the sunflower face
         (24.09, [(33.40, 34.03), (34.03, 35.20)]),   # "Panda Idlis"                      raisins on, the panda done
-        (25.66, [(41.57, 43.87)]),              # (a held beat) "and my"                  the panda idli torn open: so soft
+        (25.66, [(42.00, 43.00)]),              # (a held beat) "and my"                  the panda idli torn open: so soft
         (26.18, ['SPLIT']),                     # "Rainbow Dosa... itni saari varieties"  red and green mixed, two halves
         (40.40, [(55.17, 56.93)]),              # "...ke"                                 poured on the pan
         (41.60, [(59.30, 60.57), (60.57, 61.35)]),   # v23 (her note: blur): the swirl's sharp part              # "regular breakfast aur lunch"           the rainbow swirl
@@ -77,7 +77,7 @@ SEQ = [
 ]
 # Her v11 note (the dosa jerk): her reel has cuts the first shot list missed, at 34.03, 49.37, 56.93, 58.67, 66.33 and
 # 103.40 (found by frame difference); every shot range above now stays inside one real shot.
-SLOW = {24.17: 0.625, 26.17: 0.625, 30.37: 0.75}   # v17 (her pick 5): the batter pours in slow motion (frames made in between)
+SLOW = {24.17: 0.625, 26.17: 0.625, 30.37: 0.65, 28.60: 0.6, 42.00: 0.5}   # v25: one clean corn placed, the idli torn in slow motion   # v17 (her pick 5): the batter pours in slow motion (frames made in between)
 RAMP_MIN = 0.25            # v18 (cinematic): a speed ramp, full speed -> x0.25 in the middle of the pour -> full speed
 UPARTS = {'UDVIR': (0.0, 1.9), 'UDVIR2': (1.9, 2.7)}   # her Udvir clip, in two parts: first bite / happy chewing
 # v17 (her pick 3), the three-dish frame, top to bottom: (phone in, out, zoom, centre x, centre y)
@@ -292,7 +292,8 @@ if os.environ.get('CACHE') and os.path.exists(os.path.join(os.environ['CACHE'], 
 for k, (pin, n, kind, speed, dz) in enumerate(frames):
     if len(pieces) > k and pieces[k]: continue      # rendered by an earlier run with the same cut (REUSE; null = redo)
     hit = CACHE.get(pkey(pin, n, speed, dz))
-    if hit and pin != 'SPLIT' and os.path.exists(hit[0]): put(k, tuple(hit)); continue
+    if hit and pin != 'SPLIT' and not (isinstance(pin, float) and 20.8 < pin < 21.5) and os.path.exists(hit[0]):
+        put(k, tuple(hit)); continue
     f = f'{tmp}/v{k:03d}.mp4'
     hd = DZ if dz else 0
     if pin == 'SPLIT':      # made after the camera moves (it starts on the last frame of the shot before)
@@ -317,6 +318,8 @@ for k, (pin, n, kind, speed, dz) in enumerate(frames):
              '-vf', f'scale={SW}:{SH},vidstabdetect=shakiness=10:accuracy=15:stepsize=4:result={trf}', '-f', 'null', '-'])
         cands += [f'vidstabtransform=input={trf}:{o}:interpol=bicubic,' for o in
                   ('smoothing=30:optzoom=1', 'smoothing=60:optzoom=1', 'smoothing=30:optzoom=0:zoom=6')]
+        if 20.8 < pin < 21.5:   # v25 (her note: check every jerk): the pack opening has a camera nudge; hold it still
+            cands += [f'vidstabtransform=input={trf}:smoothing=150:optzoom=1:interpol=bicubic,']
     best = None
     slow = kind == 'vo' and speed < 0.9      # slow motion: cut at normal speed, then frames made in between (below)
     rs, nf = (1.0, int(round((n + hd) * speed)) + 3) if slow else (speed, n + hd)
@@ -741,20 +744,20 @@ def cap(t0, t1, img, cx, cy):
 
 C = int(H * 0.030)
 # "South Indian food... my Udvir absolutely loves": on the empty table under his plate, in green (the table is light)
-cap(out_of('V', 1.39), out_of('V', 2.80), cap_rgba(['South Indian Food'], int(C * 0.9), GREEN), 0.38, 0.068)
-cap(out_of('V', 2.80), out_of('V', 4.42), cap_rgba(["Udvir's Favourite"], int(C * 0.9), GREEN), 0.38, 0.068)
+cap(out_of('V', 1.39), out_of('V', 2.80), cap_rgba(['South Indian Food'], C), 0.5, 0.88)
+cap(out_of('V', 2.80), out_of('V', 4.42), cap_rgba(["Udvir's Favourite"], C), 0.5, 0.88)
 # the brand, while she holds the pack up: one line on the dark table under the pack
-a, b = shot_t(in_shot(18.86, 20.97)); cap(a + 0.25, b, brand_rgba(int(H * 0.040)), 0.5, 0.395)   # v24 her note: big, on her shirt above the pack
+a, b = shot_t(in_shot(18.86, 20.97)); cap(a + 0.25, b, brand_rgba(int(H * 0.052)), 0.5, 0.40)   # v24 her note: big, on her shirt above the pack
 a, b = shot_t(in_shot(30.37, 31.80)); cap(a + 0.1, b, cap_rgba(['Sunflower Idlis'], C), 0.5, 0.86)
 a, b = shot_t(in_shot(33.40, 34.03))[0], shot_t(in_shot(34.03, 35.20))[1]; cap(a + 0.1, b, cap_rgba(['Panda Idlis'], C), 0.5, 0.86)
 a, b = shot_t(in_shot(59.0, 60.57))[0], shot_t(in_shot(60.57, 63.40))[1]; cap(a + 0.1, b, cap_rgba(['Rainbow Dosa'], C), 0.5, 0.88)
-a, b = shot_t(in_shot(83.33, 85.07)); cap(a + 0.05, b, cap_rgba(['No Preservatives'], C), 0.5, 0.865)
-cap(out_of('P', 69.40), out_of('P', 71.95), cap_rgba(['Consistent Taste & Quality'], C), 0.5, 0.86)
-cap(out_of('P', 85.96), out_of('P', 88.25), cap_rgba(['Morning Rush', 'Sorted'], int(C * 0.85), GREEN), 0.17, 0.215)   # v24: small, up on the wall
+a, b = shot_t(in_shot(83.33, 85.07)); cap(a + 0.05, b, cap_rgba(['No Preservatives'], C), 0.5, 0.88)
+cap(out_of('P', 69.40), out_of('P', 71.95), cap_rgba(['Consistent Taste & Quality'], C), 0.5, 0.88)
+cap(out_of('P', 85.96), out_of('P', 88.25), cap_rgba(['Morning Rush Sorted'], C), 0.5, 0.88)   # v24: small, up on the wall
 # "tiffin khaali aaye", on Udvir: there is no empty place low in his shot, so above his head
-a, b = shot_t(lambda p: p == 'UDVIR2'); cap(a + 0.15, b - 0.05, cap_rgba(['Finished Lunch'], C), 0.5, 0.10)
+a, b = shot_t(lambda p: p == 'UDVIR2'); cap(a + 0.15, b - 0.05, cap_rgba(['Finished Lunch'], C), 0.5, 0.88)
 # the end: the brand, bigger, on the soft wall above the pack
-a, b = shot_t(in_shot(103.40, 106.1)); cap(a + 0.3, b, brand_rgba(int(H * 0.046)), 0.5, 0.25)
+a, b = shot_t(in_shot(103.40, 106.1)); cap(a + 0.3, b, brand_rgba(int(H * 0.056)), 0.5, 0.25)
 srt = [(out_of(src, s0), out_of(src, s1), txt) for src, s0, s1, txt, _ in SUBS]   # her words, for Instagram's captions
 srt = [(a, b, x) for a, b, x in srt if a is not None and b is not None and b > a]
 with open(os.path.splitext(OUT)[0] + '.srt', 'w') as fh:
