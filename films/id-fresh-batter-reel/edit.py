@@ -67,12 +67,15 @@ SEQ = [
 ]
 # Her v11 note (the dosa jerk): her reel has cuts the first shot list missed, at 34.03, 49.37, 56.93, 58.67, 66.33 and
 # 103.40 (found by frame difference); every shot range above now stays inside one real shot.
-SLOW = {24.17: 0.5, 26.17: 0.5}   # v17 (her pick 5): the batter pours in slow motion (frames made in between, no judder)
+SLOW = {24.17: 0.625, 26.17: 0.625}   # v17 (her pick 5): the batter pours in slow motion (frames made in between)
+RAMP_MIN = 0.25            # v18 (cinematic): a speed ramp, full speed -> x0.25 in the middle of the pour -> full speed
 UPARTS = {'UDVIR': (0.0, 1.9), 'UDVIR2': (1.9, 2.7)}   # her Udvir clip, in two parts: first bite / happy chewing
 # v17 (her pick 3), the three-dish frame, top to bottom: (phone in, out, zoom, centre x, centre y)
-SPLIT = [(37.20, 38.56, 1.45, 0.68, 0.69),    # sunflower idlis, steamed
-         (40.90, 41.50, 1.35, 0.39, 0.86),    # panda idli on the plate
-         (66.40, 68.26, 1.10, 0.55, 0.50)]    # the rainbow dosa
+# v18 (her note: the dosa and idli were cut off): each band is framed so the whole dish shows
+# (zoom below 1: the whole dish, with a soft blurred copy of the same shot filling the sides)
+SPLIT = [(37.20, 38.56, 0.85, 0.62, 0.30, 0.31),    # one whole sunflower idli
+         (40.95, 41.50, 1.50, 0.38, 0.73, 0.29),    # one whole panda idli
+         (66.40, 68.26, 0.85, 0.50, 0.385, 0.40)]   # the whole rainbow dosa (its band is taller)
 SHAKY = {20.90, 41.57}    # her v8 note: pack opening, panda break shake in her footage: use their steadiest part
 NOSOUND = [(89.30, 90.17), (101.43, 106.10)]   # stretches of her reel with no sound at all (her v9 check)
 TRANS = {}                 # her v3 note: fast cuts; no added transitions
@@ -256,24 +259,29 @@ MOVES_AT = [      # v15 (her v14 note "itne jhatke"): clean cuts like her refere
 # ---- 2. pictures, joined with plain cuts (soft 0.2 s dissolves inside a dissolve group)
 import json
 pieces = json.load(open(f'{tmp}/pieces.json')) if os.path.exists(f'{tmp}/pieces.json') else []
+def put(k, v):
+    if k < len(pieces): pieces[k] = v
+    else: pieces.append(v)
+
+
 for k, (pin, n, kind, speed, dz) in enumerate(frames):
-    if len(pieces) > k: continue      # rendered by an earlier run with the same cut (REUSE)
+    if len(pieces) > k and pieces[k]: continue      # rendered by an earlier run with the same cut (REUSE; null = redo)
     f = f'{tmp}/v{k:03d}.mp4'
     hd = DZ if dz else 0
     if pin == 'SPLIT':      # made after the camera moves (it starts on the last frame of the shot before)
-        pieces.append((pin, n, 0)); continue
+        put(k, (pin, n, 0)); continue
     if pin in UPARTS:       # her clip, slowed just enough to fill the line (shot at 100 fps)
         ua, ub = UPARTS[pin]
         run(['ffmpeg', '-v', 'error', '-y', '-ss', f'{ua:.3f}', '-t', f'{ub - ua:.3f}', '-i', UDVIR, '-vf',
              f'scale={W}:{H},setpts=PTS*{n / FPS / (ub - ua):.4f},'
              f'fps={FPS},{GRADE}', '-frames:v', str(n), '-an', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18',
              '-pix_fmt', 'yuv420p', f])
-        pieces.append((f, n, 0)); continue
+        put(k, (f, n, 0)); continue
     if pin is None:
         png = f'{tmp}/ph{k}.png'; text_png(PLACEHOLDER, png, 0.5, bg=(46, 38, 32, 255), cy=0.45)
         run(['ffmpeg', '-v', 'error', '-y', '-loop', '1', '-framerate', str(FPS), '-i', png, '-frames:v', str(n),
              '-vf', f'scale={W}:{H},format=yuv420p', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18', f])
-        pieces.append((f, n, 0)); continue
+        put(k, (f, n, 0)); continue
     ln = n / FPS
     SW, SH = (W, H) if H >= 1920 else (1080, 1920)   # stabilise at 1080p at least: the tracker misses at preview size
     trf, cands = f'{tmp}/s{k}.trf', ['']
@@ -305,13 +313,28 @@ for k, (pin, n, kind, speed, dz) in enumerate(frames):
     if best:
         print(f'  shot at {pin:6.2f}: shake raw {jr:.2f}, kept #{best[2]} {best[0]:.2f}', file=sys.stderr)
         f = best[1]
-    if slow:
-        fs = f'{tmp}/v{k:03d}m.mp4'
-        run(['ffmpeg', '-v', 'error', '-y', '-i', f, '-vf', f'setpts=PTS/{speed:.4f},minterpolate=fps={FPS}:mi_mode=mci:'
-             'mc_mode=aobmc:me_mode=bidir:vsbmc=1', '-frames:v', str(n + hd), '-an', '-c:v', 'libx264', '-preset',
-             'veryfast', '-crf', '18', '-pix_fmt', 'yuv420p', fs])
+    if slow:                 # speed ramp: frames made at 4x, then picked along an eased speed curve
+        import numpy as np
+        fs, F4 = f'{tmp}/v{k:03d}m.mp4', FPS * 4
+        N = n + hd
+        sp = 1 - (1 - RAMP_MIN) * np.sin(np.pi * (np.arange(N) + 0.5) / N) ** 2
+        sp *= speed * N / sp.sum()                     # same length of her shot as a steady x{speed}
+        idx = np.round(np.r_[0, np.cumsum(sp)[:-1]] * 4).astype(int)
+        dec = subprocess.Popen(['ffmpeg', '-v', 'error', '-i', f, '-vf', f'minterpolate=fps={F4}:mi_mode=mci:mc_mode=aobmc:'
+                                'me_mode=bidir:vsbmc=1', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-'], stdout=subprocess.PIPE)
+        enc = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r',
+                                str(FPS), '-i', '-', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '16', '-pix_fmt',
+                                'yuv420p', fs], stdin=subprocess.PIPE)
+        i, last = 0, None
+        for want in idx:
+            while i <= want:
+                buf = dec.stdout.read(W * H * 3)
+                if len(buf) < W * H * 3: break
+                last, i = buf, i + 1
+            enc.stdin.write(last)
+        dec.stdout.close(); dec.wait(); enc.stdin.close(); enc.wait()
         f = fs
-    pieces.append((f, n, hd))
+    put(k, (f, n, hd))
 json.dump(pieces, open(f'{tmp}/pieces.json', 'w'))
 
 import numpy as np, cv2
@@ -355,15 +378,20 @@ def make_split(k, n):
     out = f'{tmp}/split{k:03d}.mp4'
     if os.path.exists(out): return out
     g = max(2, H // 320)
-    hs = [(H - 2 * g) // 3] * 2; hs.append(H - 2 * g - sum(hs))
+    hs = [int((H - 2 * g) * sp[5]) // 2 * 2 for sp in SPLIT[:2]]; hs.append(H - 2 * g - sum(hs))   # even (4:2:0)
     bands = []
-    for (a, b, z, cx, cy), bh in zip(SPLIT, hs):
+    for (a, b, z, cx, cy, _), bh in zip(SPLIT, hs):
         sw, sh = int(W * z) // 2 * 2, int(H * z) // 2 * 2
-        x0 = int(min(max(cx * sw - W / 2, 0), sw - W)); y0 = int(min(max(cy * sh - bh / 2, 0), sh - bh))
+        cw = min(W, sw)
+        x0 = int(min(max(cx * sw - cw / 2, 0), sw - cw)); y0 = int(min(max(cy * sh - bh / 2, 0), sh - bh))
         f = n / FPS / (b - a)
         mi = (f'minterpolate=fps={FPS}:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1' if f > 1.1 else f'fps={FPS}')
-        raw = subprocess.run(['ffmpeg', '-v', 'error', '-ss', f'{a:.3f}', '-t', f'{b - a:.3f}', '-i', PHONE, '-vf',
-                              f'scale={sw}:{sh},crop={W}:{bh}:{x0}:{y0},setpts=PTS*{f:.4f},{mi}', '-frames:v', str(n),
+        vf = f'scale={sw}:{sh},crop={cw}:{bh}:{x0}:{y0}'
+        if cw < W:                     # the whole dish, sides filled with a soft blurred copy
+            vf += (f',split[s][f];[f]scale={W}:-2,crop={W}:{bh},gblur=sigma={H / 60:.0f}[bg];'
+                   f'[bg][s]overlay={(W - cw) // 2}:0')
+        raw = subprocess.run(['ffmpeg', '-v', 'error', '-ss', f'{a:.3f}', '-t', f'{b - a:.3f}', '-i', PHONE,
+                              '-filter_complex', f'[0:v]{vf},setpts=PTS*{f:.4f},{mi}', '-frames:v', str(n),
                               '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-'], capture_output=True).stdout
         fr = np.frombuffer(raw, np.uint8).reshape(-1, bh, W, 3)
         bands.append([fr[min(i, len(fr) - 1)] for i in range(n)])
@@ -376,7 +404,7 @@ def make_split(k, n):
         fr = back.copy()
         y = 0
         for i, bh in enumerate(hs):
-            u = min(1.0, max(0.0, (j - 4 * i) / 11))
+            u = min(1.0, max(0.0, (j - 3 * i) / 9))
             e = 1 + (c1 + 1) * (u - 1) ** 3 + c1 * (u - 1) ** 2           # ease out with a little overshoot
             if u > 0:
                 d = -1 if i % 2 else 1
@@ -384,7 +412,7 @@ def make_split(k, n):
                 img = bands[i][j]
                 if off >= 0: fr[y:y + bh, off:] = img[:, :W - off]
                 else: fr[y:y + bh, :W + off] = img[:, -off:]
-                if j >= 4 * i + 11 and i < 2: fr[y + bh:y + bh + g] = (214, 232, 246)   # thin cream line between bands
+                if j >= 3 * i + 9 and i < 2: fr[y + bh:y + bh + g] = (255, 255, 255)   # thin white line between bands
             y += bh + g
         enc.stdin.write(np.ascontiguousarray(fr).tobytes())
     enc.stdin.close(); enc.wait()
@@ -488,11 +516,13 @@ def leak_clip(path, n=18, cut=6):
     return cut / FPS
 
 
-# ---- v17 (her picks 1, 2, 6, 7, 8): the words on screen, one layer over the whole reel. Her rules: two fonts (DM Serif
-# Display for titles, DM Sans for subtitles), Title Case, cream letters on a soft dark halo, one key word in peach, no
-# boxes, inside the Instagram safe area, never over a face or the pack; words pop in and out with a little overshoot.
-SANS = os.path.join(HERE, 'fonts', 'DMSans-600.ttf')
-CREAM, PEACH, HALO = (255, 244, 226), (255, 184, 140), (30, 18, 8)
+# ---- v17 (her picks 1, 2, 6, 7, 8): the words on screen, one layer over the whole reel.
+# v18 (her note: fonts and colours did not match the product): the iD Fresh pack's own look: its deep green and white,
+# a bold rounded sans like the pack's lettering (Poppins). Titles are white on an iD-green tag; subtitles white with the
+# key word on a green marker. Titles always in the same place (top, or below a face), subtitles always low.
+BOLD = os.path.join(HERE, 'fonts', 'Poppins-800.ttf')
+SANS = os.path.join(HERE, 'fonts', 'Poppins-700.ttf')
+WHITE, GREEN, SHADE = (255, 255, 255), (14, 92, 64), (4, 40, 28)
 SUBS = [   # (source, from, to in seconds of that file, words, key words)
     ('P', 2.20, 3.20, 'Ye Sawaal Toh', ''), ('P', 3.28, 4.95, 'Har Mom Ko Pareshaan Karta Hai', 'Pareshaan'),
     ('P', 5.08, 6.62, 'Aur Meri Sabse Badi Problem', 'Problem'), ('P', 6.65, 7.68, 'Ye Ki Udvir Ko', 'Udvir'),
@@ -536,57 +566,70 @@ def shot_t(pred):
     return fstart[k], fstart[k + 1]
 
 
-def text_rgba(lines, font, size, keys=''):
+def text_rgba(lines, font, size, keys='', tag=False):
+    """white letters; tag=True: on an iD-green rounded tag; key words on a green marker; a soft shadow under all"""
     f = ImageFont.truetype(font, size)
     keys = {w.lower() for w in keys.split()}
-    lh, pad = int(size * 1.18), int(size * 0.6)
-    wid = [f.getlength(l) for l in lines]
-    w, h = int(max(wid)) + 2 * pad, lh * len(lines) + 2 * pad
-    txt, sh = Image.new('RGBA', (w, h), (0, 0, 0, 0)), Image.new('RGBA', (w, h), (0, 0, 0, 0))
-    d, ds = ImageDraw.Draw(txt), ImageDraw.Draw(sh)
+    lh, pad = int(size * 1.32), int(size * 0.7)
+    px, py = (int(size * 0.55), int(size * 0.22)) if tag else (int(size * 0.22), int(size * 0.06))
+    iskey = lambda wd: not tag and wd.strip('",!?.').lower() in keys
+    wid = [f.getlength(l) + sum(2 * px for wd in l.split(' ') if iskey(wd)) for l in lines]   # room for the markers
+    w, h = int(max(wid)) + 2 * pad + 2 * px, lh * len(lines) + 2 * pad
+    fg, sh = Image.new('RGBA', (w, h), (0, 0, 0, 0)), Image.new('RGBA', (w, h), (0, 0, 0, 0))
+    d, ds = ImageDraw.Draw(fg), ImageDraw.Draw(sh)
+    asc, desc = f.getmetrics()
     y = pad
     for l, lw in zip(lines, wid):
         x = (w - lw) / 2
+        top, bot = y + size * 0.18 - py, y + size * 1.10 + py
+        if tag:
+            ds.rounded_rectangle((x - px, top + size * 0.08, x + lw + px, bot + size * 0.08), radius=size * 0.32, fill=SHADE + (150,))
+            d.rounded_rectangle((x - px, top, x + lw + px, bot), radius=size * 0.32, fill=GREEN + (255,))
         for word in l.split(' '):
-            col = PEACH if word.strip('",!?.').lower() in keys else CREAM
-            ds.text((x, y + size * 0.04), word, font=f, fill=HALO + (190,), stroke_width=max(2, size // 9), stroke_fill=HALO + (190,))
-            d.text((x, y), word, font=f, fill=col + (255,))
-            x += f.getlength(word + ' ')
+            ww = f.getlength(word)
+            if iskey(word):
+                x += px
+                d.rounded_rectangle((x - px, top, x + ww + px, bot), radius=size * 0.25, fill=GREEN + (255,))
+            elif not tag:
+                ds.text((x, y + size * 0.05), word, font=f, fill=SHADE + (210,), stroke_width=max(2, size // 8),
+                        stroke_fill=SHADE + (210,))
+            d.text((x, y), word, font=f, fill=WHITE + (255,))
+            x += f.getlength(word + ' ') + (px if iskey(word) else 0)
         y += lh
-    out = sh.filter(ImageFilter.GaussianBlur(size * 0.2)); out.alpha_composite(txt)
+    out = sh.filter(ImageFilter.GaussianBlur(size * 0.16)); out.alpha_composite(fg)
     return np.array(out)
 
 
 WORDS = []      # (from, to, picture, centre x, centre y, pop size at start, frames to pop out)
-def add(t0, t1, lines, size, cy, keys='', font=FONT, cx=0.47, s0=0.6, pout=5):
+def add(t0, t1, lines, size, cy, keys='', font=BOLD, cx=0.47, s0=0.6, pout=5, tag=True):
     if t0 is not None and t1 is not None and t1 > t0 + 0.1:
-        WORDS.append((t0, t1, text_rgba(lines, font, int(H * size), keys), cx, cy, s0, pout))
+        WORDS.append((t0, t1, text_rgba(lines, font, int(H * size), keys, tag), cx, cy, s0, pout))
 
 
-# 6. the hook, over the packed tiffin and her first words
-add(0.03, 1.95, ['Tiffin Mein Roz', 'Kya Pack Karein?'], 0.048, 0.60, 'Tiffin')
-# 7. the brand, the moment she says it (over the pack being opened: above it, never on it)
-add(out_of('V', 6.28), out_of('V', 8.25), ['iD Fresh'], 0.056, 0.155)
-add(out_of('V', 6.28) + 0.1, out_of('V', 8.25), ['Idly & Dosa Batter'], 0.034, 0.205)
-add(out_of('V', 49.75), out_of('V', 51.39) + 0.35, ['No Preservatives'], 0.036, 0.18, 'No')
+# 6. the hook, over the packed tiffin and her first words (below her face)
+add(0.03, 1.95, ['Tiffin Mein Roz', 'Kya Pack Karein?'], 0.040, 0.62)
+# 7. the brand, the moment she says it (above the pack, never on it)
+add(out_of('V', 6.28), out_of('V', 8.25), ['iD Fresh'], 0.046, 0.15)
+add(out_of('V', 6.28) + 0.1, out_of('V', 8.25), ['Idly & Dosa Batter'], 0.030, 0.205)
+add(out_of('V', 49.75), out_of('V', 51.39) + 0.35, ['No Preservatives'], 0.034, 0.16)
 # 2. the dish names
-a, b = shot_t(in_shot(37.13, 38.63)); add(a + 0.3, b, ['Sunflower Idli'], 0.045, 0.17)
-a, b = shot_t(in_shot(41.57, 43.87)); add(a + 0.1, b, ['Panda Idli'], 0.045, 0.66)
-add(shot_t(lambda p: p == 'SPLIT')[0] + 0.7, out_of('V', 38.40), ['Rainbow Dosa'], 0.045, 0.755)
-# 8. Udvir's verdict on his own shot, under his face (her v9 text, moved onto him)
-a, b = shot_t(lambda p: p == 'UDVIR2'); add(a + 0.15, b - 0.05, ['"Mumma, Bahut', 'Tasty Tha!"'], 0.04, 0.585, cx=0.5)
-# the end words (were baked in; now they pop like the rest)
-a, b = shot_t(at(103.43)); add(a + 0.45, b + 1, ['Try iD Fresh', 'Idly & Dosa Batter'], 0.038, 0.17)
+a, b = shot_t(in_shot(37.13, 38.63)); add(a + 0.3, b, ['Sunflower Idli'], 0.036, 0.16)
+a, b = shot_t(in_shot(41.57, 43.87)); add(a + 0.1, b, ['Panda Idli'], 0.036, 0.66)
+a, b = shot_t(lambda p: p == 'SPLIT'); add(a + 0.5, b - 0.05, ['Rainbow Dosa'], 0.036, 0.60)   # on the line above the dosa
+# 8. Udvir's verdict on his own shot, above his head
+a, b = shot_t(lambda p: p == 'UDVIR2'); add(a + 0.15, b - 0.05, ['"Mumma, Bahut Tasty Tha!"'], 0.030, 0.155, cx=0.5)
+# the end words
+a, b = shot_t(at(103.43)); add(a + 0.45, b + 1, ['Try iD Fresh', 'Idly & Dosa Batter'], 0.036, 0.17)
 # 1. subtitles: short phrases, the next one replaces the last without a gap
 subs = [(out_of(src, s0), out_of(src, s1), txt, keys) for src, s0, s1, txt, keys in SUBS]
 srt = []
 for i, (t0, t1, txt, keys) in enumerate(subs):
     nxt = subs[i + 1][0] if i + 1 < len(subs) else 1e9
     t1 = nxt if nxt - t1 < 0.35 else t1 + 0.12
-    f = ImageFont.truetype(SANS, int(H * 0.024))
+    f = ImageFont.truetype(SANS, int(H * 0.025))
     w = txt.split(' ')
     lines = [txt] if f.getlength(txt) < W * 0.72 else [' '.join(w[:(len(w) + 1) // 2]), ' '.join(w[(len(w) + 1) // 2:])]
-    add(t0, t1, lines, 0.024, 0.75, keys, SANS, s0=0.85, pout=0 if t1 == nxt else 3)
+    add(t0, t1, lines, 0.025, 0.75, keys, SANS, s0=0.85, pout=0 if t1 == nxt else 3, tag=False)
     srt.append((t0, t1, txt))
 with open(os.path.splitext(OUT)[0] + '.srt', 'w') as fh:
     st = lambda t: f'{int(t // 3600):02d}:{int(t % 3600 // 60):02d}:{int(t % 60):02d},{int(t * 1000 % 1000):03d}'
@@ -635,7 +678,10 @@ for i, c in enumerate(cuts):
 print('light leaks at', ' '.join(f'{c:.2f}' for c in cuts), file=sys.stderr)
 nl = len(cuts) + 1                     # the words layer comes in last, as raw frames, on top of everything
 lin += ['-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-']
-lch += f'[{nl}:v]setpts=PTS-STARTPTS[wl];{cur}[wl]overlay=0:0:format=auto,'
+# v18 (her note: no cinematic feel): one warm, rich food look over the whole reel (never darker: brightness untouched)
+# and a fine film grain, under the words
+LOOK = 'eq=saturation=1.12,colorbalance=rm=0.035:gm=0.005:bm=-0.03:rh=0.02:bh=-0.02,noise=alls=3:allf=t'
+lch += f'[{nl}:v]setpts=PTS-STARTPTS[wl];{cur}{LOOK}[gr];[gr][wl]overlay=0:0:format=auto,'
 p = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-i', f'{tmp}/pic0.mp4', *lin, '-filter_complex', lch + 'format=yuv420p[v]',
                       '-map', '[v]', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20' if H < 2000 else '16',
                       '-pix_fmt', 'yuv420p', f'{tmp}/pic.mp4'], stdin=subprocess.PIPE)
@@ -689,61 +735,31 @@ with open(f'{tmp}/alist.txt', 'w') as fh:
     fh.writelines(f"file '{f}'\n" for f in afiles)
 run(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', f'{tmp}/alist.txt',
      '-af', 'loudnorm=I=-15:TP=-1.5:LRA=6,alimiter=limit=0.89', '-ar', '48000', f'{tmp}/voice.wav'])
-# v17 (her pick 4): real-sounding kitchen sounds under each cooking shot, made here in code (no music, no AI sound):
-# thick batter pouring, the tawa sizzling, steam, the steel lid, the pack's crinkle. Kept well under her voice.
-FOLEY = [(in_shot(18.80, 20.90), 'rustle', -36), (in_shot(20.90, 22.67), 'rustle', -32), (in_shot(22.67, 24.17), 'pour', -34),
-         (in_shot(24.17, 26.17), 'pour', -31), (in_shot(26.17, 28.60), 'pour', -31), (in_shot(35.20, 37.13), 'lid', -30),
-         (in_shot(37.13, 38.63), 'steam', -36), (in_shot(43.87, 46.30), 'pour', -33), (in_shot(51.43, 53.40), 'pour', -34),
-         (in_shot(55.17, 56.93), 'sizzle', -31), (in_shot(60.57, 63.40), 'sizzle', -31), (in_shot(79.07, 80.27), 'pour', -35),
-         (in_shot(83.33, 85.00), 'clink', -31)]
+# v17 (her pick 4) / v18 (her note: the made-up sounds were bad): real recorded kitchen sounds (public domain, see
+# sfx/SOURCES.md) under the cooking shots only, well under her voice: the pack's crinkle, the steel lid and steam,
+# batter hitting the hot tawa and the sizzle. No sound where the real action is silent (cold batter pouring).
+FOLEY = [(in_shot(20.90, 22.67), 'pack-crinkle', 0.2, -33), (in_shot(35.20, 37.13), 'steel-lid', 0.0, -27),
+         (in_shot(37.13, 38.63), 'steam', 0.5, -36), (in_shot(55.17, 56.93), 'dosa-pour-sizzle', 0.0, -30),
+         (in_shot(60.57, 63.40), 'tawa-sizzle', 1.0, -32)]
 
 
-def foley(kind, dur, seed, db):
-    sr, rng = 48000, np.random.default_rng(seed)
-    n = int(dur * sr); t = np.arange(n) / sr
-    def band(x, lo, hi):
-        X = np.fft.rfft(x); fq = np.fft.rfftfreq(len(x), 1 / sr)
-        X *= np.clip((fq - lo * 0.7) / (lo * 0.3), 0, 1) * np.clip((hi * 1.3 - fq) / (hi * 0.3), 0, 1)
-        return np.fft.irfft(X, len(x))
-    def lfo(rate):           # slow random wobble, 0..1
-        k = max(2, int(dur * rate) + 2)
-        return np.interp(t, np.linspace(0, dur, k), rng.random(k))
-    def ping(at, freqs, dec, amp):
-        y = np.zeros(n); i = int(at * sr); tt = t[: n - i]
-        for j, f in enumerate(freqs): y[i:] += amp * np.exp(-tt / (dec / (1 + j * 0.6))) * np.sin(2 * np.pi * f * tt) / (1 + j)
-        return y
-    x = np.zeros(n)
-    if kind == 'pour':       # a thick stream: low rush with gloopy bubbles
-        x = band(rng.standard_normal(n), 150, 1100) * (0.55 + 0.45 * lfo(5))
-        for _ in range(int(dur * 7)):
-            i = int(rng.random() * (n - 2400)); f0 = rng.uniform(220, 520); tt = t[:2400]
-            x[i:i + 2400] += 2.2 * np.sin(2 * np.pi * f0 * (1 + 2.5 * tt) * tt) * np.exp(-tt / 0.012)
-    elif kind == 'sizzle':   # hot tawa: bright hiss with crackles
-        x = band(rng.standard_normal(n), 2500, 11000) * (0.75 + 0.25 * lfo(8))
-        imp = np.zeros(n); idx = rng.integers(0, n, int(dur * 70)); imp[idx] = rng.uniform(-6, 6, len(idx))
-        x += band(np.convolve(imp, np.exp(-np.arange(200) / 40), 'same'), 1500, 9000)
-    elif kind in ('steam', 'lid'):
-        x = band(rng.standard_normal(n), 1200, 7000) * np.minimum(1, t / 0.45) * (0.8 + 0.2 * lfo(3))
-        if kind == 'lid': x = 0.6 * x + ping(0.10, [2280, 3410, 4870, 6950], 0.28, 9) + ping(0.24, [2310, 3460], 0.12, 3)
-    elif kind == 'clink':    # a steel tiffin touching
-        x = ping(0.25, [2650, 3980, 5520], 0.20, 6) + 0.15 * band(rng.standard_normal(n), 800, 4000) * np.exp(-t / 0.3)
-    elif kind == 'rustle':   # the pack's crinkle
-        g = np.zeros(n)
-        for _ in range(int(dur * 18)):
-            i = int(rng.random() * n); L = int(rng.uniform(0.01, 0.05) * sr)
-            g[i:i + L] += rng.uniform(0.3, 1.0) * np.hanning(min(L, n - i) * 2)[:min(L, n - i)]
-        x = band(rng.standard_normal(n), 900, 8000) * g
-    rms = np.sqrt((x ** 2).mean()) + 1e-9
-    x *= 10 ** (db / 20) / rms
-    fade = np.minimum(1, np.minimum(t / 0.06, (dur - t) / 0.12))
-    return x * fade
+def foley(name, dur, start, db):
+    raw = subprocess.run(['ffmpeg', '-v', 'error', '-ss', f'{start:.3f}', '-t', f'{dur:.3f}', '-i',
+                          os.path.join(HERE, 'sfx', name + '.wav'), '-ac', '1', '-ar', '48000', '-f', 's16le', '-'],
+                         capture_output=True).stdout
+    x = np.frombuffer(raw, np.int16).astype(float) / 32768
+    t = np.arange(len(x)) / 48000
+    blk = x[:len(x) // 2400 * 2400].reshape(-1, 2400)        # level by its loud parts (90th percentile of 50 ms)
+    lv = np.sqrt(np.percentile((blk ** 2).mean(1), 90)) if len(blk) else 1e-3
+    x = x * 10 ** (db / 20) / max(lv, 1e-4)
+    return x * np.minimum(1, np.minimum(t / 0.05, (t[-1] - t) / 0.15 if len(t) else 1))
 
 
 ftrack = np.zeros(int(TOTAL * 48000) + 48000)
 for k, (pin, n, kind, speed, dz) in enumerate(frames):
     hit = next((m for m in FOLEY if m[0](pin)), None)
     if hit and kind == 'vo':
-        y = foley(hit[1], n / FPS, k, hit[2]); i = int(fstart[k] * 48000)
+        y = foley(hit[1], n / FPS, hit[2], hit[3]); i = int(fstart[k] * 48000)
         ftrack[i:i + len(y)] += y
 import wave
 with wave.open(f'{tmp}/foley.wav', 'wb') as wf:

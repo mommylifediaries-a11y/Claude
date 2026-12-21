@@ -126,3 +126,11 @@ above the pack). Set `WORK=` to a scratch folder for the temporary files.
 - Kitchen sounds made in code (`FOLEY`): pour, sizzle, steam, lid, clink, pack crinkle.
 - Udvir's clip in two parts; the second, with "Mumma, Bahut Tasty Tha!", on "tiffin khaali aaye".
 - Subtitles also written to an .srt next to the output.
+
+## v18 (her notes: fonts and colours did not match the product, dishes cut off in the split, no cinematic feel, bad sound effects)
+- Words in the iD Fresh pack's look: white Poppins (bold, rounded, like the pack lettering) on iD-green tags; subtitles
+  white with the key word on a green marker; titles always in the same places.
+- Three-dish frame: each dish whole (sides filled with a soft blurred copy where needed); bands slide in faster.
+- Speed ramp on the two batter pours (full speed -> x0.25 -> full speed), a warm food look and fine film grain.
+- The made-up sounds are gone; real recorded public-domain kitchen sounds (sfx/SOURCES.md) only where the action
+  makes a sound: the pack, the steel lid, steam, batter on the hot tawa, sizzle.
