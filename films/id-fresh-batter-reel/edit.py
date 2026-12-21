@@ -69,7 +69,8 @@ SEQ = [
            (40.95, [(56.05, 56.50)]),            #                                         green ring round the pink
            (41.60, ['C16YEL']),                  # "regular breakfast aur lunch"           yellow in the middle
            (42.28, ['C16WHITE']),                #                                         white in the middle
-           (42.95, [(60.57, 63.40)])]            # "ban jaate hain more exciting"          the swirl, orange ring
+           (42.95, [(60.57, 63.40)]),            # "ban jaate hain more exciting"          the swirl, orange ring
+           (43.95, [(66.40, 68.30)])]            # "...more exciting"                      the cooked dosa lying on the pan
           if os.environ.get('DOSA_C') else
           [(40.40, [(55.17, 56.93)]),            # "...ke"                                 poured on the pan
            *([(41.60, [(59.30, 60.57), (60.57, 63.40)]),   # v32 idea B (her note: no spatula shot): the finished swirl held longer
@@ -913,6 +914,54 @@ if lift or SYM or BLUE:
     enc.stdin.close(); enc.wait(); dec.wait()
     os.replace(f'{tmp}/pic0b.mp4', f'{tmp}/pic0.mp4')
     print(f'background lift on {len(lift)} frames', file=sys.stderr)
+# v32 (her note: 'the cuts look picked from here and there'): the rings build up as one shot. Every join in the dosa
+# part (pink, green, yellow, white, the swirl, the cooked dosa) is a soft dissolve; the swirl melts into the cooked
+# dosa with a slow push in on both, so it reads as the swirl cooking. Each side holds its edge frame under the blend.
+DOSA_PART = lambda p: p in ('C16PINK', 'C16YEL', 'C16WHITE') or in_shot(56.0, 56.7)(p) or in_shot(60.5, 63.4)(p) \
+    or in_shot(66.3, 68.4)(p)
+MELTS = []
+if os.environ.get('DOSA_C'):
+    for k in range(1, len(frames)):
+        if DOSA_PART(frames[k][0]) and DOSA_PART(frames[k - 1][0]):
+            last = in_shot(66.3, 68.4)(frames[k][0])
+            MELTS.append((round(fstart[k] * FPS), 9 if last else 5, last))
+if MELTS:
+    need = {j for K, h, _ in MELTS for j in range(K - h - 1, K + h + 1)}
+    dec = subprocess.Popen(['ffmpeg', '-v', 'error', '-i', f'{tmp}/pic0.mp4', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-'],
+                           stdout=subprocess.PIPE)
+    keep, i = {}, 0
+    while True:          # first pass: only the frames round each join are kept
+        buf = dec.stdout.read(W * H * 3)
+        if len(buf) < W * H * 3: break
+        if i in need: keep[i] = np.frombuffer(buf, np.uint8).reshape(H, W, 3).copy()
+        i += 1
+    dec.wait()
+    ease_ = lambda u: u * u * (3 - 2 * u)
+    def zoom(a, z):
+        if abs(z - 1) < 1e-4: return a
+        M = cv2.getRotationMatrix2D((W / 2, H / 2), 0, z)
+        return cv2.warpAffine(a, M, (W, H), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT)
+    new_ = {}
+    for K, h, last in MELTS:
+        for j in range(K - h, K + h):
+            u = (j - (K - h) + 0.5) / (2 * h); e = ease_(u)
+            A, B = keep[min(j, K - 1)], keep[max(j, K)]
+            if last:     # the swirl pushes in as the cooked dosa settles from a little closer
+                A, B = zoom(A, 1 + 0.08 * e), zoom(B, 1.08 - 0.08 * e)
+            new_[j] = (A.astype(np.float32) * (1 - e) + B.astype(np.float32) * e).astype(np.uint8)
+    dec = subprocess.Popen(['ffmpeg', '-v', 'error', '-i', f'{tmp}/pic0.mp4', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-'],
+                           stdout=subprocess.PIPE)
+    enc = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r',
+                            str(FPS), '-i', '-', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18' if H < 2000 else '14',
+                            '-pix_fmt', 'yuv420p', f'{tmp}/pic0b.mp4'], stdin=subprocess.PIPE)
+    j = 0
+    while True:          # second pass: the joins written in
+        buf = dec.stdout.read(W * H * 3)
+        if len(buf) < W * H * 3: break
+        enc.stdin.write(new_[j].tobytes() if j in new_ else buf); j += 1
+    enc.stdin.close(); enc.wait(); dec.wait()
+    os.replace(f'{tmp}/pic0b.mp4', f'{tmp}/pic0.mp4')
+    print('dosa joins softened at', ' '.join(f'{K / FPS:.2f}' for K, _, _ in MELTS), file=sys.stderr)
 cuts, t = [], 0
 for k, (pin, n, kind, speed, dz) in enumerate(frames):
     if k and LEAK_BEFORE(pin) and not LEAK_BEFORE(frames[k - 1][0]): cuts.append(t / FPS)
