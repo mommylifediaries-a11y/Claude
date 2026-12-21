@@ -22,3 +22,10 @@ above the pack). Set `WORK=` to a scratch folder for the temporary files.
   the pack and showing the batter; "baar baar batter banane ki tension" on the batter going into the idli mould; the
   "Bas pack kholo" line removed; quick shots: each line's shots are sped up together (up to 1.8x, `MAX_SPEED`) and
   trimmed to their middle when there is more footage than that. 1:11.
+- v5 (her note on v4: Sunflower and Panda idli shots missing): the idli shots now play in full (steamed idlis, lifted
+  out, panda idli pulled apart; decorating at 2.3x); B, C and D run as one stretch of voice so "Ek hi batter se itni
+  saari varieties" lands on the panda idli; dosa process quick cuts after it.
+- Blur check (her ask): sharpness measured on every shot of her 4K reel. Soft: pack opening, ladle in the pack (white
+  batter blown out), corn decorating (hand in front out of focus), the first moment of lifting the idlis out (motion);
+  slightly soft: steamer (steam), dosa swirl spreading, tiffin close-up (shallow focus). Her Udvir clip is 838 px wide,
+  so it is soft at 4K.

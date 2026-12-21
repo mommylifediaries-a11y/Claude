@@ -39,18 +39,19 @@ SEQ = [
         (1.36, ['UDVIR']),                      # "South Indian food is one thing my Udvir absolutely loves"
         (4.45, [(103.05, 106.08)]),             # "Isliye main apne kitchen mein"  (her note) the pack on the table
         (6.25, [(20.90, 22.67), (22.67, 24.17)])]),  # "iD Fresh Idli & Dosa Batter..." (her note) she opens it, shows the batter
-    ('vo', (9.86, 14.44), [                     # (her note: the "Bas pack kholo" line is removed)
+    # her v5 note: show the Sunflower and Panda idli shots in full. One run of voice (three sentences, a short breath
+    # between them) over the idli process, so "Ek hi batter se itni saari varieties" falls on the panda idli.
+    ('vo', [(9.86, 14.50), (21.37, 27.28), (38.37, 45.16)], [   # (her note: the "Bas pack kholo" line is removed)
         (9.86, [(24.17, 26.17)]),               # "It's so convenient ki mujhe"   batter pours off the ladle
         (11.20, [(26.17, 28.60)]),              # "baar baar batter banane ki tension" (her note) batter into the idli mould
-        (13.40, [(28.60, 30.37)])]),            # "...nahi rehti"                  idli process: corn petals
-    ('vo', (21.43, 27.22), [                    # idli process, her order
-        (21.43, [(30.37, 31.80), (31.80, 35.20), (35.20, 37.13)]),  # "Aaj main bana rahi hoon mere special" eyes, lid
-        (24.05, [(37.13, 38.63), (38.63, 41.57)]),  # "Sunflower Idlis"            steamed, lifted out
-        (25.35, [(41.57, 43.87)]),              # "Panda Idlis"                    panda idli pulled apart
-        (26.45, [(43.87, 46.30)])]),            # "& my Rainbow Dosa"              dosa process: beet batter
-    ('vo', (38.43, 45.16), [                    # dosa process, her order
-        (38.43, [(46.30, 47.67), (47.67, 51.43), (51.43, 53.40), (53.40, 55.17)]),  # "Ek hi batter se itni saari varieties"
-        (41.30, [(55.17, 60.57), (60.57, 63.40), (63.40, 64.97), (64.97, 68.33)])]),  # "breakfast aur lunch... exciting"
+        (13.40, [(28.60, 30.37), (30.37, 31.80), (31.80, 35.20), (35.20, 37.13)], 2.3),  # "...nahi rehti / Aaj main
+                                                # bana rahi hoon mere special"  corn petals, raisin eyes, steamer lid (all)
+        (24.05, [(37.13, 38.63)], 2.3),         # "Sunflower Idlis"                the steamed idlis (full shot)
+        (25.35, [(38.63, 41.57)], 2.3),         # "Panda Idlis & my Rainbow Dosa"  lifted out (full shot)
+        (38.43, [(41.57, 43.87)], 2.3),         # "Ek hi batter se itni saari varieties"  panda idli pulled apart (full)
+        (40.10, [(43.87, 46.30), (46.30, 47.67), (47.67, 51.43), (51.43, 53.40), (53.40, 55.17),
+                 (55.17, 60.57), (60.57, 63.40), (63.40, 64.97), (64.97, 68.33)])]),  # "aur mere bachche ka regular
+                                                # breakfast aur lunch... more exciting"  dosa process, quick cuts
     ('vo', (45.71, 51.40), [                    # packing, with her trust line under it (her pick)
         (45.71, [(72.50, 75.00), (75.00, 77.67), (77.67, 79.07), (79.07, 80.27), (80.27, 83.33), (83.33, 85.07)])]),
     ('sync', 68.40, 72.42),                     # her: "aur taste aur quality har baar consistently achhi rehti hai"
@@ -119,13 +120,13 @@ for item in SEQ:
     for (s, e) in segs:
         sounds.append((VO, s, e - s))
     sounds.append((None, 0, VO_GAP))
-    for g, (w, clips) in enumerate(shots):
+    for g, (w, clips, *mx) in enumerate(shots):
         t0 = 0.0 if g == 0 else out_t(w)
         t1 = out_t(shots[g + 1][0]) if g + 1 < len(shots) else total
         if clips == ['UDVIR']:
             pics.append(('UDVIR', t1 - t0, 'vo', 1.0)); continue
         src = sum(b - a for a, b in clips)
-        speed = min(MAX_SPEED, src / (t1 - t0))
+        speed = min(mx[0] if mx else MAX_SPEED, src / (t1 - t0))
         keep = (t1 - t0) * speed / src          # share of each shot used (1.0 = all of it)
         for a, b in clips:
             ln = (b - a) * keep
