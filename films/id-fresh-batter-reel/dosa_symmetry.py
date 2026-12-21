@@ -81,3 +81,68 @@ def lab_ring(a, geo, shift, frac=0.42, soft=14.0):
     lab = cv2.cvtColor(a, cv2.COLOR_BGR2LAB).astype(np.float32) + np.float32(shift)
     b = cv2.cvtColor(np.clip(lab, 0, 255).astype(np.uint8), cv2.COLOR_LAB2BGR)
     return (b * w + a * (1 - w)).astype(np.uint8)
+
+
+def even_ring(a, geo, lab_target, frac=0.5, soft=7.0, keep=0.55):
+    """her note: the orange must be one even colour all round. Every pixel in the band takes the same colour
+    (lab_target); only its fine texture (bubbles, grain) is kept, so it still looks like batter, not paint."""
+    r, TW, TY, th = geo
+    wob = 1 + 0.10 * np.sin(3 * th + 0.7) + 0.06 * np.sin(5 * th + 2.1) + 0.04 * np.sin(8 * th + 4.0)
+    edge = TW + frac * (TY - TW) * wob
+    w = np.clip((r - TW) / 4 + 0.5, 0, 1) * np.clip((edge - r) / soft + 0.5, 0, 1)
+    w = cv2.GaussianBlur(w.astype(np.float32), (0, 0), 1.5)[..., None]
+    lab = cv2.cvtColor(a, cv2.COLOR_BGR2LAB).astype(np.float32)
+    L = lab[..., 0]; detail = L - cv2.GaussianBlur(L, (0, 0), 6)
+    out = np.empty_like(lab)
+    out[..., 0] = lab_target[0] + keep * detail
+    out[..., 1] = lab_target[1]; out[..., 2] = lab_target[2]
+    b = cv2.cvtColor(np.clip(out, 0, 255).astype(np.uint8), cv2.COLOR_LAB2BGR)
+    return (b * w + a * (1 - w)).astype(np.uint8)
+
+
+def natural_rings(a, geo, orange_lab, frac=0.48):
+    """her notes: like a real rainbow dosa: even rings (white centre, carrot orange, yellow), each one colour all
+    round, with the batter's own grain and bubbles kept and edges that wander a little, like poured batter.
+    Each zone takes one colour (its median, or the orange from her reference); its light and texture stay."""
+    r, TW, TY, th = geo
+    R1, R3 = float(np.median(TW)), float(np.median(TY))
+    R2 = R1 + frac * (R3 - R1)
+    wob = lambda p: 1 + 0.025 * np.sin(3 * th + p) + 0.015 * np.sin(7 * th + 2 * p)
+    e1, e2, e3 = R1 * wob(0.3), R2 * wob(1.9), R3 * wob(4.2)
+    lab = cv2.cvtColor(a, cv2.COLOR_BGR2LAB).astype(np.float32)
+    L = lab[..., 0]; low = cv2.GaussianBlur(L, (0, 0), 10); det = L - low
+    def zone(lo, hi, s=3.0):
+        w = np.ones_like(r) if lo is None else np.clip((r - lo) / s + 0.5, 0, 1)
+        return w * np.clip((hi - r) / s + 0.5, 0, 1)
+    wz, oz, yz = zone(None, e1), zone(e1, e2), zone(e2, e3)
+    med = lambda m: np.median(lab[m > 0.9], 0)
+    tw, ty = med(wz), med(yz)
+    out = lab.copy()
+    for z, t in ((wz, tw), (oz, np.float32(orange_lab)), (yz, ty)):
+        lz = t[0] + 0.35 * (low - np.median(low[z > 0.9])) + det     # even light, real grain
+        for c, v in enumerate((lz, t[1] + 0.25 * (lab[..., 1] - t[1]) * 0, t[2] + 0 * lab[..., 2])):
+            out[..., c] = out[..., c] * (1 - z) + v * z
+    fade = np.clip((e3 + 10 - r) / 12, 0, 1)            # outside the yellow: her footage as it was
+    b = cv2.cvtColor(np.clip(out, 0, 255).astype(np.uint8), cv2.COLOR_LAB2BGR)
+    return (b * fade[..., None] + a * (1 - fade[..., None])).astype(np.uint8)
+
+
+def soft_ring(a, geo, orange_lab, frac=0.45, pull_L=0.55, pull_ab=0.8):
+    """her notes: one orange all round, but never painted-looking. The ring's broad colour is pulled most of the
+    way to the reference orange, while its grain, bubbles and small shade changes stay from her own batter; the
+    yellow and the white are left as shot. Edges wander and fade softly, like batter that has spread."""
+    r, TW, TY, th = geo
+    wob = 1 + 0.08 * np.sin(3 * th + 0.7) + 0.05 * np.sin(5 * th + 2.1) + 0.03 * np.sin(9 * th + 4.0)
+    edge = TW + frac * (TY - TW) * wob
+    w = np.clip((r - TW) / 8 + 0.4, 0, 1) * np.clip((edge - r) / 10 + 0.5, 0, 1)
+    hsv = cv2.cvtColor(a, cv2.COLOR_BGR2HSV).astype(np.float32)
+    w = w * np.clip((hsv[..., 1] - 45) / 35, 0, 1)                 # the white centre keeps its own edge
+    w = cv2.GaussianBlur(w.astype(np.float32), (0, 0), 2.5)[..., None]
+    lab = cv2.cvtColor(a, cv2.COLOR_BGR2LAB).astype(np.float32)
+    low = cv2.GaussianBlur(lab, (0, 0), 9)
+    t = np.float32(orange_lab)
+    out = lab.copy()
+    out[..., 0] += pull_L * (t[0] - low[..., 0])
+    out[..., 1:] += pull_ab * (t[1:] - low[..., 1:])
+    b = cv2.cvtColor(np.clip(out, 0, 255).astype(np.uint8), cv2.COLOR_LAB2BGR)
+    return (b * w + a * (1 - w)).astype(np.uint8)
