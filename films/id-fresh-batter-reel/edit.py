@@ -741,16 +741,16 @@ def cap(t0, t1, img, cx, cy):
 
 C = int(H * 0.030)
 # "South Indian food... my Udvir absolutely loves": on the empty table under his plate, in green (the table is light)
-cap(out_of('V', 1.39), out_of('V', 2.80), cap_rgba(['South Indian Food'], int(C * 0.9), GREEN), 0.26, 0.935)
-cap(out_of('V', 2.80), out_of('V', 4.42), cap_rgba(["Udvir's Favourite"], int(C * 0.9), GREEN), 0.26, 0.935)
+cap(out_of('V', 1.39), out_of('V', 2.80), cap_rgba(['South Indian Food'], int(C * 0.9), GREEN), 0.38, 0.068)
+cap(out_of('V', 2.80), out_of('V', 4.42), cap_rgba(["Udvir's Favourite"], int(C * 0.9), GREEN), 0.38, 0.068)
 # the brand, while she holds the pack up: one line on the dark table under the pack
-a, b = shot_t(in_shot(18.86, 20.97)); cap(a + 0.25, b, brand_rgba(int(H * 0.030), inline=True), 0.5, 0.945)
+a, b = shot_t(in_shot(18.86, 20.97)); cap(a + 0.25, b, brand_rgba(int(H * 0.040)), 0.5, 0.395)   # v24 her note: big, on her shirt above the pack
 a, b = shot_t(in_shot(30.37, 31.80)); cap(a + 0.1, b, cap_rgba(['Sunflower Idlis'], C), 0.5, 0.86)
 a, b = shot_t(in_shot(33.40, 34.03))[0], shot_t(in_shot(34.03, 35.20))[1]; cap(a + 0.1, b, cap_rgba(['Panda Idlis'], C), 0.5, 0.86)
 a, b = shot_t(in_shot(59.0, 60.57))[0], shot_t(in_shot(60.57, 63.40))[1]; cap(a + 0.1, b, cap_rgba(['Rainbow Dosa'], C), 0.5, 0.88)
-a, b = shot_t(in_shot(83.33, 85.07)); cap(a + 0.05, b, cap_rgba(['No Preservatives'], C), 0.5, 0.91)
-cap(out_of('P', 69.40), out_of('P', 71.95), cap_rgba(['Consistent Taste & Quality'], C), 0.5, 0.93)
-cap(out_of('P', 85.96), out_of('P', 88.25), cap_rgba(['Morning Rush', 'Sorted'], C), 0.79, 0.915)
+a, b = shot_t(in_shot(83.33, 85.07)); cap(a + 0.05, b, cap_rgba(['No Preservatives'], C), 0.5, 0.865)
+cap(out_of('P', 69.40), out_of('P', 71.95), cap_rgba(['Consistent Taste & Quality'], C), 0.5, 0.86)
+cap(out_of('P', 85.96), out_of('P', 88.25), cap_rgba(['Morning Rush', 'Sorted'], int(C * 0.85), GREEN), 0.17, 0.215)   # v24: small, up on the wall
 # "tiffin khaali aaye", on Udvir: there is no empty place low in his shot, so above his head
 a, b = shot_t(lambda p: p == 'UDVIR2'); cap(a + 0.15, b - 0.05, cap_rgba(['Finished Lunch'], C), 0.5, 0.10)
 # the end: the brand, bigger, on the soft wall above the pack
@@ -878,8 +878,7 @@ run(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', f'{tmp}/
 # batter hitting the hot tawa and the sizzle. No sound where the real action is silent (cold batter pouring).
 FOLEY = [(in_shot(20.90, 22.67), 'pack-crinkle', 0.2, -33), (in_shot(35.20, 37.13), 'steel-lid', 0.0, -27),
          (in_shot(37.13, 38.63), 'steam', 0.5, -36), (in_shot(55.17, 56.93), 'dosa-pour-sizzle', 0.0, -30),
-         (in_shot(58.67, 63.40), 'tawa-sizzle', 1.0, -32),
-         (in_shot(24.17, 26.17), 'batter-pour', 0.3, -38), (in_shot(26.17, 28.60), 'batter-pour', 2.5, -38)]   # v23
+         (in_shot(58.67, 63.40), 'tawa-sizzle', 1.0, -32)]
 
 
 def foley(name, dur, start, db):
@@ -905,15 +904,8 @@ def place(t, name, db, dur=3.0, start=0.0):
     if t is None: return
     y = foley(name, dur, start, db); i = int(t * 48000)
     ftrack[i:i + len(y)] += y[:max(0, len(ftrack) - i)]
-for t in pops: place(t, 'caption-pop', -34, 0.4)                              # each caption: a very soft pop
-a, b = shot_t(in_shot(41.57, 43.87)); place(a + 0.2, 'soft-squish', -27, 1.4)   # the panda torn open: soft
-a, b = shot_t(lambda p: p == 'SPLIT')
-place(a, 'split-swoosh', -26, 0.8)                                            # the two halves slide in
-place(a + 0.35, 'batter-pour-short', -34, (b - a) * SPLIT_CUT - 0.35)          # white batter poured into both
-place(a + (b - a) * SPLIT_CUT, 'spoon-stir', -32, (b - a) * (1 - SPLIT_CUT))   # both stirred
-a, b = shot_t(in_shot(64.97, 66.33)); place(a + 0.25, 'spatula-flip', -28, 1.0)  # the dosa flipped
-a, b = shot_t(in_shot(75.00, 77.67)); place(a + 0.45, 'steel-clink', -32, 0.6)  # idlis into the steel tiffin
-a, b = shot_t(in_shot(103.40, 106.1)); place(a, 'pack-sparkle', -30, 2.0)      # the pack at the end
+# v24 (her note): no pops, squish, swoosh, pour, stir or sparkle: only the flip, a real utensil on the tawa
+a, b = shot_t(in_shot(64.97, 66.33)); place(a + 0.25, 'spatula-flip', -30, 1.0)
 import wave
 with wave.open(f'{tmp}/foley.wav', 'wb') as wf:
     wf.setnchannels(1); wf.setsampwidth(2); wf.setframerate(48000)
@@ -927,7 +919,7 @@ os.replace(f'{tmp}/voicef.wav', f'{tmp}/voice.wav')
 SFXDIR = os.path.join(HERE, '..', '..', 'my-styles', 'reel-moves', 'sfx', 'sounds')
 PEAK = {'punch': 0.01, 'camera-shutter': 0.09, 'whoosh-fast': 0.12, 'zoom-in': 0.25, 'swipe': 0.10, 'sparkle': 0.11, 'whoosh-deep': 0.24, 'reverse-whoosh': 0.34}
 GAIN = {'punch': 0.14, 'camera-shutter': 0.30, 'whoosh-fast': 0.30, 'zoom-in': 0.28, 'swipe': 0.30, 'sparkle': 0.22, 'whoosh-deep': 0.35, 'reverse-whoosh': 0.20}
-sfx += [(c, 'reverse-whoosh', 'leak') for c in cuts]
+sfx = []   # v24 (her note): natural sounds only, no whooshes on cuts
 if sfx:
     ins, mixc = [], ''
     for i, (t0, name, _) in enumerate(sfx):
