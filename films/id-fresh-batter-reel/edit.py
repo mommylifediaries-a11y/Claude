@@ -810,7 +810,7 @@ for k, fr in enumerate(frames):
 # v26 (her notes): the finished rainbow swirl gets a round white centre with even rings around it, and a soft
 # carrot-orange ring between the yellow and the white, its colour taken from her reference photo (red, green, yellow,
 # orange, white). The dosa shots after it show the cooked outside.
-sys.path.insert(0, HERE); from dosa_symmetry import build as sym_map, clean_core, soft_ring, orange_touch, ring_centre, grow
+sys.path.insert(0, HERE); from dosa_symmetry import build as sym_map, clean_core, soft_ring, cooked_ring, ring_centre, grow
 SYM, BLUE = set(), set()
 for k, fr in enumerate(frames):
     if isinstance(fr[0], str): continue
@@ -857,9 +857,10 @@ if lift or SYM or BLUE:
         if len(buf) < W * H * 3: break
         if i in SYM or i in BLUE:
             a = np.frombuffer(buf, np.uint8).reshape(H, W, 3)
-            if i in BLUE:
-                a = orange_touch(a, pull_L=0.2, pull_ab=0.45)
-                if i in GROW: a = grow(a, GROW[i][0], 600 * W / 1080, 0.52 * GROW[i][1])
+            if i in BLUE and i in GROW:          # her picks: 'a bit more' size; yellow kept, orange inside it
+                (c, st) = GROW[i]
+                g = grow(a, c, 560 * W / 1080, 0.48 * st)
+                a = (cooked_ring(g, c, inner=0.45, pull_L=0.0, pull_ab=0.7) * st + g * (1 - st)).astype(np.uint8)
             if i in SYM:
                 a = clean_core(a); mx, my, _, geo = sym_map(a, 0.2)
                 a = soft_ring(cv2.remap(a, mx, my, cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT), geo, (187, 151, 174))

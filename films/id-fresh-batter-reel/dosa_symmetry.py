@@ -180,3 +180,33 @@ def grow(a, c, R, amt=0.4, asp=0.8):
     s=r*(1-amt*(1-u)**2)
     mx=(c[0]+dx*s/r).astype(np.float32); my=(c[1]+dy*s/r*asp).astype(np.float32)
     return cv2.remap(a,mx,my,cv2.INTER_CUBIC,borderMode=cv2.BORDER_REFLECT)
+
+
+def cooked_ring(a, c, t=(187, 151, 174), inner=0.55, asp=0.8, pull_L=0.55, pull_ab=0.8):
+    """the folded dosa, like the swirl (her note): the yellow keeps its own colour; only the inner part of the
+    yellow half-ring, nearest the centre on the fold, turns the same natural carrot orange, with soft wandering
+    edges and the batter's grain kept."""
+    h, w = a.shape[:2]
+    hsv = cv2.cvtColor(a, cv2.COLOR_BGR2HSV).astype(np.float32); H, S, V = hsv[..., 0], hsv[..., 1], hsv[..., 2]
+    yel = np.clip((S - 90) / 30, 0, 1) * np.clip(1 - np.abs(H - 20) / 9, 0, 1) * np.clip((V - 90) / 30, 0, 1)
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    dx, dy = xx - c[0], (yy - c[1]) / asp; r = np.hypot(dx, dy); th = np.arctan2(dy, dx)
+    N = 360; bins = ((th + np.pi) / (2 * np.pi) * N).astype(int) % N
+    m = yel > 0.5
+    rr = np.zeros(N)
+    if m.sum() < 500: return a
+    for b_ in np.unique(bins[m]):
+        sel = r[m & (bins == b_)]
+        if len(sel) > 5: rr[b_] = np.percentile(sel, 90)
+    have = rr > 0
+    rr = np.where(have, rr, np.median(rr[have]))
+    rr = np.convolve(np.r_[rr[-10:], rr, rr[:10]], np.ones(21) / 21, 'valid')
+    wob = 1 + 0.07 * np.sin(3 * th + 1.1) + 0.04 * np.sin(7 * th + 0.4)
+    edge = inner * rr[bins] * wob
+    wz = np.clip((edge - r) / (0.08 * rr[bins] + 4) + 0.5, 0, 1) * np.clip(yel * 1.4, 0, 1)
+    wz = cv2.GaussianBlur(wz.astype(np.float32), (0, 0), 3)[..., None]
+    lab = cv2.cvtColor(a, cv2.COLOR_BGR2LAB).astype(np.float32); low = cv2.GaussianBlur(lab, (0, 0), 9)
+    t = np.float32(t); out = lab.copy()
+    out[..., 0] += pull_L * (t[0] - low[..., 0]); out[..., 1:] += pull_ab * (t[1:] - low[..., 1:])
+    b = cv2.cvtColor(np.clip(out, 0, 255).astype(np.uint8), cv2.COLOR_LAB2BGR)
+    return (b * wz + a * (1 - wz)).astype(np.uint8)
