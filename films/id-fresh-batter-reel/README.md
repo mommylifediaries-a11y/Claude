@@ -37,3 +37,12 @@ above the pack). Set `WORK=` to a scratch folder for the temporary files.
   each shot trimmed to its middle instead; every B-roll shot is stabilised with vid.stab (two passes, auto zoom) and
   the steadier of the stabilised and untouched versions is kept, measured by phase correlation (`jitter()`), because
   on hands moving close to the lens the tracker can make it worse.
+
+## v8 / v9 (2026-12-21)
+- Her note: the reel jerks, the pack-opening shots shake and look repeated; was any shot missed?
+- Fixed: every piece used to read one frame of the next shot before the cut. Now each shot keeps 2 frames of margin at both ends.
+- Fixed: shots are never slowed down any more (slowing repeated frames). When a group's footage runs short, the next group starts earlier.
+- The steamer lid with steam (phone 35.20–37.13) had been dropped in v6; it is back. All 37 of her shots are now used.
+- Stabilising now runs at 1080p or larger. Each shaky shot tries three vid.stab settings (smoothing 30, smoothing 60, and a fixed 6 % zoom) and keeps the steadiest; the raw shot stays unless one is 20 % steadier.
+  - Pack open: shake 1.64 → 1.28.
+  - Panda break: still shakes (2.45); no setting helped on its trimmed part.
