@@ -9,7 +9,7 @@ shortened into fast cuts; never break a line while she speaks (cuts in the voice
 no music; where her reel has no shot for a line, ask her (a placeholder card marks the spot until she sends one).
 """
 import os, subprocess, sys, tempfile
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 PHONE, VO, OUT = sys.argv[1:4]
 UDVIR = os.environ.get('UDVIR')   # her clip C0249.mov: Udvir eating dosa at the table (2.7 s, 100 fps)
@@ -44,7 +44,7 @@ SEQ = [
     ('vo', [(9.86, 14.50), (21.37, 27.28), (38.37, 45.16)], [   # (her note: the "Bas pack kholo" line is removed)
         (9.86, [(24.17, 26.17)]),               # "It's so convenient ki mujhe"   batter pours off the ladle
         (11.20, [(26.17, 28.60)]),              # "baar baar batter banane ki tension" (her note) batter into the idli mould
-        (13.40, [(28.60, 30.37), (30.37, 31.80), (31.80, 35.20), (35.20, 37.13)], 1.0, True),  # "...nahi rehti / Aaj main bana rahi
+        (13.40, [(28.60, 30.37), (30.37, 31.80), (31.80, 35.20), (35.20, 37.13)], 1.0, 2),  # "...nahi rehti / Aaj main bana rahi
                                                 # hoon mere special"  corn petals, raisin eyes, steamer lid (back in, v8): soft dissolves
         (24.05, [(37.13, 38.63), (38.63, 41.57)], 1.0, True),  # "Sunflower Idlis"  steamed idlis (short, her note), lifted out
         (25.35, [(41.57, 43.87)], 1.0),         # "Panda Idlis"                    panda idli pulled apart; idli section ends here
@@ -56,11 +56,13 @@ SEQ = [
     ('sync', 68.40, 72.42),                     # her: "aur taste aur quality har baar consistently achhi rehti hai"
     ('sync', 85.05, 88.32),                     # her: "...mera morning rush bhi easily manage ho gaya"
     ('sync', 89.30, 101.21),                    # sofa: "ek mom ko sabse zyada khushi... So moms, do try..."
-    ('sync', 101.43, 103.00),                   # the pack, end words
+    ('sync', 101.43, 104.43),                   # the pack, end words (held 3 s so they can be read)
 ]
+SHAKY = {20.90, 41.57}    # her v8 note: pack opening, panda break shake in her footage: use their steadiest part
+NOSOUND = [(89.30, 90.17), (101.43, 106.10)]   # stretches of her reel with no sound at all (her v9 check)
 TRANS = {}                 # her v3 note: fast cuts; no added transitions
-TEXTS = [((95.3, 97.13), ['"Mumma,', 'Bahut', 'Tasty Tha!"'], 0.64),   # beside her head, not over it
-         ((101.55, 103.0), ['Try iD Fresh', 'Idly & Dosa Batter'], 0.47)]
+TEXTS = [((95.3, 97.13), ['"Mumma,', 'Bahut', 'Tasty Tha!"'], 0.71),   # beside her head, clear of her hair (v9 check)
+         ((101.65, 104.43), ['Try iD Fresh', 'Idly & Dosa Batter'], 0.47)]
 PLACEHOLDER = ['Udvir Ka Shot', 'Yahan Aayega']
 
 DZ = 6                     # dissolve length in frames
@@ -99,19 +101,48 @@ def jitter(path):
     return float(np.abs(np.diff(mv, axis=0)).sum(1).mean()) if len(mv) > 2 else 0.0
 
 
+def fair(use, avail):
+    """share the time equally between the shots (a shot shorter than its share keeps all of it), so no shot flashes"""
+    lens, left, todo = [0.0] * len(use), avail, sorted(range(len(use)), key=lambda c: use[c])
+    for i, c in enumerate(todo):
+        lens[c] = min(use[c], left / (len(todo) - i)); left -= lens[c]
+    return lens
+
+
+def steadiest(a, u, ln):
+    """offset into [a, a+u] of the steadiest ln seconds (least frame-to-frame change of camera motion)"""
+    import numpy as np
+    raw = subprocess.run(['ffmpeg', '-v', 'error', '-ss', f'{a:.3f}', '-t', f'{u:.3f}', '-i', PHONE, '-vf',
+                          f'fps={FPS},scale=270:480,format=gray', '-f', 'rawvideo', '-'], capture_output=True).stdout
+    fr = np.frombuffer(raw, np.uint8).reshape(-1, 480, 270).astype(float)
+    mv = []
+    for p, q in zip(fr[:-1], fr[1:]):
+        R = np.fft.fft2(p - p.mean()) * np.conj(np.fft.fft2(q - q.mean())); R /= np.abs(R) + 1e-9
+        y, x = np.unravel_index(np.abs(np.fft.ifft2(R)).argmax(), R.shape)
+        mv.append((x - 270 if x > 135 else x, y - 480 if y > 240 else y))
+    d = np.r_[0, np.abs(np.diff(np.array(mv, float), axis=0)).sum(1)]
+    n = int(round(ln * FPS))
+    if len(d) <= n: return (u - ln) / 2
+    cost = np.convolve(d, np.ones(n), 'valid')
+    return min(int(cost.argmin()), int((u - ln) * FPS)) / FPS
+
+
 def text_png(lines, path, cx, bg=None, cy=0.16):
-    im = Image.new('RGBA', (W, H), bg or (0, 0, 0, 0))
-    d = ImageDraw.Draw(im)
+    # v9 check: cream letters were hard to read on her white wall; a soft dark halo behind them now
     size = int(H * 0.05)
     f = ImageFont.truetype(FONT, size)
+    txt, sh = Image.new('RGBA', (W, H), (0, 0, 0, 0)), Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    d, ds = ImageDraw.Draw(txt), ImageDraw.Draw(sh)
     y = int(H * cy)
     for ln in lines:
-        w = d.textlength(ln, font=f)
-        x = W * cx - w / 2
-        for o in range(1, 4):
-            d.text((x + o, y + o), ln, font=f, fill=(40, 25, 10, 90))
+        x = W * cx - d.textlength(ln, font=f) / 2
+        ds.text((x, y + size * 0.03), ln, font=f, fill=(30, 18, 8, 200), stroke_width=max(2, size // 10),
+                stroke_fill=(30, 18, 8, 200))
         d.text((x, y), ln, font=f, fill=(255, 244, 226, 255))
         y += int(size * 1.15)
+    im = Image.new('RGBA', (W, H), bg or (0, 0, 0, 0))
+    im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(size * 0.18)))
+    im.alpha_composite(txt)
     im.save(path)
 
 
@@ -120,7 +151,12 @@ pics, sounds = [], []
 for item in SEQ:
     if item[0] == 'sync':
         _, a, b = item
-        pics.append((a, b - a, 'sync')); sounds.append((PHONE, a, b - a))
+        pics.append((a, b - a, 'sync'))
+        for s0, s1 in NOSOUND:       # her reel has dead silence there: soft room tone in its place
+            if a < s1 and s0 < b:
+                if a < s0: sounds.append((PHONE, a, s0 - a))
+                sounds.append(('TONE', 0, min(b, s1) - max(a, s0))); a = min(b, s1)
+        if a < b - 0.01: sounds.append((PHONE, a, b - a))
         continue
     _, ranges, shots = item
     ranges = ranges if isinstance(ranges, list) else [ranges]
@@ -134,7 +170,7 @@ for item in SEQ:
     total = sum(e - s for s, e in segs) + VO_GAP
     for (s, e) in segs:
         sounds.append((VO, s, e - s))
-    sounds.append((None, 0, VO_GAP))
+    sounds.append(('TONE', 0, VO_GAP))
     # Her v7 note (jerks, "the same shot again and again"): every shot keeps 2 frames clear of its neighbours in her
     # reel (no stray frame of the next shot), plays at normal speed, and is never slowed down: when a group's footage is
     # shorter than its words, the next group simply starts earlier; only the last group of a sentence may be slowed.
@@ -142,22 +178,24 @@ for item in SEQ:
     start = 0.0
     for g, (w, clips, *opt) in enumerate(shots):
         dz = opt[1] if len(opt) > 1 else False
+        nz = len(clips) - 1 if dz is True else int(dz)   # how many of the first joins dissolve
         slot_end = out_t(shots[g + 1][0]) if g + 1 < len(shots) else total
         avail = slot_end - start
         if clips == ['UDVIR']:
             pics.append(('UDVIR', avail, 'vo', 1.0)); start = slot_end; continue
         last = g + 1 == len(shots)
-        use = [(b - a - 2 * M) - (DZ / FPS if dz and c + 1 < len(clips) else 0) for c, (a, b) in enumerate(clips)]
+        use = [(b - a - 2 * M) - (DZ / FPS if c < nz else 0) for c, (a, b) in enumerate(clips)]
         U = sum(use)
         if U >= avail or last:
-            keep, speed = (avail / U, 1.0) if U >= avail else (1.0, U / avail)
+            speed = 1.0 if U >= avail else U / avail
+            lens = fair(use, avail) if U >= avail else use
             start = slot_end
         else:
-            keep, speed = 1.0, 1.0
+            speed, lens = 1.0, use
             start += U
-        for c, ((a, b), u) in enumerate(zip(clips, use)):
-            ln = u * keep
-            pics.append((a + M + (u - ln) / 2, ln / speed, 'vo', speed, dz and c + 1 < len(clips)))
+        for c, ((a, b), u, ln) in enumerate(zip(clips, use, lens)):
+            off = steadiest(a + M, u, ln) if a in SHAKY and ln < u - 0.1 else (u - ln) / 2
+            pics.append((a + M + off, ln / speed, 'vo', speed, c < nz))
 
 acc, frames = 0.0, []          # snap to whole frames, keeping the running total exact
 for pin, ln, kind, *sp in pics:
@@ -228,14 +266,43 @@ run(['ffmpeg', '-v', 'error', '-y', *inputs, '-filter_complex', chain, '-map', '
      '-preset', 'veryfast', '-crf', '20' if H < 2000 else '16', '-pix_fmt', 'yuv420p', f'{tmp}/pic.mp4'])
 
 # ---- 3. sound: her voice only (no music), pieces end to end with tiny fades so no click, levelled
+def speech_db(src, parts):
+    """loudness of her speech in these parts (90th percentile of 50 ms levels), to even out voice-over and sync"""
+    import numpy as np
+    lv = []
+    for a, ln in parts:
+        raw = subprocess.run(['ffmpeg', '-v', 'error', '-ss', f'{a:.3f}', '-t', f'{ln:.3f}', '-i', src, '-vn', '-ac', '1',
+                              '-ar', '16000', '-af', 'highpass=f=80', '-f', 's16le', '-'], capture_output=True).stdout
+        x = np.frombuffer(raw, np.int16).astype(float) / 32768
+        x = x[:len(x) // 800 * 800].reshape(-1, 800)
+        lv += list(10 * np.log10((x ** 2).mean(1) + 1e-12))
+    return float(np.percentile(lv, 90)) if lv else -20.0
+
+
+# her v9 check: the voice-over sat ~3 dB under her talking shots; each run of sound is levelled to the same speech level
+groups, g = [], []
+for k, (src, a, ln) in enumerate(sounds):
+    if src == 'TONE' or (g and (sounds[g[-1]][0] != src or a > sounds[g[-1]][1] + sounds[g[-1]][2] + 0.3 and src == PHONE)):
+        if g: groups.append(g)
+        g = []
+    if src != 'TONE': g.append(k)
+if g: groups.append(g)
+gains = [0.0] * len(sounds)
+for g in groups:
+    db = speech_db(sounds[g[0]][0], [(sounds[k][1], sounds[k][2]) for k in g])
+    for k in g: gains[k] = max(-6.0, min(6.0, -16.0 - db))
+
 afiles = []
 for k, (src, a, ln) in enumerate(sounds):
     f = f'{tmp}/a{k:03d}.wav'
-    if src is None:
-        run(['ffmpeg', '-v', 'error', '-y', '-f', 'lavfi', '-i', 'anullsrc=r=48000:cl=stereo', '-t', f'{ln:.4f}', f])
+    if src == 'TONE':          # quiet room tone instead of dead digital silence (sounds like a drop-out)
+        fade = f',afade=out:st={max(0, ln - 1.2):.4f}:d=1.2' if k == len(sounds) - 1 else ''
+        run(['ffmpeg', '-v', 'error', '-y', '-f', 'lavfi', '-i', 'anoisesrc=r=48000:color=pink:amplitude=0.004:seed=7',
+             '-t', f'{ln:.4f}', '-af', f'lowpass=f=3000,highpass=f=80,aformat=channel_layouts=stereo{fade}', f])
     else:
         run(['ffmpeg', '-v', 'error', '-y', '-ss', f'{a:.4f}', '-t', f'{ln:.4f}', '-i', src, '-vn', '-ac', '2',
-             '-ar', '48000', '-af', f'highpass=f=80,afade=in:d=0.012,afade=out:st={max(0, ln - 0.012):.4f}:d=0.012', f])
+             '-ar', '48000', '-af', f'highpass=f=80,volume={gains[k]:.2f}dB,afade=in:d=0.012,'
+             f'afade=out:st={max(0, ln - 0.012):.4f}:d=0.012', f])
     afiles.append(f)
 with open(f'{tmp}/alist.txt', 'w') as fh:
     fh.writelines(f"file '{f}'\n" for f in afiles)
