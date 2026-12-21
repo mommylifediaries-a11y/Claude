@@ -160,3 +160,12 @@ above the pack). Set `WORK=` to a scratch folder for the temporary files.
   - bottom: white batter poured onto the green chutney, then stirred green.
 - The split now lasts until "...ke", about 3.1 s.
 - The "itni saari varieties" subtitle is dropped, because it would sit on the green bowl.
+
+## v23
+- Short captions: Playfair Display, white or green with a green underline, lower third, never on face, son, food or pack. Brand in Fraunces, "iD Fresh" on a green pill, with "Idly & Dosa Batter" close under it; big on the end pack shot.
+- Captions: South Indian Food, Udvir's Favourite, brand, Sunflower Idlis, Panda Idlis, Rainbow Dosa, No Preservatives, Consistent Taste & Quality, Morning Rush Sorted, Finished Lunch (above Udvir, since there is no room low), end brand.
+- Dead air removed. The pack shot comes on "iD Fresh" and the reel ends on the last word (69 s).
+- Longer panda shots; the panda break gets its own short beat (HOLD).
+- Softer light leaks. Both split halves cut together. Sharper swirl and ladle shots.
+- SFX for review: caption pops, batter pours, stir, squish on the break, swoosh on the split, sizzle, flip, steel clink, sparkle on the end pack (CC0 Freesound + HyperFrames, see sfx/SOURCES.md).
+- New grade proposal (GRADE2=1, brighter and warmer, sofa faces lifted) waits for approval: grade-before-after.jpg.
