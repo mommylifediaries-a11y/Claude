@@ -76,25 +76,23 @@ def print_card():
     m = Image.new('L', im.size, 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, 639, 579), 22, fill=255); im.putalpha(m)
     return rgba(im)
 
+def photo_card():
+    """her note: just the award photo, bigger, in a thin white frame"""
+    pw = int(W * .78); ph = pw * 2 // 3; b = 16
+    p = Image.open('raw/award-photo-x4.jpg').convert('RGB').resize((pw, ph), Image.LANCZOS)
+    im = Image.new('RGBA', (pw + 2 * b, ph + 2 * b), WHITE + (255,)); im.paste(p, (b, b))
+    m = Image.new('L', im.size, 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, im.size[0] - 1, im.size[1] - 1), 20, fill=255); im.putalpha(m)
+    return rgba(im)
+
 def headlines(out, t, mask_fn, base, t0=38.45, t1=47.34, swap=43.55):
     """her note: the photo must not cover the headlines. The headline cards fly off to the sides first, then the photo turns in alone."""
     if not t0 <= t < t1: return
     kout = 1 - easeIn(clamp((t - (t1 - .3)) / .3))
-    def draw(lay):
-        ko = easeIn(clamp((t - swap) / .3))                          # headlines leave
-        for i, (txt, fill, col, w, h, size, cx, cy, tilt, ta) in enumerate(HEADS):
-            k = (t - ta) / .28
-            if k <= 0 or ko >= 1: continue
-            rgb, a = cached(('h', i), lambda: card(w, h, fill, txt, col, size))
-            sc = 1.35 - .35 * easeOut(k)                             # slaps onto the wall
-            dx = (-1 if cx < .5 else 1) * W * .6 * ko
-            M = project(w, h, W * cx + dx, H * cy, rz=tilt, sc=sc)
-            paste(lay, rgb, a, M, clamp(k * 2) * (1 - ko), shadow=.35)
-        k = (t - (swap + .25)) / .5
-        if k > 0:
-            rgb, a = cached('p', print_card)
-            M = project(rgb.shape[1], rgb.shape[0], W * .5, H * .2, ry=70 * (1 - easeOut(k)), sc=.98 * (.9 + .1 * easeOut(k)))   # turns in, in 3D
-            paste(lay, rgb, a, M, clamp(k * 3) * kout, shadow=.45)
+    def draw(lay):                                                   # her note: no headline tiles, only the award photo, bigger
+        k = (t - t0) / .5
+        rgb, a = cached('p0', photo_card)
+        M = project(rgb.shape[1], rgb.shape[0], W * .5, H * .19, ry=60 * (1 - easeOut(k)), sc=.9 + .1 * easeOut(k))
+        paste(lay, rgb, a, M, clamp(k * 3) * kout, shadow=.45)
     behind(out, base, mask_fn, draw)
 
 # ---------- checklist: "office, home, Udvir" ----------

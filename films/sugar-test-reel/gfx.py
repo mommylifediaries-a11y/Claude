@@ -224,14 +224,14 @@ def cal_body():
         _CAL['b'] = (rgb, a)
     return _CAL['b']
 
-def calendar(out, t, t0, t1, pages, flips, tear=None, pos=(.155, .265), fail=None, mask=None):
+def calendar(out, t, t0, t1, pages, flips, tear=None, pos=(.71, .165), fail=None, mask=None, size=1.3):   # her note: beside his head, BEHIND him (masked), never over a face
     """pages: list of (day, note, colour); flips: times the page flips up to the next one; tear: time the page is torn off"""
     if not t0 <= t < t1: return
     kin = (t - t0) / .45; kout = easeIn(clamp((t - (t1 - .3)) / .3))
     cx, cy = W * pos[0], H * pos[1]
     if mask is not None: final = out; out = out.copy()
-    sc = (.5 + .5 * backOut(kin)) * (1 - .3 * kout); vis = clamp(kin * 3) * (1 - kout)
-    ry = 14 + 4 * math.sin(t * 1.4)
+    sc = size * (.5 + .5 * backOut(kin)) * (1 - .3 * kout); vis = clamp(kin * 3) * (1 - kout)
+    ry = (14 + 4 * math.sin(t * 1.4)) * (-1 if pos[0] > .5 else 1)   # turned towards the middle
     body, ba = cal_body()
     M = project(CAL_W, CAL_H, cx, cy, ry=ry, rx=-4, sc=sc)
     paste(out, body, ba, M, vis, shadow=.5)
@@ -253,7 +253,7 @@ def calendar(out, t, t0, t1, pages, flips, tear=None, pos=(.155, .265), fail=Non
             paste(out, pr * dark, pa, Mp, vis)
     elif tear and t >= tear:          # torn off: falls away, turning
         k = clamp((t - tear) / .7)
-        Mp = project(CAL_W, pr.shape[0], cx - W * .1 * k, top + H * .25 * easeIn(k), ry=ry + 40 * k, rx=-4 + 50 * k, rz=-35 * k, sc=sc, anchor=(.5, 0))
+        Mp = project(CAL_W, pr.shape[0], cx + W * .35 * easeIn(k), top - H * .03 * math.sin(k * math.pi), ry=ry + 40 * k, rx=-4 + 50 * k, rz=-35 * k, sc=sc, anchor=(.5, 0))
         paste(out, pr, pa, Mp, vis * (1 - easeIn(clamp((k - .6) / .4))), shadow=.3)
     else:
         rx = -4
@@ -267,9 +267,10 @@ def calendars(out, t, mask_fn=None, base=None):
     if 26.29 <= t < 31.0:            # "our Monday diet plan never reaches Monday": Thu, Fri, Sat, Sun... and it stops on Sunday
         days = [('2', 'Diet from Monday!', RED, 'THURSDAY'), ('3', 'Diet from Monday!', RED, 'FRIDAY'),
                 ('4', 'Diet from Monday!', RED, 'SATURDAY'), ('5', 'Diet from Monday!', RED, 'SUNDAY')]
-        calendar(out, t, 26.29, 31.0, days, [26.74, 27.18, 27.72], pos=(.2, .245), fail=28.71,
+        calendar(out, t, 26.29, 31.0, days, [26.74, 27.18, 27.72], fail=28.71, pos=(.69, .125), size=1.15,
                  mask=mask_fn(base) if mask_fn is not None else None)
-    calendar(out, t, 80.74, 83.15, [('6', 'Diet starts!'), ('TODAY', 'Diet started!', GREEN)], [], tear=81.6)
+    calendar(out, t, 80.74, 83.15, [('6', 'Diet starts!'), ('TODAY', 'Diet started!', GREEN)], [], tear=81.6,
+             mask=mask_fn(base) if mask_fn is not None else None)
 
 # ---------------- 4. "Just hand you a PDF diet chart?": the PDF flies in, gets a red cross ----------------
 _PDF = {}
