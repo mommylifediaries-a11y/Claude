@@ -7,7 +7,7 @@ from gfx import W, H, paste, flat, project, clamp, easeOut, easeIn, backOut
 
 ORANGE = (150, 110, 235)                     # RGB, light purple (name kept so the code below stays as is)
 ORANGE_BGR = np.float32(ORANGE[::-1]); WHITE = (255, 255, 255)
-gfx.PURPLE = gfx.RED = gfx.GREEN = ORANGE_BGR  # calendar header, note and TODAY tick in the same colour
+gfx.PURPLE = ORANGE_BGR; gfx.RED = gfx.GREEN = np.float32(ORANGE)  # calendar body (BGR) and its texts (RGB) in the same light purple
 gfx.F_POP = gfx.F_HAND = gfx.F_SANS_M = gfx.F_SANS  # her note: one font for the whole reel (Google Sans Bold)
 F_SANS = '../screen-time-talk/fonts/GoogleSans-700.ttf'
 F_ANTON = F_HAND = F_SANS     # one font everywhere
@@ -67,27 +67,34 @@ HEADS = [  # (text, card fill, text colour, w, h, size, cx, cy, tilt, lands at)
     ('HEALTHVERSE\nAWARDS 2026', WHITE, ORANGE, 560, 250, 80, .66, .17, -3, 41.15),
 ]
 def print_card():
+    """the award photo on its own card, the award name in a band on top (so nothing is hidden behind it)"""
     ph = Image.open('raw/award-photo-x4.jpg').convert('RGB').resize((600, 400), Image.LANCZOS)
-    im = Image.new('RGBA', (640, 500), WHITE + (255,)); im.paste(ph, (20, 20)); d = ImageDraw.Draw(im)
-    d.text((320, 462), 'JP Nadda ji presents the award', font=f(F_SANS, 32), fill=ORANGE + (255,), anchor='mm')
+    im = Image.new('RGBA', (640, 580), WHITE + (255,)); d = ImageDraw.Draw(im)
+    d.rounded_rectangle((20, 18, 620, 76), 16, fill=ORANGE + (255,))
+    d.text((320, 47), 'TIMES NETWORK HEALTHVERSE AWARDS 2026', font=f(F_SANS, 27), fill=WHITE + (255,), anchor='mm')
+    im.paste(ph, (20, 92)); d.text((320, 540), 'JP Nadda ji presents the award', font=f(F_SANS, 32), fill=ORANGE + (255,), anchor='mm')
+    m = Image.new('L', im.size, 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, 639, 579), 22, fill=255); im.putalpha(m)
     return rgba(im)
 
-def headlines(out, t, mask_fn, base, t0=38.45, t1=47.34):
+def headlines(out, t, mask_fn, base, t0=38.45, t1=47.34, swap=43.55):
+    """her note: the photo must not cover the headlines. The headline cards fly off to the sides first, then the photo turns in alone."""
     if not t0 <= t < t1: return
     kout = 1 - easeIn(clamp((t - (t1 - .3)) / .3))
     def draw(lay):
+        ko = easeIn(clamp((t - swap) / .3))                          # headlines leave
         for i, (txt, fill, col, w, h, size, cx, cy, tilt, ta) in enumerate(HEADS):
             k = (t - ta) / .28
-            if k <= 0: continue
+            if k <= 0 or ko >= 1: continue
             rgb, a = cached(('h', i), lambda: card(w, h, fill, txt, col, size))
             sc = 1.35 - .35 * easeOut(k)                             # slaps onto the wall
-            M = project(w, h, W * cx, H * cy, rz=tilt, sc=sc)
-            paste(lay, rgb, a, M, clamp(k * 2) * kout, shadow=.35)
-        k = (t - 43.75) / .35
+            dx = (-1 if cx < .5 else 1) * W * .6 * ko
+            M = project(w, h, W * cx + dx, H * cy, rz=tilt, sc=sc)
+            paste(lay, rgb, a, M, clamp(k * 2) * (1 - ko), shadow=.35)
+        k = (t - (swap + .25)) / .5
         if k > 0:
             rgb, a = cached('p', print_card)
-            M = project(rgb.shape[1], rgb.shape[0], W * .5, H * .19 + (1 - easeOut(k)) * H * .03, rz=-3, sc=(1.25 - .25 * easeOut(k)) * .92)
-            paste(lay, rgb, a, M, clamp(k * 2) * kout, shadow=.45)
+            M = project(rgb.shape[1], rgb.shape[0], W * .5, H * .2, ry=70 * (1 - easeOut(k)), sc=.98 * (.9 + .1 * easeOut(k)))   # turns in, in 3D
+            paste(lay, rgb, a, M, clamp(k * 3) * kout, shadow=.45)
     behind(out, base, mask_fn, draw)
 
 # ---------- checklist: "office, home, Udvir" ----------
