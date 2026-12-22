@@ -245,7 +245,7 @@ def frame(img, t):
         v9fx.monday_today(o, t, P, base); themefx.year_flip(o, t, P, base)
     v9fx.white_flash(o, t)
     o = v9fx.shake(o, t)
-    ad_tag(o)      # no captions until she picks a caption style
+    # her note (22 Dec): no #Ad tag; no captions until she picks a caption style
     return np.clip(o, 0, 255).astype(np.uint8)
 
 def src_frames(src, ss=0.):
