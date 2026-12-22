@@ -105,6 +105,7 @@ def white_flash(o, t, times=((38.5, .55),)):
 
 # ---------------- 1. "25 kgs in 4 months": scale + text centred as one group ----------------
 def scale_group(out, t, mask_fn, base, t0=20.36, t1=24.45):
+    return   # her note: no text here; waiting for her idea
     """her note: no weighing machine. Just the words, plain, behind the two of them: '-25 kg' counts up, 'in 4 months' under it"""
     if not t0 <= t < t1: return
     kout = 1 - easeIn(clamp((t - (t1 - .3)) / .3))
@@ -202,16 +203,45 @@ def week(out, t, mask_fn, base, t0=26.3, t1=29.78, fall=28.89):
         sparkles(lay, [(W * .89, H * .05), (W * .8, H * .17)], t, fall)
     behind(out, base, mask_fn, draw)
 
-# ---------------- 3. "Over 1 lakh people": the big slam ----------------
-def lakh(out, t, mask_fn, base, t0=33.57, t1=35.31):
+# ---------------- 3. "Over 1 lakh people": layered caption (her reference 'Giant captions') ----------------
+# the big word sits behind her head in a heavy font; the small word comes in white serif at the lower third
+BOLD, SERIF_I = 'fonts/ArchivoBlack-Regular.ttf', 'fonts/InstrumentSerif-Italic.ttf'
+def big_word(text, maxw=W * .94, sq=.72, size=700, fit_to=None):
+    fo = f(BOLD, size); d0 = ImageDraw.Draw(Image.new('L', (1, 1)))
+    while d0.textlength(fit_to or text, font=fo) * sq > maxw: size = int(size * .95); fo = f(BOLD, size)   # fit_to: keep one size for a counter
+    x0, y0, x1, y1 = d0.textbbox((0, 0), text, font=fo)
+    im = Image.new('RGBA', (x1 - x0 + 40, y1 - y0 + 40)); ImageDraw.Draw(im).text((20 - x0, 20 - y0), text, font=fo, fill=LP + (255,))
+    return rgba(im.resize((int(im.width * sq), im.height), Image.LANCZOS))
+def serif_word(text, size=W * .18):
+    from PIL import ImageFilter
+    fo = f(SERIF_I, size); d0 = ImageDraw.Draw(Image.new('L', (1, 1))); x0, y0, x1, y1 = d0.textbbox((0, 0), text, font=fo)
+    im = Image.new('RGBA', (x1 - x0 + 80, y1 - y0 + 80)); ImageDraw.Draw(im).text((40 - x0, 40 - y0), text, font=fo, fill=WHITE + (255,))
+    sh = Image.new('RGBA', im.size, (30, 15, 40, 0)); sh.putalpha(im.split()[3].point(lambda v: v * 120 // 255)); sh = sh.filter(ImageFilter.GaussianBlur(14))
+    out = Image.new('RGBA', im.size); out.alpha_composite(sh, (0, 6)); out.alpha_composite(im); return rgba(out)
+def lower_third(out, t, text, t0, t1):
+    if not t0 <= t < t1: return
+    rgb, a = cached(('serif', text), lambda: serif_word(text))
+    k = easeOut(clamp((t - t0) / .4)); ko = 1 - easeIn(clamp((t - (t1 - .25)) / .25))
+    paste(out, rgb, a, flat(rgb, a, W * .5, H * .76 + (1 - k) * H * .025), clamp((t - t0) / .3) * ko)
+def indian(n):
+    s = str(n); head, tail = s[:-3], s[-3:]
+    parts = []
+    while len(head) > 2: parts.insert(0, head[-2:]); head = head[:-2]
+    if head: parts.insert(0, head)
+    return ','.join(parts + [tail])
+def lakh(out, t, mask_fn, base, t0=33.45, t1=35.31):
+    """her note: like a counter - it rolls up from 99,000 to 1,00,000, then the + lands"""
     if not t0 <= t < t1: return
     kout = 1 - easeIn(clamp((t - (t1 - .25)) / .25))
-    rgb, a = cached('lakh', lambda: extrude('1 LAKH+', int(W * .22)))
+    k = clamp((t - t0) / .9); n = 99000 + int(round(1000 * easeOut(k)))
+    done = t >= t0 + .9
+    text = indian(n) + ('+' if done else '')
+    rgb, a = cached(('cnt', text), lambda: big_word(text, fit_to='1,00,000+'))
     def draw(lay):
-        slam_word(lay, rgb, a, W * .5, H * .19, t, t0, kout, .05, t1)     # behind her head (her note: text behind us is fine)
-        ring(lay, W * .5, H * .1, (t - t0 - .2) / .6, W * .55)
-        sparkles(lay, [(W * .07, H * .04), (W * .93, H * .05), (W * .12, H * .14), (W * .9, H * .145), (W * .5, H * .015)], t, t0 + .2, size=1.2)
+        sc = 1 + .05 * math.exp(-(t - t0 - .9) * 8) * done
+        paste(lay, rgb, a, flat(rgb, a, W * .5, H * .225 - a.shape[0] / 2 + 20, sc), clamp((t - t0) / .2) * kout)
     behind(out, base, mask_fn, draw)
+    lower_third(out, t, 'people', 34.4, t1)
 
 # ---------------- 4. before / after: bigger, in front, beside her head; the cards flip to the next person ----------------
 PAIRS = [('raw/before-after/before-1.png', 'raw/before-after/after-1.jpg'), ('raw/before-after/before-2.png', 'raw/before-after/after-2.jpg')]
@@ -269,17 +299,17 @@ def award(out, t, mask_fn, base, t0=38.45, t1=47.34):
         if t >= 45.95: sparkles(lay, [(W * .1, H * .05), (W * .9, H * .06), (W * .08, H * .3), (W * .92, H * .3), (W * .5, H * .015)], t, 45.95, size=1.1)
     behind(out, base, mask_fn, draw)
 
-# ---------------- 6. "24x7 support" ----------------
+# ---------------- 6. "24x7 support": layered caption ----------------
 def support(out, t, mask_fn, base, t0=73.89, t1=77.65):
     if not t0 <= t < t1: return
     kout = 1 - easeIn(clamp((t - (t1 - .25)) / .25))
-    r24 = cached('24', lambda: extrude('24', int(W * .3))); r7 = cached('/7', lambda: extrude('/7', int(W * .3)))
+    text = '24/7' if t >= 74.29 else '24'
+    rgb, a = cached(('big', text), lambda: big_word(text, sq=1., maxw=W * .9, fit_to='24/7'))
     def draw(lay):
-        slam_word(lay, *r24, W * .355, H * .2, t, t0, kout, .03, t1)
-        slam_word(lay, *r7, W * .665, H * .2, t, 74.29, kout, .03, t1)
-        ring(lay, W * .5, H * .1, (t - 74.49) / .6, W * .5)
-        sparkles(lay, [(W * .1, H * .05), (W * .9, H * .04), (W * .12, H * .14), (W * .88, H * .14)], t, 74.49)
+        k = clamp((t - t0) / .25)
+        paste(lay, rgb, a, flat(rgb, a, W * .5, H * .255 - a.shape[0] / 2 + 20, 1 + .05 * (1 - easeOut(k))), k * kout)
     behind(out, base, mask_fn, draw)
+    lower_third(out, t, 'support', 74.39, t1)
 
 def step_zoom(t):
     """her note: three small zoom steps on 'you get 24x7 support / guidance / accountability'"""
