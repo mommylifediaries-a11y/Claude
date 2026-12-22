@@ -58,6 +58,12 @@ def _img(text):
         if cur and cw + sp + lw > MAXW: lines.append(cur); cur, cw = [], 0
         cur.append((w, k, lw)); cw += (sp if len(cur) > 1 else 0) + lw
     lines.append(cur)
+    if len(lines) == 2:   # her check (22 Dec): no lonely word on the second line - split the two lines as evenly as the words allow
+        allw = [x for ln in lines for x in ln]; best = None
+        for i in range(1, len(allw)):
+            a = sum(x[2] for x in allw[:i]) + sp * (i - 1); b = sum(x[2] for x in allw[i:]) + sp * (len(allw) - i - 1)
+            if a <= MAXW and b <= MAXW and (best is None or max(a, b) < best[0]): best = (max(a, b), i)
+        if best: lines = [allw[:best[1]], allw[best[1]:]]
     lh = int(SIZE * 1.22); wd = int(max(sum(l[2] for l in ln) + sp * (len(ln) - 1) for ln in lines)) + 60
     im = Image.new('RGBA', (wd, lh * len(lines) + 60)); d = ImageDraw.Draw(im)
     for j, ln in enumerate(lines):

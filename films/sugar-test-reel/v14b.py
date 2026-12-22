@@ -21,17 +21,19 @@ def F(n, k='Inter.ttf'): return ImageFont.truetype('fonts/' + k, n)
 WALL = (23.55, 24.60)   # her notes (22 Dec): SugarFit a little longer, not over Gagan's shot, and no logo animation
 def purple_wall(o, t, P, base, t0=WALL[0], t1=WALL[1]):
     if not t0 <= t < t1: return
-    k = clamp((t - t0) / .1)
+    k = 1
     def draw(L):
         prgb, pa = rgba(grid_panel()); ph = pa.shape[0]
         fade = np.clip((ph - np.arange(ph)) / (ph * .25), 0, 1)[:, None]
-        drop = 0
+        drop = wall_drop(t, ph)
         y0 = max(0, drop); s0 = y0 - drop
         if s0 < ph:
             hh = ph - s0; A = (pa[s0:] * fade[s0:])[..., None] * k
             L[y0:y0 + hh] = L[y0:y0 + hh] * (1 - A) + prgb[s0:] * A
     behind(o, base, P, draw)
 
+def wall_drop(t, ph):   # her check (22 Dec): the wall comes in the same way as in part 1 (drops from the top); it leaves with the cut
+    return int(-ph * (1 - easeOut(clamp((t - WALL[0]) / .3))))
 _LOGO = {}
 def logo_still(o, t):
     """her note: the SugarFit logo just appears with the wall, no spin or opening; it leaves with the cut to Gagan"""
@@ -40,8 +42,8 @@ def logo_still(o, t):
         k = np.zeros((H, W, 3), np.float32); w = np.full((H, W, 3), 255, np.float32)
         logo_top(k, 10.0, 8.0, 20.0); logo_top(w, 10.0, 8.0, 20.0)          # the landed, settled logo
         a = np.clip(1 - (w - k).mean(2, keepdims=True) / 255, 0, 1); _LOGO['c'] = np.where(a > 1e-3, k / np.maximum(a, 1e-3), 0); _LOGO['a'] = a
-    a = _LOGO['a'] * clamp((t - WALL[0]) / .1)
-    o[:] = o * (1 - a) + _LOGO['c'] * a
+    a = _LOGO['a'] * clamp((t - WALL[0]) / .08); c = _LOGO['c']   # her note: no purple wall here, no animation - SugarFit simply on the picture
+    o[:] = o * (1 - a) + c * a
 
 # ---------- app icons ----------
 def emoji(ch, size):
@@ -91,21 +93,32 @@ def side_icons(o, t):
     rgb, a = cal_icon(day); pop(o, rgb, a, W * .145, H * .215, t, MON[0], MON[1], rz=8, lift_from=-40)
     rgb, a = notes_icon(); pop(o, rgb, a, W * .15, H * .355, t, 28.38, MON[1], rz=-6, lift_from=-40)   # stacked on the left: he leans right
 
-LEAKS = {24.60: (0, 0)}
+LEAKS = {}
+SER = 24.60   # her note: an impact on 'Seriously?' - a white flash on the cut and a snap punch-in on Gagan, held through the word
+def seriously(img, t):
+    u = t - SER
+    if not 0 <= u < .9: return img
+    z = 1 + .16 * easeOut(clamp(u / .1)) - .16 * easeOut(clamp((u - .55) / .35))
+    cx, cy = W * .43, H * .30
+    M = np.float32([[z, 0, cx * (1 - z)], [0, z, cy * (1 - z)]])
+    return cv2.warpAffine(img, M, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
+def flash(out, t):
+    u = t - SER
+    if 0 <= u < .2: out[:] = np.clip(out.astype(np.float32) + 255 * .75 * (1 - u / .2) ** 2, 0, 255).astype(np.uint8)
 def frame(img, t):
-    img = edit.push(img, t); base = img
+    img = seriously(edit.push(img, t), t); base = img
     o = img.astype(np.float32); P = edit.person_mask
     v9fx.scale_group(o, t, P, base)        # her weight meter
-    purple_wall(o, t, P, base)
     logo_still(o, t)
     v14m.notes(o, t)   # her pick (22 Dec): 3D sticky notes for the Monday line, Fri/Sat/Sun ticked, Monday falls
     if not WALL[0] <= t < WALL[1]: caps12.draw(o, t)   # her note: SugarFit at the top only
     out = np.clip(o, 0, 255).astype(np.uint8)
     for c, cor in LEAKS.items(): out = leak(out, t - c, cor)
+    flash(out, t)
     return out
 
 SFX = [('pop-hard', 20.36, .4), ('tick1', 20.62, .2), ('ding1', 21.62, .25),
-       ('whoosh-quick', 23.55, .3), ('pop', 23.58, .3), ('whoosh-short', 24.5, .3),
+       ('whoosh-quick', 23.55, .3), ('pop', 23.58, .3), ('whoosh-short', 24.42, .3), ('impact-bass-1', 24.60, .55),
        ('pop', 27.8, .25), ('pop', 28.05, .25), ('pop', 28.3, .25), ('pop', 28.6, .25), ('paper-fast', 28.95, .4)]
 
 def render(a, b, dst):
