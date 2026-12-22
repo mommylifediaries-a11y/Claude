@@ -217,3 +217,14 @@ above the pack). Set `WORK=` to a scratch folder for the temporary files.
   the dosa, colour only on the dosa itself, its own grain kept.
 - `splice_frames.py` can put the worked frames back into the reel later; NOT used in the main reel yet (her note: dosa work stays separate until she says).
 - Stills: `dosa-storyboard.jpg`. Previews: `previews/reel-v30.mp4`, `previews/dosa-part-v31.mp4`.
+
+## v40–v47 (2026-12-22)
+- Her script order kept, every shot on its word; voice `db/voice_v40.wav` (the 1.1 s hold at 35.77 cut out). No music, no colour grading, no grain (sharpening is cored so it never lifts grain), zooms tiny (ZMAX 1.03).
+- Intro: one neat pour (1.0x), corn, raisins, Sunflower, Panda; the split screen with both katoris in sync; the rainbow dosa pan held in one place (5% align); lid lift, then her hand pulling back from the idli stand.
+- Packing: idlis in, chutney (2.6 s), dosa on "preservatives", tiffin close-up (C0346), idli torn, then her.
+- v45: the green pill behind "iD Fresh" is wanted (her note) — it is the one exception to "no box behind text".
+- v46: the five idli-mould shots steadied (`steady()` in edit.py: trajectory smoothed, ignores cuts and hand sweeps, zoom ≤ 5%); natural handheld drift kept (70–95% kept, measured); soft dissolves between those shots.
+- v46: sound design moved to `sfx_design.py` (one list of time, sound, level, pitch step). Her rules: no sound on batter (it makes none); not one sound everywhere and not a new sound for every moment — similar moments share a sound, the rest alternate 2–4 variants, the same sound never twice in a row; every sound lands exactly on a cut, a word or an action.
+- v47 (her picks): "Fresh / Healthy / Tasty" appear one by one on the measured word onsets (14.15, 14.48, 15.48) with the camera steps and one rising punch; a closer cut on the empty tiffin on "tiffin khaali aaye" (63.30); the opening line added to the .srt.
+- Blur check (her note): every shot measured for sharpness against her original. Her phone clips (Udvir, chutney, tiffin close-up) are smaller than 4K; compared upscalers (`upscaler-compare-udvir.jpg`): Real-ESRGAN **general-x4v3** keeps skin and cloth natural, x4plus looks plastic. `upscale_4k.py` makes them 4K; edit.py uses them when `UPSCALED=` is set at 4K.
+- QA every version before sending: frame strips at every cut, frozen/flash frames, caption onsets and safe area, speeds (0.9–1.0 stutters: use 1.0 or real slow-mo), slow-mo warping, word sync against a dry-run of the timeline, loudness (−15 LUFS, peak ≤ −1 dBFS).
