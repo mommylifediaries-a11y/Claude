@@ -350,6 +350,57 @@ if os.environ.get('CACHE') and os.path.exists(os.path.join(os.environ['CACHE'], 
     CACHE = json.load(open(os.path.join(os.environ['CACHE'], 'cache.json')))
 
 
+# v46 (her note: the idli mould shots shake too much; keep the natural handheld feel but steady them): the camera's
+# path is measured frame to frame and smoothed, so slow drifts stay and the jitter goes; a small zoom hides the edges
+IDLI_PART = lambda p: any(in_shot(a_, b_)(p) for a_, b_ in ((26.17, 28.60), (29.15, 29.95), (31.90, 33.40),
+                                                             (30.37, 31.80), (34.03, 35.20)))
+
+
+def steady(k, f, sigma=9.0, zcap=1.05):
+    import numpy as np, cv2
+    out = f'{tmp}/st{k:03d}.mp4'
+    if os.path.exists(out): return out
+    sw, sh = 270, 480
+    raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', f, '-vf', f'scale={sw}:{sh},format=gray', '-f', 'rawvideo', '-'],
+                         capture_output=True).stdout
+    g = np.frombuffer(raw, np.uint8).reshape(-1, sh, sw)
+    tr = [np.zeros(3)]
+    for p_, q_ in zip(g[:-1], g[1:]):
+        pts = cv2.goodFeaturesToTrack(p_, 300, 0.01, 8)
+        d = np.zeros(3)
+        if pts is not None and len(pts) > 10:
+            nx, st, _ = cv2.calcOpticalFlowPyrLK(p_, q_, pts, None)
+            ok = st.ravel() == 1
+            if ok.sum() > 10:
+                M, _ = cv2.estimateAffinePartial2D(pts[ok], nx[ok], method=cv2.RANSAC, ransacReprojThreshold=2)
+                if M is not None: d = np.array([M[0, 2], M[1, 2], np.arctan2(M[1, 0], M[0, 0])])
+        if abs(d[0]) > 12 or abs(d[1]) > 12 or abs(d[2]) > 0.03: d = np.zeros(3)   # a cut or a hand sweep, not shake
+        tr.append(tr[-1] + d)
+    tr = np.array(tr)
+    r = int(3 * sigma); ker = np.exp(-0.5 * (np.arange(-r, r + 1) / sigma) ** 2); ker /= ker.sum()
+    pad = np.pad(tr, ((r, r), (0, 0)), mode='edge')
+    sm = np.stack([np.convolve(pad[:, c], ker, 'valid') for c in range(3)], 1)
+    cor = sm - tr
+    cor[:, 0] *= W / sw; cor[:, 1] *= H / sh
+    cor[:, 0] = np.clip(cor[:, 0], -W * (zcap - 1) / 2, W * (zcap - 1) / 2); cor[:, 1] = np.clip(cor[:, 1], -H * (zcap - 1) / 2, H * (zcap - 1) / 2)
+    z = min(zcap, 1 + 2 * max(np.abs(cor[:, 0]).max() / W, np.abs(cor[:, 1]).max() / H) + 0.004)
+    dec = subprocess.Popen(['ffmpeg', '-v', 'error', '-i', f, '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-'], stdout=subprocess.PIPE)
+    enc = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r', str(FPS),
+                            '-i', '-', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '16' if H < 2000 else '12',
+                            '-pix_fmt', 'yuv420p', out], stdin=subprocess.PIPE)
+    i = 0
+    while True:
+        buf = dec.stdout.read(W * H * 3)
+        if len(buf) < W * H * 3: break
+        dx, dy, da = cor[min(i, len(cor) - 1)]
+        M = cv2.getRotationMatrix2D((W / 2, H / 2), np.degrees(da), z); M[0, 2] += dx * z; M[1, 2] += dy * z
+        enc.stdin.write(cv2.warpAffine(np.frombuffer(buf, np.uint8).reshape(H, W, 3), M, (W, H), flags=cv2.INTER_CUBIC,
+                                       borderMode=cv2.BORDER_REFLECT).tobytes()); i += 1
+    dec.wait(); enc.stdin.close(); enc.wait()
+    print(f'  steadied shot {k}: zoom {z:.3f}, jitter removed {np.abs(cor[:, :2]).mean():.1f}px', file=sys.stderr)
+    return out
+
+
 def ramp(k, f, n, hd, pin, speed):
     import numpy as np
     fs, F4 = f'{tmp}/v{k:03d}m.mp4', FPS * 4
@@ -388,7 +439,7 @@ for k, (pin, n, kind, speed, dz) in enumerate(frames):
     if hit and os.path.exists(hit[0]) and subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_entries',
             'stream=height', '-of', 'csv=p=0', hit[0]], capture_output=True, text=True).stdout.strip() != str(H):
         hit = None                                  # saved at another size (a preview): make it again at this size
-    if hit and pin not in ('SPLIT', 'SPLIT2') and not (isinstance(pin, float) and 20.8 < pin < 21.5) and os.path.exists(hit[0]):
+    if hit and pin not in ('SPLIT', 'SPLIT2') and not IDLI_PART(pin) and not (isinstance(pin, float) and 20.8 < pin < 21.5) and os.path.exists(hit[0]):
         put(k, tuple(hit)); continue
     f = f'{tmp}/v{k:03d}.mp4'
     hd = DZ if dz else 0
@@ -445,6 +496,7 @@ for k, (pin, n, kind, speed, dz) in enumerate(frames):
     if best:
         print(f'  shot at {pin:6.2f}: shake raw {jr:.2f}, kept #{best[2]} {best[0]:.2f}', file=sys.stderr)
         f = best[1]
+    if kind == 'vo' and IDLI_PART(pin): f = steady(k, f)
     if slow:                 # speed ramp: frames made at 4x, then picked along an eased speed curve
         # v37: minterpolate uses one processor, so up to 3 slow shots are made at the same time (about 9 min each at 4K)
         put(k, None); RAMPS.append((k, POOL.submit(ramp, k, f, n, hd, pin, speed), n, hd)); continue
@@ -1032,6 +1084,9 @@ if os.environ.get('DOSA_C') or os.environ.get('DOSA_D'):
         if DOSA_PART(frames[k][0]) and DOSA_PART(frames[k - 1][0]):
             last = in_shot(66.3, 68.4)(frames[k][0])
             MELTS.append((round(fstart[k] * FPS), 9 if last else 5, last))
+# v46 (her note: the idli shots should flow, not jump): a soft dissolve at every join between the mould shots
+for k in range(1, len(frames)):
+    if IDLI_PART(frames[k][0]) and IDLI_PART(frames[k - 1][0]): MELTS.append((round(fstart[k] * FPS), 5, False))
 if MELTS:
     need = {j for K, h, _ in MELTS for j in range(K - h - 1, K + h + 1)}
     dec = subprocess.Popen(['ffmpeg', '-v', 'error', '-i', f'{tmp}/pic0.mp4', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-'],
