@@ -1,7 +1,7 @@
 """Five 3D designs for the Monday line (Fri/Sat/Sun followed, Monday cancelled). Her ask (22 Dec): 3D, five designs.
 Run: blender -b -P blender/monday5.py -- <design> <out.png>   design: cal | notes | pad | blocks"""
 import bpy, math, os, sys
-a = sys.argv[sys.argv.index('--') + 1:]; DES, OUTP = a[0], a[1]
+a = sys.argv[sys.argv.index('--') + 1:]; DES, OUTP = a[0], a[1]; EXTRA = a[2:]
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
 sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = 40; sc.cycles.use_denoising = True
@@ -37,14 +37,16 @@ if DES == 'cal':   # tent desk calendar
     t = math.radians(18)
     for s in (-1, 1):
         box((.66, .02, .62), (0, s * .5 * .62 * math.sin(t), 0), PUR if s > 0 else DPUR, .01, rot=(-s * 18, 0, 0))
-    face(.6, .52, (0, -.5 * .62 * math.sin(t) - .016, -.02), imat('cal.png'), rot=(90 + 18, 0, 0))
+    face(.6, .52, (0, -.5 * .62 * math.sin(t) - .016, -.02), imat(EXTRA[0] if EXTRA else 'cal.png'), rot=(90 + 18, 0, 0))
     for i in range(9):
         bpy.ops.mesh.primitive_torus_add(major_radius=.025, minor_radius=.006, location=(-.24 + i * .06, 0, .31), rotation=(0, math.radians(90), 0))
         o = bpy.context.object; o.data.materials.append(METAL); o.parent = root
     box((.72, .3, .03), (0, 0, -.31), WH, .01)
     root.rotation_euler = (0, 0, math.radians(-24)); cam_loc = (0, -3.6, .35); cam_rot = (85, 0, 0)
 if DES == 'notes':  # four sticky notes on the wall, Monday peeling off
-    for i, (x, z, rz, peel) in enumerate([(-.17, .19, -4, 0), (.17, .2, 5, 0), (-.16, -.17, 3, 0), (.18, -.18, -6, 32)]):
+    ONLY = int(EXTRA[0]) if EXTRA else -1; PEEL = float(EXTRA[1]) if len(EXTRA) > 1 else 32
+    for i, (x, z, rz, peel) in enumerate([(-.17, .19, -4, 0), (.17, .2, 5, 0), (-.16, -.17, 3, 0), (.18, -.18, -6, PEEL)]):
+        if ONLY >= 0 and i != ONLY: continue
         piv = bpy.data.objects.new(f'p{i}', None); sc.collection.objects.link(piv); piv.parent = root; piv.location = (x, 0, z + .15)
         piv.rotation_euler = (math.radians(-peel), 0, math.radians(0)); piv.rotation_euler[1] = math.radians(rz)
         face(.3, .3, (0, -.004, -.15), imat(f'note{i}.png', .8), rot=(90, 0, 0), parent=piv, curl=.03 if not peel else .06)
