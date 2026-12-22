@@ -315,6 +315,38 @@ if os.environ.get('CACHE') and os.path.exists(os.path.join(os.environ['CACHE'], 
     CACHE = json.load(open(os.path.join(os.environ['CACHE'], 'cache.json')))
 
 
+def ramp(k, f, n, hd, pin, speed):
+    import numpy as np
+    fs, F4 = f'{tmp}/v{k:03d}m.mp4', FPS * 4
+    N = n + hd
+    if os.path.exists(fs) and subprocess.run(['ffprobe', '-v', 'error', '-count_packets', '-select_streams', 'v:0',
+            '-show_entries', 'stream=nb_read_packets', '-of', 'csv=p=0', fs], capture_output=True, text=True).stdout.strip() == str(N):
+        return fs                                   # made by an earlier run that was stopped
+    rmin = 1.0 if 63.3 < pin < 63.7 else RAMP_MIN    # v30: the dosa with the spatula on it, a steady gentle slow
+    sp = 1 - (1 - rmin) * np.sin(np.pi * (np.arange(N) + 0.5) / N) ** 2
+    sp *= speed * N / sp.sum()                     # same length of her shot as a steady x{speed}
+    idx = np.round(np.r_[0, np.cumsum(sp)[:-1]] * 4).astype(int)
+    dec = subprocess.Popen(['ffmpeg', '-v', 'error', '-i', f, '-vf', f'minterpolate=fps={F4}:mi_mode=mci:mc_mode=aobmc:'
+                            'me_mode=bidir:vsbmc=1', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-'], stdout=subprocess.PIPE)
+    enc = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r',
+                            str(FPS), '-i', '-', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '16' if H < 2000 else '12',
+                            '-pix_fmt', 'yuv420p', fs + '.part.mp4'], stdin=subprocess.PIPE)
+    i, last = 0, None
+    for want in idx:
+        while i <= want:
+            buf = dec.stdout.read(W * H * 3)
+            if len(buf) < W * H * 3: break
+            last, i = buf, i + 1
+        enc.stdin.write(last)
+    dec.stdout.close(); dec.wait(); enc.stdin.close(); enc.wait()
+    os.replace(fs + '.part.mp4', fs)
+    return fs
+
+
+from concurrent.futures import ThreadPoolExecutor
+POOL, RAMPS = ThreadPoolExecutor(max_workers=3), []
+
+
 for k, (pin, n, kind, speed, dz) in enumerate(frames):
     if len(pieces) > k and pieces[k]: continue      # rendered by an earlier run with the same cut (REUSE; null = redo)
     hit = CACHE.get(pkey(pin, n, speed, dz))
@@ -379,28 +411,11 @@ for k, (pin, n, kind, speed, dz) in enumerate(frames):
         print(f'  shot at {pin:6.2f}: shake raw {jr:.2f}, kept #{best[2]} {best[0]:.2f}', file=sys.stderr)
         f = best[1]
     if slow:                 # speed ramp: frames made at 4x, then picked along an eased speed curve
-        import numpy as np
-        fs, F4 = f'{tmp}/v{k:03d}m.mp4', FPS * 4
-        N = n + hd
-        rmin = 1.0 if 63.3 < pin < 63.7 else RAMP_MIN    # v30: the dosa with the spatula on it, a steady gentle slow
-        sp = 1 - (1 - rmin) * np.sin(np.pi * (np.arange(N) + 0.5) / N) ** 2
-        sp *= speed * N / sp.sum()                     # same length of her shot as a steady x{speed}
-        idx = np.round(np.r_[0, np.cumsum(sp)[:-1]] * 4).astype(int)
-        dec = subprocess.Popen(['ffmpeg', '-v', 'error', '-i', f, '-vf', f'minterpolate=fps={F4}:mi_mode=mci:mc_mode=aobmc:'
-                                'me_mode=bidir:vsbmc=1', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-'], stdout=subprocess.PIPE)
-        enc = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r',
-                                str(FPS), '-i', '-', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '16', '-pix_fmt',
-                                'yuv420p', fs], stdin=subprocess.PIPE)
-        i, last = 0, None
-        for want in idx:
-            while i <= want:
-                buf = dec.stdout.read(W * H * 3)
-                if len(buf) < W * H * 3: break
-                last, i = buf, i + 1
-            enc.stdin.write(last)
-        dec.stdout.close(); dec.wait(); enc.stdin.close(); enc.wait()
-        f = fs
+        # v37: minterpolate uses one processor, so up to 3 slow shots are made at the same time (about 9 min each at 4K)
+        put(k, None); RAMPS.append((k, POOL.submit(ramp, k, f, n, hd, pin, speed), n, hd)); continue
     put(k, (f, n, hd))
+for k, fu, n, hd in RAMPS: pieces[k] = (fu.result(), n, hd)
+POOL.shutdown()
 json.dump(pieces, open(f'{tmp}/pieces.json', 'w'))
 json.dump({pkey(fr[0], fr[1], fr[3], fr[4]): pc for fr, pc in zip(frames, pieces)}, open(f'{tmp}/cache.json', 'w'))
 
