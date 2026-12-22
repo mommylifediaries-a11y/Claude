@@ -20,3 +20,10 @@ Instagram). Talking shots keep her own cuts. The dosa part and split screen are 
 - Voice: light hiss removal (DeepFilterNet, 12 dB limit); real sounds (knife 10 s, tiffin box/lid 58-60 s) kept at original level. No clipping, no crackle, no added warble. -15.3 LUFS, peak -1.5 dB. Speech level even shot to shot (within ~2 dB); quiet spots are the real sounds and the planned pause before the idli break.
 - Sharpened mould pour (28.4 s), sunflower corn (31.7 s), idli torn (35.8 s): mild unsharp, luma only.
 - Grey/blotchy blacks on iPhone: files had no colour labels. Now tagged BT.709 TV range (also in edit.py final mux). Low-res re-made at CRF 20.
+
+## Final 4K (delivered)
+- `id-fresh-batter-reel.mp4`: 2160x3840, 30 fps, 69.5 s, 10 Mb/s (88 MB), BT.709 labels, -15.3 LUFS, peak -1.5 dB.
+- Master at full quality (283 MB) was sent to her directly; too big for GitHub. Rebuild: full render at 3840 with
+  `DOSA_D=1` (no CACHE), then `PRESET=medium CRF=16 python3 finish.py final-4k-raw.mp4 <voice mix> master.mp4 none`.
+- Differs from the v33 preview in one shot only: tiffin box 49.6-51.2 s now has the drifting zoom (the preview reused an
+  older copy of that shot).

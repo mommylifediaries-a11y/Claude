@@ -541,37 +541,62 @@ for k in range(1, len(pieces)):
     if snd: sfx.append((starts[k] / FPS, snd, kind))
 print('moves:', ' '.join(f'{t:.2f}{k[0]}' for t, _, k in sfx), file=sys.stderr)
 
-inputs, chain = [], ''
-for k, (f, n, hd) in enumerate(pieces):
-    inputs += ['-i', f]
+# Joined in small groups (split only at plain cuts), then the groups are stitched: one graph with every shot open at
+# once queues frames of the later shots in memory, which at 4K runs out of memory.
+DT = ['-threads', '1'] if H >= 2000 else []
+vis = lambda k: pieces[k][1] + pieces[k][2] - trim[k][0] - trim[k][1]
+
+
+def piece_in(k, idx):
+    f, n, hd = pieces[k]
     move = ''
     if k == len(pieces) - 1:               # E63, end pack shot: comes into focus over 0.45 s
         move = (f'split[e1][e2];[e2]gblur=sigma={H / 90:.1f}[e3];[e3][e1]blend=all_expr='
                 f"'A*(1-clip(T/0.45,0,1))+B*clip(T/0.45,0,1)',")
     s0, s1 = trim[k]
     cut = f'trim=start_frame={s0}:end_frame={n + hd - s1},setpts=PTS-STARTPTS,' if s0 or s1 else ''
-    chain += (f'[{k}:v]settb=AVTB,setpts=PTS-STARTPTS,fps={FPS},{cut}{move}settb=1/{FPS},format=yuv420p,'
-              f'setsar=1,fps={FPS},settb=1/{FPS}[i{k}];')
-nin = len(pieces)
-for k, (out, h) in sorted(tclip.items()):
-    inputs += ['-i', out]
-    chain += f'[{nin}:v]settb=AVTB,setpts=PTS-STARTPTS,fps={FPS},settb=1/{FPS},format=yuv420p,setsar=1[t{k}];'
-    tclip[k] = (f'[t{k}]', h); nin += 1
-vis = lambda k: pieces[k][1] + pieces[k][2] - trim[k][0] - trim[k][1]
-cur, L = '[i0]', vis(0)
-for k in range(1, len(pieces)):
-    if pieces[k - 1][2]:
-        hd = pieces[k - 1][2]
-        chain += (f'{cur}[i{k}]xfade=transition=fade:duration={hd / FPS:.4f}:offset={(L - hd) / FPS:.4f},'
-                  f'fps={FPS},settb=1/{FPS}[j{k}];'); L += vis(k) - hd
-    elif k in tclip:
-        chain += f'{cur}{tclip[k][0]}[i{k}]concat=n=3:v=1:a=0,fps={FPS},settb=1/{FPS}[j{k}];'; L += tclip[k][1] + vis(k)
-    else:
-        chain += f'{cur}[i{k}]concat=n=2:v=1:a=0,fps={FPS},settb=1/{FPS}[j{k}];'; L += vis(k)
-    cur = f'[j{k}]'
-chain += f'{cur}null[v]'
-run(['ffmpeg', '-v', 'error', '-y', *inputs, '-filter_complex', chain, '-map', '[v]', '-c:v', 'libx264',
-     '-preset', 'veryfast', '-crf', '18' if H < 2000 else '14', '-pix_fmt', 'yuv420p', f'{tmp}/pic0.mp4'])
+    return (f'[{idx}:v]settb=AVTB,setpts=PTS-STARTPTS,fps={FPS},{cut}{move}settb=1/{FPS},format=yuv420p,'
+            f'setsar=1,fps={FPS},settb=1/{FPS}[e{idx}];')
+
+
+def tclip_in(idx):
+    return f'[{idx}:v]settb=AVTB,setpts=PTS-STARTPTS,fps={FPS},settb=1/{FPS},format=yuv420p,setsar=1[e{idx}];'
+
+
+elems = []                                 # (input file, filter maker, visible frames, join to the one before)
+for k in range(len(pieces)):
+    xf = k > 0 and pieces[k - 1][2]
+    if not xf and k in tclip:
+        elems.append((tclip[k][0], tclip_in, tclip[k][1], ('c', 0)))
+    elems.append((pieces[k][0], (lambda kk: lambda idx: piece_in(kk, idx))(k), vis(k),
+                  ('x', pieces[k - 1][2]) if xf else ('c', 0)))
+groups, g = [], []
+for e in elems:
+    if g and e[3][0] == 'c' and len(g) >= 4: groups.append(g); g = []
+    g.append(e)
+groups.append(g)
+parts = []
+for gi, g in enumerate(groups):
+    inputs, chain = [], ''
+    for idx, (f, flt, ln, jn) in enumerate(g):
+        inputs += [*DT, '-i', f]; chain += flt(idx)
+    cur, L = '[e0]', g[0][2]
+    for idx in range(1, len(g)):
+        ln, (jk, hd) = g[idx][2], g[idx][3]
+        if jk == 'x':
+            chain += (f'{cur}[e{idx}]xfade=transition=fade:duration={hd / FPS:.4f}:offset={(L - hd) / FPS:.4f},'
+                      f'fps={FPS},settb=1/{FPS}[j{idx}];'); L += ln - hd
+        else:
+            chain += f'{cur}[e{idx}]concat=n=2:v=1:a=0,fps={FPS},settb=1/{FPS}[j{idx}];'; L += ln
+        cur = f'[j{idx}]'
+    chain += f'{cur}null[v]'
+    part = f'{tmp}/part{gi:02d}.mp4'
+    run(['ffmpeg', '-v', 'error', '-y', *inputs, '-filter_complex', chain, '-map', '[v]', '-c:v', 'libx264',
+         '-preset', 'veryfast', '-crf', '18' if H < 2000 else '14', '-pix_fmt', 'yuv420p', '-r', str(FPS), part])
+    parts.append(part)
+with open(f'{tmp}/parts.txt', 'w') as fh:
+    fh.write(''.join(f"file '{q}'\n" for q in parts))
+run(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', f'{tmp}/parts.txt', '-c', 'copy', f'{tmp}/pic0.mp4'])
 
 
 def leak_clip(path, n=18, cut=6):
@@ -914,8 +939,11 @@ if lift or SYM or BLUE:
             g = lift[i]
             if g not in luts: luts[g] = np.clip(255 * ((np.arange(256) / 255) ** (1 / g)), 0, 255).astype(np.uint8)
             sm = cv2.resize(a, (W // 4, H // 4), interpolation=cv2.INTER_AREA)
-            sat = cv2.cvtColor(sm, cv2.COLOR_BGR2HSV)[..., 1].astype(np.float32) / 255
-            w = cv2.GaussianBlur(np.clip((sat - 0.22) / 0.18, 0, 1), (0, 0), 1.5)
+            hsv = cv2.cvtColor(sm, cv2.COLOR_BGR2HSV); sat = hsv[..., 1].astype(np.float32) / 255
+            # v34 (her note: grey blotches on the black table): dark wood and deep shadows are left exactly as shot,
+            # not smoothed and not lifted; only the mid-grey pan and plate get the lift
+            dark = np.clip((48 - hsv[..., 2].astype(np.float32)) / 18, 0, 1)
+            w = cv2.GaussianBlur(np.maximum(np.clip((sat - 0.22) / 0.18, 0, 1), dark), (0, 0), 1.5)
             w = cv2.resize(w, (W, H), interpolation=cv2.INTER_LINEAR)[..., None]
             # v29 (her note: blotchy grain in strips on the pan and black areas): the pan and background are cleaned
             # with an edge-keeping smooth before they are lifted; the food (coloured) keeps its own texture
@@ -999,10 +1027,10 @@ LOOK = 'eq=saturation=1.12,colorbalance=rm=0.035:gm=0.005:bm=-0.03:rh=0.02:bh=-0
 if True:
     sofa = [(fstart[k], fstart[k + 1]) for k, fr in enumerate(frames) if fr[2] == 'sync' and fr[0] >= 90]
     en = '+'.join(f'between(t,{a:.3f},{b:.3f})' for a, b in sofa) or '0'
-    LOOK = (f"curves=master='0/0 0.42/0.47 0.8/0.82 1/1':enable='{en}',"
-            "curves=master='0/0.02 0.25/0.30 0.5/0.575 0.75/0.81 0.9/0.92 1/0.975',"
-            "colorbalance=rm=0.015:bm=-0.012:rh=0.01:bh=-0.01,eq=saturation=1.05,"
-            "hqdn3d=1.5:1.5:4:4")
+    # v34 (her note: face blurred, oily and orange after the grade; table blotchy): a light lift only, her own colours,
+    # no skin smoothing (the denoise made skin waxy and smeared hair and wood grain), blacks and highlights untouched
+    LOOK = (f"curves=master='0/0 0.42/0.45 0.8/0.81 1/1':enable='{en}',"
+            "curves=master='0/0 0.08/0.08 0.5/0.53 1/1',eq=saturation=1.03")
 lch += f'[{nl}:v]setpts=PTS-STARTPTS[wl];{cur}{LOOK}[gr];[gr][wl]overlay=0:0:format=auto,'
 p = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-i', f'{tmp}/pic0.mp4', *lin, '-filter_complex', lch + 'format=yuv420p[v]',
                       '-map', '[v]', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20' if H < 2000 else '16',
