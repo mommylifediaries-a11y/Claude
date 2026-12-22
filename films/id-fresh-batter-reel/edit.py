@@ -370,7 +370,7 @@ for k, (pin, n, kind, speed, dz) in enumerate(frames):
         fc = f if c == 0 else f'{tmp}/v{k:03d}s{c}.mp4'
         run(['ffmpeg', '-v', 'error', '-y', '-ss', f'{pin:.3f}', '-t', f'{(ln + hd / FPS) * speed + 0.1:.3f}', '-i', PHONE,
              *extra, '-filter_complex' if extra else '-vf', vf, '-frames:v', str(nf), '-an', '-c:v', 'libx264',
-             '-preset', 'veryfast', '-crf', '18', '-pix_fmt', 'yuv420p', fc])
+             '-preset', 'veryfast', '-crf', '18' if H < 2000 else '12', '-pix_fmt', 'yuv420p', fc])
         if len(cands) == 1: break
         j = jitter(fc)         # raw wins unless a stabilised take is clearly steadier
         if best is None or j < (0.8 if best[2] == 0 else 1.0) * best[0]: best = (j, fc, c)
@@ -423,8 +423,8 @@ def camera(k, f, total, move):
     out = f'{tmp}/c{k:03d}.mp4'
     dec = subprocess.Popen(['ffmpeg', '-v', 'error', '-i', f, '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-'], stdout=subprocess.PIPE)
     enc = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r', str(FPS),
-                            '-i', '-', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '16', '-pix_fmt', 'yuv420p', out],
-                           stdin=subprocess.PIPE)
+                            '-i', '-', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '16' if H < 2000 else '12', '-pix_fmt',
+                            'yuv420p', out], stdin=subprocess.PIPE)
     i = 0
     while True:
         buf = dec.stdout.read(W * H * 3)
@@ -603,7 +603,7 @@ for gi, g in enumerate(groups):
     chain += f'{cur}null[v]'
     part = f'{tmp}/part{gi:02d}.mp4'
     run(['ffmpeg', '-v', 'error', '-y', *inputs, '-filter_complex', chain, '-map', '[v]', '-c:v', 'libx264',
-         '-preset', 'veryfast', '-crf', '18' if H < 2000 else '14', '-pix_fmt', 'yuv420p', '-r', str(FPS), part])
+         '-preset', 'veryfast', '-crf', '18' if H < 2000 else '12', '-pix_fmt', 'yuv420p', '-r', str(FPS), part])
     parts.append(part)
 with open(f'{tmp}/parts.txt', 'w') as fh:
     fh.write(''.join(f"file '{q}'\n" for q in parts))
@@ -930,7 +930,7 @@ if lift or SYM or BLUE:
     dec = subprocess.Popen(['ffmpeg', '-v', 'error', '-i', f'{tmp}/pic0.mp4', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-'],
                            stdout=subprocess.PIPE)
     enc = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r',
-                            str(FPS), '-i', '-', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18' if H < 2000 else '14',
+                            str(FPS), '-i', '-', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18' if H < 2000 else '12',
                             '-pix_fmt', 'yuv420p', f'{tmp}/pic0b.mp4'], stdin=subprocess.PIPE)
     luts, i = {}, 0
     while True:
@@ -1005,7 +1005,7 @@ if MELTS:
     dec = subprocess.Popen(['ffmpeg', '-v', 'error', '-i', f'{tmp}/pic0.mp4', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-'],
                            stdout=subprocess.PIPE)
     enc = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r',
-                            str(FPS), '-i', '-', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18' if H < 2000 else '14',
+                            str(FPS), '-i', '-', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18' if H < 2000 else '12',
                             '-pix_fmt', 'yuv420p', f'{tmp}/pic0b.mp4'], stdin=subprocess.PIPE)
     j = 0
     while True:          # second pass: the joins written in
@@ -1046,7 +1046,7 @@ if True:
 LOOK = 'null'         # v35 (her note): no colour grade at all, her footage exactly as shot
 lch += f'[{nl}:v]setpts=PTS-STARTPTS[wl];{cur}{LOOK}[gr];[gr][wl]overlay=0:0:format=auto,'
 p = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-i', f'{tmp}/pic0.mp4', *lin, '-filter_complex', lch + 'format=yuv420p[v]',
-                      '-map', '[v]', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20' if H < 2000 else '16',
+                      '-map', '[v]', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20' if H < 2000 else '12',
                       '-pix_fmt', 'yuv420p', f'{tmp}/pic.mp4'], stdin=subprocess.PIPE)
 empty = bytes(W * H * 4)
 for i in range(round(TOTAL * FPS)):
