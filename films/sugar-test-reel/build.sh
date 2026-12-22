@@ -12,7 +12,7 @@ FX=$(find ~/.claude/plugins -path '*media-use/audio/assets/sfx' | head -1)
 # her note (22 Dec): every graphic gets its own sound as it lands (free Mixkit sounds in sfx/, see sfx/get.sh)
 sh sfx/get.sh
 set -- whoosh-short 6.10 .3  whoosh 14.0 .3 \
-       pop-hard 20.25 .4  tick1 20.4 .18  ding1 21.95 .25  impact-bass-1 22.02 .25  pop-long 23.55 .35  impact-bass-1 24.60 .35 \
+       pop-hard 20.36 .4  tick1 20.62 .2  ding1 21.62 .25  impact-bass-1 22.02 .25  pop-long 23.55 .35  impact-bass-1 24.60 .35 \
        page 26.35 .4  click-soft 26.6 .3  page 26.74 .4  click-soft 26.99 .3  page 27.13 .4  click-soft 27.38 .3  page 27.6 .4  whoosh-quick 28.89 .3 \
        tick1 32.95 .25  ding1 34.3 .25  sweep 35.31 .4  paper-fast 36.85 .35  pop-long 37.3 .35  whoosh 38.18 .3 \
        shutter 38.45 .45  impact-bass-2 39.47 .22  shutter 45.95 .35  whoosh-short 47.45 .35 \

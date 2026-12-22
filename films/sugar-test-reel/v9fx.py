@@ -108,7 +108,8 @@ def white_flash(o, t, times=()):   # her rule: no flashes (the 38.5 s award flas
 # ---------------- 1. "25 kgs in 4 months": scale + text centred as one group ----------------
 def scale_group(out, t, mask_fn, base, t0=20.36, t1=24.45):
     if not 20.25 <= t < 24.45: return
-    return behind(out, base, mask_fn, lambda lay: gfx.scale_dial(lay, t))   # her rule: text goes behind or above her head, never stuck on it. her pick (22 Dec): version 2, the weighing scale with the dial (v7)
+    import meter                                   # her pick (22 Dec): option 3 from the internet board, the weight meter 0 -> 25 kg
+    return meter.OPTIONS[0][1](out, t, mask_fn, base)   # her rule: text goes behind or above her head, never stuck on it. her pick (22 Dec): version 2, the weighing scale with the dial (v7)
     """her note: no weighing machine. Just the words, plain, behind the two of them: '-25 kg' counts up, 'in 4 months' under it"""
     if not t0 <= t < t1: return
     kout = 1 - easeIn(clamp((t - (t1 - .3)) / .3))
