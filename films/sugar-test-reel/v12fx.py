@@ -43,6 +43,7 @@ def _pill():
     return c, cv2.GaussianBlur(box, (0, 0), 1) * .95
 LOGO_AT = [(23.555, 24.45), (37.295, 38.25), (94.544, 97.0)]
 def logo(out, t):
+    return   # her note (22 Dec): 'SugarFit twice unnecessary' - the logo now sits inside the caption, in place of the word
     for t0, t1 in LOGO_AT:
         if t0 <= t < t1:
             rgb, a = cached('logopill', _pill)

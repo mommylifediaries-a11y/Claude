@@ -160,7 +160,7 @@ def scale_dial(out, t):
     """a real bathroom scale: square platform, two foot pads, a window where the number tape rolls under a red needle"""
     t0, t1 = 20.25, 24.45
     if not t0 <= t < t1: return
-    S = int(W * .3)   # her note: bigger
+    S = int(W * .25)
     kin = (t - t0) / .3; kout = easeIn(clamp((t - (t1 - .2)) / .2))
     n = 25 * easeOut(clamp((t - 20.36) / 1.3))       # 25 kg come off with the words "25 kgs"
     q = 3; s = S * q

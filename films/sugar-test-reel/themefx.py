@@ -209,10 +209,10 @@ def _bubble(kind, label, S=170):
 def orbit(out, t, mask_fn, base, t0=64.85, t1=69.80):
     if not t0 <= t < t1: return
     kout = 1 - easeIn(clamp((t - (t1 - .3)) / .3))
-    cx, cy, rx, ry = W * .47, H * .14, W * .36, H * .035          # a tilted ring round his head, above his face
+    cx, cy, rx, ry = W * .47, H * .17, W * .27, H * .03   # inside the safe area (her note 22 Dec)          # a tilted ring round his head, above his face
     items = []
     for j, (kind, label, ta) in enumerate(ORBIT_ITEMS):
-        k = (t - ta) / .25
+        k = (t - ta) / .45
         if k <= 0: continue
         ang = math.radians(210 - 120 * j) + (t - t0) * .5          # keeps travelling round him
         depth = math.sin(ang)                                        # +1 in front of him, -1 behind
@@ -222,7 +222,7 @@ def orbit(out, t, mask_fn, base, t0=64.85, t1=69.80):
     back = [it for it in items if it[0] < -.1]; front = [it for it in items if it[0] >= -.1]
     def put(lay, depth, kind, label, x, y, k):
         rgb, a = cached(('o', kind), lambda: _bubble(kind, label))   # _bubble -> photo tiles (see _tile)
-        sc = 1.25 * (.9 + .18 * depth) * backOut(k, 2.0)   # her note: bigger
+        sc = .8 * (.9 + .18 * depth) * backOut(k, 2.0)
         paste(lay, rgb, a, flat(rgb, a, x, y, sc), clamp(k * 3) * kout * (.75 + .25 * (depth + 1) / 2), shadow=.35)
     if back: behind(out, base, mask_fn, lambda lay: [put(lay, *it) for it in back])
     for it in front: put(out, *it)

@@ -1,7 +1,7 @@
 """short sample of the graphics + bottom captions (her note 22 Dec), no full render"""
 import sys, subprocess, numpy as np
 import edit
-SEGS = [(20.2, 22.2), (26.3, 29.2), (35.3, 37.8), (48.9, 51.3), (73.7, 75.4), (80.7, 83.2), (83.2, 85.6)]
+SEGS = [(19.3, 29.7), (47.4, 52.6), (80.0, 86.0)]   # longer pieces so it is easy to follow
 p = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{edit.W}x{edit.H}', '-r', '30', '-i', '-',
                       '-c:v', 'libx264', '-crf', '20', '-pix_fmt', 'yuv420p', 'out/gs-v.mp4'], stdin=subprocess.PIPE)
 for a, b in SEGS:

@@ -6,7 +6,7 @@ from gfx import paste, flat, clamp, easeOut
 from themefx import cached, rgba
 W, H = 1080, 1920
 FONT = 'fonts/Inter.ttf'; WHITE = (255, 255, 255); KEY = (200, 176, 255)
-CY = H * .745; MAXW = W * .78; SIZE = W * .062
+CY = H * .745; MAXW = W * .72; SIZE = W * .062   # centred (her note): .14W..86W
 
 LINES = [
     (0.00, 1.10, 'Arre Avni, yeh *dekho*'), (1.10, 2.28, 'yeh *Sachin Tendulkar*'), (2.28, 3.46, 'ke haath mein kya hai?'),
@@ -52,7 +52,7 @@ def _img(text):
     sp = fo.getlength(' '); words = _parts(text)
     lines, cur, cw = [], [], 0
     for w, k in words:
-        lw = fo.getlength(w)
+        lw = LOGO_W if 'SugarFit' in w else fo.getlength(w)
         if cur and cw + sp + lw > MAXW: lines.append(cur); cur, cw = [], 0
         cur.append((w, k, lw)); cw += (sp if len(cur) > 1 else 0) + lw
     lines.append(cur)
@@ -60,9 +60,20 @@ def _img(text):
     im = Image.new('RGBA', (wd, lh * len(lines) + 60)); d = ImageDraw.Draw(im)
     for j, ln in enumerate(lines):
         x = (wd - (sum(l[2] for l in ln) + sp * (len(ln) - 1))) / 2
-        for w, k, lw in ln: d.text((x, 30 + j * lh), w, font=fo, fill=(KEY if k else WHITE) + (255,)); x += lw + sp
+        for w, k, lw in ln:
+            if 'SugarFit' in w:                      # her note: the logo stands in for the word (not twice)
+                lg = _logo_pill(); im.alpha_composite(lg, (int(x), int(30 + j * lh + SIZE * .62 - lg.height / 2)))
+            else: d.text((x, 30 + j * lh), w, font=fo, fill=(KEY if k else WHITE) + (255,))
+            x += lw + sp
     sh = Image.new('RGBA', im.size, (20, 8, 24, 0)); sh.putalpha(im.split()[3].point(lambda v: v * 170 // 255)); sh = sh.filter(ImageFilter.GaussianBlur(9))
     o = Image.new('RGBA', im.size); o.alpha_composite(sh, (0, 4)); o.alpha_composite(im); return rgba(o)
+
+LOGO_W = int(W * .34)
+def _logo_pill():
+    lg = Image.open('assets/sugarfit-logo.png').convert('RGBA'); lw = LOGO_W - 44
+    lg = lg.resize((lw, int(lw * lg.height / lg.width)), Image.LANCZOS)
+    pill = Image.new('RGBA', (LOGO_W, lg.height + 30)); ImageDraw.Draw(pill).rounded_rectangle((0, 0, LOGO_W - 1, pill.height - 1), pill.height // 2, fill=(255, 255, 255, 255))
+    pill.alpha_composite(lg, (22, 15)); return pill
 
 def draw(out, t):
     for t0, t1, text in LINES:
@@ -73,6 +84,6 @@ def draw(out, t):
             if any(g0 <= t < g1 for g0, g1, _ in gfx.PHONE):      # over the white phone screen: a soft dark card behind the words
                 h, w = a.shape; bx = np.zeros((h, w), np.float32)
                 cv2.rectangle(bx, (14, 18), (w - 14, h - 14), 1, -1); bx = cv2.GaussianBlur(bx, (0, 0), 8) * .55
-                paste(out, np.zeros((h, w, 3), np.float32) + (60, 25, 45), bx, flat(rgb, a, W * .46, CY))
-            paste(out, rgb, a, flat(rgb, a, W * .46, CY + (1 - k) * H * .008, .96 + .04 * k), clamp((t - t0) / .08))
+                paste(out, np.zeros((h, w, 3), np.float32) + (60, 25, 45), bx, flat(rgb, a, W * .5, CY))
+            paste(out, rgb, a, flat(rgb, a, W * .5, CY + (1 - k) * H * .008, .96 + .04 * k), clamp((t - t0) / .08))
             return
