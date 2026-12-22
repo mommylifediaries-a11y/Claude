@@ -180,7 +180,7 @@ def year_flip(out, t, mask_fn, base, t0=83.10, t1=85.80, flip=83.62):
     behind(out, base, mask_fn, draw)
 
 # ---------- "office, home, Udvir": icon bubbles circle around Gagan's head (her note: back to the circle, with icons) ----------
-ORBIT_ITEMS = [('office', 'Office', 64.94), ('home', 'Home', 65.55), ('kid', 'Udvir', 65.81)]
+ORBIT_ITEMS = [('office', 'Office', 64.94), ('home', 'Ghar', 65.55), ('kid', 'Udvir', 65.81)]   # her photos (22 Dec)
 def _bubble(kind, label, S=170):
     im = Image.new('RGBA', (S + 80, S + 90)); d = ImageDraw.Draw(im); cx, cy = (S + 80) / 2, S / 2 + 8; r = S / 2
     d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=WHITE + (255,), outline=ORANGE + (255,), width=5)
