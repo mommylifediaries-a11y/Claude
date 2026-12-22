@@ -151,6 +151,7 @@ def _thumbs():
         def clip(p, t):
             r = subprocess.run(['ffmpeg', '-loglevel', 'error', '-ss', str(t), '-i', p, '-frames:v', '1', '-f', 'image2pipe', '-vcodec', 'png', '-'], capture_output=True).stdout
             return cv2.imdecode(np.frombuffer(r, np.uint8), 1)
+        return [fit(cv2.imread('raw/insta/t1-diabetes-plan.jpg')), fit(cv2.imread('raw/insta/t2-sachin-point.jpg')), fit(cv2.imread('raw/insta/t3-new-mission.jpg'))]   # her pick: real SugarFit reels from her Instagram search
         return [fit(clip('raw/screen-site-doctors.mp4', 1.0)), _post_thumb(), fit(cv2.imread('raw/before-after/after-1.jpg')),
                 fit(clip('raw/screen-site-test.mp4', 1.0)), fit(cv2.imread('raw/before-after/after-2.jpg')), fit(clip('raw/screen-app-signup.mp4', 1.0))]
     return cached('thumbs', mk)
@@ -177,12 +178,13 @@ def tile_img(i):
             im.paste(g, (0, 0))
         d = ImageDraw.Draw(im)
         # reel marks: a play triangle and a view count, white
-        d.polygon([(22, th - 52), (22, th - 22), (46, th - 37)], fill=(255, 255, 255, 235))
-        d.text((56, th - 37), ['1.2M', '845K', '2.3M', '96K', '410K', '1.1M'][i % 6], font=f('Inter.ttf', 30, 700), fill=(255, 255, 255, 235), anchor='lm')
+        if False: d.polygon([(22, th - 52), (22, th - 22), (46, th - 37)], fill=(255, 255, 255, 235))
+        if False: d.text((56, th - 37), ['1.2M', '845K', '2.3M', '96K', '410K', '1.1M'][i % 6], font=f('Inter.ttf', 30, 700), fill=(255, 255, 255, 235), anchor='lm')
         out = Image.new('RGBA', (tw, th)); out.paste(im, (0, 0), m)
         return rgba(out)
     return cached(('tile', i), mk)
-G0, G1, TILES = 8.2, 11.95, 10.25
+G0, G1, TILES = 7.35, 11.95, 10.25
+PANEL_END = 8.6
 def reels_wall(o, t, P, base):
     if not G0 <= t < G1: return
     k = clamp((t - G0) / .3); ko = clamp((t - (G1 - .25)) / .25)
@@ -191,23 +193,25 @@ def reels_wall(o, t, P, base):
         ph = pa.shape[0]
         # the panel drops in from the top with a soft bottom edge (fades into the sofa wall)
         fade = np.clip((ph - np.arange(ph)) / (ph * .25), 0, 1)[:, None]
-        drop = int(-ph * (1 - easeOut(k)) - ph * easeIn(ko) * 0)
+        # her note: the purple wall only while 'SugarFit' is said - it drops in and goes back up
+        kp = clamp((t - (PANEL_END - .3)) / .3)
+        drop = int(-ph * (1 - easeOut(k)) - ph * 1.1 * easeIn(kp))
         vis = 1 - ko
         y0 = max(0, drop); src0 = y0 - drop
-        if src0 < ph:
+        if t < PANEL_END and src0 < ph:
             seg = slice(src0, ph)
             hh = ph - src0
             A = (pa[seg] * fade[seg])[..., None] * vis
             L[y0:y0 + hh] = L[y0:y0 + hh] * (1 - A) + prgb[seg] * A
         # three columns of reel tiles flip in one after another
-        for j in range(6):
-            col, row = j % 3, j // 3
+        for j in range(3):   # one row, inside the safe area
+            col, row = j, 0
             tj = TILES + .1 + .06 * j
             kj = clamp((t - tj) / .3)
             if kj <= 0: continue
             rgb, a = tile_img(j)
-            cx = W * (.2 + .3 * col); cy = H * (.095 + .19 * row) + drop
-            M = project(300, 400, cx, cy, rx=-70 * (1 - backOut(kj)), sc=.82)
+            cx = W * (.22 + .28 * col); cy = H * .2
+            M = project(300, 400, cx, cy, rx=-70 * (1 - backOut(kj)), sc=.72)
             paste(L, rgb, a, M, clamp(kj * 3) * vis, shadow=.3)
     behind(o, base, P, draw)
 
@@ -234,7 +238,7 @@ def insta_pop(o, t, t0=10.38, t1=11.95):
     if not t0 <= t < t1: return
     rgb, a = insta_tile(); k = clamp((t - t0) / .32); ko = clamp((t - (t1 - .2)) / .2)
     bob = math.sin((t - t0) * 3) * H * .004
-    M = project(a.shape[1], a.shape[0], W * .5, H * .215 + bob, ry=-14, rx=8, rz=-6 + 6 * (1 - backOut(k)), sc=.62 * backOut(k, 2.2) * (1 - .3 * easeIn(ko)) + 1e-3)
+    M = project(a.shape[1], a.shape[0], W * .615, H * .14 + bob, ry=-14, rx=8, rz=8 - 6 * (1 - backOut(k)), sc=.42 * backOut(k, 2.2) * (1 - .3 * easeIn(ko)) + 1e-3)   # on the corner of the middle reel
     paste(o, rgb, a, M, clamp(k * 4) * (1 - ko))
 
 # ---------------- 4. ??? doodles by Gagan's head ----------------
@@ -301,10 +305,55 @@ def contact(o, t, P, base, cx=.5, cy=.645):
             s = rng.integers(8, 20)
             if 0 <= px < W - s and 0 <= py < H - s: o[py:py + s, px:px + s] = o[py:py + s, px:px + s] * .2 + 255 * .8
 
+LOGO_W = W * .62
+def logo_parts():
+    """the SugarFit logo split into its round drop icon and the name"""
+    def mk():
+        im = Image.open('assets/sugarfit-logo.png').convert('RGBA'); sc = LOGO_W / im.width
+        im = im.resize((int(LOGO_W), int(im.height * sc)), Image.LANCZOS)
+        cut = int(150 * sc)
+        icon = im.crop((0, 0, cut, im.height)); name = im.crop((cut, 0, im.width, im.height))
+        ic = rgba(icon); nm = lift(*rgba(name), blur=14, op=.14, dy=7)
+        return ic, nm, cut, im.height
+    return cached('logoparts', mk)
+def logo_top(o, t, t0=7.45, t1=8.45):
+    """her note: the logo animated - the round icon spins in 3D and lands, then the name opens out beside it"""
+    if not t0 <= t < t1: return
+    (irgb, ia), (nrgb, na), cut, lh = logo_parts()
+    u = t - t0; ko = clamp((t - (t1 - .22)) / .22); fade = 1 - ko
+    cy = H * .19 - H * .01 * easeIn(ko)
+    x0 = W * .5 - LOGO_W / 2
+    icx = x0 + cut / 2
+    # the icon: drops in and spins two turns about its upright axis, with a little thickness, then floats
+    k = clamp(u / .7)
+    ry = 720 * (1 - easeOut(k)) + (10 * math.sin((u - .7) * 2.6) if u > .7 else 0)
+    sc = (.4 + .6 * backOut(clamp(u / .45), 1.6)) * (1 - .15 * easeIn(ko))
+    dy = -H * .06 * (1 - easeOut(clamp(u / .45)))
+    thick = 7 * abs(math.sin(math.radians(ry)))
+    dark = irgb * .55
+    for j in range(5, 0, -1):                                  # the edge of the coin, darker, behind the face
+        M = project(ia.shape[1], ia.shape[0], icx + thick * j / 5 * (1 if math.sin(math.radians(ry)) > 0 else -1), cy + dy, ry=ry, sc=sc)
+        paste(o, dark, ia, M, clamp(u / .1) * fade)
+    M = project(ia.shape[1], ia.shape[0], icx, cy + dy, ry=ry, sc=sc)
+    paste(o, irgb, ia, M, clamp(u / .1) * fade, shadow=.25 if u > .5 else 0)
+    # a soft glint across the icon after it lands
+    g = clamp((u - .72) / .35)
+    if 0 < g < 1:
+        h, w = ia.shape; xx = np.arange(w)[None, :] / w; yy = np.arange(h)[:, None] / h
+        band = np.exp(-((xx + yy * .5) - (g * 1.9 - .3)) ** 2 / .012) * ia * .55
+        paste(o, np.zeros_like(irgb) + 255, band.astype(np.float32), M, fade)
+    # the name opens out from behind the icon, left to right
+    kn = clamp((u - .5) / .45)
+    if kn > 0:
+        w = na.shape[1]; reveal = np.clip((easeOut(kn) * 1.15 * w - np.arange(w)) / 30, 0, 1)[None, :]
+        nx = x0 + cut + w / 2 - 35 - 40 * (1 - easeOut(kn))   # her note: the same gap as the real logo (35 = the shadow padding)
+        M = project(w, na.shape[0], nx, cy, sc=1 - .15 * easeIn(ko))
+        paste(o, nrgb, na * reveal, M, fade)
+
 # ---------------- the frame ----------------
 LEAKS = {1.26: (1, 0), 4.75: (0, 0), 14.30: (1, .1)}
-BLOOM = [3.50]
-WIPE = [7.35, 12.45]
+BLOOM = []   # her note: no haze at 3.5
+WIPE = [12.45]   # her note: no haze; 7.35 is a plain cut, the purple wall is the move
 BW = (11.9, 12.55)
 def frame(img, t):
     b = edit.broll(t)
@@ -312,15 +361,13 @@ def frame(img, t):
     base = img
     o = img.astype(np.float32)
     P = edit.person_mask
-    if b is not None:
-        patch_circle(o, t)
-    else:
+    if b is None:
         reels_wall(o, t, P, base)
-        serif_word(o, t, P, base, 'iske baare mein', 'suna', 8.4, 10.25, W * .5, H * .19, sc=1.05)
+        logo_top(o, t)   # her note: the SugarFit logo at the top of the purple wall when the name is said
         insta_pop(o, t)
         doodles(o, t)
-        contact(o, t, P, base)
-    caps12.draw(o, t)
+        # her note: the Riya pill is not needed
+    if not 7.35 <= t < 8.18: caps12.draw(o, t)   # her note: SugarFit at the top only, not again at the bottom
     out = np.clip(o, 0, 255).astype(np.uint8)
     if BW[0] <= t < BW[1] + .2: out = grey(out, clamp((t - BW[0]) / .06) * (1 - clamp((t - BW[1]) / .2)))
     for c, cor in LEAKS.items(): out = leak(out, t - c, cor)
@@ -328,9 +375,9 @@ def frame(img, t):
     for c in WIPE: out = colour_wipe(out, t - c)
     return out
 
-SFX = [('whoosh-short', 1.10, .35), ('click-soft', 2.35, .45), ('pop-whoosh', 3.40, .35), ('whoosh-quick', 4.62, .35), ('click-soft', 4.85, .4),
-       ('sweep', 7.30, .35), ('pop', 8.30, .3), ('whoosh-fast', 8.15, .3), ('whoosh-quick', 10.22, .25), ('pop-bubble', 10.40, .45), ('tick', 10.35, .25), ('tick', 10.5, .25),
-       ('impact-bass-1', 11.90, .3), ('pop', 12.0, .35), ('sweep', 12.42, .3), ('whoosh', 14.15, .3), ('notification', 14.5, .35), ('glitch-1', 15.88, .18)]
+SFX = [('whoosh-short', 1.10, .35), ('whoosh-quick', 4.62, .35), 
+       ('whoosh-quick', 7.42, .3), ('pop', 7.97, .3), ('whoosh-quick', 10.22, .25), ('pop-bubble', 10.40, .45), ('tick', 10.35, .25), ('tick', 10.5, .25),
+       ('impact-bass-1', 11.90, .3), ('pop', 12.0, .35), ('sweep', 12.42, .3), ('whoosh', 14.15, .3)]
 
 def render(a, b, dst):
     vid = 'out/v14a-video.mp4'
