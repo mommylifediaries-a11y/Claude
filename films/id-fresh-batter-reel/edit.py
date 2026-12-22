@@ -939,8 +939,11 @@ if lift or SYM or BLUE:
             g = lift[i]
             if g not in luts: luts[g] = np.clip(255 * ((np.arange(256) / 255) ** (1 / g)), 0, 255).astype(np.uint8)
             sm = cv2.resize(a, (W // 4, H // 4), interpolation=cv2.INTER_AREA)
-            sat = cv2.cvtColor(sm, cv2.COLOR_BGR2HSV)[..., 1].astype(np.float32) / 255
-            w = cv2.GaussianBlur(np.clip((sat - 0.22) / 0.18, 0, 1), (0, 0), 1.5)
+            hsv = cv2.cvtColor(sm, cv2.COLOR_BGR2HSV); sat = hsv[..., 1].astype(np.float32) / 255
+            # v34 (her note: grey blotches on the black table): dark wood and deep shadows are left exactly as shot,
+            # not smoothed and not lifted; only the mid-grey pan and plate get the lift
+            dark = np.clip((48 - hsv[..., 2].astype(np.float32)) / 18, 0, 1)
+            w = cv2.GaussianBlur(np.maximum(np.clip((sat - 0.22) / 0.18, 0, 1), dark), (0, 0), 1.5)
             w = cv2.resize(w, (W, H), interpolation=cv2.INTER_LINEAR)[..., None]
             # v29 (her note: blotchy grain in strips on the pan and black areas): the pan and background are cleaned
             # with an edge-keeping smooth before they are lifted; the food (coloured) keeps its own texture
@@ -1025,9 +1028,9 @@ if True:
     sofa = [(fstart[k], fstart[k + 1]) for k, fr in enumerate(frames) if fr[2] == 'sync' and fr[0] >= 90]
     en = '+'.join(f'between(t,{a:.3f},{b:.3f})' for a, b in sofa) or '0'
     LOOK = (f"curves=master='0/0 0.42/0.47 0.8/0.82 1/1':enable='{en}',"
-            "curves=master='0/0.02 0.25/0.30 0.5/0.575 0.75/0.81 0.9/0.92 1/0.975',"
+            "curves=master='0/0 0.08/0.08 0.25/0.29 0.5/0.575 0.75/0.81 0.9/0.92 1/0.975',"   # v34: blacks stay black
             "colorbalance=rm=0.015:bm=-0.012:rh=0.01:bh=-0.01,eq=saturation=1.05,"
-            "hqdn3d=1.5:1.5:4:4")
+            "hqdn3d=1:0:2:0")      # v34: light, luma only: the strong one smeared the table's wood grain into patches
 lch += f'[{nl}:v]setpts=PTS-STARTPTS[wl];{cur}{LOOK}[gr];[gr][wl]overlay=0:0:format=auto,'
 p = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-i', f'{tmp}/pic0.mp4', *lin, '-filter_complex', lch + 'format=yuv420p[v]',
                       '-map', '[v]', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20' if H < 2000 else '16',
