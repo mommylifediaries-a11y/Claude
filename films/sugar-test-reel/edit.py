@@ -34,7 +34,10 @@ def shot_of(t): return max(i for i in range(len(CUTS) - 1) if CUTS[i] <= t + 1e-
 BROLL = [('raw/IMG_1885.mov', 0.6, 1.26, 3.50), ('raw/IMG_1885.mov', 2.9, 4.75, 7.35)]   # 2nd: "Oh, this is SugarFit!" - same phone shot, pushing in on Sachin's arm (her note)    # "what's on Sachin Tendulkar's arm?" - the Instagram post on the phone
 
 # transitions on the cuts (most cuts stay plain, as in her edit)
-TRANS = {1.26: 'punch', 3.50: 'punch', 4.75: 'punch', 7.35: 'punch', 24.60: 'punch', 38.30: 'blur', 83.23: 'flash', 86.03: 'leak', 92.93: 'blur'}
+TRANS = {1.26: 'punch', 3.50: 'punch', 4.75: 'punch', 7.35: 'punch', 83.23: 'flash', 86.03: 'leak', 92.93: 'blur',
+         29.78: 'leak', 31.10: 'leak',                                   # her note: the push on Gagan is cut out (29.78-30.88), a light leak over the join
+         14.30: 'glideR', 24.60: 'glideL', 38.30: 'glideL', 47.70: 'glideL', 69.93: 'glideR', 80.10: 'glideL'}   # cinematic camera moves to the next speaker
+CUT_OUT = (29.78, 30.88)
 
 # ---------------- running English captions (timed to the words they say) ----------------
 CAPS = [
@@ -187,6 +190,15 @@ def transition(img, t):
         elif kind == 'flash' and -.07 <= d < .35:       # soft white camera flash
             a = .88 * (clamp((d + .07) / .07) if d < 0 else 1 - easeOut(d / .35))
             img = (img * (1 - a) + 255 * a).astype(np.uint8)
+        elif kind in ('glideL', 'glideR') and -.24 <= d < .3:  # the camera moves across to the other person, with motion blur
+            sg = 1 if kind == 'glideR' else -1
+            if d < 0: k = (d + .24) / .24; off = -sg * W * .3 * k ** 2; sp = k
+            else: k = d / .3; off = sg * W * .3 * (1 - k) ** 2; sp = 1 - k
+            z = 1 + .07 * sp
+            M = np.float32([[z, 0, W / 2 - z * W / 2 + off], [0, z, H / 2 - z * H / 2]])
+            img = cv2.warpAffine(img, M, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
+            L = int(W * .09 * sp) * 2 + 1
+            if L > 2: img = cv2.blur(img, (L, 1))
         elif kind == 'punch' and 0 <= d < .4:            # lands 18 % zoomed in, settles with a small bounce
             z = 1 + .18 * (1 - backOut(d / .4))
             M = np.float32([[z, 0, W / 2 - z * W / 2], [0, z, H / 2 - z * H / 2]])
@@ -247,12 +259,16 @@ def render(src, dst, start=0):
     rd = src_frames(src, start / FPS)
     wr = subprocess.Popen(['ffmpeg', '-loglevel', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-',
                            '-c:v', 'libx264', '-crf', '19', '-preset', 'medium', '-pix_fmt', 'yuv420p', dst], stdin=subprocess.PIPE)
-    n = start; last = None
+    n = start; last = None; held = 0
     while True:
         b = rd.stdout.read(W * H * 3)
         if len(b) < W * H * 3: break
         t = n / FPS; n += 1
-        last = frame(np.frombuffer(b, np.uint8).reshape(H, W, 3).copy(), t); wr.stdin.write(last.tobytes())
+        if CUT_OUT[0] <= t < CUT_OUT[1]: continue          # her note: this bit is cut out
+        if CUT_OUT[1] <= t < CUTS[3]: held += 1; continue  # the rest of that shot: held on the next shot's first frame, under the light leak
+        last = frame(np.frombuffer(b, np.uint8).reshape(H, W, 3).copy(), t)
+        for _ in range(held): wr.stdin.write(last.tobytes())
+        held = 0; wr.stdin.write(last.tobytes())
         if n % 300 == 0: print(f'{t:.0f}s', flush=True)
     for i in range(int(TAIL * FPS)):
         wr.stdin.write((last * (1 - ease((i + 1) / (TAIL * FPS)))).astype(np.uint8).tobytes())

@@ -16,7 +16,8 @@ while [ $# -gt 0 ]; do
   ms=$(echo "$2*1000/1" | bc); IN="$IN -i $FX/$1.mp3"
   FC="$FC[$n]adelay=$ms|$ms,volume=$3[s$n];"; MIX="$MIX[s$n]"; n=$((n+1)); shift 3
 done
-ffmpeg -loglevel error -y $IN -filter_complex "${FC}${MIX}amix=inputs=$n:normalize=0,afade=t=out:st=97.9:d=0.6[a]" -map "[a]" -c:a pcm_s16le out/audio.wav
+# her note: 29.78-30.88 (the push on Gagan) is cut out of picture and sound
+ffmpeg -loglevel error -y $IN -filter_complex "${FC}${MIX}amix=inputs=$n:normalize=0,asplit[x][y];[x]atrim=0:29.78,asetpts=PTS-STARTPTS[p];[y]atrim=30.88,asetpts=PTS-STARTPTS[q];[p][q]acrossfade=d=0.04,afade=t=out:st=96.8:d=0.6[a]" -map "[a]" -c:a pcm_s16le out/audio.wav
 ffmpeg -loglevel error -y -i out/video.mp4 -i out/audio.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192k -shortest "sugarfit-$NAME.mp4"
 [ -z "$LOW" ] || ffmpeg -loglevel error -y -i "sugarfit-$NAME.mp4" -vf scale=540:-2 -c:v libx264 -crf 28 -preset fast -c:a aac -b:a 96k "sugarfit-$NAME-low.mp4"
 echo "wrote sugarfit-$NAME.mp4"
