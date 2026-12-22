@@ -221,7 +221,7 @@ def serif_word(text, size=W * .13):
 def lower_third(out, t, text, t0, t1):
     if not t0 <= t < t1: return
     rgb, a = cached(('serif', text), lambda: serif_word(text))
-    k = easeOut(clamp((t - t0) / .4)); ko = 1 - easeIn(clamp((t - (t1 - .25)) / .25))
+    k = easeOut(clamp((t - t0) / .25)); ko = 1 - easeIn(clamp((t - (t1 - .2)) / .2))
     paste(out, rgb, a, flat(rgb, a, W * .5, H * .76 + (1 - k) * H * .025), clamp((t - t0) / .3) * ko)
 def indian(n):
     s = str(n); head, tail = s[:-3], s[-3:]
@@ -275,8 +275,8 @@ def award(out, t, mask_fn, base, t0=38.45, t1=47.34):
     if not t0 <= t < t1: return
     rgb, a = cached('p0', themefx.photo_card)
     def draw(lay):
-        k = (t - t0) / .55
-        ko = clamp((t - (t1 - .35)) / .35)
+        k = (t - t0) / .35
+        ko = clamp((t - (t1 - .2)) / .2)
         punch = .08 * math.exp(-max(0, t - 45.11) * 5) * (t >= 45.11)              # 'JP Nadda ji'
         sc = (.55 + .45 * backOut(k, 1.3)) * (1 + punch) * (1 + .025 * clamp((t - t0) / 8.5))
         ry = 180 * (1 - easeOut(k)); ry = ry if ry < 90 else ry - 180            # turns over like a card being flipped
@@ -300,17 +300,17 @@ def support(out, t, mask_fn, base, t0=73.89, t1=77.65):
     if not t0 <= t < t1: return
     kout = 1 - easeIn(clamp((t - (t1 - .25)) / .25))
     text = '24/7' if t >= 74.29 else '24'
-    rgb, a = cached(('big', text), lambda: big_word(text, sq=1., maxw=W * .56, fit_to='24/7'))
+    rgb, a = cached(('big4', text), lambda: big_word(text, sq=1., maxw=W * .44, fit_to='24/7'))   # her note: 24/7 fully visible above her head
     def draw(lay):
         k = clamp((t - t0) / .25)
-        paste(lay, rgb, a, flat(rgb, a, W * .5, H * .255 - a.shape[0] / 2 + 20, 1 + .05 * (1 - easeOut(k))), k * kout)
+        paste(lay, rgb, a, flat(rgb, a, W * .52, H * .222 - a.shape[0] / 2 + 20, 1 + .05 * (1 - easeOut(k))), k * kout)
     behind(out, base, mask_fn, draw)
     lower_third(out, t, 'support', 74.39, t1)
 
 def step_zoom(t):
     """her note: three small zoom steps on 'you get 24x7 support / guidance / accountability'"""
     z = 1.
-    for ts, dz in ((73.89, .06), (75.2, .06), (76.31, .06)):
+    for ts, dz in ((73.89, .035), (75.2, .035), (76.31, .035)):   # her note: smaller steps, she stays sharp
         if t >= ts: z += dz * backOut(clamp((t - ts) / .22), 1.2)
     return z
 

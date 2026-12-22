@@ -39,7 +39,7 @@ TRANS = {1.26: 'punch', 3.50: 'punch', 4.75: 'punch', 7.35: 'punch', 86.03: 'lea
          # her pick (22 Dec): transitions 1, 2, 3 from transitions-sample.mp4 (4, 5, 6 not okay); the slow 9-frame whip is gone
          24.60: 't1', 38.30: 't3', 73.40: 't2'}
 # her picks (22 Dec): camera moves M2-M6 and the C4 cut-out, done on the finished frame (graphics move with the camera)
-CAM = {14.30: 'parallax', 47.70: 'lean', 51.03: 'vertigo', 64.73: 'tilt', 69.93: 'cutfly', 80.10: 'truck'}
+CAM = {14.30: 'parallax', 47.70: 'lean', 51.03: 'cutfly', 64.73: 'tilt', 69.93: 'vertigo', 80.10: 'truck'}   # her note: C4 at 69.9 doubled Gagan -> moved to 51.0 (Gagan alone -> her alone)
 _CST = {}
 def cam_transition(o, t, base):
     for c, kind in CAM.items():
@@ -190,7 +190,10 @@ def push(img, t):
     s = shot_of(t); k = (t - CUTS[s]) / (CUTS[s + 1] - CUTS[s]); z = (1 + .05 * ease(k)) * (v9fx.step_zoom(t) if s == 9 else 1)
     fx, fy = FOCUS[s]; px, py = fx * W, fy * H
     M = np.float32([[z, 0, px - z * px], [0, z, py - z * py]])
-    return cv2.warpAffine(img, M, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
+    out = cv2.warpAffine(img, M, (W, H), flags=cv2.INTER_LANCZOS4, borderMode=cv2.BORDER_REFLECT)
+    if z > 1.04:   # her note: no soft or broken pixels when the camera comes in - a light sharpen
+        out = cv2.addWeighted(out, 1.5, cv2.GaussianBlur(out, (0, 0), 1.2), -.5, 0)
+    return out
 
 _TST = {}
 def transition(img, t):

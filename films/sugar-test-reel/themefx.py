@@ -39,7 +39,7 @@ def card(w, h, fill, text, col, size, font=F_ANTON):
 # ---------- calendar doodle: "our Monday diet plan never reaches Monday" ----------
 def doodle(out, t, mask_fn, base, t0=26.45, t1=29.72):
     if not t0 <= t < t1: return
-    kout = 1 - easeIn(clamp((t - (t1 - .25)) / .25)); k = clamp((t - t0) / .7)
+    kout = 1 - easeIn(clamp((t - (t1 - .25)) / .25)); k = clamp((t - t0) / .35)
     boil = int(t / .12) % 3                                   # hand-drawn wobble, 3 frames looping
     rng = np.random.RandomState(boil)
     def draw(lay):
@@ -99,7 +99,7 @@ def headlines(out, t, mask_fn, base, t0=38.45, t1=47.34, swap=43.55):
 ITEMS = [('Office', 64.94), ('Home', 65.55), ('Udvir', 65.81)]
 def checklist(out, t, t0=64.85, t1=69.80):
     if not t0 <= t < t1: return
-    kin = backOut(clamp((t - t0) / .35)); kout = 1 - easeIn(clamp((t - (t1 - .3)) / .3))
+    kin = backOut(clamp((t - t0) / .22)); kout = 1 - easeIn(clamp((t - (t1 - .3)) / .3))
     w, h = 640, 330; im = Image.new('RGBA', (w, h)); d = ImageDraw.Draw(im)
     d.rounded_rectangle((0, 0, w - 1, h - 1), 30, fill=WHITE + (250,))
     done = sum(t >= ta for _, ta in ITEMS)
@@ -116,7 +116,7 @@ def checklist(out, t, t0=64.85, t1=69.80):
 # ---------- big word behind the head: "24x7", "2027" ----------
 def word(out, t, mask_fn, base, text, t0, t1, cy=.2):
     if not t0 <= t < t1: return
-    k = easeOut(clamp((t - t0) / .5)); kout = 1 - easeIn(clamp((t - (t1 - .3)) / .3))
+    k = easeOut(clamp((t - t0) / .3)); kout = 1 - easeIn(clamp((t - (t1 - .2)) / .2))
     def mk():
         im = Image.new('RGBA', (W, int(H * .2))); ImageDraw.Draw(im).text((W / 2, H * .1), text, font=f(F_ANTON, W * (.3 if len(text) <= 4 else .22)), fill=ORANGE + (255,), anchor='mm')
         return rgba(im)
@@ -146,7 +146,7 @@ def _year_body():
 
 def year_flip(out, t, mask_fn, base, t0=83.10, t1=85.80, flip=83.62):
     if not t0 <= t < t1: return
-    kin = backOut(clamp((t - t0) / .45)); kout = 1 - easeIn(clamp((t - (t1 - .3)) / .3))
+    kin = backOut(clamp((t - t0) / .28)); kout = 1 - easeIn(clamp((t - (t1 - .2)) / .2))
     body = cached('yb', _year_body); old = cached('y6', lambda: _year_page('2026', '')); new = cached('y7', lambda: _year_page('2027', 'Healthy with SugarFit'))
     cx, top = W * .5, H * .085
     sway = 6 * math.sin((t - t0) * 2.2)                                  # it hangs on the wall and turns a little in 3D
@@ -155,7 +155,7 @@ def year_flip(out, t, mask_fn, base, t0=83.10, t1=85.80, flip=83.62):
         paste(lay, *body, project(CW, CH, cx, top, rx=rx, ry=ry, sc=sc, anchor=(.5, 0)), clamp((t - t0) / .2) * kout, shadow=.5, sh_off=.02, sh_blur=.02)
         py = top + 95 * sc
         paste(lay, *new, project(CW, CH - 90, cx, py, rx=rx, ry=ry, sc=sc, anchor=(.5, 0)), kout)
-        k = clamp((t - flip) / .55); ang = -200 * (k * k * (3 - 2 * k))     # 2026 page lifts and folds over the top
+        k = clamp((t - flip) / .35); ang = -200 * (k * k * (3 - 2 * k))     # 2026 page lifts and folds over the top
         if ang > -90:
             rgb, a = old; shade = 1 - .45 * abs(ang) / 90                     # darker as it turns away from the light
             paste(lay, rgb * shade, a, project(CW, CH - 90, cx, py, rx=rx + ang, ry=ry, sc=sc, anchor=(.5, 0)), kout, shadow=.25 * (1 - k))
@@ -286,7 +286,7 @@ def _wall_tile(kind, i, TW=200, TH=250, label=None):
     return rgba(im)
 def tile_wall(out, t, mask_fn, base, t0=64.85, t1=69.80):
     if not t0 <= t < t1: return
-    kout = 1 - easeIn(clamp((t - (t1 - .3)) / .3)); pull = 1.3 - .3 * easeOut(clamp((t - t0) / 1.6))
+    kout = 1 - easeIn(clamp((t - (t1 - .3)) / .3)); pull = 1.3 - .3 * easeOut(clamp((t - t0) / .8))
     kinds = ['office', 'home', 'kid']; cx0, cy0 = W * .47, H * .2
     cells = [(c, r) for r in range(-1, 3) for c in range(-2, 3)]
     cells.sort(key=lambda p: abs(p[0]) + abs(p[1] - .5))

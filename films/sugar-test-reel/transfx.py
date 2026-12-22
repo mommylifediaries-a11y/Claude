@@ -94,7 +94,7 @@ def _P(out, img, M, vis=1., shadow=.35, a=None):
     rgb = img.astype(np.float32); a = np.ones(img.shape[:2], np.float32) if a is None else a
     gfx.paste(out, rgb, a, M, vis, shadow=shadow)
 
-def apply3d(kind, img, d, st, mask_fn, dur=.45):
+def apply3d(kind, img, d, st, mask_fn, dur=.35):
     """img: the frame at c + d (uint8). Before the cut nothing changes; after it the last frame before the cut is animated away."""
     if d < 0: st['last'] = img; return img
     if d >= dur or 'last' not in st: return img
@@ -117,7 +117,8 @@ def apply3d(kind, img, d, st, mask_fn, dur=.45):
     elif kind == 'cutfly':                   # C4 cut-out: the people lift off the frame and fly out sideways in 3D, the next shot is behind
         out[:] = zoom(img, 1.06 - .06 * e)
         M = gfx.project(W, H, W / 2 - W * 1.25 * easeIn(k), H / 2, ry=-55 * easeIn(k), rz=-6 * e, sc=1 + .08 * math.sin(math.pi * min(1, k * 1.6)))
-        _P(out, A, M, shadow=.5, a=st['m'])
+        L = int(W * .06 * k) * 2 + 1   # motion blur as it flies
+        _P(out, cv2.blur(A, (L, 1)), M, shadow=.5, a=cv2.blur(st['m'], (L, 1)))
     elif kind == 'cutfall':                  # C5 cut-out: the people tip back like a cardboard stand-up and fall flat
         out[:] = zoom(img, 1.06 - .06 * e)
         M = gfx.project(W, H, W / 2, H, rx=-86 * easeIn(k), anchor=(.5, 1))
@@ -157,11 +158,11 @@ def applycam(kind, img, d, st, mask_fn):
         f = cv2.blur(np.roll(img, int(off), axis=0), (1, int(H * .2) * 2 + 1))
     elif kind == 'vertigo' and -.5 <= d < 0:        # M3 dolly zoom: the room rushes in behind her, she stays the same
         k = easeIn((d + .5) / .5); m = cv2.GaussianBlur(mask_fn(img).astype(np.float32), (0, 0), 2)[..., None]
-        bg = zoom(clean_bg(img, m[..., 0]), 1 + .4 * k); f = (img * m + bg * (1 - m)).astype(np.uint8)
+        bg = zoom(clean_bg(img, m[..., 0]), 1 + .9 * k); f = (img * m + bg * (1 - m)).astype(np.uint8)
     elif kind == 'parallax' and -.35 <= d < .3:     # M4 the camera arcs round: people and room move at different speeds
         m = cv2.GaussianBlur(mask_fn(img).astype(np.float32), (0, 0), 2)[..., None]
-        if d < 0: k = easeIn((d + .35) / .35); fx, bx, fz = -W * .10 * k, W * .16 * k, 1 + .06 * k
-        else: k = 1 - easeOut(d / .3); fx, bx, fz = W * .10 * k, -W * .16 * k, 1 + .06 * k
+        if d < 0: k = easeIn((d + .35) / .35); fx, bx, fz = -W * .2 * k, W * .35 * k, 1 + .08 * k
+        else: k = 1 - easeOut(d / .3); fx, bx, fz = W * .2 * k, -W * .35 * k, 1 + .08 * k
         L = int(W * .04 * k) * 2 + 1
         bg = cv2.blur(zoom(clean_bg(img, m[..., 0]), 1.12, dx=bx), (L, 1)); fg = zoom(img, fz, dx=fx); fm = zoom((m * 255).astype(np.uint8), fz, dx=fx)
         fm = (fm.astype(np.float32) / 255)[..., None] if fm.ndim == 3 else (fm.astype(np.float32) / 255)[..., None]

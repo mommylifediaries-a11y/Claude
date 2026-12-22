@@ -129,7 +129,7 @@ def phone(out, t, base):
             if t >= g1:   # this group is over: let its frames go
                 for src, ss, *_ in segs: _SCR.pop((src, ss), None)
             continue
-        kin = (t - g0) / .45; kout = clamp((t - (g1 - .3)) / .3)
+        kin = (t - g0) / .28; kout = clamp((t - (g1 - .1)) / .1)   # her note: faster; the phone leaves with the cut's camera move
         # background: the shot behind goes soft and a little darker
         bgk = clamp(kin * 1.5) * (1 - kout)
         soft = cv2.GaussianBlur(out, (0, 0), W * .028) * .72
@@ -161,7 +161,7 @@ def scale_dial(out, t):
     t0, t1 = 20.25, 24.45
     if not t0 <= t < t1: return
     S = int(W * .25)
-    kin = (t - t0) / .5; kout = easeIn(clamp((t - (t1 - .3)) / .3))
+    kin = (t - t0) / .3; kout = easeIn(clamp((t - (t1 - .2)) / .2))
     n = 25 * easeOut(clamp((t - 20.36) / 1.3))       # 25 kg come off with the words "25 kgs"
     q = 3; s = S * q
     im = Image.new('RGBA', (s, s), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
