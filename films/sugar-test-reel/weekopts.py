@@ -202,13 +202,13 @@ def opt5(o, t, P, base):
     if not T0 <= t < T1: return
     rgb, a = sticky(); k_in = clamp((t - T0) / .25); vis = kout(t)
     def draw(L):
-        sc = .6 * (1.6 - .6 * easeOut(k_in)); rz = -4
+        sc = .5 * (1.6 - .6 * easeOut(k_in)); rz = -4
         if t < FALL:
-            M = project(PW, PW, RX, H * .17, rz=rz, rx=0, sc=sc, anchor=(.5, 0))
+            M = project(PW, PW, RX - W * .02, H * .155, rz=rz, rx=0, sc=sc, anchor=(.5, 0))
             paste(L, rgb, a, M, clamp(k_in * 2) * vis, shadow=.35)
         else:                                                # peels from the bottom, then drops
             kp = clamp((t - FALL) / .3); kd = clamp((t - FALL - .25) / .65)
-            M = project(PW, PW, RX + W * .04 * kd, H * .17 + H * .5 * easeIn(kd), rz=rz + 30 * easeIn(kd), rx=-55 * easeOut(kp), sc=sc, anchor=(.5, 0))
+            M = project(PW, PW, RX - W * .02 + W * .04 * kd, H * .155 + H * .5 * easeIn(kd), rz=rz + 30 * easeIn(kd), rx=-55 * easeOut(kp), sc=sc, anchor=(.5, 0))
             paste(L, rgb, a, M, vis * (1 - clamp((kd - .75) / .25)), shadow=.35)
     behind(o, base, P, draw)
 
