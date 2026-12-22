@@ -229,7 +229,7 @@ def frame(img, t):
         # v9 (her notes 22 Dec): effects with impact, nothing on faces
         P = person_mask
         v9fx.scale_group(o, t, P, base); v9fx.week(o, t, P, base); v9fx.lakh(o, t, P, base); v9fx.before_after(o, t, P, base)
-        v9fx.award(o, t, P, base); themefx.orbit(o, t, P, base); v9fx.support(o, t, P, base)
+        v9fx.award(o, t, P, base); v9fx.pdf(o, t, P, base); themefx.orbit(o, t, P, base); v9fx.support(o, t, P, base)
         v9fx.monday_today(o, t, P, base); themefx.year_flip(o, t, P, base)
     v9fx.white_flash(o, t)
     o = v9fx.shake(o, t)
