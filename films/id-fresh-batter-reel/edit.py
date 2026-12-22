@@ -33,7 +33,7 @@ VO_PAUSES = [(0.13, 1.35), (9.43, 9.86), (14.44, 14.95), (15.99, 16.27), (17.05,
 # ('vo', voice-over range(s) in C0373, groups): each group (word time in C0373, [phone (in, out), ...]) starts on its
 # word; its shots share the time until the next group, in order, sped up together (her v4 note: quick shots) by up to
 # MAX_SPEED; if there is more footage than that, each shot is trimmed to its middle. 'UDVIR' = her clip C0249.mov.
-HOLD = {25.66: 1.10}       # v23: voice-over time -> seconds held with no words (the panda torn open, on its beat)
+HOLD = {}                  # v40 (her note: no gaps): the held beat before 'and my Rainbow Dosa' is gone       # v23: voice-over time -> seconds held with no words (the panda torn open, on its beat)
 MAX_SPEED = 1.0            # her v6 note: speeding up made the shots judder; trim to the best part instead
 SEQ = [
     ('sync', 0.0, 18.83, [],                          # v19 (her note): the reel opens on her, no food shot first
@@ -53,8 +53,9 @@ SEQ = [
         # on the pan are back; the three-dish frame is gone; the panda idli torn open (how soft it is) lands on a beat.
         # v38 (iD's note: 'batter looks thin here'): the batter pouring off the ladle is replaced by her new clip (her
         # pouring the batter at the table), in the same slot, so every idli shot stays on its word
-        (9.86, ['C02POUR']),                    # "It's so convenient ki mujhe"
-        (11.20, [(26.17, 28.60)]),              # "baar baar batter banane ki"            batter into the mould (ramp)
+        # v40 (her note: the introduction shows only the mould being set up, nothing finished; her pouring clip
+        # out): the batter into the mould runs from "It's so convenient" to "...tension hi nahi rehti" (slow)
+        (9.86, [(26.17, 28.60)]),               # "It's so convenient ki mujhe baar baar batter banane ki"  batter into the mould
         # v20 (her notes): the corn only a glimpse; the panda runs until its nose is on; the dosa in her order:
         # colours mixed, poured on the pan, the swirl, the dosa on the pan, flipped
         # v21 (her notes): the panda torn open only a moment, on "panda idlis"; on "rainbow dosa" her three mixing
@@ -64,7 +65,7 @@ SEQ = [
         # no words under it) before "and my rainbow dosa"
         (22.90, [(30.37, 31.80)]),              # "mere special Sunflower Idlis"          eyes and nose: the sunflower face
         (24.09, [(33.40, 34.03), (34.03, 35.20)]),   # "Panda Idlis"                      raisins on, the panda done
-        (25.66, [(42.00, 43.55)]),              # (a held beat) "and my"                  the panda idli torn open: so soft
+        # v40 (her note): the idli torn open moves to "taste aur quality"; no held beat here any more
         (26.18, ['SPLIT']),                     # "Rainbow Dosa... itni saari varieties"  red and green mixed, two halves
         # v32 (her note, DOSA_C): the rings built up one colour at a time, only shots without her hands:
         # pink (her clip C0316.mov), green, yellow, white (her clip C0316.mp4), then the swirl with its orange ring
@@ -77,7 +78,11 @@ SEQ = [
           if os.environ.get('DOSA_C') else
           [# v38 (iD's note: 'this shot isn't looking good'): the pour on the pan is gone; the swirl starts on "...ke"
            *([(40.40, [(59.30, 60.57), (60.57, 61.35)]),   # v32 (her pick): her own pour and swirl shots as before,
-              (42.95, [(66.40, 68.30)])]                  # then the one cooked dosa lying on the pan (no spatula on it)
+              # v40 (her script): "regular breakfast" the cooked dosa (short), "aur lunch" her setting the idli stand
+              # down on the table, "ban jaate hain more exciting" both finished dishes in one screen, dosa over idlis
+              (41.60, [(66.40, 68.30)]),
+              (42.60, [(38.68, 39.75)]),
+              (43.45, ['SPLIT2'])]
              if os.environ.get('DOSA_D') else
              [(41.60, [(59.30, 60.57), (60.57, 63.40)]),   # v32 idea B (her note: no spatula shot): the finished swirl held longer
               (43.70, [(66.40, 68.30)])]                # "...more exciting"  the cooked dosa lying on the pan, swirl melts into it
@@ -90,7 +95,7 @@ SEQ = [
         # v38 (her notes): her script's order; the chutney (her new clip) longer, on "fresh aur tasty hai"; the dosa on
         # "Ismein koi preservatives nahi hai"; no pauses added
         (45.71, [(72.50, 75.00), (75.00, 77.67)]), (47.95, ['C45CHUT']), (49.80, [(83.33, 85.07)])]),   # v15: one tiffin shot each
-    ('sync', 68.40, 72.42, [(68.40, [('C46TIFFIN', 1.0)])]),   # her: "aur taste aur quality har baar consistently achhi rehti hai"
+    ('sync', 68.40, 72.42, [(68.40, [('C46TIFFIN', 1.25), (42.04, 1.45)])]),   # v40 (her note): tiffin close-up, idli torn open, then her   # her: "aur taste aur quality har baar consistently achhi rehti hai"
                                                 # v38: her tiffin close-up for the first second, her voice running on
     ('sync', 85.05, 88.32),                     # her: "...mera morning rush bhi easily manage ho gaya"
     # v23 (her notes): the silent sofa moment before "ek mom ko" is gone; the pack comes in on "iD Fresh" under her
@@ -100,7 +105,7 @@ SEQ = [
 ]
 # Her v11 note (the dosa jerk): her reel has cuts the first shot list missed, at 34.03, 49.37, 56.93, 58.67, 66.33 and
 # 103.40 (found by frame difference); every shot range above now stays inside one real shot.
-SLOW = {24.17: 0.625, 26.17: 0.625, 30.37: 0.65, 28.60: 0.6}   # v27 (her note): the idli torn at its own speed   # v25: one clean corn placed, the idli torn in slow motion   # v17 (her pick 5): the batter pours in slow motion (frames made in between)
+SLOW = {34.03: 0.7, 24.17: 0.625, 26.17: 0.5, 30.37: 0.65, 28.60: 0.6}   # v27 (her note): the idli torn at its own speed   # v25: one clean corn placed, the idli torn in slow motion   # v17 (her pick 5): the batter pours in slow motion (frames made in between)
 RAMP_MIN = 0.25            # v18 (cinematic): a speed ramp, full speed -> x0.25 in the middle of the pour -> full speed
 UPARTS = {'UDVIR': (0.0, 1.9), 'UDVIR2': (1.9, 2.7)}   # her Udvir clip, in two parts: first bite / happy chewing
 # v32 (her note): her clips C0316 (upright), the swirl ones framed on the tawa: (file, in, out, crop)
@@ -112,7 +117,7 @@ EXTS = {'C16PINK': (os.path.join(C16, 'C0316.mov'), 0.8, 1.5, 'null'),          
         'C45CHUT': (os.environ.get('C0345', ''), 6.3, 8.9, 'null'),
         'C02POUR': (os.environ.get('C0302', ''), 5.1, 6.6, 'null'),
         'C46A': (os.environ.get('C0346', ''), 0.3, 3.8, 'null'),
-        'C46TIFFIN': (os.environ.get('C0346', ''), 4.5, 5.6, 'null')}   # the packed tiffin up close (838x1490)
+        'C46TIFFIN': (os.environ.get('C0346', ''), 2.0, 5.6, 'null')}   # the packed tiffin up close (838x1490)
 # v17 (her pick 3), the three-dish frame, top to bottom: (phone in, out, zoom, centre x, centre y)
 # v18 (her note: the dosa and idli were cut off): each band is framed so the whole dish shows
 # (zoom below 1: the whole dish, with a soft blurred copy of the same shot filling the sides)
@@ -121,6 +126,8 @@ EXTS = {'C16PINK': (os.path.join(C16, 'C0316.mov'), 0.8, 1.5, 'null'),          
 # [(phone in, out, zoom, centre x, centre y), ...] played one after the other)
 SPLIT = [(0.5, [(44.55, 46.15, 1.0, 0.5, 0.45), (46.35, 47.60, 1.0, 0.5, 0.47)]),   # red
          (0.5, [(49.70, 51.35, 1.0, 0.5, 0.47), (51.50, 53.00, 1.0, 0.5, 0.52)])]   # green
+SPLIT2 = [(0.5, [(66.45, 68.25, 1.0, 0.5, 0.55)]),    # v40: the cooked rainbow dosa
+          (0.5, [(37.18, 38.58, 1.0, 0.5, 0.5)])]     #      the steamed sunflower and panda idlis
 SPLIT_CUT = 0.55           # share of the split before both halves cut from the pour to the stirring
 SHAKY = {20.90, 41.57}    # her v8 note: pack opening, panda break shake in her footage: use their steadiest part
 NOSOUND = [(89.30, 90.17), (101.43, 106.10)]   # stretches of her reel with no sound at all (her v9 check)
@@ -369,11 +376,11 @@ for k, (pin, n, kind, speed, dz) in enumerate(frames):
     if hit and os.path.exists(hit[0]) and subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_entries',
             'stream=height', '-of', 'csv=p=0', hit[0]], capture_output=True, text=True).stdout.strip() != str(H):
         hit = None                                  # saved at another size (a preview): make it again at this size
-    if hit and pin != 'SPLIT' and not (isinstance(pin, float) and 20.8 < pin < 21.5) and os.path.exists(hit[0]):
+    if hit and pin not in ('SPLIT', 'SPLIT2') and not (isinstance(pin, float) and 20.8 < pin < 21.5) and os.path.exists(hit[0]):
         put(k, tuple(hit)); continue
     f = f'{tmp}/v{k:03d}.mp4'
     hd = DZ if dz else 0
-    if pin == 'SPLIT':      # made after the camera moves (it starts on the last frame of the shot before)
+    if pin in ('SPLIT', 'SPLIT2'):      # made after the camera moves (it starts on the last frame of the shot before)
         put(k, (pin, n, 0)); continue
     if pin in EXTS:         # her C0316 clips, upright, at their own speed
         src_, ua, ub, crop = EXTS[pin]
@@ -482,18 +489,19 @@ def read_frames(path, first, count):
     return [fr[min(i, len(fr) - 1)] for i in range(count)]
 
 
-def make_split(k, n):
-    """the split screen, one band per SPLIT entry, sliding in one after the other over the last frame of the shot before"""
+def make_split(k, n, name='SPLIT'):
+    """the split screen, one band per SPL_ entry, sliding in one after the other over the last frame of the shot before"""
+    SPL_, CUT_ = (SPLIT, SPLIT_CUT) if name == 'SPLIT' else (SPLIT2, 1.0)
     out = f'{tmp}/split{k:03d}.mp4'
     if os.path.exists(out): return out
     g = max(2, H // 320)
-    hs = [int((H - g * (len(SPLIT) - 1)) * sp[0]) // 2 * 2 for sp in SPLIT[:-1]]
-    hs.append(H - g * (len(SPLIT) - 1) - sum(hs))                     # even heights (4:2:0)
+    hs = [int((H - g * (len(SPL_) - 1)) * sp[0]) // 2 * 2 for sp in SPL_[:-1]]
+    hs.append(H - g * (len(SPL_) - 1) - sum(hs))                     # even heights (4:2:0)
     bands = []
-    for (_, segs), bh in zip(SPLIT, hs):
+    for (_, segs), bh in zip(SPL_, hs):
         tot, fr_all = sum(b - a for a, b, *_ in segs), []
         for j, (a, b, z, cx, cy) in enumerate(segs):
-            m = n - len(fr_all) if j == len(segs) - 1 else round(n * SPLIT_CUT)   # v23: both halves cut together
+            m = n - len(fr_all) if j == len(segs) - 1 else round(n * CUT_)   # v23: both halves cut together
             sw, sh = int(W * z) // 2 * 2, int(H * z) // 2 * 2
             x0 = int(min(max(cx * sw - W / 2, 0), sw - W)); y0 = int(min(max(cy * sh - bh / 2, 0), sh - bh))
             f = m / FPS / (b - a)
@@ -537,8 +545,8 @@ def make_split(k, n):
 ci, sfx = 0, []
 fstart0 = [sum(fr[1] for fr in frames[:k]) / FPS for k in range(len(frames) + 1)]
 for k, (f, n, hd) in enumerate(pieces):
-    if f == 'SPLIT':
-        pieces[k] = (make_split(k, n), n, hd); continue
+    if f in ('SPLIT', 'SPLIT2'):
+        pieces[k] = (make_split(k, n, f), n, hd); continue
     if frames[k][2] == 'vo':
         mv = next((v for t, v in FRAME.items() if not isinstance(frames[k][0], str) and abs(frames[k][0] - t) < 0.03),
                   CAMS[ci % len(CAMS)])
