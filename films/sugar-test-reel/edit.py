@@ -7,7 +7,7 @@
 #        python edit.py still T [T ...]        -> out/still-T.jpg
 import math, os, subprocess, sys, numpy as np, cv2
 from PIL import Image, ImageDraw, ImageFont
-import gfx, fxref, capstyle, themefx, v9fx, v10fx, transfx
+import gfx, fxref, capstyle, themefx, v9fx, v10fx, transfx, yearfx, v12fx, caps12
 
 HERE = os.path.dirname(os.path.abspath(__file__)); os.chdir(HERE)
 FONTS = '../screen-time-talk/fonts/'
@@ -39,18 +39,20 @@ TRANS = {1.26: 'punch', 3.50: 'punch', 4.75: 'punch', 7.35: 'punch', 86.03: 'lea
          # her pick (22 Dec): transitions 1, 2, 3 from transitions-sample.mp4 (4, 5, 6 not okay); the slow 9-frame whip is gone
          24.60: 't1', 38.30: 't3', 73.40: 't2'}
 # her picks (22 Dec): camera moves M2-M6 and the C4 cut-out, done on the finished frame (graphics move with the camera)
-CAM = {14.30: 'parallax', 47.70: 'lean', 51.03: 'vertigo', 64.73: 'tilt', 69.93: 'cutfly', 80.10: 'truck'}
+CAM = {14.30: 'parallax', 47.70: 'lean', 64.73: 'tilt', 69.93: 'vertigo', 80.10: 'truck'}   # her note: C4 at 69.9 doubled Gagan -> moved to 51.0 (Gagan alone -> her alone)
 _CST = {}
 def cam_transition(o, t, base):
     for c, kind in CAM.items():
         d = round(t - c, 4)
         if -.55 <= d < .5:
-            m = lambda _img: person_mask(base)
             st = _CST.setdefault(c, {})
+            if d < 0: st['lastbase'] = base
+            m = (lambda _img: person_mask(st['lastbase'])) if kind == 'cutfly' else (lambda _img: person_mask(base))
             if kind == 'cutfly': return transfx.apply3d(kind, o, d, st, m)
             return transfx.applycam(kind, o, d, st, m)
     return o
 CUT_OUT = (29.78, 30.88)
+PUNCH = [(22.02, .06), (49.18, .07), (70.64, .06), (80.74, .07), (90.40, .06)]   # v12 (her list): 'literally', 'PDF', 'nahi', 'let's do it', 'prioritize'
 
 # ---------------- running English captions (timed to the words they say) ----------------
 CAPS = [
@@ -187,9 +189,13 @@ def soft_text(out, rgb, a, x, y, vis, sc=1.):
 def push(img, t):
     """slow push-in through every shot (1.0 -> 1.05), centred on the faces"""
     s = shot_of(t); k = (t - CUTS[s]) / (CUTS[s + 1] - CUTS[s]); z = (1 + .05 * ease(k)) * (v9fx.step_zoom(t) if s == 9 else 1)
+    z *= 1 + sum(p for pt, p in PUNCH if pt <= t < CUTS[s + 1] and pt >= CUTS[s])   # v12: quick punch-in on a key word, held to the end of the shot
     fx, fy = FOCUS[s]; px, py = fx * W, fy * H
     M = np.float32([[z, 0, px - z * px], [0, z, py - z * py]])
-    return cv2.warpAffine(img, M, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
+    out = cv2.warpAffine(img, M, (W, H), flags=cv2.INTER_LANCZOS4, borderMode=cv2.BORDER_REFLECT)
+    if z > 1.04:   # her note: no soft or broken pixels when the camera comes in - a light sharpen
+        out = cv2.addWeighted(out, 1.5, cv2.GaussianBlur(out, (0, 0), 1.2), -.5, 0)
+    return out
 
 _TST = {}
 def transition(img, t):
@@ -258,8 +264,11 @@ def frame(img, t):
         P = person_mask
         v9fx.scale_group(o, t, P, base); v9fx.week(o, t, P, base); v9fx.lakh(o, t, P, base); v9fx.before_after(o, t, P, base)
         v9fx.award(o, t, P, base); v9fx.pdf(o, t, P, base); themefx.orbit(o, t, P, base); v9fx.support(o, t, P, base)
-        v9fx.monday_today(o, t, P, base); themefx.year_flip(o, t, P, base)
+        v9fx.monday_today(o, t, P, base); yearfx.draw(o, t, P, base)   # her pick Y2 (22 Dec) in place of the 2026 calendar
         v10fx.all_(o, t, P, base)     # v10: her R19/R20 texting (big word + tiny lead-in, glass bars, counter cards)
+        v12fx.gaps(o, t, P, base)     # v12: words in the empty parts (same big-word style)
+    v12fx.logo(o, t)                  # v12: the logo only where 'SugarFit' is said
+    caps12.draw(o, t)                 # her note (22 Dec): normal captions at the bottom, the whole video
     v9fx.white_flash(o, t)
     o = v9fx.shake(o, t)
     # her note (22 Dec): no #Ad tag; no captions until she picks a caption style
@@ -270,7 +279,7 @@ def src_frames(src, ss=0.):
     vf = f'scale={W}:-2,crop={W}:{H}'
     return subprocess.Popen(['ffmpeg', '-loglevel', 'error', '-ss', str(ss), '-i', src, '-vf', vf, '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-'], stdout=subprocess.PIPE)
 
-TAIL = .6
+TAIL = 1.6   # v12: the ending card
 def render(src, dst, start=0):
     """start: first frame to make (to finish a render that stopped part way)"""
     rd = src_frames(src, start / FPS)
@@ -288,7 +297,7 @@ def render(src, dst, start=0):
         held = 0; wr.stdin.write(last.tobytes())
         if n % 300 == 0: print(f'{t:.0f}s', flush=True)
     for i in range(int(TAIL * FPS)):
-        wr.stdin.write((last * (1 - ease((i + 1) / (TAIL * FPS)))).astype(np.uint8).tobytes())
+        wr.stdin.write(v12fx.endcard(last, (i + 1) / (TAIL * FPS)).tobytes())
     wr.stdin.close(); wr.wait(); print('wrote', dst)
 
 def stills(src, ts):

@@ -13,7 +13,7 @@ import gfx, themefx
 from gfx import W, H, paste, flat, project, clamp, ease, easeOut, easeIn, backOut
 from themefx import rgba, behind, cached, f, F_SANS, WHITE, _fit
 
-LP = (150, 110, 235)            # light purple (RGB)
+LP = (126, 82, 228)             # purple (RGB) - her note: a bit deeper so it shows on the light wall
 LP_TOP = (196, 172, 255)        # lighter top of the letter faces
 DEEP = (86, 52, 170)            # the 3D sides
 GREY = (170, 160, 185)
@@ -31,6 +31,7 @@ def _ring_img():
     s = 400; im = Image.new('RGBA', (s, s)); ImageDraw.Draw(im).ellipse((10, 10, s - 10, s - 10), outline=LP + (255,), width=16)
     return rgba(im)
 def ring(out, cx, cy, k, r, squash=.45):
+    return   # her rule: no rings / sparkles
     return   # her note: removed (childish)
     """a shock ring that grows and fades (k 0..1)"""
     if not 0 < k < 1: return
@@ -45,6 +46,7 @@ def _star_img():
     col = np.float32(LP[::-1]); rgb = rgb * a[..., None] + col * (1 - a[..., None])
     return rgb, np.clip(a + glow * .8, 0, 1)
 def sparkles(out, pts, t, t0, dur=.55, size=1.):
+    return   # her rule: no rings / sparkles
     return   # her note: removed (childish)
     """white four-point stars with a purple glow: pop, twist, fade"""
     rgb, a = cached('star', _star_img)
@@ -105,7 +107,8 @@ def white_flash(o, t, times=()):   # her rule: no flashes (the 38.5 s award flas
 
 # ---------------- 1. "25 kgs in 4 months": scale + text centred as one group ----------------
 def scale_group(out, t, mask_fn, base, t0=20.36, t1=24.45):
-    return gfx.scale_dial(out, t)   # her pick (22 Dec): version 2, the weighing scale with the dial (v7)
+    if not 20.25 <= t < 24.45: return
+    return behind(out, base, mask_fn, lambda lay: gfx.scale_dial(lay, t))   # her rule: text goes behind or above her head, never stuck on it. her pick (22 Dec): version 2, the weighing scale with the dial (v7)
     """her note: no weighing machine. Just the words, plain, behind the two of them: '-25 kg' counts up, 'in 4 months' under it"""
     if not t0 <= t < t1: return
     kout = 1 - easeIn(clamp((t - (t1 - .3)) / .3))
@@ -149,7 +152,7 @@ def _scale(n, on, months, pulse):
     return rgba(im.resize((w // q, h // q), Image.LANCZOS))
 
 # ---------------- 2. "our Monday diet plan never reaches Monday": week strip ----------------
-TW_, TH_ = int(W * .22), int(H * .14)
+TW_, TH_ = int(W * .17), int(H * .064)   # four tiles inside .05W..86W, clear above his head (top at .178H)
 def _tile(day, ticked, tick_k=1.):
     w, h = TW_, TH_; hb = int(h * .3)
     im = Image.new('RGBA', (w, h)); d = ImageDraw.Draw(im)
@@ -179,7 +182,7 @@ def week(out, t, mask_fn, base, t0=26.3, t1=29.78, fall=28.89):
         for i, (day, ta, tk) in enumerate(WEEK):
             k = (t - ta) / .4
             if k <= 0: continue
-            cx = W * (.135 + .243 * i); cy = H * .11
+            cx = W * (.15 + .205 * i); cy = H * .128
             ko = clamp((t - (t1 - .3 + .05 * i)) / .2)                 # flips away at the end
             if ko >= 1: continue
             rx = -90 * (1 - backOut(k, 1.4)) + 90 * easeIn(ko)
@@ -211,7 +214,7 @@ def big_word(text, maxw=W * .94, sq=.72, size=700, fit_to=None):
     while d0.textlength(fit_to or text, font=fo) * sq > maxw: size = int(size * .95); fo = f(BOLD, size)   # fit_to: keep one size for a counter
     x0, y0, x1, y1 = d0.textbbox((0, 0), text, font=fo)
     im = Image.new('RGBA', (x1 - x0 + 40, y1 - y0 + 40)); ImageDraw.Draw(im).text((20 - x0, 20 - y0), text, font=fo, fill=LP + (255,))
-    return rgba(im.resize((int(im.width * sq), im.height), Image.LANCZOS))
+    return themefx.lift(*rgba(im.resize((int(im.width * sq), im.height), Image.LANCZOS)))
 def serif_word(text, size=W * .13):
     from PIL import ImageFilter
     fo = f(SERIF_I, size); d0 = ImageDraw.Draw(Image.new('L', (1, 1))); x0, y0, x1, y1 = d0.textbbox((0, 0), text, font=fo)
@@ -221,7 +224,7 @@ def serif_word(text, size=W * .13):
 def lower_third(out, t, text, t0, t1):
     if not t0 <= t < t1: return
     rgb, a = cached(('serif', text), lambda: serif_word(text))
-    k = easeOut(clamp((t - t0) / .4)); ko = 1 - easeIn(clamp((t - (t1 - .25)) / .25))
+    k = easeOut(clamp((t - t0) / .25)); ko = 1 - easeIn(clamp((t - (t1 - .2)) / .2))
     paste(out, rgb, a, flat(rgb, a, W * .5, H * .76 + (1 - k) * H * .025), clamp((t - t0) / .3) * ko)
 def indian(n):
     s = str(n); head, tail = s[:-3], s[-3:]
@@ -229,15 +232,15 @@ def indian(n):
     while len(head) > 2: parts.insert(0, head[-2:]); head = head[:-2]
     if head: parts.insert(0, head)
     return ','.join(parts + [tail])
-def lakh(out, t, mask_fn, base, t0=33.45, t1=35.31):
+def lakh(out, t, mask_fn, base, t0=32.95, t1=35.31):
     """her pick C3: a tall rolling counter 99,000 -> 1,00,000, then the + pops in; just behind her head"""
     if not t0 <= t < t1: return
     import counters
     kout = 1 - easeIn(clamp((t - (t1 - .25)) / .25))
-    rgb, a = counters.tall(t, t0)
-    def draw(lay): paste(lay, rgb, a, flat(rgb, a, W * .5, H * .125), clamp((t - t0) / .15) * kout)   # her note: a little higher so 7 and 0 show
+    rgb, a = counters.tile_counter(t, t0)   # her note (22 Dec): a proper counter, bigger, centred
+    def draw(lay): paste(lay, rgb, a, flat(rgb, a, W * .5, H * .121), kout)   # inside the safe area (her note 22 Dec)   # her note: a little higher so 7 and 0 show
     behind(out, base, mask_fn, draw)
-    lower_third(out, t, 'people', 34.4, t1)
+    # her note (22 Dec): 'people' is in the captions now
 
 # ---------------- 4. before / after: bigger, in front, beside her head; the cards flip to the next person ----------------
 PAIRS = [('raw/before-after/before-1.png', 'raw/before-after/after-1.jpg'), ('raw/before-after/before-2.png', 'raw/before-after/after-2.jpg')]
@@ -250,10 +253,34 @@ def _card(path, label):
     d.rounded_rectangle((cx - tw / 2 - 20, ly - 21, cx + tw / 2 + 20, ly + 21), 21, fill=(LP if label == 'AFTER' else GREY) + (255,))
     d.text((cx, ly), label, font=fo, fill=WHITE + (255,), anchor='mm')
     return rgba(im)
+def _bigcard(pair):
+    """her note (22 Dec): the before/after was too small - one big card, the two photos side by side"""
+    pw, ph, B, LH = int(W * .33), int(H * .2), 14, 64
+    im = Image.new('RGBA', (2 * pw + 3 * B, ph + 2 * B + LH)); d = ImageDraw.Draw(im)
+    d.rounded_rectangle((0, 0, im.width - 1, im.height - 1), 30, fill=WHITE + (255,))
+    for i, (path, lab) in enumerate(zip(PAIRS[pair], ('BEFORE', 'AFTER'))):
+        m = Image.new('L', (pw, ph), 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, pw - 1, ph - 1), 20, fill=255)
+        x = B + i * (pw + B); im.paste(_fit(path, pw, ph), (x, B), m)
+        fo = f(F_SANS, 38); tw = d.textlength(lab, font=fo); cx = x + pw / 2; cy = B + ph + LH / 2
+        d.rounded_rectangle((cx - tw / 2 - 24, cy - 26, cx + tw / 2 + 24, cy + 26), 26, fill=((150, 150, 165) if i == 0 else LP) + (255,))
+        d.text((cx, cy), lab, font=fo, fill=WHITE + (255,), anchor='mm')
+    return rgba(im)
+def _big_before_after(out, t, mask_fn, base, t0=35.31, t1=38.30, swap=36.85):
+    """slides up from the bottom over her (not her face), lower middle; flips to the 2nd person on 'with SugarFit'"""
+    if not t0 <= t < t1: return
+    k = easeOut(clamp((t - t0) / .4)); ko = easeIn(clamp((t - (t1 - .2)) / .2))
+    kf = clamp((t - swap) / .4); pair = 1 if kf >= .5 else 0
+    rgb, a = cached(('bigba', pair), lambda: _bigcard(pair))
+    rx = -50 * (1 - k) + (180 * kf if kf < .5 else 180 * kf - 180)          # tilts up into place, then flips over (top to bottom)
+    M = project(rgb.shape[1], rgb.shape[0], W * .5, H * .585 + (1 - k) * H * .3 + ko * H * .05, rx=rx, sc=1 - .1 * ko)
+    paste(out, rgb, a, M, clamp((t - t0) / .12) * (1 - ko), shadow=.45, sh_off=.015)
+    return
+
 def before_after(out, t, mask_fn, base, t0=35.40, t1=38.30, swap=36.85):
+    """her note (22 Dec): stays behind us (on the wall), but much bigger"""
     if not t0 <= t < t1: return
     kout = 1 - easeIn(clamp((t - (t1 - .25)) / .25))
-    for side, label, cx, tin in [(0, 'BEFORE', .225, t0), (1, 'AFTER', .835, t0 + .45)]:
+    for side, label, cx, tin in [(0, 'BEFORE', .25, t0), (1, 'AFTER', .74, t0 + .45)]:   # AFTER inside the safe area
         k = (t - tin) / .4
         if k <= 0: continue
         ts = swap + (.45 if side else 0)                                 # the flip to the next person
@@ -261,10 +288,9 @@ def before_after(out, t, mask_fn, base, t0=35.40, t1=38.30, swap=36.85):
         rgb, a = cached(('bac', pair, side), lambda: _card(PAIRS[pair][side], label))
         ry = (1 if side else -1) * 75 * (1 - easeOut(k)) + (180 * kf if kf < .5 else 180 * kf - 180)
         x = W * cx + (1 if side else -1) * W * .25 * (1 - easeOut(k))
-        M = project(rgb.shape[1], rgb.shape[0], x, H * .148, ry=ry, sc=1 + .06 * math.sin(math.pi * clamp((t - tin - .3) / .3)) * side)
+        M = project(rgb.shape[1], rgb.shape[0], x, H * .185, ry=ry, sc=1.2 * (1 + .06 * math.sin(math.pi * clamp((t - tin - .3) / .3)) * side))   # bigger (her note), behind us
         vis = clamp(k * 3) * kout
-        if side: behind(out, base, mask_fn, lambda lay: paste(lay, rgb, a, M, vis, shadow=.45, sh_off=.015))   # her hair stays in front
-        else: paste(out, rgb, a, M, vis, shadow=.45, sh_off=.015)
+        behind(out, base, mask_fn, lambda lay: paste(lay, rgb, a, M, vis, shadow=.45, sh_off=.015))   # behind both of us
         if side:                                                        # the 'after' arrives with sparkles
             for tt in (tin + .25, ts + .2):
                 sparkles(out, [(W * .79, H * .035), (W * .97, H * .09), (W * .78, H * .23), (W * .965, H * .26)], t, tt, size=.75)
@@ -275,13 +301,14 @@ def award(out, t, mask_fn, base, t0=38.45, t1=47.34):
     if not t0 <= t < t1: return
     rgb, a = cached('p0', themefx.photo_card)
     def draw(lay):
-        k = (t - t0) / .55
-        ko = clamp((t - (t1 - .35)) / .35)
+        k = clamp((t - t0) / .5)
+        ko = clamp((t - (t1 - .2)) / .2)
         punch = .08 * math.exp(-max(0, t - 45.11) * 5) * (t >= 45.11)              # 'JP Nadda ji'
-        sc = (.55 + .45 * backOut(k, 1.3)) * (1 + punch) * (1 + .025 * clamp((t - t0) / 8.5))
-        ry = 180 * (1 - easeOut(k)); ry = ry if ry < 90 else ry - 180            # turns over like a card being flipped
-        cy = H * .185 - H * .45 * easeIn(ko)
-        M = project(rgb.shape[1], rgb.shape[0], W * .5, cy, ry=ry, rx=-25 * easeIn(ko), sc=sc)
+        sc = (1 + punch) * (1 + .025 * clamp((t - t0) / 8.5))
+        # her note (22 Dec): each graphic its own move - this one drops in like a photo print and swings to rest
+        rz = -14 * (1 - k) * math.cos(k * 9) * (1 - k) + 2 * k
+        cy = H * .22 - H * .3 * (1 - easeOut(k)) - H * .45 * easeIn(ko)
+        M = project(rgb.shape[1], rgb.shape[0], W * .5, cy, rz=rz, rx=-25 * easeIn(ko), sc=sc * .74, anchor=(.5, .5))
         paste(lay, rgb, a, M, clamp(k * 3) * (1 - easeIn(ko)), shadow=.5, sh_off=.016)
         # a light sweep across the print on 'awarded' and 'presented'
         for ts in (39.47, 45.95):
@@ -300,17 +327,17 @@ def support(out, t, mask_fn, base, t0=73.89, t1=77.65):
     if not t0 <= t < t1: return
     kout = 1 - easeIn(clamp((t - (t1 - .25)) / .25))
     text = '24/7' if t >= 74.29 else '24'
-    rgb, a = cached(('big', text), lambda: big_word(text, sq=1., maxw=W * .56, fit_to='24/7'))
+    rgb, a = cached(('big4', text), lambda: big_word(text, sq=1., maxw=W * .34, fit_to='24/7'))   # her note: 24/7 fully visible above her head
     def draw(lay):
         k = clamp((t - t0) / .25)
-        paste(lay, rgb, a, flat(rgb, a, W * .5, H * .255 - a.shape[0] / 2 + 20, 1 + .05 * (1 - easeOut(k))), k * kout)
+        paste(lay, rgb, a, flat(rgb, a, W * .52, H * .178 - a.shape[0] / 2 + 20, 1 + .05 * (1 - easeOut(k))), k * kout)
     behind(out, base, mask_fn, draw)
-    lower_third(out, t, 'support', 74.39, t1)
+    # her note (22 Dec): 'support' is in the captions now
 
 def step_zoom(t):
     """her note: three small zoom steps on 'you get 24x7 support / guidance / accountability'"""
     z = 1.
-    for ts, dz in ((73.89, .06), (75.2, .06), (76.31, .06)):
+    for ts, dz in ((73.89, .035), (75.2, .035), (76.31, .035)):   # her note: smaller steps, she stays sharp
         if t >= ts: z += dz * backOut(clamp((t - ts) / .22), 1.2)
     return z
 
@@ -337,7 +364,7 @@ def monday_today(out, t, mask_fn, base, t0=80.74, t1=83.12, strike=81.61, stamp=
         k = (t - t0) / .45; ko = clamp((t - (t1 - .3)) / .3)
         cx, cy = W * .71, H * .155
         ry = -14 + 3 * math.sin(t * 1.5) - 80 * (1 - backOut(k, 1.3))
-        M = project(w_, h_, cx, cy, ry=ry, sc=(1 - .3 * easeIn(ko)))
+        M = project(w_, h_, cx, cy, ry=ry, sc=.68 * (1 - .3 * easeIn(ko)))   # clear above his head
         card = rgb.copy(); al = a
         if t >= strike:                                                 # a line drawn through MONDAY
             ks = clamp((t - strike) / .3); x0, x1 = w_ * .14, w_ * .14 + w_ * .72 * easeOut(ks)
@@ -347,7 +374,7 @@ def monday_today(out, t, mask_fn, base, t0=80.74, t1=83.12, strike=81.61, stamp=
         r = slam_scale(t, stamp, .18)
         if r:
             s, sal = r
-            Ms = project(srgb.shape[1], srgb.shape[0], cx + W * .01, cy + h_ * .22, ry=ry * .6, rz=-11, sc=s * (1 - .3 * easeIn(ko)))
+            Ms = project(srgb.shape[1], srgb.shape[0], cx + W * .01, cy + h_ * .15, ry=ry * .6, rz=-11, sc=.68 * s * (1 - .3 * easeIn(ko)))
             paste(lay, srgb, sa, Ms, sal * (1 - ko), shadow=.5)
             ring(lay, cx, cy + h_ * .22, (t - stamp - .18) / .55, W * .32)
             sparkles(lay, [(cx - W * .17, cy - H * .06), (cx + W * .16, cy - H * .07), (cx + W * .18, cy + H * .08), (cx - W * .15, cy + H * .085)], t, stamp + .18, size=.9)
@@ -363,7 +390,7 @@ def _pdf():
     d.text((w * .39, h * .1), 'Diet chart', font=f(F_SANS, h * .058), fill=(60, 50, 80, 255), anchor='lm')
     return rgba(im)
 ROWS = [('Breakfast', 49.37), ('Lunch', 49.55), ('Dinner', 49.73)]
-def pdf(out, t, mask_fn, base, t0=48.94, t1=51.40, cross=50.74):
+def pdf(out, t, mask_fn, base, t0=48.94, t1=51.03, cross=50.74):   # ends at the cut
     if not t0 <= t < t1: return
     rgb0, a = cached('pdf', _pdf); h_, w_ = a.shape
     rgb = rgb0.copy()
@@ -378,7 +405,7 @@ def pdf(out, t, mask_fn, base, t0=48.94, t1=51.40, cross=50.74):
             cv2.rectangle(rgb, (int(w_ * .1), int(y + h_ * (.09 + .055 * q))), (int(x1), int(y + h_ * (.115 + .055 * q))), (222, 214, 228), -1)
     def draw(lay):
         k = (t - t0) / .5; ko = clamp((t - (t1 - .25)) / .25)
-        cx = W * .8 + (1 - easeOut(k)) * W * .5; cy = H * .205
+        cx = W * .7 + (1 - easeOut(k)) * W * .5; cy = H * .225   # inside the safe area
         shake_x = 0   # her note (22 Dec): no shaking
         M = project(w_, h_, cx + shake_x, cy + H * .3 * easeIn(ko), ry=-60 * (1 - easeOut(k)) - 8, rz=6 - 14 * (1 - easeOut(k)) + 25 * easeIn(ko))
         paste(lay, rgb, a, M, clamp(k * 3), shadow=.45, sh_off=.015)

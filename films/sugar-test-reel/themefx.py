@@ -16,6 +16,16 @@ f = lambda p, s: ImageFont.truetype(p, int(s))
 def rgba(im):
     a = np.asarray(im).astype(np.float32); return a[..., 2::-1].copy(), a[..., 3] / 255
 
+def lift(rgb, a, blur=12, op=.38, dy=7):
+    """her note (22 Dec): the purple words on top were hard to see - a soft shadow under them (no outline)"""
+    import cv2
+    p = blur * 2 + dy; h, w = a.shape
+    A = np.zeros((h + 2 * p, w + 2 * p), np.float32); A[p:p + h, p:p + w] = a
+    R = np.zeros((h + 2 * p, w + 2 * p, 3), np.float32); R[p:p + h, p:p + w] = rgb
+    S = np.roll(cv2.GaussianBlur(A, (0, 0), blur), dy, axis=0) * op
+    oa = A + S * (1 - A); orgb = (R * A[..., None] + np.float32([40, 18, 30]) * (S * (1 - A))[..., None]) / np.maximum(oa, 1e-4)[..., None]
+    return orgb, oa
+
 def behind(out, base, mask_fn, draw):
     """draw onto a copy, then keep the people in front"""
     lay = out.copy(); draw(lay)
@@ -39,7 +49,7 @@ def card(w, h, fill, text, col, size, font=F_ANTON):
 # ---------- calendar doodle: "our Monday diet plan never reaches Monday" ----------
 def doodle(out, t, mask_fn, base, t0=26.45, t1=29.72):
     if not t0 <= t < t1: return
-    kout = 1 - easeIn(clamp((t - (t1 - .25)) / .25)); k = clamp((t - t0) / .7)
+    kout = 1 - easeIn(clamp((t - (t1 - .25)) / .25)); k = clamp((t - t0) / .35)
     boil = int(t / .12) % 3                                   # hand-drawn wobble, 3 frames looping
     rng = np.random.RandomState(boil)
     def draw(lay):
@@ -99,7 +109,7 @@ def headlines(out, t, mask_fn, base, t0=38.45, t1=47.34, swap=43.55):
 ITEMS = [('Office', 64.94), ('Home', 65.55), ('Udvir', 65.81)]
 def checklist(out, t, t0=64.85, t1=69.80):
     if not t0 <= t < t1: return
-    kin = backOut(clamp((t - t0) / .35)); kout = 1 - easeIn(clamp((t - (t1 - .3)) / .3))
+    kin = backOut(clamp((t - t0) / .22)); kout = 1 - easeIn(clamp((t - (t1 - .3)) / .3))
     w, h = 640, 330; im = Image.new('RGBA', (w, h)); d = ImageDraw.Draw(im)
     d.rounded_rectangle((0, 0, w - 1, h - 1), 30, fill=WHITE + (250,))
     done = sum(t >= ta for _, ta in ITEMS)
@@ -116,7 +126,7 @@ def checklist(out, t, t0=64.85, t1=69.80):
 # ---------- big word behind the head: "24x7", "2027" ----------
 def word(out, t, mask_fn, base, text, t0, t1, cy=.2):
     if not t0 <= t < t1: return
-    k = easeOut(clamp((t - t0) / .5)); kout = 1 - easeIn(clamp((t - (t1 - .3)) / .3))
+    k = easeOut(clamp((t - t0) / .3)); kout = 1 - easeIn(clamp((t - (t1 - .2)) / .2))
     def mk():
         im = Image.new('RGBA', (W, int(H * .2))); ImageDraw.Draw(im).text((W / 2, H * .1), text, font=f(F_ANTON, W * (.3 if len(text) <= 4 else .22)), fill=ORANGE + (255,), anchor='mm')
         return rgba(im)
@@ -146,7 +156,7 @@ def _year_body():
 
 def year_flip(out, t, mask_fn, base, t0=83.10, t1=85.80, flip=83.62):
     if not t0 <= t < t1: return
-    kin = backOut(clamp((t - t0) / .45)); kout = 1 - easeIn(clamp((t - (t1 - .3)) / .3))
+    kin = backOut(clamp((t - t0) / .28)); kout = 1 - easeIn(clamp((t - (t1 - .2)) / .2))
     body = cached('yb', _year_body); old = cached('y6', lambda: _year_page('2026', '')); new = cached('y7', lambda: _year_page('2027', 'Healthy with SugarFit'))
     cx, top = W * .5, H * .085
     sway = 6 * math.sin((t - t0) * 2.2)                                  # it hangs on the wall and turns a little in 3D
@@ -155,7 +165,7 @@ def year_flip(out, t, mask_fn, base, t0=83.10, t1=85.80, flip=83.62):
         paste(lay, *body, project(CW, CH, cx, top, rx=rx, ry=ry, sc=sc, anchor=(.5, 0)), clamp((t - t0) / .2) * kout, shadow=.5, sh_off=.02, sh_blur=.02)
         py = top + 95 * sc
         paste(lay, *new, project(CW, CH - 90, cx, py, rx=rx, ry=ry, sc=sc, anchor=(.5, 0)), kout)
-        k = clamp((t - flip) / .55); ang = -200 * (k * k * (3 - 2 * k))     # 2026 page lifts and folds over the top
+        k = clamp((t - flip) / .35); ang = -200 * (k * k * (3 - 2 * k))     # 2026 page lifts and folds over the top
         if ang > -90:
             rgb, a = old; shade = 1 - .45 * abs(ang) / 90                     # darker as it turns away from the light
             paste(lay, rgb * shade, a, project(CW, CH - 90, cx, py, rx=rx + ang, ry=ry, sc=sc, anchor=(.5, 0)), kout, shadow=.25 * (1 - k))
@@ -170,7 +180,7 @@ def year_flip(out, t, mask_fn, base, t0=83.10, t1=85.80, flip=83.62):
     behind(out, base, mask_fn, draw)
 
 # ---------- "office, home, Udvir": icon bubbles circle around Gagan's head (her note: back to the circle, with icons) ----------
-ORBIT_ITEMS = [('office', 'Office', 64.94), ('home', 'Home', 65.55), ('kid', 'Udvir', 65.81)]
+ORBIT_ITEMS = [('office', 'Office', 64.94), ('home', 'Ghar', 65.55), ('kid', 'Udvir', 65.81)]   # her photos (22 Dec)
 def _bubble(kind, label, S=170):
     im = Image.new('RGBA', (S + 80, S + 90)); d = ImageDraw.Draw(im); cx, cy = (S + 80) / 2, S / 2 + 8; r = S / 2
     d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=WHITE + (255,), outline=ORANGE + (255,), width=5)
@@ -199,12 +209,12 @@ def _bubble(kind, label, S=170):
 def orbit(out, t, mask_fn, base, t0=64.85, t1=69.80):
     if not t0 <= t < t1: return
     kout = 1 - easeIn(clamp((t - (t1 - .3)) / .3))
-    cx, cy, rx, ry = W * .47, H * .14, W * .36, H * .035          # a tilted ring round his head, above his face
+    cx, cy, rx, ry = W * .47, H * .17, W * .27, H * .03   # inside the safe area (her note 22 Dec)          # a tilted ring round his head, above his face
     items = []
     for j, (kind, label, ta) in enumerate(ORBIT_ITEMS):
         k = (t - ta) / .45
         if k <= 0: continue
-        ang = math.radians(210 - 120 * j) + (t - t0) * .5          # keeps travelling round him
+        ang = math.radians(210 - 120 * j) + (t - t0) * .5          # her note (22 Dec): keep them going round Gagan's head
         depth = math.sin(ang)                                        # +1 in front of him, -1 behind
         bob = 6 * math.sin(t * 2.4 + j)                              # a gentle float
         items.append((depth, kind, label, cx + rx * math.cos(ang), cy + ry * depth + bob, k))
@@ -212,10 +222,11 @@ def orbit(out, t, mask_fn, base, t0=64.85, t1=69.80):
     back = [it for it in items if it[0] < -.1]; front = [it for it in items if it[0] >= -.1]
     def put(lay, depth, kind, label, x, y, k):
         rgb, a = cached(('o', kind), lambda: _bubble(kind, label))   # _bubble -> photo tiles (see _tile)
-        sc = (.9 + .18 * depth) * backOut(k, 2.0)
+        sc = .8 * (.9 + .18 * depth) * backOut(k, 2.0)
         paste(lay, rgb, a, flat(rgb, a, x, y, sc), clamp(k * 3) * kout * (.75 + .25 * (depth + 1) / 2), shadow=.35)
-    if back: behind(out, base, mask_fn, lambda lay: [put(lay, *it) for it in back])
-    for it in front: put(out, *it)
+    back = [it for it in items if it[0] < -.1]; front = [it for it in items if it[0] >= -.1]
+    if back: behind(out, base, mask_fn, lambda lay: [put(lay, *it) for it in back])   # going behind his head
+    for it in front: put(out, *it)                    # coming round in front, above his face
 
 def _tile(kind, label, TW=230, TH=290):
     """photo tile (her note: like the reference's tiles, a photo in each): white border, rounded, label pill under it"""
@@ -286,7 +297,7 @@ def _wall_tile(kind, i, TW=200, TH=250, label=None):
     return rgba(im)
 def tile_wall(out, t, mask_fn, base, t0=64.85, t1=69.80):
     if not t0 <= t < t1: return
-    kout = 1 - easeIn(clamp((t - (t1 - .3)) / .3)); pull = 1.3 - .3 * easeOut(clamp((t - t0) / 1.6))
+    kout = 1 - easeIn(clamp((t - (t1 - .3)) / .3)); pull = 1.3 - .3 * easeOut(clamp((t - t0) / .8))
     kinds = ['office', 'home', 'kid']; cx0, cy0 = W * .47, H * .2
     cells = [(c, r) for r in range(-1, 3) for c in range(-2, 3)]
     cells.sort(key=lambda p: abs(p[0]) + abs(p[1] - .5))

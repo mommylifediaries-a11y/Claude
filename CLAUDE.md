@@ -43,3 +43,11 @@ The cloud container is wiped when a session ends; only what is pushed survives.
 - The user's own lemo-opuscar styles live in `my-styles/` in this repo. Before using or saving a style, link it once: `[ -L ~/lemo-my-styles ] || { [ -d ~/lemo-my-styles ] && cp -rn ~/lemo-my-styles/. my-styles/ && rm -rf ~/lemo-my-styles; ln -s "$PWD/my-styles" ~/lemo-my-styles; }`
 - Intermediate renders (`out/`, frames, caches, `node_modules/`, `.venv/`) are git-ignored; commit the source, `<name>.mp4`, `poster.jpg`, `.srt` files and voiceover audio. Keep each file under 100 MB.
 - **Commit and push without being asked** whenever a film is delivered, a storyboard or style is saved, or the user approves a change: push the session branch, then fast-forward the repository's default branch (`git remote show origin` names it) to the same commit, so the next session starts with it. The user has given standing permission for both pushes. If the default branch has moved on, merge it into the session branch first, then push both; never force-push.
+
+## Her text rules (every video, said 22 Dec 2026: "इसको लिख लो, बांध लो")
+
+- **Never a box, grey/dark band or card behind text or captions.** Text stands on the picture by itself.
+- **Text never touches a head.** It goes either fully above the head with clear space, or behind the head (person mask). Never sitting on or stuck to the head.
+- **No captions over a phone screen or phone close-up** unless truly needed.
+- Nothing on faces; keep everything inside the Instagram safe area.
+- She wants the full video to review, not bits and samples.

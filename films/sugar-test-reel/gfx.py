@@ -92,13 +92,13 @@ A_, B_, C_ = 'raw/screen-app-signup.mp4', 'raw/screen-site-test.mp4', 'raw/scree
 PHONE = [
     # (6.18 sugar.fit screenshot removed - her note: the Sachin clip shows there instead)
     # (33.32 app screen removed - her note: it does not make sense there; a big '1 LAKH+' word instead)
-    (51.40, 64.72, [(B_, 3.2, 51.40, 54.74),   # starts a little later so the PDF cross is seen                                  # "metabolic tests at your home" - what the test includes
-                    (B_, 17.0, 54.74, 57.12),                                 # "doctors decode the results" - Doctor reviews your history
+    # v12 (her list): each screen ~1.5-2 s, her face comes back in between (was 13 s of phone)
+    (52.70, 54.74, [(B_, 4.5, 52.70, 54.74)]),                                # "metabolic tests" - what the test includes
+    (55.75, 61.32, [(B_, 18.0, 55.75, 57.12),                                 # "doctors decode" - Doctor reviews your history
                     (B_, 20.7, 57.12, 58.57),                                 # "after that, a nutritionist" - Get your personalised plan
                     (A_, 45.2, 58.57, 59.26),                                 # "body" - weight
                     (A_, 33.2, 59.26, 60.10),                                 # "lifestyle" - age
-                    (A_, 20.6, 60.10, 61.32),                                 # "goals" - lose weight
-                    (C_, 29.0, 61.32, 64.72)]),                               # "personalised nutrition and fitness plans"
+                    (A_, 20.6, 60.10, 61.32)]),                               # "goals" - lose weight
     (71.07, 73.40, [(C_, 40.3, 71.07, 73.40)]),                               # "dedicated coaches" - Doctors & Coaches on your side
     (77.72, 80.10, [(A_, 54.4, 77.72, 80.10)]),                               # "a plan that fits your needs" - your path to a healthier life
 ]
@@ -129,7 +129,7 @@ def phone(out, t, base):
             if t >= g1:   # this group is over: let its frames go
                 for src, ss, *_ in segs: _SCR.pop((src, ss), None)
             continue
-        kin = (t - g0) / .45; kout = clamp((t - (g1 - .3)) / .3)
+        kin = (t - g0) / .28; kout = clamp((t - (g1 - .1)) / .1)   # her note: faster; the phone leaves with the cut's camera move
         # background: the shot behind goes soft and a little darker
         bgk = clamp(kin * 1.5) * (1 - kout)
         soft = cv2.GaussianBlur(out, (0, 0), W * .028) * .72
@@ -161,7 +161,7 @@ def scale_dial(out, t):
     t0, t1 = 20.25, 24.45
     if not t0 <= t < t1: return
     S = int(W * .25)
-    kin = (t - t0) / .5; kout = easeIn(clamp((t - (t1 - .3)) / .3))
+    kin = (t - t0) / .3; kout = easeIn(clamp((t - (t1 - .2)) / .2))
     n = 25 * easeOut(clamp((t - 20.36) / 1.3))       # 25 kg come off with the words "25 kgs"
     q = 3; s = S * q
     im = Image.new('RGBA', (s, s), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
@@ -192,11 +192,14 @@ def scale_dial(out, t):
     im = im.resize((S, S), Image.LANCZOS)
     arr = np.asarray(im).astype(np.float32); rgb, a = arr[..., 2::-1].copy(), arr[..., 3] / 255
     sc = (.55 + .45 * backOut(kin)) * (1 - .3 * kout)
-    M = project(S, S, W * .2, H * .185, rx=18, ry=-12, sc=sc)          # on the empty wall above their heads (her note: never on the body)
+    M = project(S, S, W * .2, H * .16, rx=18, ry=-12, sc=sc * .85)          # on the empty wall above their heads (her note: never on the body)
     paste(out, rgb, a, M, clamp(kin * 3) * (1 - kout), shadow=.45)
     k1 = clamp((t - 20.36) / .3); k2 = clamp((t - 21.19) / .35)
-    soft_text(out, f'-{int(round(n))} kg', F_POP, int(W * .085), W * .53, H * .172, k1 * (1 - kout), colour=(150, 110, 235))
-    soft_text(out, 'in 4 months', F_SANS, int(W * .05), W * .53, H * .215, k2 * (1 - kout), colour=(150, 110, 235))
+    # her note (22 Dec): '25 kgs in 4 months' was not visible -> crisp deep-purple words on a white card
+    kc = backOut(clamp((t - 20.3) / .3), 1.5)   # her rule (22 Dec): no card / box behind text; words well above her head
+    for txt, fnt, sz, yy, kk in [(f'-{int(round(n))} kg', F_POP, int(W * .1), H * .14, k1), ('in 4 months', F_SANS, int(W * .05), H * .178, k2)]:
+        rgb2, a2 = text_rgba(txt, fnt, sz, (86, 52, 170))
+        paste(out, rgb2, a2, flat(rgb2, a2, W * .58, yy + (1 - easeOut(kk)) * H * .01, .6 + .4 * kc), kk * (1 - kout))
 
 # ---------------- 3. the Monday calendar (her diet plan never reaches Monday; later torn off) ----------------
 CAL_W, CAL_H = int(W * .25), int(W * .30)
