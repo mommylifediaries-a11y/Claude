@@ -128,3 +128,51 @@ def apply3d(kind, img, d, st, mask_fn, dur=.45):
         else: kk = (k - .55) / .45; M = gfx.project(W, H, W / 2 + W * 1.2 * easeIn(kk), H / 2, ry=40 * easeIn(kk), sc=1.1)
         _P(out, A, M, shadow=.55, a=st['m'])
     return np.clip(out, 0, 255).astype(np.uint8)
+
+# ---------------- camera-move transitions (her ask, 22 Dec) ----------------
+def rot(img, ang, z=1.):
+    M = cv2.getRotationMatrix2D((W / 2, H / 2), ang, z)
+    return cv2.warpAffine(img, M, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
+
+def clean_bg(img, m):
+    """the room with the people painted out (so a zoomed or moved room shows no second copy of them)"""
+    q = 4; sm = cv2.resize(img, (W // q, H // q)); mm = cv2.resize((m > .2).astype(np.uint8) * 255, (W // q, H // q))
+    mm = cv2.dilate(mm, np.ones((15, 15), np.uint8)); fill = cv2.inpaint(sm, mm, 9, cv2.INPAINT_TELEA)
+    fill = cv2.GaussianBlur(cv2.resize(fill, (W, H)), (0, 0), 6)
+    md = cv2.GaussianBlur(cv2.resize(mm, (W, H)).astype(np.float32) / 255, (0, 0), 8)[..., None]
+    return (img * (1 - md) + fill * md).astype(np.uint8)
+
+def applycam(kind, img, d, st, mask_fn):
+    """camera moves across the cut c (d = t - c); frames before the cut are the old shot, after it the new one"""
+    if d < 0: st['last'] = img
+    f = img
+    if kind == 'roll' and -.15 <= d < .15:          # M1 the camera rolls (spins) through the cut
+        k = (d + .15) / .3; ang = (-60 * easeIn(k * 2)) if d < 0 else (60 * (1 - easeOut((k - .5) * 2)))
+        z = 1.5; acc = np.zeros(img.shape, np.float32)
+        for i in range(6): acc += rot(img, ang + (i - 2.5) * 3 * (1 - abs(2 * k - 1) * .5), z).astype(np.float32)
+        f = (acc / 6).astype(np.uint8)
+    elif kind == 'tilt' and -.08 <= d < .08:        # M2 the camera whips up (vertical whip)
+        k = (d + .08) / .16
+        off = (-k * H * .5) if d < 0 else ((1 - k) * H * .5)
+        f = cv2.blur(np.roll(img, int(off), axis=0), (1, int(H * .2) * 2 + 1))
+    elif kind == 'vertigo' and -.5 <= d < 0:        # M3 dolly zoom: the room rushes in behind her, she stays the same
+        k = easeIn((d + .5) / .5); m = cv2.GaussianBlur(mask_fn(img).astype(np.float32), (0, 0), 2)[..., None]
+        bg = zoom(clean_bg(img, m[..., 0]), 1 + .4 * k); f = (img * m + bg * (1 - m)).astype(np.uint8)
+    elif kind == 'parallax' and -.35 <= d < .3:     # M4 the camera arcs round: people and room move at different speeds
+        m = cv2.GaussianBlur(mask_fn(img).astype(np.float32), (0, 0), 2)[..., None]
+        if d < 0: k = easeIn((d + .35) / .35); fx, bx, fz = -W * .10 * k, W * .16 * k, 1 + .06 * k
+        else: k = 1 - easeOut(d / .3); fx, bx, fz = W * .10 * k, -W * .16 * k, 1 + .06 * k
+        L = int(W * .04 * k) * 2 + 1
+        bg = cv2.blur(zoom(clean_bg(img, m[..., 0]), 1.12, dx=bx), (L, 1)); fg = zoom(img, fz, dx=fx); fm = zoom((m * 255).astype(np.uint8), fz, dx=fx)
+        fm = (fm.astype(np.float32) / 255)[..., None] if fm.ndim == 3 else (fm.astype(np.float32) / 255)[..., None]
+        f = (fg * fm + bg * (1 - fm)).astype(np.uint8)
+    elif kind == 'lean' and -.4 <= d < .2:          # M5 the camera leans in on her and tilts, the next shot carries on the lean
+        if d < 0: k = easeIn((d + .4) / .4); f = rot(img, -5 * k, 1 + .3 * k)
+        else: k = 1 - easeOut(d / .2); f = rot(img, 5 * k, 1 + .15 * k)
+        if abs(d) < .1: f = cv2.blur(f, (1, 1 + int(30 * (1 - abs(d) / .1)) * 2))
+    elif kind == 'truck' and 0 <= d < .3 and 'last' in st:   # M6 the camera slides sideways: old shot goes out left as the new one comes in
+        k = easeIO(d / .3); x = int(W * k); A = st['last']
+        f = np.empty_like(img); f[:, :W - x] = A[:, x:]; f[:, W - x:] = img[:, :x]
+        L = int(W * .1 * math.sin(math.pi * k)) * 2 + 1
+        if L > 2: f = cv2.blur(f, (L, 1))
+    return f
