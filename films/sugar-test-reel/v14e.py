@@ -109,8 +109,7 @@ def coach(o, t, base):
 
 # her note (22 Dec): the photos and the coach card felt 'fake n artificial' - no graphics here, only the camera:
 # a small step in on each word, eased, and the camera opens out again (the words are in her captions)
-STEPS = [(64.98, 65.86, 66.38, 68.95, (.40, .33)),    # Gagan: office, ghar, Udvir ... out on 'mushkil'
-         (73.96, 76.14, 77.08, 77.62, (.53, .30))]    # Avni: 24 by 7 support, guidance, accountability ... out on 'with a plan'
+STEPS = [(73.96, 76.14, 77.08, 77.62, (.53, .30))]    # Avni: 24 by 7 support, guidance, accountability ... out on 'with a plan'
 def steps(img, t):
     for *ts, out, (fx, fy) in STEPS:
         if not ts[0] <= t < out + .45: continue
@@ -119,20 +118,20 @@ def steps(img, t):
         return cv2.warpAffine(img, M, (W, H), flags=cv2.INTER_LANCZOS4, borderMode=cv2.BORDER_REFLECT)
     return img
 def split_video(img, t):
-    s = H * (G_SHIFT * gk(t) + S_SHIFT * sk(t))
+    s = H * G_SHIFT * gk(t)
     if s <= 0: return img
     return cv2.warpAffine(img, np.float32([[1, 0, 0], [0, 1, s]]), (W, H), borderMode=cv2.BORDER_REPLICATE)
 
 def frame(img, t):
-    img = steps(edit.push(img, t), t); base = img
+    img = split_video(steps(edit.push(img, t), t), t); base = img   # her pick: her 3 photos in the split on 'office, ghar, Udvir'
     o = img.astype(np.float32)
-    gfx.phone(o, t, base)   # the real SugarFit screens on "coaches" and "plan"
+    if not gfx.phone(o, t, base): photos(o, t, base)   # the real SugarFit screens on "coaches" and "plan"
     caps13.draw(o, t)
     out = np.clip(o, 0, 255).astype(np.uint8)
     for c, cor in LEAKS.items(): out = v14a.leak(out, t - c, cor)
     return out
 
-SFX = [('whoosh-quick', 69.85, .25),
+SFX = [('whoosh-short', 64.75, .3), ('pop', 64.98, .3), ('pop', 65.86, .3), ('pop', 66.38, .3), ('whoosh-quick', 69.4, .3),
        ('whoosh-short', 70.98, .3), 
        ('whoosh-short', 77.98, .3)]
 
