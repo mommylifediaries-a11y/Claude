@@ -33,7 +33,7 @@ VO_PAUSES = [(0.13, 1.35), (9.43, 9.86), (14.44, 14.95), (15.99, 16.27), (17.05,
 # ('vo', voice-over range(s) in C0373, groups): each group (word time in C0373, [phone (in, out), ...]) starts on its
 # word; its shots share the time until the next group, in order, sped up together (her v4 note: quick shots) by up to
 # MAX_SPEED; if there is more footage than that, each shot is trimmed to its middle. 'UDVIR' = her clip C0249.mov.
-HOLD = {25.66: 1.10}       # v23: voice-over time -> seconds held with no words (the panda torn open, on its beat)
+HOLD = {25.66: 1.10, 49.75: 0.8, 51.40: 0.8}   # v38: a beat after 'fresh aur tasty hai' (chutney) and after 'nahi hai' (the tiffin)       # v23: voice-over time -> seconds held with no words (the panda torn open, on its beat)
 MAX_SPEED = 1.0            # her v6 note: speeding up made the shots judder; trim to the best part instead
 SEQ = [
     ('sync', 0.0, 18.83, [],                          # v19 (her note): the reel opens on her, no food shot first
@@ -87,7 +87,9 @@ SEQ = [
     ('vo', (45.71, 51.40), [                    # packing, with her trust line under it (her pick)
         # v38 (iD's note: stay longer on the chutney): her new chutney clip, about 2 s
         # v38 (her clip C0346): the packed tiffin up close after the chutney, in place of the idlis going in
-        (45.71, [(72.50, 75.00)]), (47.21, ['C45CHUT']), (49.11, ['C46TIFFIN']), (50.26, [(83.33, 85.07)])]),   # v15: one tiffin shot each
+        # v38 (her note): packing, idlis in, the chutney longer, the dosa into the box, then her tiffin close-up
+        (45.71, [(72.50, 75.00)]), (46.95, [(75.00, 77.67)]), (48.40, ['C45CHUT']), (49.80, [(83.33, 85.07)]),
+        (50.85, ['C46TIFFIN'])]),   # v15: one tiffin shot each
     ('sync', 68.40, 72.42),                     # her: "aur taste aur quality har baar consistently achhi rehti hai"
     ('sync', 85.05, 88.32),                     # her: "...mera morning rush bhi easily manage ho gaya"
     # v23 (her notes): the silent sofa moment before "ek mom ko" is gone; the pack comes in on "iD Fresh" under her
@@ -106,7 +108,7 @@ EXTS = {'C16PINK': (os.path.join(C16, 'C0316.mov'), 0.8, 1.5, 'null'),          
         'C16YEL': (os.path.join(C16, 'C0316.mp4'), 0.3, 1.0, 'crop=600:1066:60:130'),          # yellow in the middle
         'C16WHITE': (os.path.join(C16, 'C0316.mp4'), 8.3, 9.0, 'crop=600:1066:60:130'),        # white in the middle
         # v38 (her new clips, 720x1280 at 100 fps, upright): the chutney spooned into the tiffin; her pouring batter
-        'C45CHUT': (os.environ.get('C0345', ''), 6.45, 8.8, 'null'),
+        'C45CHUT': (os.environ.get('C0345', ''), 6.3, 8.9, 'null'),
         'C02POUR': (os.environ.get('C0302', ''), 5.1, 6.6, 'null'),
         'C46TIFFIN': (os.environ.get('C0346', ''), 0.4, 5.6, 'null')}   # the packed tiffin up close (838x1490)
 # v17 (her pick 3), the three-dish frame, top to bottom: (phone in, out, zoom, centre x, centre y)
