@@ -7,7 +7,7 @@
 #        python edit.py still T [T ...]        -> out/still-T.jpg
 import math, os, subprocess, sys, numpy as np, cv2
 from PIL import Image, ImageDraw, ImageFont
-import gfx, fxref, capstyle, themefx
+import gfx, fxref, capstyle, themefx, v9fx
 
 HERE = os.path.dirname(os.path.abspath(__file__)); os.chdir(HERE)
 FONTS = '../screen-time-talk/fonts/'
@@ -170,7 +170,7 @@ def soft_text(out, rgb, a, x, y, vis, sc=1.):
 # ---------------- the edit ----------------
 def push(img, t):
     """slow push-in through every shot (1.0 -> 1.05), centred on the faces"""
-    s = shot_of(t); k = (t - CUTS[s]) / (CUTS[s + 1] - CUTS[s]); z = 1 + .05 * ease(k)
+    s = shot_of(t); k = (t - CUTS[s]) / (CUTS[s + 1] - CUTS[s]); z = (1 + .05 * ease(k)) * (v9fx.step_zoom(t) if s == 9 else 1)
     fx, fy = FOCUS[s]; px, py = fx * W, fy * H
     M = np.float32([[z, 0, px - z * px], [0, z, py - z * py]])
     return cv2.warpAffine(img, M, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
@@ -226,10 +226,13 @@ def frame(img, t):
     base = img
     o = img.astype(np.float32)
     if not gfx.phone(o, t, base):
-        # v6: only the 7 effects she kept (storyboard-v6), light orange + white
-        gfx.scale_dial(o, t); gfx.calendars(o, t, person_mask, base);
-        themefx.headlines(o, t, person_mask, base); (themefx.tile_wall if os.environ.get('ORBIT') == 'C' else themefx.orbit)(o, t, person_mask, base); themefx.before_after(o, t, person_mask, base)
-        themefx.word(o, t, person_mask, base, '24X7', 73.45, 77.65); themefx.word(o, t, person_mask, base, '1 LAKH+', 33.32, 35.31, cy=.1); themefx.year_flip(o, t, person_mask, base)
+        # v9 (her notes 22 Dec): effects with impact, nothing on faces
+        P = person_mask
+        v9fx.scale_group(o, t, P, base); v9fx.week(o, t, P, base); v9fx.lakh(o, t, P, base); v9fx.before_after(o, t, P, base)
+        v9fx.award(o, t, P, base); themefx.orbit(o, t, P, base); v9fx.support(o, t, P, base)
+        v9fx.monday_today(o, t, P, base); themefx.year_flip(o, t, P, base)
+    v9fx.white_flash(o, t)
+    o = v9fx.shake(o, t)
     ad_tag(o)      # no captions until she picks a caption style
     return np.clip(o, 0, 255).astype(np.uint8)
 
