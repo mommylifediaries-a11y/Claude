@@ -8,8 +8,8 @@ from gfx import paste, flat, clamp, easeOut, backOut
 from themefx import cached, rgba
 import caps12
 W, H = 1080, 1920; WHITE = (255, 255, 255); KEY = (200, 176, 255)
-SMALL, BIG = 58, 140; BOTTOM = H * .855;   # her note (22 Dec): a little lower
-MAXW = W * .74
+SMALL, BIG = 58, 108; BOTTOM = H * .855   # her notes (22 Dec): a little lower; the purple word smaller for a reel (was 140)
+MAXW = W * .70   # her check (22 Dec): inside the safe sides (.15W-.85W; the right 12% has the like/comment buttons)
 def _serif(n=BIG):
     fo = ImageFont.truetype('fonts/PlayfairDisplay-Italic.ttf', int(n)); fo.set_variation_by_axes([900]); return fo
 def _sans(n=SMALL): return ImageFont.truetype('fonts/Poppins-SemiBold.ttf', int(n))
@@ -52,7 +52,7 @@ def _layout(before, key, after):
     wk = fb.getlength(key, features=FEAT); wt = max([fs.getlength(l) for l in top] or [0]); wb = max([fs.getlength(l) for l in bot] or [0])
     sp = 18
     one = (fs.getlength(before) + sp if before else 0) + wk + (sp + fs.getlength(after) if after else 0)
-    if one <= W * .84:                                 # her note: a short line stays on one line - small words and the big word side by side
+    if one <= MAXW:                                 # her note: a short line stays on one line - small words and the big word side by side
         x = (W - one) / 2; y = int(BIG * .8)
         if before: items.append((before, fs, WHITE, x, y)); x += fs.getlength(before) + sp
         items.append((key, fb, KEY, x, y)); x += wk + sp
