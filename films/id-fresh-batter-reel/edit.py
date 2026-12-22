@@ -870,6 +870,7 @@ BGLIFT = [((23.10, 24.17), 1.25), ((28.60, 29.25), 1.40), ((30.37, 31.80), 1.35)
           ((75.00, 77.67), 1.40), ((79.07, 80.27), 1.40),   # v29: matched
           ((83.33, 85.07), 1.40)]
 STRENGTH = 0.6        # a gentle lift: the strong one made the tawa flat grey
+BGLIFT = []           # v35 (her note: 'don't make any colour editing, give me natural'): no background lift at all
 lift = {}
 for k, fr in enumerate(frames):
     g = next((g for (a, b), g in BGLIFT if not isinstance(fr[0], str) and a <= fr[0] < b), None)
@@ -1031,6 +1032,7 @@ if True:
     # no skin smoothing (the denoise made skin waxy and smeared hair and wood grain), blacks and highlights untouched
     LOOK = (f"curves=master='0/0 0.42/0.45 0.8/0.81 1/1':enable='{en}',"
             "curves=master='0/0 0.08/0.08 0.5/0.53 1/1',eq=saturation=1.03")
+LOOK = 'null'         # v35 (her note): no colour grade at all, her footage exactly as shot
 lch += f'[{nl}:v]setpts=PTS-STARTPTS[wl];{cur}{LOOK}[gr];[gr][wl]overlay=0:0:format=auto,'
 p = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-i', f'{tmp}/pic0.mp4', *lin, '-filter_complex', lch + 'format=yuv420p[v]',
                       '-map', '[v]', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20' if H < 2000 else '16',
