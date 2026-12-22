@@ -184,7 +184,7 @@ def tile_img(i):
         out = Image.new('RGBA', (tw, th)); out.paste(im, (0, 0), m)
         return rgba(out)
     return cached(('tile', i), mk)
-G0, G1, TILES = 7.35, 11.95, 10.25
+G0, G1, TILES = 7.35, 12.6, 11.1   # real speech (faster-whisper): 'Insta pe bhi dekha hai' 11.22-12.02
 PANEL_END = 10.3   # her note: SugarFit stays till 0:10
 def reels_wall(o, t, P, base):
     if not G0 <= t < G1: return
@@ -235,7 +235,7 @@ def insta_tile():
         d.ellipse((s - 92, 70, s - 70, 92), fill=(255, 255, 255, 255))
         return lift(*rgba(im), blur=16, op=.4, dy=10)
     return cached('insta', mk)
-def insta_pop(o, t, t0=10.38, t1=11.95):
+def insta_pop(o, t, t0=11.25, t1=12.6):
     if not t0 <= t < t1: return
     rgb, a = insta_tile(); k = clamp((t - t0) / .32); ko = clamp((t - (t1 - .2)) / .2)
     bob = math.sin((t - t0) * 3) * H * .004
@@ -253,7 +253,7 @@ def qmarks():
         d.line((40, 270, 75, 240), fill=MID + (255,), width=7); d.line((95, 285, 110, 248), fill=MID + (255,), width=7)   # little dashes
         return lift(*rgba(im), blur=10, op=.25, dy=5)
     return cached('qm', mk)
-Q0, Q1 = 12.1, 14.2   # her note: the ??? come first, while the picture is still in colour
+Q0, Q1 = 12.5, 14.2   # her note: the ??? come first, while the picture is still in colour
 def doodles(o, t):
     if not Q0 <= t < Q1: return
     rgb, a = qmarks()
@@ -355,7 +355,7 @@ def logo_top(o, t, t0=7.45, t1=10.25):
 LEAKS = {1.26: (1, 0), 4.75: (0, 0), 14.30: (1, .1)}
 BLOOM = []   # her note: no haze at 3.5
 WIPE = []   # her note: no haze; 7.35 is a plain cut, the purple wall is the move
-BW = (12.9, 14.12)   # her note: grey on 'kaam karta bhi hai ya nahi' (said 12.95-13.95); colour comes back under the light leak at 14.3
+BW = (13.0, 13.95)   # her note: grey on 'kaam karta bhi hai ya nahi' (said 12.95-13.95); colour comes back under the light leak at 14.3
 def frame(img, t):
     b = edit.broll(t)
     img = b if b is not None else edit.push(img, t)
@@ -370,7 +370,7 @@ def frame(img, t):
         # her note: the Riya pill is not needed
     if BW[0] <= t < BW[1] + .2:   # her note: only lightly grey; the captions and ??? keep their colour
         o = grey(np.clip(o, 0, 255).astype(np.uint8), .6 * clamp((t - BW[0]) / .15) * (1 - clamp((t - BW[1]) / .2))).astype(np.float32)
-    if not 7.35 <= t < 8.18: caps12.draw(o, t)   # her note: SugarFit at the top only, not again at the bottom
+    if not 7.35 <= t < 8.9: caps12.draw(o, t)   # her note: SugarFit at the top only, not again at the bottom
     out = np.clip(o, 0, 255).astype(np.uint8)
     if b is None and Q0 <= t < Q1:
         oq = out.astype(np.float32); doodles(oq, t); out = np.clip(oq, 0, 255).astype(np.uint8)
@@ -380,8 +380,8 @@ def frame(img, t):
     return out
 
 SFX = [('whoosh-short', 1.10, .35), ('whoosh-quick', 4.62, .35), 
-       ('whoosh-quick', 7.42, .3), ('pop', 7.97, .3), ('whoosh-quick', 10.22, .25), ('pop-bubble', 10.40, .45),
-       ('pop', 12.1, .35), ('impact-bass-1', 12.9, .25), ('whoosh', 14.15, .3)]
+       ('whoosh-quick', 7.42, .3), ('pop', 7.97, .3), ('whoosh-quick', 11.0, .25), ('pop-bubble', 11.27, .45),
+       ('pop', 12.5, .35), ('impact-bass-1', 13.0, .25), ('whoosh', 14.15, .3)]
 
 def render(a, b, dst):
     vid = 'out/v14a-video.mp4'
