@@ -1027,10 +1027,10 @@ LOOK = 'eq=saturation=1.12,colorbalance=rm=0.035:gm=0.005:bm=-0.03:rh=0.02:bh=-0
 if True:
     sofa = [(fstart[k], fstart[k + 1]) for k, fr in enumerate(frames) if fr[2] == 'sync' and fr[0] >= 90]
     en = '+'.join(f'between(t,{a:.3f},{b:.3f})' for a, b in sofa) or '0'
-    LOOK = (f"curves=master='0/0 0.42/0.47 0.8/0.82 1/1':enable='{en}',"
-            "curves=master='0/0 0.08/0.08 0.25/0.29 0.5/0.575 0.75/0.81 0.9/0.92 1/0.975',"   # v34: blacks stay black
-            "colorbalance=rm=0.015:bm=-0.012:rh=0.01:bh=-0.01,eq=saturation=1.05,"
-            "hqdn3d=1:0:2:0")      # v34: light, luma only: the strong one smeared the table's wood grain into patches
+    # v34 (her note: face blurred, oily and orange after the grade; table blotchy): a light lift only, her own colours,
+    # no skin smoothing (the denoise made skin waxy and smeared hair and wood grain), blacks and highlights untouched
+    LOOK = (f"curves=master='0/0 0.42/0.45 0.8/0.81 1/1':enable='{en}',"
+            "curves=master='0/0 0.08/0.08 0.5/0.53 1/1',eq=saturation=1.03")
 lch += f'[{nl}:v]setpts=PTS-STARTPTS[wl];{cur}{LOOK}[gr];[gr][wl]overlay=0:0:format=auto,'
 p = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-i', f'{tmp}/pic0.mp4', *lin, '-filter_complex', lch + 'format=yuv420p[v]',
                       '-map', '[v]', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20' if H < 2000 else '16',
