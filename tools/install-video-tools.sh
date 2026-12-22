@@ -37,6 +37,15 @@ if [ ! -x ~/tools/realesrgan/.venv/bin/python ]; then
   curl -sSL -o weights/RealESRGAN_x4plus.pth $R/v0.1.0/RealESRGAN_x4plus.pth
   curl -sSL -o weights/realesr-general-x4v3.pth $R/v0.2.5.0/realesr-general-x4v3.pth
 fi
+# Added 2026-12-22: librosa (music beat timing) and video-shotcraft (Remotion shot recipes, Apache-2.0).
+if ! ls ~/tools/librosa/.venv/lib/python3.11/site-packages/librosa >/dev/null 2>&1; then
+  mkdir -p ~/tools/librosa && cd ~/tools/librosa && uv venv -q --clear --python 3.11 .venv
+  uv pip install -q --python .venv/bin/python librosa soundfile
+fi
+[ -d ~/tools/video-shotcraft ] || git clone -q --depth 1 https://github.com/Vincentwei1021/video-shotcraft.git ~/tools/video-shotcraft
+mkdir -p ~/.claude/skills
+[ -e ~/.claude/skills/video-shotcraft ] || ln -s ~/tools/video-shotcraft ~/.claude/skills/video-shotcraft
+[ -d ~/tools/video-shotcraft/template/node_modules/remotion ] || (cd ~/tools/video-shotcraft/template && npm ci --no-audit --no-fund)
 # Remotion (for the reel transitions): installs the Gritzo reel's project if it is missing.
 R=$REPO/films/gritzo-spread-reel/remotion
 [ -d "$R/node_modules/remotion" ] || (cd "$R" && npm ci --no-audit --no-fund && npx remotion browser ensure)
