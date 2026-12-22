@@ -30,3 +30,5 @@ Pace (E106): something new every 2–3 s. Every jump to an insert uses the soft 
 | 94.5 | by @SugarFit | 1: SugarFit logo pops |
 
 Sound: soft music bed, whoosh in each light leak, pop on each icon and badge, tick on each card row, low thump on the stamps.
+
+R24 (wedding storage tips, added later the same day) adds: a stack of photos fanning out on a radial burst (good for "Riya" at 13.96 and "home, work, kids" at 86.9), app tiles in front of the body (good for "coaches, 24/7 support, guidance"), and a purple box round the key number on a phone screen (good for the PDF diet chart at 48.9). Its background swap behind her is left out: her Gritzo v16 rule says never replace the background behind her.
