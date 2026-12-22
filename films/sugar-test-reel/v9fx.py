@@ -205,14 +205,14 @@ def week(out, t, mask_fn, base, t0=26.3, t1=29.78, fall=28.89):
 
 # ---------------- 3. "Over 1 lakh people": layered caption (her reference 'Giant captions') ----------------
 # the big word sits behind her head in a heavy font; the small word comes in white serif at the lower third
-BOLD, SERIF_I = 'fonts/ArchivoBlack-Regular.ttf', 'fonts/InstrumentSerif-Italic.ttf'
+BOLD = SERIF_I = 'fonts/Anton-Regular.ttf'   # her pick (C3): one tall font for all of these
 def big_word(text, maxw=W * .94, sq=.72, size=700, fit_to=None):
     fo = f(BOLD, size); d0 = ImageDraw.Draw(Image.new('L', (1, 1)))
     while d0.textlength(fit_to or text, font=fo) * sq > maxw: size = int(size * .95); fo = f(BOLD, size)   # fit_to: keep one size for a counter
     x0, y0, x1, y1 = d0.textbbox((0, 0), text, font=fo)
     im = Image.new('RGBA', (x1 - x0 + 40, y1 - y0 + 40)); ImageDraw.Draw(im).text((20 - x0, 20 - y0), text, font=fo, fill=LP + (255,))
     return rgba(im.resize((int(im.width * sq), im.height), Image.LANCZOS))
-def serif_word(text, size=W * .18):
+def serif_word(text, size=W * .13):
     from PIL import ImageFilter
     fo = f(SERIF_I, size); d0 = ImageDraw.Draw(Image.new('L', (1, 1))); x0, y0, x1, y1 = d0.textbbox((0, 0), text, font=fo)
     im = Image.new('RGBA', (x1 - x0 + 80, y1 - y0 + 80)); ImageDraw.Draw(im).text((40 - x0, 40 - y0), text, font=fo, fill=WHITE + (255,))
@@ -230,16 +230,12 @@ def indian(n):
     if head: parts.insert(0, head)
     return ','.join(parts + [tail])
 def lakh(out, t, mask_fn, base, t0=33.45, t1=35.31):
-    """her note: like a counter - it rolls up from 99,000 to 1,00,000, then the + lands"""
+    """her pick C3: a tall rolling counter 99,000 -> 1,00,000, then the + pops in; just behind her head"""
     if not t0 <= t < t1: return
+    import counters
     kout = 1 - easeIn(clamp((t - (t1 - .25)) / .25))
-    k = clamp((t - t0) / .9); n = 99000 + int(round(1000 * easeOut(k)))
-    done = t >= t0 + .9
-    text = indian(n) + ('+' if done else '')
-    rgb, a = cached(('cnt', text), lambda: big_word(text, fit_to='1,00,000+'))
-    def draw(lay):
-        sc = 1 + .05 * math.exp(-(t - t0 - .9) * 8) * done
-        paste(lay, rgb, a, flat(rgb, a, W * .5, H * .225 - a.shape[0] / 2 + 20, sc), clamp((t - t0) / .2) * kout)
+    rgb, a = counters.tall(t, t0)
+    def draw(lay): paste(lay, rgb, a, flat(rgb, a, W * .5, H * .155), clamp((t - t0) / .15) * kout)
     behind(out, base, mask_fn, draw)
     lower_third(out, t, 'people', 34.4, t1)
 
@@ -304,7 +300,7 @@ def support(out, t, mask_fn, base, t0=73.89, t1=77.65):
     if not t0 <= t < t1: return
     kout = 1 - easeIn(clamp((t - (t1 - .25)) / .25))
     text = '24/7' if t >= 74.29 else '24'
-    rgb, a = cached(('big', text), lambda: big_word(text, sq=1., maxw=W * .9, fit_to='24/7'))
+    rgb, a = cached(('big', text), lambda: big_word(text, sq=1., maxw=W * .56, fit_to='24/7'))
     def draw(lay):
         k = clamp((t - t0) / .25)
         paste(lay, rgb, a, flat(rgb, a, W * .5, H * .255 - a.shape[0] / 2 + 20, 1 + .05 * (1 - easeOut(k))), k * kout)
