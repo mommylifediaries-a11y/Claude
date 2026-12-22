@@ -17,13 +17,16 @@ ffmpeg 7: the static build from `https://johnvansickle.com/ffmpeg/releases/ffmpe
 
 ## Extra video tools (installed 2026-12-13)
 
-Run `sh tools/install-video-tools.sh` at the start of a session if they are missing (no asking needed):
+They install by themselves in the background at every session start (`.claude/hooks/session-start.sh`). Before using one, run `sh tools/install-video-tools.sh`: it waits for that install, retries what failed and prints what is ready (`--check` only looks; logs in `~/tools/logs/`). No asking needed. **When the user adds a new tool, add it to that script** (`has_x`, `do_x` and the `ALL` list) and to this list:
 
 - **HyperFrames** (`hyperframes` CLI + `hyperframes@hyperframes` plugin): HTML-to-video motion graphics, titles, transitions; `hyperframes transcribe` for rough cuts from speech, `beats` for music timing. Bundled free sound effects (whoosh, riser, impact, pop, chime…) in the plugin's `skills/media-use/audio/assets/sfx/`. Never use its paid HeyGen media generation.
 - **MMAudio** (`~/tools/MMAudio`, Python venv `.venv`): makes sound effects from a video clip or a text prompt, free and local. CPU only here, so keep clips short: `.venv/bin/python demo.py --variant large_44k_v2 --video clip.mp4 --prompt "..." --output out/`.
 - **motion-graphics** skill (`.claude/skills/motion-graphics`): picks which motion-graphics tool fits a job.
 - **OpenScreen** plugin: screen-recording demo skills. Its desktop app cannot run in the cloud, so it is only useful for its sound/motion advice.
 - **auto-editor** (cuts silences), **GSAP** (`~/tools/gsap`), **Blender** (`blender`, 3D), **Real-ESRGAN** (`~/tools/realesrgan`, upscaling on CPU, slow: keep it to stills or short clips) and **Remotion** (`films/gritzo-spread-reel/remotion/`) are also installed by `tools/install-video-tools.sh` (added 2026-12-21). Speech-to-text: `hyperframes transcribe` (whisper; `-m large-v3 -l hi` for Hindi).
+- **librosa** (`~/tools/librosa/.venv/bin/python`, added 2026-12-22): finds the beats in a music track so cuts land on them.
+- **Voice cleaner** (`~/tools/librosa/.venv/bin/python tools/voice-cleaner/clean.py IN OUT.m4a`): removes hum and noise from a recorded voice, evens its level and sets loudness. Free, on this machine.
+- **video-shotcraft** (`~/tools/video-shotcraft`, linked as a skill, added 2026-12-22): 124 ready shot recipes (`references/shots/`) and a promo template in Remotion. Its guide is in Chinese; take single shots from it for reels and keep the user's own style and text rules over its defaults.
 - Free b-roll: `pixabay.com` is reachable from the cloud; Pexels is not.
 - **AI video transition prompts** (`~/tools/ai-video-transition-prompts`, added 2026-12-14): a reference library of 25 transitions in 6 groups (shape/action/colour/direction match, contrast, occlusion and pass-through, eye-line, whip/speed ramp/flash/focus, cause-and-effect and metaphor), with Chinese prompts in `README.md` and example clips in `assets/videos/`. The prompts are written for AI video generators: use them only as ideas and build each transition in code (never generate video with ElevenLabs). All rights reserved by AI Yin Xiaowai; don't copy its text or clips into the repo or films.
 
@@ -33,7 +36,7 @@ Use the ElevenLabs connector **only to generate voice** (voiceovers, speech). Ne
 
 ## Reel Moves: the user's growing editing style
 
-The user's main editing style is **Reel Moves** (`my-styles/reel-moves/`). When the user gives a new reference video to copy, study its transitions and effects, then add each new one to `my-styles/reel-moves/MOVES.md` with the next number and a new reference row, and build it in code. Use the moves in the list for the user's future videos unless they ask otherwise.
+The user's main editing style is **Reel Moves** (`my-styles/reel-moves/`). When the user gives a new reference video to copy, study its transitions and effects, then add each new one to `my-styles/reel-moves/MOVES.md` with the next number and a new reference row, and build it in code. Use the moves in the list for the user's future videos unless they ask otherwise. **Read MOVES.md before planning or editing any video**, and save the reference video itself in `my-styles/reel-moves/references/` in the same session, written up in the same commit. When the user says "like that reel", find it in the References table.
 
 ## Keep every film in the repo
 
