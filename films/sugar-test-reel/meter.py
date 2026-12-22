@@ -13,7 +13,7 @@ FD = 'fonts/'
 WHITE, LAV, MID, DEEP, INK = (255, 255, 255), (206, 186, 255), (150, 110, 235), (96, 60, 190), (70, 40, 140)
 T0, SW0, SW1, MONTHS, T1 = 20.36, 20.62, 21.62, 21.31, 23.55
 S = 2                                   # draw at 2x, shown at about half
-R = int(W * .24 * S)                    # dial radius in the drawing
+R = int(W * .17 * S)                    # dial radius in the drawing
 f = lambda n, s, w=None: _font(n, s, w)
 def _font(n, s, w):
     fo = ImageFont.truetype(FD + n, int(s))
@@ -22,7 +22,7 @@ def _font(n, s, w):
         except Exception: pass
     return fo
 
-def val(t): return 95 - 25 * easeOut(clamp((t - SW0) / (SW1 - SW0)))
+def val(t): return 25 * easeOut(clamp((t - SW0) / (SW1 - SW0)))   # her note: it is 25 kg lost, the dial reads 0 -> 25
 def needle_shake(t):                    # a small springy settle when it lands
     k = clamp((t - SW1) / .6); return 2.2 * math.sin(k * math.pi * 3) * (1 - k)
 
@@ -41,16 +41,15 @@ def face3():
     d.pieslice((cx - R - 20, cy - R - 20, cx + R + 20, cy + R + 20), 180, 360, fill=MID + (255,))   # rim
     d.pieslice((cx - R, cy - R, cx + R, cy + R), 180, 360, fill=WHITE + (255,))
     d.rectangle((cx - R - 20, cy - 2, cx + R + 20, cy + 20), fill=MID + (255,))
-    for v in range(60, 111):                                            # ticks
-        a = math.radians(180 - (v - 60) / 50 * 180); big = v % 10 == 0; mid = v % 5 == 0
+    for v in range(0, 31):                                              # ticks, kg lost 0-30
+        a = math.radians(180 - v / 30 * 180); big = v % 5 == 0; mid = False
         r0 = R - (58 if big else 38 if mid else 24); r1 = R - 8
         d.line((cx + r0 * math.cos(a), cy - r0 * math.sin(a), cx + r1 * math.cos(a), cy - r1 * math.sin(a)),
                fill=(DEEP if big else MID) + (255,), width=10 if big else 6 if mid else 4)
         if big:
-            rr = R - 120; d.text((cx + rr * math.cos(a), cy - rr * math.sin(a)), str(v), font=f('Inter.ttf', 64, 800), fill=INK + (255,), anchor='mm')
-    a0, a1 = math.radians(180 - (70 - 60) / 50 * 180), math.radians(180 - (80 - 60) / 50 * 180)   # the healthy band 70-80, soft lavender
-    band = Image.new('RGBA', im.size); bd = ImageDraw.Draw(band)
-    bd.arc((cx - R + 4, cy - R + 4, cx + R - 4, cy + R - 4), 180 + (70 - 60) / 50 * 180 - 0, 180 + (80 - 60) / 50 * 180, fill=LAV + (255,), width=30)
+            rr = R - 115; d.text((cx + rr * math.cos(a), cy - rr * math.sin(a)), str(v), font=f('Inter.ttf', 64, 800), fill=INK + (255,), anchor='mm')
+    band = Image.new('RGBA', im.size); bd = ImageDraw.Draw(band)     # the 25 mark, soft lavender
+    bd.arc((cx - R + 4, cy - R + 4, cx + R - 4, cy + R - 4), 180 + 23 / 30 * 180, 180 + 27 / 30 * 180, fill=LAV + (255,), width=30)
     im.alpha_composite(band)
     _C['f3'] = (im, cx, cy); return _C['f3']
 
@@ -65,7 +64,7 @@ def zones5():
     d.pieslice((cx - ri, cy - ri, cx + ri, cy + ri), 180, 360, fill=WHITE + (255,))
     for a0, a1, col, lab in Z:                     # curved-ish labels: each word turned to its zone
         am = math.radians((a0 + a1) / 2); rr = (R + ri) / 2
-        t_ = Image.new('RGBA', (360, 90)); ImageDraw.Draw(t_).text((180, 45), lab, font=f('Inter.ttf', 66, 800), fill=(WHITE if col != LAV else INK) + (255,), anchor='mm')
+        t_ = Image.new('RGBA', (360, 90)); ImageDraw.Draw(t_).text((180, 45), lab, font=f('Inter.ttf', 54, 800), fill=(WHITE if col != LAV else INK) + (255,), anchor='mm')
         t_ = t_.rotate(-(math.degrees(am) + 90), resample=Image.BICUBIC, expand=True)
         im.alpha_composite(t_, (int(cx + rr * math.cos(am) - t_.width / 2), int(cy + rr * math.sin(am) - t_.height / 2)))
     d.rectangle((cx - R, cy - 2, cx + R, cy + 20), fill=DEEP + (255,))
@@ -83,7 +82,7 @@ def needle(im, cx, cy, ang, length, col, w):
 
 def sprite3(t):
     base, cx, cy = face3(); im = base.copy()
-    v = val(t); ang = 180 - (v - 60) / 50 * 180 + needle_shake(t)
+    v = val(t); ang = 180 - v / 30 * 180 + needle_shake(t)
     needle(im, cx, cy, ang, R - 70, DEEP, 22)
     return depth(im, 26, (110, 78, 200))
 
@@ -94,7 +93,7 @@ def sprite5(t):
     return depth(im, 40, (70, 40, 140))
 
 def readout(t):
-    v = val(t); txt = f'-{95 - v:.0f} kg'
+    v = val(t); txt = f'{v:.0f} kg'
     return f('Inter.ttf', W * .068, 800), txt
 
 def draw_opt(which):
@@ -104,7 +103,7 @@ def draw_opt(which):
         ko = easeIn(clamp((t - (T1 - .3)) / .3)); vis = clamp((t - T0) / .12) * (1 - ko)
         sp = sprite3(t) if which == 3 else sprite5(t)
         rgb, a = rgba(sp); sw, sh = sp.width, sp.height
-        cx, by = W * .31, H * .305                       # the pivot sits in the gap between the heads
+        cx, by = W * .32, H * .226                       # her note: clear above both heads (Gagan's hair was cut)
         if which == 3:
             M = project(sw, sh, cx, by - H * .006, rx=-14 + 64 * (1 - k), ry=0, sc=.5 * (.7 + .3 * k), anchor=(.5, (R + 20) / sh))
         else:
@@ -114,10 +113,10 @@ def draw_opt(which):
             if t >= SW0 - .05:                             # the read-out under the pivot, in the gap (no box)
                 fo, txt = readout(t)
                 im = Image.new('RGBA', (int(W * .5), int(W * .13))); ImageDraw.Draw(im).text((im.width / 2, im.height / 2), txt, font=fo, fill=DEEP + (255,), anchor='mm')
-                r2, a2 = rgba(im); paste(L, r2, a2, np.float32([[1, 0, W * .31 - im.width / 2], [0, 1, H * .345 - im.height / 2], [0, 0, 1]]), vis * clamp((t - SW0 + .05) / .15), shadow=.12)
+                r2, a2 = rgba(im); paste(L, r2, a2, np.float32([[1, 0, W * .3 - im.width / 2], [0, 1, H * .272 - im.height / 2], [0, 0, 1]]), vis * clamp((t - SW0 + .05) / .15), shadow=.12)
             if t >= MONTHS:
                 im = Image.new('RGBA', (int(W * .42), int(W * .08))); ImageDraw.Draw(im).text((im.width / 2, im.height / 2), 'in 4 months', font=f('Inter.ttf', W * .042, 700), fill=INK + (255,), anchor='mm')
-                r2, a2 = rgba(im); paste(L, r2, a2, np.float32([[1, 0, W * .31 - im.width / 2], [0, 1, H * .382 - im.height / 2], [0, 0, 1]]), vis * clamp((t - MONTHS) / .2), shadow=.12)
+                r2, a2 = rgba(im); paste(L, r2, a2, np.float32([[1, 0, W * .3 - im.width / 2], [0, 1, H * .307 - im.height / 2], [0, 0, 1]]), vis * clamp((t - MONTHS) / .2), shadow=.12)
         behind(o, base, P, lay)
     return fn
 
