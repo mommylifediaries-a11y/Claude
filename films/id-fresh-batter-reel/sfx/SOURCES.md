@@ -19,3 +19,4 @@ From the HyperFrames plugin's free sound folder (Pixabay Content License, free f
 Added for v44 (made in code by my-styles/reel-moves/sfx/make_sfx.py, free):
 - whip-whoosh.wav (whoosh-fast.wav), leak-whoosh.wav (whoosh-deep.wav)
 - reverse-whoosh.wav, zoom-in.wav, whoosh-fast.wav, punch.wav (same pack), on her talking-angle moves
+- rm-swipe.wav, rm-pop.wav, rm-sparkle.wav (same pack: swipe, pop, sparkle)
