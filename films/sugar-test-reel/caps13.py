@@ -1,0 +1,94 @@
+"""Her caption style (22 Dec, her pick 1 of caption-25kg-variations.jpg), from her reference reels R21/R24/R25:
+small white bold sans words (Poppins SemiBold) with the key word big in bold italic serif (Playfair Display Black Italic) in lilac.
+Words before the key word sit on a small line above it (left), words after it on a small line below (right). No box, soft shadow only.
+Same timings and same hidden spans (phone shots) as caps12; drop-in replacement for caps12.draw."""
+import numpy as np, cv2
+from PIL import Image, ImageDraw, ImageFont, ImageFilter
+from gfx import paste, flat, clamp, easeOut, backOut
+from themefx import cached, rgba
+import caps12
+W, H = 1080, 1920; WHITE = (255, 255, 255); KEY = (200, 176, 255)
+SMALL, BIG = 58, 140; BOTTOM = H * .79; MAXW = W * .74
+def _serif(n=BIG):
+    fo = ImageFont.truetype('fonts/PlayfairDisplay-Italic.ttf', int(n)); fo.set_variation_by_axes([900]); return fo
+def _sans(n=SMALL): return ImageFont.truetype('fonts/Poppins-SemiBold.ttf', int(n))
+FEAT = ['lnum']   # straight numbers, like her reels
+
+# 'She's lost' + '25 kgs in 4 months' are one block (her pick): the parts come in on their words
+MERGE = (19.55, 23.35, [("She's lost", 19.55), ('25 kgs', 20.42), ('in 4 months', 22.14)])
+
+# lines that had no key word get one, so every caption has the same look
+REKEY = {'meri college friend?': 'meri *college* friend?', 'Haan haan, tumhari': 'Haan haan, *tumhari*', 'Batao, ek hum hain': 'Batao, ek *hum* hain',
+         'Arre yeh hai, yeh toh': 'Arre yeh hai, *yeh toh*', 'ke haath mein kya hai?': 'ke haath mein *kya* hai?'}
+def _split(text):
+    text = REKEY.get(text, text)
+    """-> (before, key, after); key '' when the line has no *key word*. Extra key words stay small, in lilac."""
+    segs = text.split('*')
+    if len(segs) < 3: return text.strip(), '', ''
+    before = segs[0].strip(); key = segs[1].strip(); after = ''.join(segs[2:]).strip()
+    if after[:1] in ',.!?' and after: key += after[0]; after = after[1:].strip()
+    return before, key, after
+
+def _wrap(text, fo):
+    words, lines, cur = text.split(), [], ''
+    for w in words:
+        t = (cur + ' ' + w).strip()
+        if cur and fo.getlength(t) > MAXW: lines.append(cur); cur = w
+        else: cur = t
+    if cur: lines.append(cur)
+    return lines
+
+def _layout(before, key, after):
+    """list of (text, font, colour, x, baseline) in a 1080-wide canvas"""
+    fs, fb = _sans(), _serif(); items = []
+    top = _wrap(before, fs) if before else []; bot = _wrap(after, fs) if after else []
+    gap = int(SMALL * 1.25)
+    if not key:
+        y = 0
+        for ln in top: items.append((ln, fs, WHITE, (W - fs.getlength(ln)) / 2, y)); y += gap
+        return items
+    wk = fb.getlength(key, features=FEAT); wt = max([fs.getlength(l) for l in top] or [0]); wb = max([fs.getlength(l) for l in bot] or [0])
+    kx = (W - wk) / 2; y = 0
+    stagger = wt <= wk + 40 and wb <= wk + 40          # her pick: lead-in on the left, trailing words to the right
+    for ln in top:
+        items.append((ln, fs, WHITE, kx + 15 if stagger else (W - fs.getlength(ln)) / 2, y)); y += gap
+    y += int(BIG * 1.02) - (gap if top else int(BIG * .25)); items.append((key, fb, KEY, kx, y)); y += int(SMALL * 1.4)
+    for ln in bot:
+        items.append((ln, fs, WHITE, kx + wk - fs.getlength(ln) + 30 if stagger else (W - fs.getlength(ln)) / 2, y)); y += gap
+    return items
+
+def _render(items, show=None):
+    im = Image.new('RGBA', (W, 900)); d = ImageDraw.Draw(im); oy = 160
+    for i, (tx, fo, col, x, y) in enumerate(items):
+        if show is not None and i not in show: continue
+        d.text((x, y + oy), tx, font=fo, fill=col + (255,), anchor='ls', features=FEAT if fo.size == BIG or 'Playfair' in fo.path else None)
+    full = Image.new('L', im.size, 0); fd = ImageDraw.Draw(full)
+    for tx, fo, col, x, y in items: fd.text((x, y + oy), tx, font=fo, fill=255, anchor='ls')
+    bb = full.getbbox()   # the whole block's box, so a part-built block never moves
+    sh = Image.new('RGBA', im.size, (20, 8, 24, 0)); sh.putalpha(im.split()[3].point(lambda v: v * 150 // 255)); sh = sh.filter(ImageFilter.GaussianBlur(10))
+    o = Image.new('RGBA', im.size); o.alpha_composite(sh, (0, 5)); o.alpha_composite(im)
+    o = o.crop((0, bb[1] - 30, W, bb[3] + 40)); return rgba(o)
+
+def _merge_items():
+    fs, fb = _sans(), _serif(); wk = fb.getlength('25 kgs', features=FEAT); kx = (W - wk) / 2; wb = fs.getlength('in 4 months')
+    yk = int(BIG * 1.02); return [("She's lost", fs, WHITE, kx + 15, 0), ('25 kgs', fb, KEY, kx, yk), ('in 4 months', fs, WHITE, kx + wk - wb + 30, yk + int(SMALL * 1.4))]
+
+def _put(out, rgb, a, t0, t):
+    h, w = a.shape; k = easeOut(clamp((t - t0) / .14))
+    paste(out, rgb, a, flat(rgb, a, W * .5, BOTTOM - h / 2 + (1 - k) * H * .008, .96 + .04 * k), clamp((t - t0) / .08))
+
+def draw(out, t):
+    import gfx
+    if 1.26 <= t < 3.50 or 4.75 <= t < 7.35 or any(g0 <= t < g1 for g0, g1, _ in gfx.PHONE): return   # no captions on the phone shots
+    m0, m1, parts = MERGE
+    if m0 <= t < m1:
+        n = sum(t >= pt for _, pt in parts)
+        rgb, a = cached(('cap13m', n), lambda: _render(_merge_items(), set(range(n))))
+        _put(out, rgb, a, m0, t)
+        return
+    for t0, t1, text in caps12.LINES:
+        if t0 <= t < t1:
+            if '@' in text: return                      # the SugarFit logo line: the logo is on screen instead
+            rgb, a = cached(('cap13', text), lambda: _render(_layout(*_split(text))))
+            _put(out, rgb, a, t0, t)
+            return
