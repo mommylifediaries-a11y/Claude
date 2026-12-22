@@ -7,7 +7,7 @@
 #        python edit.py still T [T ...]        -> out/still-T.jpg
 import math, os, subprocess, sys, numpy as np, cv2
 from PIL import Image, ImageDraw, ImageFont
-import gfx, fxref, capstyle, themefx, v9fx, v10fx, transfx, yearfx
+import gfx, fxref, capstyle, themefx, v9fx, v10fx, transfx, yearfx, v12fx
 
 HERE = os.path.dirname(os.path.abspath(__file__)); os.chdir(HERE)
 FONTS = '../screen-time-talk/fonts/'
@@ -52,6 +52,7 @@ def cam_transition(o, t, base):
             return transfx.applycam(kind, o, d, st, m)
     return o
 CUT_OUT = (29.78, 30.88)
+PUNCH = [(22.02, .06), (49.18, .07), (70.64, .06), (80.74, .07), (90.40, .06)]   # v12 (her list): 'literally', 'PDF', 'nahi', 'let's do it', 'prioritize'
 
 # ---------------- running English captions (timed to the words they say) ----------------
 CAPS = [
@@ -188,6 +189,7 @@ def soft_text(out, rgb, a, x, y, vis, sc=1.):
 def push(img, t):
     """slow push-in through every shot (1.0 -> 1.05), centred on the faces"""
     s = shot_of(t); k = (t - CUTS[s]) / (CUTS[s + 1] - CUTS[s]); z = (1 + .05 * ease(k)) * (v9fx.step_zoom(t) if s == 9 else 1)
+    z *= 1 + sum(p for pt, p in PUNCH if pt <= t < CUTS[s + 1] and pt >= CUTS[s])   # v12: quick punch-in on a key word, held to the end of the shot
     fx, fy = FOCUS[s]; px, py = fx * W, fy * H
     M = np.float32([[z, 0, px - z * px], [0, z, py - z * py]])
     out = cv2.warpAffine(img, M, (W, H), flags=cv2.INTER_LANCZOS4, borderMode=cv2.BORDER_REFLECT)
@@ -264,6 +266,8 @@ def frame(img, t):
         v9fx.award(o, t, P, base); v9fx.pdf(o, t, P, base); themefx.orbit(o, t, P, base); v9fx.support(o, t, P, base)
         v9fx.monday_today(o, t, P, base); yearfx.draw(o, t, P, base)   # her pick Y2 (22 Dec) in place of the 2026 calendar
         v10fx.all_(o, t, P, base)     # v10: her R19/R20 texting (big word + tiny lead-in, glass bars, counter cards)
+        v12fx.gaps(o, t, P, base)     # v12: words in the empty parts (same big-word style)
+    v12fx.logo(o, t)                  # v12: the logo only where 'SugarFit' is said
     v9fx.white_flash(o, t)
     o = v9fx.shake(o, t)
     # her note (22 Dec): no #Ad tag; no captions until she picks a caption style
@@ -274,7 +278,7 @@ def src_frames(src, ss=0.):
     vf = f'scale={W}:-2,crop={W}:{H}'
     return subprocess.Popen(['ffmpeg', '-loglevel', 'error', '-ss', str(ss), '-i', src, '-vf', vf, '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-'], stdout=subprocess.PIPE)
 
-TAIL = .6
+TAIL = 1.6   # v12: the ending card
 def render(src, dst, start=0):
     """start: first frame to make (to finish a render that stopped part way)"""
     rd = src_frames(src, start / FPS)
@@ -292,7 +296,7 @@ def render(src, dst, start=0):
         held = 0; wr.stdin.write(last.tobytes())
         if n % 300 == 0: print(f'{t:.0f}s', flush=True)
     for i in range(int(TAIL * FPS)):
-        wr.stdin.write((last * (1 - ease((i + 1) / (TAIL * FPS)))).astype(np.uint8).tobytes())
+        wr.stdin.write(v12fx.endcard(last, (i + 1) / (TAIL * FPS)).tobytes())
     wr.stdin.close(); wr.wait(); print('wrote', dst)
 
 def stills(src, ts):
