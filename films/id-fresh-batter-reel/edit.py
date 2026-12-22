@@ -117,6 +117,8 @@ TEXTS = []                 # v17: all words on screen are in the pop-in layer (W
 PLACEHOLDER = ['Udvir Ka Shot', 'Yahan Aayega']
 
 DZ = 6                     # dissolve length in frames
+ZMAX = 1.03                # v36 (her pick): the slow zooms stay tiny (3% at most) so her shots keep their crispness
+NOSTAB = True              # v36: no steadying (it zooms in and resamples); her shots as filmed
 snap = lambda x: round(x * FPS) / FPS
 tmp = os.environ.get('REUSE') or tempfile.mkdtemp(prefix='idf_', dir=os.environ.get('WORK'))   # REUSE: a previous run's folder
 
@@ -275,7 +277,7 @@ TOTAL = sum(fr[1] for fr in frames) / FPS
 CAMS = [('in', 1.00, 1.06, 0.5, 0.5, 0.5, 0.5), ('in', 1.00, 1.06, 0.5, 0.5, 0.5, 0.5),
         ('out', 1.06, 1.00, 0.5, 0.5, 0.5, 0.5)]     # v15 (her v14 note, R11): a calm push in, now and then a pull out
 FRAME = {42.00: ('still', 1.30, 1.30, 0.40, 0.53, 0.40, 0.53),   # v27: the idli she tears, in the centre of the screen
-         56.12: ('still', 1.35, 1.38, 0.63, 0.55, 0.63, 0.55),   # v32: the green ring, her ladle kept out of frame
+         56.12: ('ladle', 1.35, 1.38, 0.63, 0.55, 0.63, 0.55),   # v32: the green ring, her ladle kept out of frame
          26.33: ('tilt', 1.20, 1.23, 0.5, 0.41, 0.5, 0.59)}      # v28 (her note): the idli pour, camera moving top to bottom     # v15 (her v14 note, R11): a calm push in, now and then a pull out
 
 
@@ -346,7 +348,7 @@ for k, (pin, n, kind, speed, dz) in enumerate(frames):
     ln = n / FPS
     SW, SH = (W, H) if H >= 1920 else (1080, 1920)   # stabilise at 1080p at least: the tracker misses at preview size
     trf, cands = f'{tmp}/s{k}.trf', ['']
-    if kind == 'vo':           # her notes: shaky shots. Two-pass vid.stab; try three settings, keep the steadiest
+    if kind == 'vo' and not NOSTAB:   # her notes: shaky shots. Two-pass vid.stab; try three settings, keep the steadiest
         run(['ffmpeg', '-v', 'error', '-y', '-ss', f'{pin:.3f}', '-t', f'{(ln + hd / FPS) * speed + 0.1:.3f}', '-i', PHONE,
              '-vf', f'scale={SW}:{SH},vidstabdetect=shakiness=10:accuracy=15:stepsize=4:result={trf}', '-f', 'null', '-'])
         cands += [f'vidstabtransform=input={trf}:{o}:interpol=bicubic,' for o in
@@ -368,7 +370,7 @@ for k, (pin, n, kind, speed, dz) in enumerate(frames):
         fc = f if c == 0 else f'{tmp}/v{k:03d}s{c}.mp4'
         run(['ffmpeg', '-v', 'error', '-y', '-ss', f'{pin:.3f}', '-t', f'{(ln + hd / FPS) * speed + 0.1:.3f}', '-i', PHONE,
              *extra, '-filter_complex' if extra else '-vf', vf, '-frames:v', str(nf), '-an', '-c:v', 'libx264',
-             '-preset', 'veryfast', '-crf', '18', '-pix_fmt', 'yuv420p', fc])
+             '-preset', 'veryfast', '-crf', '18' if H < 2000 else '12', '-pix_fmt', 'yuv420p', fc])
         if len(cands) == 1: break
         j = jitter(fc)         # raw wins unless a stabilised take is clearly steadier
         if best is None or j < (0.8 if best[2] == 0 else 1.0) * best[0]: best = (j, fc, c)
@@ -410,11 +412,19 @@ import trans
 def camera(k, f, total, move):
     """rewrite piece f with a slow camera move, frame by frame with sub-pixel accuracy (no stepping)"""
     name, z0, z1, x0, y0, x1, y1 = move[:7]
+    # v36 (her note: 'my original is crisp, you changed my shots'; her pick: tiny zoom only): every zoom is scaled
+    # down so it never goes past ZMAX; the only exception is the green ring, where the crop keeps her ladle out
+    zks = [zk for _, zk in (move[7] if len(move) > 7 else [])]
+    zmax = max([z0, z1, *zks])
+    if name != 'ladle' and zmax > ZMAX:
+        q = (ZMAX - 1) / (zmax - 1)
+        z0, z1 = 1 + (z0 - 1) * q, 1 + (z1 - 1) * q
+        move = (*move[:7], [(tk, 1 + (zk - 1) * q) for tk, zk in move[7]]) if len(move) > 7 else move
     out = f'{tmp}/c{k:03d}.mp4'
     dec = subprocess.Popen(['ffmpeg', '-v', 'error', '-i', f, '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-'], stdout=subprocess.PIPE)
     enc = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r', str(FPS),
-                            '-i', '-', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '16', '-pix_fmt', 'yuv420p', out],
-                           stdin=subprocess.PIPE)
+                            '-i', '-', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '16' if H < 2000 else '12', '-pix_fmt',
+                            'yuv420p', out], stdin=subprocess.PIPE)
     i = 0
     while True:
         buf = dec.stdout.read(W * H * 3)
@@ -593,7 +603,7 @@ for gi, g in enumerate(groups):
     chain += f'{cur}null[v]'
     part = f'{tmp}/part{gi:02d}.mp4'
     run(['ffmpeg', '-v', 'error', '-y', *inputs, '-filter_complex', chain, '-map', '[v]', '-c:v', 'libx264',
-         '-preset', 'veryfast', '-crf', '18' if H < 2000 else '14', '-pix_fmt', 'yuv420p', '-r', str(FPS), part])
+         '-preset', 'veryfast', '-crf', '18' if H < 2000 else '12', '-pix_fmt', 'yuv420p', '-r', str(FPS), part])
     parts.append(part)
 with open(f'{tmp}/parts.txt', 'w') as fh:
     fh.write(''.join(f"file '{q}'\n" for q in parts))
@@ -920,7 +930,7 @@ if lift or SYM or BLUE:
     dec = subprocess.Popen(['ffmpeg', '-v', 'error', '-i', f'{tmp}/pic0.mp4', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-'],
                            stdout=subprocess.PIPE)
     enc = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r',
-                            str(FPS), '-i', '-', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18' if H < 2000 else '14',
+                            str(FPS), '-i', '-', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18' if H < 2000 else '12',
                             '-pix_fmt', 'yuv420p', f'{tmp}/pic0b.mp4'], stdin=subprocess.PIPE)
     luts, i = {}, 0
     while True:
@@ -990,12 +1000,12 @@ if MELTS:
             u = (j - (K - h) + 0.5) / (2 * h); e = ease_(u)
             A, B = keep[min(j, K - 1)], keep[max(j, K)]
             if last:     # the swirl pushes in as the cooked dosa settles from a little closer
-                A, B = zoom(A, 1 + 0.08 * e), zoom(B, 1.08 - 0.08 * e)
+                A, B = zoom(A, 1 + (ZMAX - 1) * e), zoom(B, ZMAX - (ZMAX - 1) * e)
             new_[j] = (A.astype(np.float32) * (1 - e) + B.astype(np.float32) * e).astype(np.uint8)
     dec = subprocess.Popen(['ffmpeg', '-v', 'error', '-i', f'{tmp}/pic0.mp4', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-'],
                            stdout=subprocess.PIPE)
     enc = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r',
-                            str(FPS), '-i', '-', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18' if H < 2000 else '14',
+                            str(FPS), '-i', '-', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18' if H < 2000 else '12',
                             '-pix_fmt', 'yuv420p', f'{tmp}/pic0b.mp4'], stdin=subprocess.PIPE)
     j = 0
     while True:          # second pass: the joins written in
@@ -1036,7 +1046,7 @@ if True:
 LOOK = 'null'         # v35 (her note): no colour grade at all, her footage exactly as shot
 lch += f'[{nl}:v]setpts=PTS-STARTPTS[wl];{cur}{LOOK}[gr];[gr][wl]overlay=0:0:format=auto,'
 p = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-i', f'{tmp}/pic0.mp4', *lin, '-filter_complex', lch + 'format=yuv420p[v]',
-                      '-map', '[v]', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20' if H < 2000 else '16',
+                      '-map', '[v]', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20' if H < 2000 else '12',
                       '-pix_fmt', 'yuv420p', f'{tmp}/pic.mp4'], stdin=subprocess.PIPE)
 empty = bytes(W * H * 4)
 for i in range(round(TOTAL * FPS)):
