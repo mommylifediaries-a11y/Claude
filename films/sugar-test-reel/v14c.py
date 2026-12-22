@@ -40,21 +40,56 @@ def _print(path, label, TW=300, TH=370):
     im = Image.new('RGB', (TW + 2 * b, TH + b + bb), (253, 252, 250)); im.paste(ph, (b, b)); d = ImageDraw.Draw(im)
     d.text((im.width / 2, TH + b + bb * .5), label, font=_serif(44), fill=INK if label == 'Before' else MID, anchor='mm')
     return np.asarray(im)[..., ::-1].astype(np.float32)
-CARDS = [('raw/before-after/before-1.png', 'raw/before-after/after-1.jpg', .22, .265, -4, 0.0),
-         ('raw/before-after/before-2.png', 'raw/before-after/after-2.jpg', .27, .58, 4, .25)]
+# her pick (22 Dec): the R25 'ChatGPT' move - a panel with a wavy white edge comes down behind her (she stays in front), and the
+# before/after photos fill it, feathered; first the Befores, then on 'transform' the Afters
+SIDES = [(P1 := ('raw/before-after/before-1.png', 'raw/before-after/after-1.jpg')), ('raw/before-after/before-2.png', 'raw/before-after/after-2.jpg')]
+PY0, PY1 = .095, .52          # the panel's photos sit from here down to the wave (faces land below the top safe line)
+def _panel(which):
+    """her layout: 'Before' and 'After' written at the top; under them the same person, Before on the left, After on the right,
+    each photo whole and big (half the width); a soft blurred copy of each photo fills its half behind it"""
+    import themefx
+    pan = np.zeros((H, W, 3), np.float32); b_, a_ = SIDES[which]; hw = W // 2
+    ph, pw = int(H * .535), hw - 30
+    g = np.linspace(0, 1, H, dtype=np.float32)[:, None, None]
+    pan[:] = np.float32([255, 240, 246]) * (1 - g) + np.float32([232, 200, 222]) * g   # the theme's soft lilac-white ground
+    old = dict(themefx.CROP); themefx.CROP.clear()
+    for k, path in enumerate((b_, a_)):
+        x0 = k * hw
+        im = np.asarray(themefx._fit(path, pw, ph))[..., ::-1].astype(np.float32)
+        m = np.zeros((ph, pw), np.float32); f = 22; m[f:-f, f:-f] = 1; m = cv2.GaussianBlur(m, (0, 0), f * .5)[..., None]
+        xx, yy = x0 + 15, int(H * .17); reg = pan[yy:yy + ph, xx:xx + pw]
+        pan[yy:yy + ph, xx:xx + pw] = reg * (1 - m) + im * m
+    themefx.CROP.update(old)
+    d = Image.fromarray(np.clip(pan, 0, 255).astype(np.uint8)[..., ::-1]); dr = ImageDraw.Draw(d); fo = _serif(84)
+    for cx, lab, col in ((.25, 'Before', (255, 255, 255)), (.75, 'After', LIL)):
+        for dx, dy in ((4, 5), (2, 3)): dr.text((W * cx + dx, H * .128 + dy), lab, font=fo, fill=(40, 20, 60), anchor='mm')
+        dr.text((W * cx, H * .128), lab, font=fo, fill=col, anchor='mm')
+    return np.asarray(d)[..., ::-1].astype(np.float32)
 def before_after(o, t, base):
     if not D0 <= t < D1: return
-    ko = easeIn(clamp((t - (D1 - .25)) / .25))
+    k = easeOut(clamp((t - D0) / .5)); ko = easeIn(clamp((t - (D1 - .35)) / .35))
+    Y = (-.06 + 1.12 * k) * (1 - ko) - .06 * ko
+    if Y <= -.05: return
+    pb = cached('panB', lambda: _panel(0)); pa = cached('panA', lambda: _panel(1))
+    z = 1 + .03 * clamp((t - D0) / 3.5)                                            # a slow push in
+    Z = np.float32([[z, 0, W * .5 * (1 - z)], [0, z, H * .25 * (1 - z)]])
+    xs = np.arange(W, dtype=np.float32); ys = np.arange(H, dtype=np.float32)[:, None]
+    def wave(Y, ph_):
+        return H * Y + H * .018 * np.sin(xs / W * 2 * np.pi * 1.15 + ph_) + H * .01 * np.sin(xs / W * 2 * np.pi * 2.7 - ph_ * .7)
+    e1 = wave(Y, t * 2.2)
+    # on 'transform' the After comes down the same way, over the Before, with its own white wave (no cross-fade, no double image)
+    k2 = easeOut(clamp((t - DT) / .5)); e2 = wave(-.06 + 1.14 * k2, t * 2.2 + 1.7) if k2 > 0 else None
     def draw(L):
-        for b, a, cx, cy, rot, dl in CARDS:
-            k = clamp((t - D0 - dl) / .35)
-            if k <= 0: continue
-            f = clamp((t - DT - dl) / .4); ry = 180 * (f * f * (3 - 2 * f))               # 'transform': the print flips over to the after
-            img = cached(('ba', a if ry > 90 else b), lambda: _print(a if ry > 90 else b, 'After' if ry > 90 else 'Before'))
-            h, w = img.shape[:2]; sc = (.5 + .5 * backOut(k, 1.7)) * 1.2 * (1 - .1 * ko)
-            M = project(w, h, W * cx, H * cy - H * .1 * ko, ry=(ry if ry <= 90 else ry - 180), rz=rot, sc=sc)
-            paste(L, img, np.ones((h, w), np.float32), M, clamp(k / .25) * (1 - ko), shadow=.35)
-    draw(o)   # her note: in front and clear, on the left beside her, never hidden behind her
+        m = np.clip((e1[None, :] - ys) / 2.5, 0, 1)
+        pic = pb
+        if e2 is not None:
+            m2 = np.clip((np.minimum(e2, e1)[None, :] - ys) / 2.5, 0, 1)[..., None]; pic = pb * (1 - m2) + pa * m2
+        pic = cv2.warpAffine(pic, Z, (W, H), borderMode=cv2.BORDER_REFLECT)
+        L[:] = L * (1 - m[..., None]) + pic * m[..., None]
+        for e in ([e1] + ([np.minimum(e2, e1)] if e2 is not None and k2 < 1 else [])):
+            ln = np.clip(1 - np.abs(ys - e[None, :]) / 5.0, 0, 1) * (ys < e1[None, :] + 6)
+            L[:] = L * (1 - ln[..., None]) + 255 * ln[..., None]
+    draw(o)
 
 # ---------- 37.1: the SugarFit app tile pops by her head ----------
 LOGO_T = (37.10, 37.98)
@@ -151,7 +186,7 @@ def frame(img, t):
     for c, cor in LEAKS.items(): out = v14a.leak(out, t - c, cor)
     return out
 
-SFX = [('impact-bass-1', 31.10, .35), ('pop', 33.62, .35), ('pop', 33.87, .3), ('whoosh-short', 35.5, .3), ('chime', 35.85, .3),
+SFX = [('impact-bass-1', 31.10, .35), ('whoosh-short', 33.5, .35), ('chime', 35.58, .3),
        ('pop-bubble', 37.12, .4), ('whoosh-quick', 38.2, .3), ('pop', 39.66, .4), ('click-soft', 40.5, .3),
        ('whoosh-short', 45.1, .3), ('chime', 46.16, .3), ('whoosh-quick', 47.1, .3)]
 
@@ -166,7 +201,7 @@ def render(a, b, dst):
         wr.stdin.write(frame(np.frombuffer(fr, np.uint8).reshape(H, W, 3).copy(), a + i / FPS).tobytes())
         if i % 60 == 0: print(f'{a + i / FPS:.1f}s', flush=True)
     wr.stdin.close(); wr.wait(); rd.kill()
-    v14a.SFX = SFX; v14a.mix_audio(a, b, vid, dst)
+    v14a.SFX = [s for s in SFX if a <= s[1] < b]; v14a.mix_audio(a, b, vid, dst)
 
 if __name__ == '__main__':
     if sys.argv[1] == 'still':
