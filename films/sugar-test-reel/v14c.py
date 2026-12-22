@@ -191,8 +191,55 @@ def award(o, t, base):
         M = project(ta.shape[1], ta.shape[0], W * .12, H * .19 - H * .12 * ko + H * .02 * (1 - easeOut(kt)), sc=.5 * (.4 + .6 * backOut(kt, 1.8)))
         paste(o, trgb, ta, M, clamp(kt / .2) * (1 - ko), shadow=.25)
 
+# ---------- her pick (22 Dec): the award as a split, like the before/after - they slide down, the award photo comes in on top ----------
+AW0, AW1 = 39.62, 47.36; AW_SHIFT, AW_Y = .14, .375
+_AW = {}
+def _aw_k(t):
+    if not AW0 <= t < AW1: return 0.
+    return easeOut(clamp((t - AW0) / .5)) * (1 - easeIn(clamp((t - (AW1 - .4)) / .4)))
+def split_award(img, t):
+    k = _aw_k(t)
+    if k <= 0: return img
+    return cv2.warpAffine(img, np.float32([[1, 0, 0], [0, 1, H * AW_SHIFT * k]]), (W, H), borderMode=cv2.BORDER_REPLICATE)
+def _aw_view(t, w, h):
+    """the award photo, framed on the three men with their faces in (her note: never cut a face); on 'JP Nadda ji' it pushes in to him"""
+    if 'src' not in _AW: _AW['src'] = np.asarray(Image.open('raw/award-photo-x4.jpg').convert('RGB'))[..., ::-1].astype(np.float32)
+    src = _AW['src']; sh_, sw_ = src.shape[:2]
+    kz = easeOut(clamp((t - NADDA) / .5)); kd = clamp((t - AW0) / 5.5)
+    z = (1.25 + .05 * kd) * (1 - kz) + 2.0 * kz
+    fx = .45 * (1 - kz) + .66 * kz; fy = .31 * (1 - kz) + .26 * kz      # the men's faces are at y .15-.2 of the photo, JP Nadda's at (.67, .18)
+    cw = sw_ / z; ch = cw * h / w
+    if ch > sh_: ch = sh_; cw = ch * w / h
+    x0 = np.clip(fx * sw_ - cw / 2, 0, sw_ - cw); y0 = np.clip(fy * sh_ - ch / 2, 0, sh_ - ch)
+    return cv2.resize(src[int(y0):int(y0 + ch), int(x0):int(x0 + cw)], (w, h), interpolation=cv2.INTER_AREA)
+def award(o, t, base):
+    k = _aw_k(t)
+    if k <= 0: return
+    if 'pan' not in _AW:
+        pan = BG().copy() * np.ones((H, W, 3), np.float32); d = Image.fromarray(np.clip(pan, 0, 255).astype(np.uint8)[..., ::-1])
+        ImageDraw.Draw(d).text((W / 2, H * .125), 'HealthVerse Awards 2026', font=ImageFont.truetype('fonts/Poppins-SemiBold.ttf', 60), fill=(60, 52, 70), anchor='mm')
+        _AW['pan'] = np.asarray(d)[..., ::-1].astype(np.float32)
+    pan = _AW['pan'].copy(); pw, ph = W - 70, int(H * .205); y0 = int(H * .148)
+    ph_ = _aw_view(t, pw, ph); m = np.zeros((ph, pw), np.float32); f = 18; m[f:-f, f:-f] = 1; m = cv2.GaussianBlur(m, (0, 0), f * .5)[..., None]
+    reg = pan[y0:y0 + ph, 35:35 + pw]; pan[y0:y0 + ph, 35:35 + pw] = reg * (1 - m) + ph_ * m
+    kp = clamp((t - (NADDA + .25)) / .25)
+    if kp > 0:                                                               # his name, in a white pill, on the photo's lower edge
+        d = Image.fromarray(np.clip(pan, 0, 255).astype(np.uint8)[..., ::-1]); dr = ImageDraw.Draw(d); fo = ImageFont.truetype('fonts/Poppins-SemiBold.ttf', 36)
+        s_ = 'JP Nadda ji, Union Health Minister'; w_ = fo.getlength(s_) + 44; h_ = 62; cx, cy = W / 2, H * .335 + (1 - easeOut(kp)) * 12
+        lay = Image.new('RGBA', d.size); ld = ImageDraw.Draw(lay)
+        ld.rounded_rectangle((cx - w_ / 2, cy - h_ / 2, cx + w_ / 2, cy + h_ / 2), h_ / 2, fill=(255, 255, 255, int(255 * kp))); ld.text((cx, cy), s_, font=fo, fill=DEEP + (int(255 * kp),), anchor='mm')
+        d = d.convert('RGBA'); d.alpha_composite(lay); pan = np.asarray(d.convert('RGB'))[..., ::-1].astype(np.float32)
+    pic = cv2.warpAffine(pan, np.float32([[1, 0, 0], [0, 1, -H * AW_Y * (1 - k)]]), (W, H))   # slides down with its curve
+    xs = np.arange(W, dtype=np.float32); ys = np.arange(H, dtype=np.float32)[:, None]
+    e = H * (-.05 + (AW_Y + .05) * k) + H * .014 * np.sin(xs / W * 2 * np.pi * 1.1 + t * 2) + H * .007 * np.sin(xs / W * 2 * np.pi * 2.6 - t * 1.4)
+    mm = np.clip((e[None, :] - ys) / 2.5, 0, 1); ln = np.clip(1 - np.abs(ys - e[None, :]) / 6.0, 0, 1)
+    def draw(L):
+        L[:] = L * (1 - mm[..., None]) + pic * mm[..., None]
+        L[:] = L * (1 - ln[..., None]) + np.float32(MID[::-1]) * ln[..., None]
+    behind(o, base, edit.person_mask, draw)
+
 def frame(img, t):
-    img = split_video(punch(edit.push(img, t), t), t); base = img
+    img = split_award(split_video(punch(edit.push(img, t), t), t), t); base = img
     o = img.astype(np.float32)
     before_after(o, t, base)
     award(o, t, base)
@@ -202,8 +249,8 @@ def frame(img, t):
     return out
 
 SFX = [('impact-bass-1', 31.10, .35), ('whoosh-short', 33.5, .35), ('chime', 35.58, .3),
-       ('pop-bubble', 37.12, .4), ('whoosh-quick', 38.2, .3), ('pop', 39.66, .4), ('click-soft', 40.5, .3),
-       ('whoosh-short', 45.1, .3), ('chime', 46.16, .3), ('whoosh-quick', 47.1, .3)]
+       ('pop-bubble', 37.12, .4), ('whoosh-quick', 38.2, .3), ('whoosh-short', 39.55, .35),
+       ('whoosh-short', 45.1, .3), ('pop', 45.42, .3), ('whoosh-quick', 47.0, .3)]
 
 def render(a, b, dst):
     vid = 'out/v14c-video.mp4'
