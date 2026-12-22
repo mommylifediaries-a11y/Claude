@@ -26,38 +26,40 @@ def pair(path_b, path_a, TW, TH):
 def putA(o, img, al, cx, cy, rot=0, sc=1):
     h, w = img.shape[:2]; paste(o, img, al, project(w, h, W * cx, H * cy, rz=rot, sc=sc), 1, shadow=.35)
 TB, TA = 34.6, 36.4
-# ---------- 5 placements (style: the flip card), shown at the 'After' moment ----------
-def pA(o):   # left, stacked
-    put(o, card(P1[1], 'After', 380, 470), .22, .27, -4); put(o, card(P2[1], 'After', 380, 470), .27, .57, 4)
-def pB(o):   # side by side, low in the middle, over their bodies (above the caption)
-    put(o, card(P1[1], 'After', 400, 500), .31, .53, -4); put(o, card(P2[1], 'After', 400, 500), .67, .54, 4)
-def pC(o):   # one at a time, very big, on the left (person 1, then person 2 in the same spot)
-    put(o, card(P1[1], 'After', 520, 650), .27, .42, -3)
-def pD(o):   # diagonal: top left and bottom right
-    put(o, card(P1[1], 'After', 380, 470), .22, .27, -4); put(o, card(P2[1], 'After', 380, 470), .64, .55, 4)
-def pE(o):   # centre, one big Before|After pair at a time
-    img, al = pair(*P1, 330, 420); putA(o, img, al, .5, .52, -2)
-PL = [('A', 'Baayein, upar-neeche', pA), ('B', 'Neeche, saath-saath', pB), ('C', 'Ek-ek kar ke, bahut badi', pC),
-      ('D', 'Tirchhe (upar + neeche)', pD), ('E', 'Beech me, jodi', pE)]
-# ---------- 5 styles (all at placement B), each shown in 2 moments ----------
-def s1(o, k):   # flip: the print turns over from Before to After
-    for (b, a), cx, rot in ((P1, .31, -4), (P2, .67, 4)):
-        if k == 0: put(o, card(b, 'Before', 400, 500), cx, .53, rot)
-        elif k == 1: put(o, card(b, 'Before', 400, 500), cx, .53, rot, ry=70)
-        else: put(o, card(a, 'After', 400, 500), cx, .53, rot)
-def s2(o, k):   # slider: one photo, a white line wipes across to the After
-    for (b, a), cx, rot in ((P1, .31, -4), (P2, .67, 4)):
-        cb, ca = card(b, 'Before', 400, 500, lab=False), card(a, 'After', 400, 500, lab=False)
+# Faces in this shot (output frame): Avni x .38-.68, y .15-.41H; Gagan x 0-.13, y .18-.47H. Her rule: nothing on a face.
+# So every card stays in the band under their chins (y .45-.74H, above the caption) and inside the safe sides (.12-.88W).
+CY = .568
+def pA(o):   # two side by side
+    put(o, card(P1[1], 'After', 320, 375), .32, CY, -3); put(o, card(P2[1], 'After', 320, 375), .68, CY, 3)
+def pB(o):   # one at a time, big, in the middle (person 1, then person 2 in the same spot)
+    put(o, card(P1[1], 'After', 380, 440), .5, CY, -2)
+def pC(o):   # Before|After pair for one person at a time
+    img, al = pair(*P1, 300, 360); putA(o, img, al, .5, CY + .01, -2)
+def pD(o):   # a fan of two, overlapping in the middle
+    put(o, card(P1[1], 'After', 320, 375), .4, CY + .01, -8); put(o, card(P2[1], 'After', 320, 375), .6, CY, 7)
+def pE(o):   # full screen for a moment (the video is hidden, so nothing sits on a face)
+    s4(o, 2)
+PL = [('A', 'Saath-saath, thodi ke neeche', pA), ('B', 'Ek-ek kar ke, badi', pB), ('C', 'Jodi: Before | After', pC),
+      ('D', 'Patton jaisi, beech me', pD), ('E', 'Poori screen, ek pal', pE)]
+# ---------- 5 styles (all at placement A), each shown in 3 moments ----------
+L2 = ((P1, .32, -3), (P2, .68, 3))
+def s1(o, k):   # flip
+    for (b, a), cx, rot in L2:
+        if k == 0: put(o, card(b, 'Before', 320, 375), cx, CY, rot)
+        elif k == 1: put(o, card(b, 'Before', 320, 375), cx, CY, rot, ry=70)
+        else: put(o, card(a, 'After', 320, 375), cx, CY, rot)
+def s2(o, k):   # slider
+    for (b, a), cx, rot in L2:
+        cb, ca = card(b, 'Before', 320, 375, lab=False), card(a, 'After', 320, 375, lab=False)
         x = [0, .55, 1][k]; c = cb.copy(); xx = int(c.shape[1] * x); c[:, :xx] = ca[:, :xx]
         if 0 < x < 1: cv2.line(c, (xx, 0), (xx, c.shape[0]), (255, 255, 255), 8); cv2.circle(c, (xx, c.shape[0] // 2), 22, (235, 110, 150), -1)
-        put(o, c, cx, .53, rot)
-def s3(o, k):   # pair: Before small, After slides out from behind it, bigger
-    for (b, a), cx, cy in ((P1, .3, .5), (P2, .7, .5)):
-        if k >= 1: put(o, card(a, 'After', 330, 420), cx + .06 * min(k, 1.0) + (.03 if k == 2 else 0), cy + .03, 5, sc=1.0 if k == 2 else .9)
-        put(o, card(b, 'Before', 260, 330), cx - .08 * (k >= 1), cy - .02, -6, sc=.9)
-def s4(o, k):   # split screen: the frame splits, Before on top, After below, full width (Avni's voice continues)
-    if k == 0: put(o, card(P1[0], 'Before', 400, 500), .31, .56, -4); return
-    for i, (pth, lab) in enumerate((P1[0], 'Before'), ) if False else []: pass
+        put(o, c, cx, CY, rot)
+def s3(o, k):   # After comes out from behind the Before, bigger
+    for (b, a), cx, rot in L2:
+        if k >= 1: put(o, card(a, 'After', 300, 370), cx + (.05 if k == 1 else .08) * (1 if cx > .5 else -1) * 0 + (.04 if k == 1 else .07), CY + .01, 5, sc=.85 if k == 1 else 1.0)
+        put(o, card(b, 'Before', 230, 280), cx - .07, CY - .02, -6)
+def s4(o, k):   # split screen
+    if k == 0: put(o, card(P1[0], 'Before', 320, 375), .5, CY, -3); return
     hh = int(H * .5); top = themefx._fit(P1[0], W, hh); bot = themefx._fit(P1[1], W, hh)
     o[:hh] = np.asarray(top)[..., ::-1]; o[hh:2 * hh] = np.asarray(bot)[..., ::-1]
     d = Image.fromarray(np.clip(o, 0, 255).astype(np.uint8)[..., ::-1]); dr = ImageDraw.Draw(d)
@@ -65,12 +67,12 @@ def s4(o, k):   # split screen: the frame splits, Before on top, After below, fu
         dr.text((W * .5, y), lab, font=v14c._serif(120), fill=col, anchor='mm')
     o[:] = np.asarray(d)[..., ::-1]
     cv2.line(o, (0, hh), (W, hh), (255, 255, 255), 10)
-def s5(o, k):   # swipe: the After photo slides in over the Before like an Instagram story
-    for (b, a), cx, rot in ((P1, .31, -4), (P2, .67, 4)):
-        put(o, card(b, 'Before', 400, 500), cx, .53, rot)
-        if k >= 1: put(o, card(a, 'After', 400, 500), cx + (.25 if k == 1 else 0), .53 - (.03 if k == 1 else 0), rot + (12 if k == 1 else 0))
-ST = [('1', 'Flip: photo palat kar After', s1), ('2', 'Slider: line chal kar After dikhaye', s2), ('3', 'Peeche se After bahar aaye', s3),
-      ('4', 'Poori screen: upar Before, neeche After', s4), ('5', 'Swipe: After upar se aa jaaye', s5)]
+def s5(o, k):   # swipe
+    for (b, a), cx, rot in L2:
+        put(o, card(b, 'Before', 320, 375), cx, CY, rot)
+        if k >= 1: put(o, card(a, 'After', 320, 375), cx + (.12 if k == 1 else 0), CY + (.01 if k == 1 else 0), rot + (10 if k == 1 else 0))
+ST = [('1', 'Flip: photo palat kar After', s1), ('2', 'Slider: line chal kar After', s2), ('3', 'Peeche se After bahar aaye', s3),
+      ('4', 'Poori screen: upar Before, neeche After', s4), ('5', 'Swipe: After upar se aaye', s5)]
 def sheet(tiles, title, fn, cols):
     tw, th = 300, 533; rows = (len(tiles) + cols - 1) // cols
     sh = Image.new('RGB', (cols * (tw + 10) + 10, 80 + rows * (th + 60)), (250, 248, 255)); d = ImageDraw.Draw(sh)
