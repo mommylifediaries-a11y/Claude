@@ -17,7 +17,7 @@ w, h = map(int, subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'v:
                                 '-of', 'csv=p=0', src], capture_output=True, text=True).stdout.strip().split(','))
 k = h / 1920                                     # previews were tuned at 1920 high
 SWIRL = range(1201, 1220)                            # v40: the swirl with the orange ring
-SOFT = [range(811, 975), range(1541, 1586)]          # v40: mould pour + corn + sunflower, idli torn open
+SOFT = [range(811, 1029), range(1541, 1586)]          # v40: mould pour + corn + sunflower, idli torn open
 if os.environ.get('SWIRL_F'): SWIRL = range(*[int(x) for x in os.environ['SWIRL_F'].split('-')])   # v38: frames move with the edit
 if os.environ.get('SOFT_F'): SOFT = [range(*[int(x) for x in r.split('-')]) for r in os.environ['SOFT_F'].split(',')]
 cap = np.ones((h, w), np.float32); cap[int(h * 0.84):int(h * 0.92)] = 0; cap = cv2.GaussianBlur(cap, (0, 0), 8 * k)
