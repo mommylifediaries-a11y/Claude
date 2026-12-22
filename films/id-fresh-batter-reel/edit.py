@@ -105,7 +105,7 @@ SEQ = [
     ('sync', 85.05, 88.32),                     # her: "...mera morning rush bhi easily manage ho gaya"
     # v23 (her notes): the silent sofa moment before "ek mom ko" is gone; the pack comes in on "iD Fresh" under her
     # voice and the reel ends on her last word, no longer
-    ('sync', 90.17, 101.21, [(98.10, [(103.48, 3.11, 0.84)])], [97.13]),   # v17 (her pick 8): Udvir on "tiffin khaali aaye"
+    ('sync', 90.17, 101.21, [(98.10, [(103.48, 3.11, 0.84)])], [96.05, 97.13]),   # v47: 96.05 a closer cut on the empty tiffin   # v17 (her pick 8): Udvir on "tiffin khaali aaye"
                       # sofa: "ek mom ko sabse zyada khushi... So moms, do try..."
 ]
 # Her v11 note (the dosa jerk): her reel has cuts the first shot list missed, at 34.03, 49.37, 56.93, 58.67, 66.33 and
@@ -322,7 +322,7 @@ def in_shot(a, b): return lambda pin: not isinstance(pin, str) and a <= pin < b
 def at(x): return lambda pin: not isinstance(pin, str) and abs(pin - x) < 0.03
 TIGHT = {2.10: (0.55, 0.35), 6.95: (0.53, 0.43)}
 # v19 (her note): "Wo fresh, healthy aur tasty ho": the camera steps in on her face on each word, on the beat
-PUNCH = {10.67: ((0.44, 0.36), [(14.18, 1.12), (14.73, 1.24), (15.46, 1.36)])}   # v16: tight framing (x1.2) on her face
+PUNCH = {10.67: ((0.44, 0.36), [(14.15, 1.12), (14.48, 1.24), (15.48, 1.36)])}   # v47: on the measured word onsets   # v16: tight framing (x1.2) on her face
 MOVES_AT = [      # v15 (her v14 note "itne jhatke"): clean cuts like her references, a move only where the scene changes
     # v16, the opening (her talking angles): a reframe on each new thought, a different move on each new angle
     (at(2.10), 'zoomcut', {'z': 1.2, 'f': (0.55, 0.30)}, 10, None),          # -> tight on "ye sawaal toh har mom ko..."
@@ -439,12 +439,19 @@ for k, (pin, n, kind, speed, dz) in enumerate(frames):
     if hit and os.path.exists(hit[0]) and subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_entries',
             'stream=height', '-of', 'csv=p=0', hit[0]], capture_output=True, text=True).stdout.strip() != str(H):
         hit = None                                  # saved at another size (a preview): make it again at this size
-    if hit and pin not in ('SPLIT', 'SPLIT2') and not IDLI_PART(pin) and not (isinstance(pin, float) and 20.8 < pin < 21.5) and os.path.exists(hit[0]):
+    if hit and pin not in ('SPLIT', 'SPLIT2') and not (H > 2000 and os.environ.get('UPSCALED') and pin in ('C45CHUT', 'C46TIFFIN', 'UDVIR')) and not IDLI_PART(pin) and not (isinstance(pin, float) and 20.8 < pin < 21.5) and os.path.exists(hit[0]):
         put(k, tuple(hit)); continue
     f = f'{tmp}/v{k:03d}.mp4'
     hd = DZ if dz else 0
     if pin in ('SPLIT', 'SPLIT2'):      # made after the camera moves (it starts on the last frame of the shot before)
         put(k, (pin, n, 0)); continue
+    UPD = {'C45CHUT': 'chut', 'C46TIFFIN': 'tiff', 'UDVIR': 'udvir'}.get(pin) if isinstance(pin, str) else None
+    if UPD and H > 2000 and os.environ.get('UPSCALED'):   # v47 (her pick): her phone clips made 4K by the AI upscaler
+        d_ = os.path.join(os.environ['UPSCALED'], UPD, 'out')
+        if len([x for x in os.listdir(d_) if x.endswith('.png')]) >= n:
+            run(['ffmpeg', '-v', 'error', '-y', '-framerate', str(FPS), '-i', f'{d_}/%04d.png', '-vf', f'scale={W}:{H},{GRADE}',
+                 '-frames:v', str(n), '-an', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '12', '-pix_fmt', 'yuv420p', f])
+            put(k, (f, n, 0)); continue
     if pin in EXTS:         # her C0316 clips, upright, at their own speed
         src_, ua, ub, crop = EXTS[pin]
         run(['ffmpeg', '-v', 'error', '-y', '-ss', f'{ua:.3f}', '-i', src_, '-vf',
@@ -621,6 +628,8 @@ for k, (f, n, hd) in enumerate(pieces):
         fk = [(round((tp - frames[k][0]) * FPS), zk) for tp, zk in steps]
         pieces[k] = (camera(k, f, n + hd, ('punch', 1.0, 1.03, cx, cy, cx, cy, fk)), n, hd)
         sfx.extend((fstart0[k] + tk / FPS, 'punch', 'beat') for tk, _ in fk)
+    elif abs(frames[k][0] - 96.05) < 0.03:   # v47 (her note): 'tiffin khaali aaye': closer on the empty tiffin in her hand
+        pieces[k] = (camera(k, f, n + hd, ('align', 1.70, 1.72, 0.71, 0.65, 0.71, 0.65)), n, hd)
     elif any(abs(frames[k][0] - t) < 0.03 for t in TIGHT):   # v16: tight framing, still drifting in a little
         cx, cy = next(v for t, v in TIGHT.items() if abs(frames[k][0] - t) < 0.03)
         pieces[k] = (camera(k, f, n + hd, ('tight', 1.20, 1.24, cx, cy, cx, cy)), n, hd)
@@ -746,6 +755,7 @@ BOLD = os.path.join(HERE, 'fonts', 'Poppins-800.ttf')
 SANS = os.path.join(HERE, 'fonts', 'Poppins-700.ttf')
 WHITE, GREEN, SHADE = (255, 255, 255), (14, 92, 64), (4, 40, 28)
 SUBS = [   # (source, from, to in seconds of that file, words, key words)
+    ('P', 0.09, 2.10, 'Roz Subah Tiffin Mein Kya Pack Karna Hai', ''),   # v47: the opening line was missing
     ('P', 2.20, 3.20, 'Ye Sawaal Toh', ''), ('P', 3.28, 4.95, 'Har Mom Ko Pareshaan Karta Hai', 'Pareshaan'),
     ('P', 5.08, 6.62, 'Aur Meri Sabse Badi Problem', 'Problem'), ('P', 6.65, 7.68, 'Ye Ki Udvir Ko', 'Udvir'),
     ('P', 7.70, 9.35, 'Apne Tiffin Mein Roz Variety', 'Variety'), ('P', 9.35, 10.12, 'Chahiye Hoti Hai', ''),
@@ -935,6 +945,9 @@ a, b = shot_t(in_shot(30.37, 31.80)); cap(max(a + 0.1, out_of('V', 22.90)), b, c
 a, b = shot_t(in_shot(34.03, 35.20)); cap(a + 0.1, b, cap_rgba(['Panda Idlis'], C), 0.5, 0.80)
 a, b = (shot_t(lambda p: p == 'C16YEL')[0] if os.environ.get('DOSA_C') else shot_t(in_shot(59.0, 60.57))[0]), shot_t(in_shot(60.57, 63.40))[1]; cap(a + 0.1, b, cap_rgba(['Rainbow Dosa'], C), 0.5, 0.80)
 a, b = shot_t(in_shot(83.33, 85.07)); cap(a + 0.05, b, cap_rgba(['No Preservatives'], C), 0.5, 0.80)
+# v47 (her note): 'Fresh, Healthy, Tasty' flash in one by one on her words, on one line low over her shirt
+for wd, t0, x in (('Fresh', 14.13, 0.24), ('Healthy', 14.46, 0.50), ('Tasty', 15.46, 0.76)):
+    cap(out_of('P', t0), out_of('P', 16.30), cap_rgba([wd], int(H * 0.036)), x, 0.80)
 cap(out_of('P', 69.40), out_of('P', 71.95), cap_rgba(['Consistent Taste & Quality'], C), 0.5, 0.80)
 cap(out_of('P', 85.96), out_of('P', 88.25), cap_rgba(['Morning Rush Sorted'], C), 0.5, 0.80)   # v24: small, up on the wall
 # "tiffin khaali aaye", on Udvir: there is no empty place low in his shot, so above his head
