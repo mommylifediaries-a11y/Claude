@@ -44,6 +44,23 @@ def _print(path, label, TW=300, TH=370):
 # before/after photos fill it, feathered; first the Befores, then on 'transform' the Afters
 SIDES = [(P1 := ('raw/before-after/before-1.png', 'raw/before-after/after-1.jpg')), ('raw/before-after/before-2.png', 'raw/before-after/after-2.jpg')]
 PY0, PY1 = .095, .52          # the panel's photos sit from here down to the wave (faces land below the top safe line)
+def _bg_ink():
+    """deep ink with a soft light in the middle: white and lilac words read on it"""
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32); r = np.hypot((xx - W * .5) / W, (yy - H * .4) / H)
+    k = np.clip(1 - r * 1.6, 0, 1)[..., None]
+    return np.float32([30, 22, 26]) * (1 - k) + np.float32([70, 58, 62]) * k
+def _bg_room():
+    """their own room, blurred and darkened"""
+    p = edit.src_frames('raw/couple-1080p.mp4', 33.0); fr = np.frombuffer(p.stdout.read(W * H * 3), np.uint8).reshape(H, W, 3).astype(np.float32); p.kill()
+    return cv2.GaussianBlur(fr, (0, 0), 45) * .45
+def _bg_black():
+    return np.full((H, W, 3), 14, np.float32)
+def _bg_teal():
+    """the sofa's deep teal, dark"""
+    g = np.linspace(0, 1, H, dtype=np.float32)[:, None, None]
+    return np.float32([70, 58, 18]) * (1 - g) + np.float32([38, 30, 8]) * g
+BGS = {'ink': _bg_ink, 'room': _bg_room, 'black': _bg_black, 'teal': _bg_teal}
+BG = _bg_room
 def _panel(which):
     """her layout: 'Before' and 'After' written at the top; under them the same person, Before on the left, After on the right,
     each photo whole and big (half the width); a soft blurred copy of each photo fills its half behind it"""
@@ -51,7 +68,7 @@ def _panel(which):
     pan = np.zeros((H, W, 3), np.float32); b_, a_ = SIDES[which]; hw = W // 2
     ph, pw = int(H * .535), hw - 30
     g = np.linspace(0, 1, H, dtype=np.float32)[:, None, None]
-    pan[:] = np.float32([255, 240, 246]) * (1 - g) + np.float32([232, 200, 222]) * g   # the theme's soft lilac-white ground
+    pan[:] = BG()   # her note (22 Dec): not purple - the purple words must read on it
     old = dict(themefx.CROP); themefx.CROP.clear()
     for k, path in enumerate((b_, a_)):
         x0 = k * hw
