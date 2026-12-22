@@ -577,7 +577,7 @@ def make_split(k, n, name='SPLIT'):
             x0 = int(min(max(cx * sw - W / 2, 0), sw - W)); y0 = int(min(max(cy * sh - bh / 2, 0), sh - bh))
             f = m / FPS / (b - a)
             mi = (f'minterpolate=fps={FPS}:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1' if f > 1.1 else f'fps={FPS}')
-            raw = subprocess.run(['ffmpeg', '-v', 'error', '-ss', f'{a:.3f}', '-t', f'{b - a:.3f}', '-i', PHONE,
+            raw = subprocess.run(['ffmpeg', '-v', 'error', '-ss', f'{a:.3f}', '-t', f'{b - a + (0.05 if name == "SPLIT" else 0):.3f}', '-i', PHONE,   # v47 QA: read a hair more so the slow-mo never runs a frame short (it held a frame)
                                   '-filter_complex', f'[0:v]scale={sw}:{sh},crop={W}:{bh}:{x0}:{y0},setpts=PTS*{f:.4f},{mi}',
                                   '-frames:v', str(m), '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-'], capture_output=True).stdout
             fr = np.frombuffer(raw, np.uint8).reshape(-1, bh, W, 3)
