@@ -44,82 +44,96 @@ def _icon(d, kind, cx, cy, r, q):
         d.ellipse((cx - r * .55, cy - r * .55, cx + r * .55, cy + r * .55), outline=c, width=wl)
         d.line([(cx - r * .28, cy), (cx - r * .06, cy + r * .22), (cx + r * .3, cy - r * .2)], fill=c, width=wl + q, joint='curve')
 
-# ---------- 64.9 'office, ghar, Udvir': three pills on the wall right of Gagan's head ----------
-PILLS = [('office', 'Office', 64.98, .16), ('home', 'Ghar', 65.86, .235), ('kid', 'Udvir', 66.38, .31)]
-P_END = 69.90; CROWD = 68.95     # 'mushkil'
-def _pill(kind, word):
-    q = 3; h = 112; w = 118 + int(PS(46).getlength(word)) + 40
-    im = Image.new('RGBA', (w * q, h * q)); d = ImageDraw.Draw(im)
-    d.rounded_rectangle((0, 0, w * q - 1, h * q - 1), h * q / 2, fill=(255, 255, 255, 255))
-    r = 42 * q; cx, cy = 16 * q + r, h * q / 2
-    d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=MID + (255,)); _icon(d, kind, cx, cy, r, q)
-    d.text((118 * q, cy), word, font=PS(46 * q), fill=INK + (255,), anchor='lm')
-    return rgba(im.resize((w, h), Image.LANCZOS))
-def pills(o, t, base):
-    if not PILLS[0][2] <= t < P_END: return
-    ko = easeIn(clamp((t - (P_END - .3)) / .3)); kc = v14c._ss((t - CROWD) / .45)
-    def draw(L):
-        for j, (kind, word, t0, y) in enumerate(PILLS):
-            k = clamp((t - t0) / .32)
-            if k <= 0: continue
-            rgb, a = cached(('pill', kind), lambda: _pill(kind, word))
-            cx = W * .725 + W * .35 * ko; cy = H * y + H * .015 * (1 - easeOut(k))
-            cy += (H * .235 - cy) * .45 * kc                                    # 'mushkil': they crowd together and tip
-            rz = (-3, 2, -1)[j] + (9, -7, 6)[j] * kc
-            paste(L, rgb, a, project(a.shape[1], a.shape[0], cx, cy, ry=-30 * (1 - easeOut(k)), rz=rz, sc=.6 + .4 * backOut(k, 1.7)), clamp(k / .2) * (1 - ko), shadow=.35)
-    behind(o, base, edit.person_mask, draw)
-
-# ---------- 73.8-77.66 the split: Avni slides down, three cards in the panel ----------
-S0, S1, S_SHIFT, S_Y = 73.80, 78.05, .22, .37   # her face stays clear of the captions
-CARDS = [('clock', '24x7', 'Support', 73.96), ('chat', '', 'Guidance', 76.14), ('target', '', 'Accountability', 77.08)]
-def _sk(t):
-    if not S0 <= t < S1: return 0.
-    return v14c._ss((t - S0) / .55) * (1 - v14c._ss((t - (S1 - .5)) / .5))
-def split_video(img, t):
-    k = _sk(t)
-    if k <= 0: return img
-    return cv2.warpAffine(img, np.float32([[1, 0, 0], [0, 1, H * S_SHIFT * k]]), (W, H), borderMode=cv2.BORDER_REPLICATE)
-CW_, CH2 = 300, 330
-def _card(kind, big, word):
-    q = 3; im = Image.new('RGBA', (CW_ * q, CH2 * q)); d = ImageDraw.Draw(im)
-    d.rounded_rectangle((0, 0, CW_ * q - 1, CH2 * q - 1), 30 * q, fill=(255, 255, 255, 255))
-    r = 62 * q; cx, cy = CW_ * q / 2, 96 * q
-    d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=MID + (255,)); _icon(d, kind, cx, cy, r, q)
-    if big: d.text((cx, 208 * q), big, font=PS(60 * q), fill=DEEP + (255,), anchor='mm')
-    d.text((cx, (270 if big else 236) * q), word, font=PS((44 if len(word) < 10 else 34) * q), fill=INK + (255,), anchor='mm')
-    return rgba(im.resize((CW_, CH2), Image.LANCZOS))
-_PAN = {}
-def support(o, t, base):
-    k = _sk(t)
-    if k <= 0: return
-    if 'bg' not in _PAN: _PAN['bg'] = v14c.BG().copy() * np.ones((H, W, 3), np.float32)
-    pan = _PAN['bg'].copy()
-    for j, (kind, big, word, t0) in enumerate(CARDS):                    # one card per word
-        kc = clamp((t - t0) / .35)
-        if kc <= 0: continue
-        rgb, a = cached(('scard', word), lambda: _card(kind, big, word))
-        paste(pan, rgb, a, project(CW_, CH2, W * (.2 + .3 * j), H * .195 + H * .02 * (1 - easeOut(kc)), ry=-30 * (1 - easeOut(kc)), sc=(.6 + .4 * backOut(kc, 1.6)) * .98), clamp(kc / .2), shadow=.3)
-    pic = cv2.warpAffine(pan, np.float32([[1, 0, 0], [0, 1, -H * S_Y * (1 - k)]]), (W, H))     # the panel comes down with its curve
+# ---------- her notes (22 Dec): no icons ('looks tech'); my pick, her go: both moments in the split she liked
+# (the video slides down under a wavy lilac edge, an ivory panel above) ----------
+import options_p5 as OP
+TL = (222, 214, 240); TP = (126, 82, 228)
+def _wave(o, base, t, k, y_edge, pan):
+    pic = cv2.warpAffine(pan, np.float32([[1, 0, 0], [0, 1, -H * y_edge * (1 - k)]]), (W, H))     # the panel comes down with its curve
     xs = np.arange(W, dtype=np.float32); ys = np.arange(H, dtype=np.float32)[:, None]
-    e = H * (-.05 + (S_Y + .05) * k) + H * .014 * np.sin(xs / W * 2 * np.pi * 1.1 + t * 2) + H * .007 * np.sin(xs / W * 2 * np.pi * 2.6 - t * 1.4)
+    e = H * (-.05 + (y_edge + .05) * k) + H * .014 * np.sin(xs / W * 2 * np.pi * 1.1 + t * 2) + H * .007 * np.sin(xs / W * 2 * np.pi * 2.6 - t * 1.4)
     mm = np.clip((e[None, :] - ys) / 2.5, 0, 1); ln = np.clip(1 - np.abs(ys - e[None, :]) / 6.0, 0, 1)
     def draw(L):
         L[:] = L * (1 - mm[..., None]) + pic * mm[..., None]
         L[:] = L * (1 - ln[..., None]) + np.float32(MID[::-1]) * ln[..., None]
     behind(o, base, edit.person_mask, draw)
+def _bg():
+    if 'bg' not in _PAN: _PAN['bg'] = v14c.BG().copy() * np.ones((H, W, 3), np.float32)
+    return _PAN['bg'].copy()
+_PAN = {}
+def _k(t, a, b): return 0. if not a <= t < b else v14c._ss((t - a) / .55) * (1 - v14c._ss((t - (b - .5)) / .5))
+
+# 64.9 'office, ghar, Udvir': her own three photos, big, one per word, the word under each
+G0, G1, G_SHIFT, G_Y = 64.80, 69.88, .22, .365   # content inside the Instagram safe top (.12)
+GT = [64.98, 65.86, 66.38]
+def gk(t): return _k(t, G0, G1)
+def _photo(i):
+    rgb, a = OP.rounded(i, 300, 330); return rgb, a
+def photos(o, t, base):
+    k = gk(t)
+    if k <= 0: return
+    pan = _bg()
+    for i, t0 in enumerate(GT):
+        kc = clamp((t - t0) / .35)
+        if kc <= 0: continue
+        rgb, a = cached(('ph5', i), lambda: _photo(i)); cx = W * (.19 + .31 * i)
+        paste(pan, rgb, a, project(300, 330, cx, H * .205 + H * .02 * (1 - easeOut(kc)), ry=-30 * (1 - easeOut(kc)), sc=.6 + .4 * backOut(kc, 1.5)), clamp(kc / .2), shadow=.25)
+        if kc > .4: OP.text(pan, OP.PH[i][1], cx, H * .312, OP.PS(44), INK)
+    _wave(o, base, t, k, G_Y, pan)
+
+# 73.8 '24 by 7 support, guidance and accountability': the template's paper card, one tick per word
+S0, S1, S_SHIFT, S_Y = 73.80, 78.05, .22, .345
+ST = [73.96, 76.14, 77.08]
+def sk(t): return _k(t, S0, S1)
+def _coach(n):
+    cw, ch, q = 760, 440, 2; im = Image.new('RGBA', (cw * q, ch * q)); d = ImageDraw.Draw(im); fold = 70 * q
+    d.polygon([(0, 0), (cw * q - fold, 0), (cw * q, fold), (cw * q, ch * q), (0, ch * q)], fill=(255, 255, 255, 255)); d.polygon([(cw * q - fold, 0), (cw * q - fold, fold), (cw * q, fold)], fill=TL + (255,))
+    d.text((50 * q, 70 * q), 'Your SugarFit coach', font=PS(46 * q), fill=INK + (255,), anchor='lm')
+    for j, w in enumerate(['24x7 support', 'Guidance', 'Accountability']):
+        y = (170 + 92 * j) * q; cx = 76 * q; r = 26 * q
+        if j < n:
+            d.ellipse((cx - r, y - r, cx + r, y + r), fill=TP + (255,)); d.line([(cx - 12 * q, y), (cx - 3 * q, y + 10 * q), (cx + 13 * q, y - 10 * q)], fill=(255, 255, 255, 255), width=7 * q)
+            d.text((124 * q, y), w, font=PS(44 * q), fill=INK + (255,), anchor='lm')
+        else:
+            d.ellipse((cx - r, y - r, cx + r, y + r), outline=TL + (255,), width=4 * q)
+            d.rounded_rectangle((124 * q, y - 9 * q, (124 + 230 - 40 * j) * q, y + 9 * q), 9 * q, fill=(240, 236, 246, 255))
+    return rgba(im.resize((cw, ch), Image.LANCZOS))
+def coach(o, t, base):
+    k = sk(t)
+    if k <= 0: return
+    pan = _bg(); n = sum(t >= x for x in ST)
+    rgb, a = cached(('coach', n), lambda: _coach(n))
+    kc = clamp((t - (S0 + .2)) / .4)
+    paste(pan, rgb, a, project(760, 440, W / 2, H * .225 + H * .02 * (1 - easeOut(kc)), rx=-20 * (1 - easeOut(kc)), rz=-1.5, sc=.8 * (.85 + .15 * backOut(kc, 1.4))), clamp(kc / .2), shadow=.3)
+    _wave(o, base, t, k, S_Y, pan)
+
+# her note (22 Dec): the photos and the coach card felt 'fake n artificial' - no graphics here, only the camera:
+# a small step in on each word, eased, and the camera opens out again (the words are in her captions)
+STEPS = [(64.98, 65.86, 66.38, 68.95, (.40, .33)),    # Gagan: office, ghar, Udvir ... out on 'mushkil'
+         (73.96, 76.14, 77.08, 77.62, (.53, .30))]    # Avni: 24 by 7 support, guidance, accountability ... out on 'with a plan'
+def steps(img, t):
+    for *ts, out, (fx, fy) in STEPS:
+        if not ts[0] <= t < out + .45: continue
+        z = 1 + sum(.045 * v14c._ss((t - a) / .22) for a in ts) * (1 - v14c._ss((t - out) / .45))
+        M = np.float32([[z, 0, W * fx * (1 - z)], [0, z, H * fy * (1 - z)]])
+        return cv2.warpAffine(img, M, (W, H), flags=cv2.INTER_LANCZOS4, borderMode=cv2.BORDER_REFLECT)
+    return img
+def split_video(img, t):
+    s = H * (G_SHIFT * gk(t) + S_SHIFT * sk(t))
+    if s <= 0: return img
+    return cv2.warpAffine(img, np.float32([[1, 0, 0], [0, 1, s]]), (W, H), borderMode=cv2.BORDER_REPLICATE)
 
 def frame(img, t):
-    img = split_video(edit.push(img, t), t); base = img
+    img = steps(edit.push(img, t), t); base = img
     o = img.astype(np.float32)
-    if not gfx.phone(o, t, base):
-        pills(o, t, base); support(o, t, base)
+    gfx.phone(o, t, base)   # the real SugarFit screens on "coaches" and "plan"
     caps13.draw(o, t)
     out = np.clip(o, 0, 255).astype(np.uint8)
     for c, cor in LEAKS.items(): out = v14a.leak(out, t - c, cor)
     return out
 
-SFX = [('pop', 64.98, .3), ('pop', 65.86, .3), ('pop', 66.38, .3), ('whoosh-quick', 69.7, .3),
-       ('whoosh-short', 70.98, .3), ('whoosh-short', 73.72, .35), ('pop', 73.96, .3), ('pop', 76.14, .3), ('pop', 77.06, .3),
+SFX = [('whoosh-quick', 69.85, .25),
+       ('whoosh-short', 70.98, .3), 
        ('whoosh-short', 77.98, .3)]
 
 def render(a, b, dst):
