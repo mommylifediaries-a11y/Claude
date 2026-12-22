@@ -84,9 +84,9 @@ def stamp_into(dst, rgb, a, x, y):
 def centre_into(dst, rgb, a, cx, cy): stamp_into(dst, rgb, a, cx - a.shape[1] / 2, cy - a.shape[0] / 2)
 
 # ---------------- 1. the phone: her screen recordings on a phone that rises in ----------------
-SCREEN_H = int(H * .585); SCREEN_W = int(SCREEN_H * 588 / 1280); BEZEL = int(W * .016)
+SCREEN_H = int(H * .76); SCREEN_W = int(SCREEN_H * 588 / 1280); BEZEL = int(W * .016)   # her note: screens bigger, the focus is the screen
 PH_W, PH_H = SCREEN_W + 2 * BEZEL, SCREEN_H + 2 * BEZEL
-PH_Y = .455   # centre: the phone spans about 14.5 % to 76.5 % of the height, the captions sit below it at 80 %
+PH_Y = .5   # centre: the phone spans about 14.5 % to 76.5 % of the height, the captions sit below it at 80 %
 A_, B_, C_ = 'raw/screen-app-signup.mp4', 'raw/screen-site-test.mp4', 'raw/screen-site-doctors.mp4'
 # groups of screens: [(from, to, [(file, start in file, from, to), ...])]
 PHONE = [
@@ -149,8 +149,8 @@ def phone(out, t, base):
         e = backOut(kin, 1.2); drop = easeIn(kout)
         cy = H * PH_Y + (1 - e) * H * .55 + drop * H * .6
         rx = 22 * (1 - easeOut(kin)) - 18 * drop
-        ry = -6 + 3 * math.sin((t - g0) * .9) + swing      # a slow living drift, like a hand holding it
-        M = project(PH_W, PH_H, W / 2, cy, rx=rx, ry=ry, rz=-1.5 + 1.5 * math.sin((t - g0) * .7))
+        # her note: no floating - the phone stands still, straight
+        M = project(PH_W, PH_H, W / 2, cy, rx=rx, sc=1 + .04 * (1 - easeOut(clamp((t - s0) / .3))) * (i > 0))
         paste(out, img, a, M, clamp(kin * 4) * (1 - kout * .6), shadow=.55, sh_off=.02, sh_blur=.03)
         return True
     return False
