@@ -92,7 +92,7 @@ A_, B_, C_ = 'raw/screen-app-signup.mp4', 'raw/screen-site-test.mp4', 'raw/scree
 PHONE = [
     # (6.18 sugar.fit screenshot removed - her note: the Sachin clip shows there instead)
     # (33.32 app screen removed - her note: it does not make sense there; a big '1 LAKH+' word instead)
-    (51.03, 64.72, [(B_, 3.2, 51.03, 54.74),                                  # "metabolic tests at your home" - what the test includes
+    (51.40, 64.72, [(B_, 3.2, 51.40, 54.74),   # starts a little later so the PDF cross is seen                                  # "metabolic tests at your home" - what the test includes
                     (B_, 17.0, 54.74, 57.12),                                 # "doctors decode the results" - Doctor reviews your history
                     (B_, 20.7, 57.12, 58.57),                                 # "after that, a nutritionist" - Get your personalised plan
                     (A_, 45.2, 58.57, 59.26),                                 # "body" - weight

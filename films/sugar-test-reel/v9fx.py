@@ -44,6 +44,7 @@ def _ring_img():
     s = 400; im = Image.new('RGBA', (s, s)); ImageDraw.Draw(im).ellipse((10, 10, s - 10, s - 10), outline=LP + (255,), width=16)
     return rgba(im)
 def ring(out, cx, cy, k, r, squash=.45):
+    return   # her note: removed (childish)
     """a shock ring that grows and fades (k 0..1)"""
     if not 0 < k < 1: return
     rgb, a = cached('ring', _ring_img); rr = r * (.25 + .75 * easeOut(k)) / 190
@@ -57,6 +58,7 @@ def _star_img():
     col = np.float32(LP[::-1]); rgb = rgb * a[..., None] + col * (1 - a[..., None])
     return rgb, np.clip(a + glow * .8, 0, 1)
 def sparkles(out, pts, t, t0, dur=.55, size=1.):
+    return   # her note: removed (childish)
     """white four-point stars with a purple glow: pop, twist, fade"""
     rgb, a = cached('star', _star_img)
     for i, (x, y) in enumerate(pts):
@@ -71,6 +73,7 @@ def _flash_img():
     a = np.clip(1 - r, 0, 1) ** 2; ray = np.clip(1 - np.minimum(np.abs(xx), np.abs(yy)) / 6, 0, 1) * np.clip(1 - r, 0, 1)
     return np.full((s, s, 3), 255, np.float32), np.clip(a + ray, 0, 1)
 def press_flash(out, x, y, t, t0, size=1.):
+    return   # her note: removed (childish)
     """a press camera flash: a white burst with rays, very short"""
     k = (t - t0) / .28
     if not 0 < k < 1: return
@@ -97,7 +100,7 @@ def slam_word(lay, rgb, a, cx, cy, t, t0, kout=1., hold_grow=.03, t1=None):
     paste(lay, rgb, a, flat(rgb, a, cx, cy, sc), al * kout, shadow=.35, sh_off=.01, sh_blur=.012)
 
 # camera shakes on the hits (time, strength in px)
-HITS = [(21.75, 10), (28.95, 9), (33.6, 18), (38.5, 10), (45.11, 9), (73.92, 14), (74.32, 10), (82.36, 16)]
+HITS = [(50.8, 12), (21.75, 10), (28.95, 9), (33.6, 18), (38.5, 10), (45.11, 9), (73.92, 14), (74.32, 10), (82.36, 16)]
 def shake(o, t):
     dx = dy = 0.
     for th, amp in HITS:
@@ -347,3 +350,47 @@ def monday_today(out, t, mask_fn, base, t0=80.74, t1=83.12, strike=81.61, stamp=
             ring(lay, cx, cy + h_ * .22, (t - stamp - .18) / .55, W * .32)
             sparkles(lay, [(cx - W * .17, cy - H * .06), (cx + W * .16, cy - H * .07), (cx + W * .18, cy + H * .08), (cx - W * .15, cy + H * .085)], t, stamp + .18, size=.9)
     behind(out, base, mask_fn, draw)
+
+# ---------------- 8. "Just hand you a PDF diet chart? Oh no!" ----------------
+def _pdf():
+    w, h = int(W * .3), int(W * .39); im = Image.new('RGBA', (w, h)); d = ImageDraw.Draw(im); fold = int(w * .17)
+    d.polygon([(0, 0), (w - fold, 0), (w, fold), (w, h), (0, h)], fill=WHITE + (255,))
+    d.polygon([(w - fold, 0), (w - fold, fold), (w, fold)], fill=(222, 214, 240, 255))          # folded corner
+    d.rounded_rectangle((w * .08, h * .06, w * .34, h * .14), 10, fill=LP + (255,))
+    d.text((w * .21, h * .1), 'PDF', font=f(F_SANS, h * .055), fill=WHITE + (255,), anchor='mm')
+    d.text((w * .39, h * .1), 'Diet chart', font=f(F_SANS, h * .058), fill=(60, 50, 80, 255), anchor='lm')
+    return rgba(im)
+ROWS = [('Breakfast', 49.37), ('Lunch', 49.55), ('Dinner', 49.73)]
+def pdf(out, t, mask_fn, base, t0=48.94, t1=51.40, cross=50.74):
+    if not t0 <= t < t1: return
+    rgb0, a = cached('pdf', _pdf); h_, w_ = a.shape
+    rgb = rgb0.copy()
+    for j, (lab, ta) in enumerate(ROWS):                               # the rows write themselves in
+        k = clamp((t - ta) / .25)
+        if k <= 0: continue
+        y = h_ * (.24 + .25 * j)
+        lr, la = cached(('row', lab), lambda: rgba(_row(lab, w_)))
+        gfx.stamp_into(rgb, lr, la * k, 0, y)
+        for q in range(2):
+            x1 = w_ * .1 + (w_ * (.8 - .2 * q)) * easeOut(clamp(k * 1.4 - .2 * q))
+            cv2.rectangle(rgb, (int(w_ * .1), int(y + h_ * (.09 + .055 * q))), (int(x1), int(y + h_ * (.115 + .055 * q))), (222, 214, 228), -1)
+    def draw(lay):
+        k = (t - t0) / .5; ko = clamp((t - (t1 - .25)) / .25)
+        cx = W * .8 + (1 - easeOut(k)) * W * .5; cy = H * .205
+        shake_x = math.sin((t - cross) * 60) * 10 * (1 - clamp((t - cross) / .3)) if t >= cross else 0
+        M = project(w_, h_, cx + shake_x, cy + H * .3 * easeIn(ko), ry=-60 * (1 - easeOut(k)) - 8, rz=6 - 14 * (1 - easeOut(k)) + 25 * easeIn(ko))
+        paste(lay, rgb, a, M, clamp(k * 3), shadow=.45, sh_off=.015)
+        r = slam_scale(t, cross, .18)
+        if r:                                                            # a big X slams onto it
+            s, al = r; xr, xa = cached('X', _cross)
+            paste(lay, xr, xa, project(xr.shape[1], xr.shape[0], cx + shake_x, cy + H * .3 * easeIn(ko), rz=25 * easeIn(ko), sc=s), al, shadow=.4)
+    behind(out, base, mask_fn, draw)
+def _row(lab, w):
+    im = Image.new('RGBA', (w, int(w * .1))); ImageDraw.Draw(im).text((w * .1, w * .05), lab, font=f(F_SANS, w * .075), fill=(90, 80, 110, 255), anchor='lm'); return im
+def _cross():
+    s = int(W * .34); im = Image.new('RGBA', (s, s)); d = ImageDraw.Draw(im); lw = int(s * .13)
+    for p in [((s * .12, s * .12), (s * .88, s * .88)), ((s * .88, s * .12), (s * .12, s * .88))]:
+        d.line(p, fill=WHITE + (255,), width=lw + 16)
+    for p in [((s * .12, s * .12), (s * .88, s * .88)), ((s * .88, s * .12), (s * .12, s * .88))]:
+        d.line(p, fill=DEEP + (255,), width=lw)
+    return rgba(im)
