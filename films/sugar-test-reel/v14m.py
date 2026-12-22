@@ -64,16 +64,17 @@ def badge(o, n):
     d.text((45, 45), n, font=ImageFont.truetype('fonts/Inter.ttf', 52), fill=(255, 255, 255), anchor='mm')
     a = np.asarray(im).astype(np.float32); x, y = int(W * .82), int(H * .13); al = a[..., 3:4] / 255
     o[y:y + 90, x:x + 90] = o[y:y + 90, x:x + 90] * (1 - al) + a[..., 2::-1] * al
-outs = []
-for n, fn, sfx in DESIGNS:
-    vid = f'out/v14m-{n}.mp4'; rd = edit.src_frames('raw/couple-1080p.mp4', A)
-    wr = subprocess.Popen(['ffmpeg', '-loglevel', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-', '-c:v', 'libx264', '-crf', '19', '-pix_fmt', 'yuv420p', vid], stdin=subprocess.PIPE)
-    for i in range(int((B - A) * FPS)):
-        t = A + i / FPS; fr = np.frombuffer(rd.stdout.read(W * H * 3), np.uint8).reshape(H, W, 3).copy()
-        o = edit.push(fr, t).astype(np.float32); fn(o, t); caps12.draw(o, t); badge(o, n)
-        wr.stdin.write(np.clip(o, 0, 255).astype(np.uint8).tobytes())
-    wr.stdin.close(); wr.wait(); rd.kill()
-    v14a.SFX = sfx; v14a.mix_audio(A, B, vid, f'out/v14m-{n}-a.mp4'); outs.append(f'out/v14m-{n}-a.mp4')
-open('out/v14m.txt', 'w').write(''.join(f"file '{p.split('/')[-1]}'\n" for p in outs))
-subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', 'out/v14m.txt', '-c', 'copy', 'monday-3d-123.mp4'], check=True)
-print('wrote monday-3d-123.mp4')
+if __name__ == '__main__':
+    outs = []
+    for n, fn, sfx in DESIGNS:
+        vid = f'out/v14m-{n}.mp4'; rd = edit.src_frames('raw/couple-1080p.mp4', A)
+        wr = subprocess.Popen(['ffmpeg', '-loglevel', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-', '-c:v', 'libx264', '-crf', '19', '-pix_fmt', 'yuv420p', vid], stdin=subprocess.PIPE)
+        for i in range(int((B - A) * FPS)):
+            t = A + i / FPS; fr = np.frombuffer(rd.stdout.read(W * H * 3), np.uint8).reshape(H, W, 3).copy()
+            o = edit.push(fr, t).astype(np.float32); fn(o, t); caps12.draw(o, t); badge(o, n)
+            wr.stdin.write(np.clip(o, 0, 255).astype(np.uint8).tobytes())
+        wr.stdin.close(); wr.wait(); rd.kill()
+        v14a.SFX = sfx; v14a.mix_audio(A, B, vid, f'out/v14m-{n}-a.mp4'); outs.append(f'out/v14m-{n}-a.mp4')
+    open('out/v14m.txt', 'w').write(''.join(f"file '{p.split('/')[-1]}'\n" for p in outs))
+    subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', 'out/v14m.txt', '-c', 'copy', 'monday-3d-123.mp4'], check=True)
+    print('wrote monday-3d-123.mp4')

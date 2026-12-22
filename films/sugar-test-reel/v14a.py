@@ -410,7 +410,7 @@ def mix_audio(a, b, vid, dst):
         ins += ['-i', p]; ms = int((tt - a) * 1000)
         fc += f'[{j + 1}]adelay={ms}|{ms},volume={v}[s{j}];'; mix += f'[s{j}]'
     subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', vid] + ins + ['-filter_complex', f'{fc}{mix}amix=inputs={len(SFX) + 1}:normalize=0[a]',
-                    '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-shortest', dst], check=True)
+                    '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-ar', '44100', '-b:a', '192k', '-shortest', dst], check=True)
     print('wrote', dst)
 
 if __name__ == '__main__':

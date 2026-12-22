@@ -8,7 +8,7 @@
 Real speech times from faster-whisper (see caps12)."""
 import subprocess, sys, numpy as np, cv2
 from PIL import Image, ImageDraw, ImageFont
-import edit, caps12, v9fx, v14a
+import edit, caps12, v9fx, v14a, v14m
 from gfx import W, H, paste, project, clamp, easeOut, easeIn, backOut
 from themefx import rgba, behind, lift
 from v14a import cached, grid_panel, logo_top, leak, MID, INK
@@ -87,7 +87,7 @@ def frame(img, t):
     v9fx.scale_group(o, t, P, base)        # her weight meter
     purple_wall(o, t, P, base)
     logo_top(o, t, WALL[0] + .05, WALL[1])
-    side_icons(o, t)   # her note: graphics only on '25 kgs in 4 months' and the Monday line
+    v14m.notes(o, t)   # her pick (22 Dec): 3D sticky notes for the Monday line, Fri/Sat/Sun ticked, Monday falls
     if not WALL[0] <= t < WALL[1]: caps12.draw(o, t)   # her note: SugarFit at the top only
     out = np.clip(o, 0, 255).astype(np.uint8)
     for c, cor in LEAKS.items(): out = leak(out, t - c, cor)
@@ -95,7 +95,7 @@ def frame(img, t):
 
 SFX = [('pop-hard', 20.36, .4), ('tick1', 20.62, .2), ('ding1', 21.62, .25),
        ('whoosh-quick', 23.55, .3), ('pop', 24.05, .3), ('whoosh-short', 24.5, .3),
-       ('pop', 27.85, .3), ('pop', 28.38, .3), ('click-soft', 28.95, .35), ('click-soft', 29.2, .35), ('click-soft', 29.45, .35)]
+       ('pop', 27.8, .25), ('pop', 28.05, .25), ('pop', 28.3, .25), ('pop', 28.6, .25), ('paper-fast', 28.95, .4)]
 
 def render(a, b, dst):
     vid = 'out/v14b-video.mp4'
