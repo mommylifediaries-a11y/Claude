@@ -577,7 +577,7 @@ def make_split(k, n, name='SPLIT'):
             x0 = int(min(max(cx * sw - W / 2, 0), sw - W)); y0 = int(min(max(cy * sh - bh / 2, 0), sh - bh))
             f = m / FPS / (b - a)
             mi = (f'minterpolate=fps={FPS}:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1' if f > 1.1 else f'fps={FPS}')
-            raw = subprocess.run(['ffmpeg', '-v', 'error', '-ss', f'{a:.3f}', '-t', f'{b - a:.3f}', '-i', PHONE,
+            raw = subprocess.run(['ffmpeg', '-v', 'error', '-ss', f'{a:.3f}', '-t', f'{b - a + (0.05 if name == "SPLIT" else 0):.3f}', '-i', PHONE,   # v47 QA: read a hair more so the slow-mo never runs a frame short (it held a frame)
                                   '-filter_complex', f'[0:v]scale={sw}:{sh},crop={W}:{bh}:{x0}:{y0},setpts=PTS*{f:.4f},{mi}',
                                   '-frames:v', str(m), '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-'], capture_output=True).stdout
             fr = np.frombuffer(raw, np.uint8).reshape(-1, bh, W, 3)
@@ -767,6 +767,7 @@ SUBS = [   # (source, from, to in seconds of that file, words, key words)
     ('V', 9.86, 10.58, "It's So Convenient", 'Convenient'), ('V', 10.60, 11.75, 'Ki Mujhe Baar Baar', ''),
     ('V', 11.76, 12.75, 'Batter Banane Ki', ''), ('V', 12.76, 14.30, 'Tension Hi Nahi Rehti', 'Tension'),
     ('V', 21.42, 23.05, 'Main Bana Rahi Hoon', ''), ('V', 23.13, 24.03, 'Mere Special', 'Special'),
+    ('O', 34.27, 35.86, 'Sunflower Idlis, Panda Idlis', ''), ('O', 35.98, 37.12, 'And My Rainbow Dosa', ''),   # v47: were missing
     ('V', 38.45, 39.68, 'Batter Mein Itni Saari Varieties', 'Varieties'), ('V', 39.80, 41.50, 'Aur Mere Bachche Ke', ''),
     ('V', 41.60, 43.13, 'Regular Breakfast Aur Lunch', 'Breakfast'), ('V', 43.31, 44.60, 'Ban Jaate Hain More Exciting', 'Exciting'),
     ('V', 45.69, 47.13, 'Mujhe iD Par Isliye Trust Hai', 'Trust'), ('V', 47.25, 47.88, 'Ki Iska Batter', ''),
@@ -783,7 +784,8 @@ SUBS = [   # (source, from, to in seconds of that file, words, key words)
 
 
 def out_of(src, t):
-    """output time of second t of her phone reel (src P) or voice-over (V), from the sound pieces"""
+    """output time of second t of her phone reel (src P) or voice-over (V), from the sound pieces; O: already output time"""
+    if src == 'O': return t
     src, acc, nxt = (PHONE if src == 'P' else VO), 0.0, None
     for s, a, ln in sounds:
         if s == src and a - 1e-3 <= t <= a + ln + 1e-3: return acc + t - a
