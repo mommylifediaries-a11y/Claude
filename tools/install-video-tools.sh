@@ -11,7 +11,7 @@ LOGS=$T/logs
 STATUS=$LOGS/status.txt
 mkdir -p "$LOGS" "$HOME/.claude/skills"
 
-venv_has() { ls -d "$T/$1/.venv/lib/python3.11/site-packages/$2" >/dev/null 2>&1; }
+venv_has() { compgen -G "$T/$1/.venv/lib/python3.11/site-packages/$2" >/dev/null; }
 plugin_has() { grep -q "\"$1\"" "$HOME/.claude/plugins/installed_plugins.json" 2>/dev/null; }
 # Clone into a temporary name first, so a broken download is never mistaken for a finished one.
 clone() { [ -d "$2" ] || { rm -rf "$2.part"; git clone -q --depth 1 "$1" "$2.part" && mv "$2.part" "$2"; }; }
@@ -29,7 +29,7 @@ has_mmaudio() { venv_has MMAudio torch && venv_has MMAudio 'mmaudio*.dist-info';
 do_mmaudio() {
   clone https://github.com/hkchengrex/MMAudio.git "$T/MMAudio" && cd "$T/MMAudio" &&
   uv venv -q --clear --python 3.11 .venv &&
-  uv pip install -q --python .venv/bin/python torch torchvision torchaudio &&
+  uv pip install -q --python .venv/bin/python torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cpu &&
   uv pip install -q --python .venv/bin/python -e .
 }
 
@@ -57,7 +57,9 @@ has_realesrgan() { venv_has realesrgan realesrgan && [ -f "$T/realesrgan/.ready"
 do_realesrgan() {
   mkdir -p "$T/realesrgan/weights" && cd "$T/realesrgan" && uv venv -q --clear --python 3.11 .venv &&
   uv pip install -q --python .venv/bin/python torch torchvision --index-url https://download.pytorch.org/whl/cpu &&
-  uv pip install -q --python .venv/bin/python realesrgan "numpy<2" opencv-python-headless &&
+  uv pip install -q --python .venv/bin/python "setuptools<70" wheel cython "numpy<2" &&
+  # basicsr's build needs torch; without this it downloads the huge graphics-card version just to build
+  uv pip install -q --python .venv/bin/python --no-build-isolation realesrgan "numpy<2" opencv-python-headless &&
   sed -i 's/from torchvision.transforms.functional_tensor import/from torchvision.transforms.functional import/' .venv/lib/python3.11/site-packages/basicsr/data/degradations.py &&
   R=https://github.com/xinntao/Real-ESRGAN/releases/download &&
   curl -sSfL -o weights/RealESRGAN_x4plus.pth $R/v0.1.0/RealESRGAN_x4plus.pth &&
@@ -109,9 +111,7 @@ one() {
   for try in 1 2; do ( "do_$1" ) </dev/null >"$LOGS/$1.log" 2>&1; "has_$1" && break; done
   if "has_$1"; then echo "ready $1 ($((SECONDS-s))s)" >> "$STATUS"; else echo "FAILED $1 (see $LOGS/$1.log)" >> "$STATUS"; fi
 }
-# Everything light at once; the two big PyTorch ones after each other.
-for t in $ALL; do case $t in mmaudio|realesrgan) ;; *) one "$t" & ;; esac; done
-{ one mmaudio; one realesrgan; } &
+for t in $ALL; do one "$t" & done
 wait
 echo "done in ${SECONDS}s" >> "$STATUS"
 cat "$STATUS"
