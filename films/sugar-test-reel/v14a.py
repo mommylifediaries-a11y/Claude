@@ -151,7 +151,8 @@ def _thumbs():
         def clip(p, t):
             r = subprocess.run(['ffmpeg', '-loglevel', 'error', '-ss', str(t), '-i', p, '-frames:v', '1', '-f', 'image2pipe', '-vcodec', 'png', '-'], capture_output=True).stdout
             return cv2.imdecode(np.frombuffer(r, np.uint8), 1)
-        return [fit(cv2.imread('raw/insta/t1-diabetes-plan.jpg')), fit(cv2.imread('raw/insta/t2-sachin-point.jpg')), fit(cv2.imread('raw/insta/t3-new-mission.jpg'))]   # her pick: real SugarFit reels from her Instagram search
+        return [fit(cv2.imread('raw/insta/t1-diabetes-plan.jpg')), fit(cv2.imread('raw/insta/t2-sachin-point.jpg')), fit(cv2.imread('raw/insta/t3-new-mission.jpg')),
+                fit(cv2.imread('raw/insta/t4-phone.jpg')), fit(cv2.imread('raw/insta/t6-new-avatar.jpg')), fit(cv2.imread('raw/insta/t5-cake.jpg'))]   # her pick: real SugarFit reels from her Instagram search
         return [fit(clip('raw/screen-site-doctors.mp4', 1.0)), _post_thumb(), fit(cv2.imread('raw/before-after/after-1.jpg')),
                 fit(clip('raw/screen-site-test.mp4', 1.0)), fit(cv2.imread('raw/before-after/after-2.jpg')), fit(clip('raw/screen-app-signup.mp4', 1.0))]
     return cached('thumbs', mk)
@@ -184,7 +185,7 @@ def tile_img(i):
         return rgba(out)
     return cached(('tile', i), mk)
 G0, G1, TILES = 7.35, 11.95, 10.25
-PANEL_END = 8.6
+PANEL_END = 10.3   # her note: SugarFit stays till 0:10
 def reels_wall(o, t, P, base):
     if not G0 <= t < G1: return
     k = clamp((t - G0) / .3); ko = clamp((t - (G1 - .25)) / .25)
@@ -204,14 +205,14 @@ def reels_wall(o, t, P, base):
             A = (pa[seg] * fade[seg])[..., None] * vis
             L[y0:y0 + hh] = L[y0:y0 + hh] * (1 - A) + prgb[seg] * A
         # three columns of reel tiles flip in one after another
-        for j in range(3):   # one row, inside the safe area
-            col, row = j, 0
+        for j in range(6):   # her note: keep the full feed as before (2 rows of 3)
+            col, row = j % 3, j // 3
             tj = TILES + .1 + .06 * j
             kj = clamp((t - tj) / .3)
             if kj <= 0: continue
             rgb, a = tile_img(j)
-            cx = W * (.22 + .28 * col); cy = H * .2
-            M = project(300, 400, cx, cy, rx=-70 * (1 - backOut(kj)), sc=.72)
+            cx = W * (.2 + .3 * col); cy = H * (.095 + .19 * row)
+            M = project(300, 400, cx, cy, rx=-70 * (1 - backOut(kj)), sc=.82)
             paste(L, rgb, a, M, clamp(kj * 3) * vis, shadow=.3)
     behind(o, base, P, draw)
 
@@ -238,7 +239,7 @@ def insta_pop(o, t, t0=10.38, t1=11.95):
     if not t0 <= t < t1: return
     rgb, a = insta_tile(); k = clamp((t - t0) / .32); ko = clamp((t - (t1 - .2)) / .2)
     bob = math.sin((t - t0) * 3) * H * .004
-    M = project(a.shape[1], a.shape[0], W * .615, H * .14 + bob, ry=-14, rx=8, rz=8 - 6 * (1 - backOut(k)), sc=.42 * backOut(k, 2.2) * (1 - .3 * easeIn(ko)) + 1e-3)   # on the corner of the middle reel
+    M = project(a.shape[1], a.shape[0], W * .5, H * .215 + bob, ry=-14, rx=8, rz=-6 + 6 * (1 - backOut(k)), sc=.62 * backOut(k, 2.2) * (1 - .3 * easeIn(ko)) + 1e-3)
     paste(o, rgb, a, M, clamp(k * 4) * (1 - ko))
 
 # ---------------- 4. ??? doodles by Gagan's head ----------------
@@ -247,12 +248,12 @@ def qmarks():
         im = Image.new('RGBA', (360, 300)); d = ImageDraw.Draw(im)
         fo = f('InstrumentSerif-Italic.ttf', 170)
         for i, (x, y, r) in enumerate([(30, 70, -12), (130, 30, 4), (235, 80, 14)]):
-            t = Image.new('RGBA', (140, 200)); ImageDraw.Draw(t).text((70, 100), '?', font=fo, fill=WHITE + (255,), anchor='mm')
+            t = Image.new('RGBA', (140, 200)); ImageDraw.Draw(t).text((70, 100), '?', font=fo, fill=MID + (255,), anchor='mm')
             im.alpha_composite(t.rotate(r, resample=Image.BICUBIC), (x, y))
-        d.line((40, 270, 75, 240), fill=WHITE + (255,), width=7); d.line((95, 285, 110, 248), fill=WHITE + (255,), width=7)   # little dashes
-        return lift(*rgba(im), blur=10, op=.5, dy=5)
+        d.line((40, 270, 75, 240), fill=MID + (255,), width=7); d.line((95, 285, 110, 248), fill=MID + (255,), width=7)   # little dashes
+        return lift(*rgba(im), blur=10, op=.25, dy=5)
     return cached('qm', mk)
-Q0, Q1 = 11.95, 13.96
+Q0, Q1 = 12.1, 14.2   # her note: the ??? come first, while the picture is still in colour
 def doodles(o, t):
     if not Q0 <= t < Q1: return
     rgb, a = qmarks()
@@ -316,7 +317,7 @@ def logo_parts():
         ic = rgba(icon); nm = lift(*rgba(name), blur=14, op=.14, dy=7)
         return ic, nm, cut, im.height
     return cached('logoparts', mk)
-def logo_top(o, t, t0=7.45, t1=8.45):
+def logo_top(o, t, t0=7.45, t1=10.25):
     """her note: the logo animated - the round icon spins in 3D and lands, then the name opens out beside it"""
     if not t0 <= t < t1: return
     (irgb, ia), (nrgb, na), cut, lh = logo_parts()
@@ -353,8 +354,8 @@ def logo_top(o, t, t0=7.45, t1=8.45):
 # ---------------- the frame ----------------
 LEAKS = {1.26: (1, 0), 4.75: (0, 0), 14.30: (1, .1)}
 BLOOM = []   # her note: no haze at 3.5
-WIPE = [12.45]   # her note: no haze; 7.35 is a plain cut, the purple wall is the move
-BW = (11.9, 12.55)
+WIPE = []   # her note: no haze; 7.35 is a plain cut, the purple wall is the move
+BW = (12.9, 14.12)   # her note: grey on 'kaam karta bhi hai ya nahi' (said 12.95-13.95); colour comes back under the light leak at 14.3
 def frame(img, t):
     b = edit.broll(t)
     img = b if b is not None else edit.push(img, t)
@@ -365,19 +366,22 @@ def frame(img, t):
         reels_wall(o, t, P, base)
         logo_top(o, t)   # her note: the SugarFit logo at the top of the purple wall when the name is said
         insta_pop(o, t)
-        doodles(o, t)
+        # (the ??? are drawn after the grey, so they keep their colour)
         # her note: the Riya pill is not needed
+    if BW[0] <= t < BW[1] + .2:   # her note: only lightly grey; the captions and ??? keep their colour
+        o = grey(np.clip(o, 0, 255).astype(np.uint8), .6 * clamp((t - BW[0]) / .15) * (1 - clamp((t - BW[1]) / .2))).astype(np.float32)
     if not 7.35 <= t < 8.18: caps12.draw(o, t)   # her note: SugarFit at the top only, not again at the bottom
     out = np.clip(o, 0, 255).astype(np.uint8)
-    if BW[0] <= t < BW[1] + .2: out = grey(out, clamp((t - BW[0]) / .06) * (1 - clamp((t - BW[1]) / .2)))
+    if b is None and Q0 <= t < Q1:
+        oq = out.astype(np.float32); doodles(oq, t); out = np.clip(oq, 0, 255).astype(np.uint8)
     for c, cor in LEAKS.items(): out = leak(out, t - c, cor)
     for c in BLOOM: out = bloom(out, t - c)
     for c in WIPE: out = colour_wipe(out, t - c)
     return out
 
 SFX = [('whoosh-short', 1.10, .35), ('whoosh-quick', 4.62, .35), 
-       ('whoosh-quick', 7.42, .3), ('pop', 7.97, .3), ('whoosh-quick', 10.22, .25), ('pop-bubble', 10.40, .45), ('tick', 10.35, .25), ('tick', 10.5, .25),
-       ('impact-bass-1', 11.90, .3), ('pop', 12.0, .35), ('sweep', 12.42, .3), ('whoosh', 14.15, .3)]
+       ('whoosh-quick', 7.42, .3), ('pop', 7.97, .3), ('whoosh-quick', 10.22, .25), ('pop-bubble', 10.40, .45),
+       ('pop', 12.1, .35), ('impact-bass-1', 12.9, .25), ('whoosh', 14.15, .3)]
 
 def render(a, b, dst):
     vid = 'out/v14a-video.mp4'
