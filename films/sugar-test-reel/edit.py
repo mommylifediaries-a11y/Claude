@@ -7,7 +7,7 @@
 #        python edit.py still T [T ...]        -> out/still-T.jpg
 import math, os, subprocess, sys, numpy as np, cv2
 from PIL import Image, ImageDraw, ImageFont
-import gfx, fxref, capstyle, themefx, v9fx, v10fx
+import gfx, fxref, capstyle, themefx, v9fx, v10fx, transfx
 
 HERE = os.path.dirname(os.path.abspath(__file__)); os.chdir(HERE)
 FONTS = '../screen-time-talk/fonts/'
@@ -34,9 +34,10 @@ def shot_of(t): return max(i for i in range(len(CUTS) - 1) if CUTS[i] <= t + 1e-
 BROLL = [('raw/IMG_1885.mov', 0.6, 1.26, 3.50), ('raw/IMG_1885.mov', 2.9, 4.75, 7.35)]   # 2nd: "Oh, this is SugarFit!" - same phone shot, pushing in on Sachin's arm (her note)    # "what's on Sachin Tendulkar's arm?" - the Instagram post on the phone
 
 # transitions on the cuts (most cuts stay plain, as in her edit)
-TRANS = {1.26: 'punch', 3.50: 'punch', 4.75: 'punch', 7.35: 'punch', 83.23: 'flash', 86.03: 'leak', 92.93: 'blur',
+TRANS = {1.26: 'punch', 3.50: 'punch', 4.75: 'punch', 7.35: 'punch', 86.03: 'leak', 92.93: 'blur',   # her rule: no flash (83.23 is a plain cut now)
          29.78: 'leak', 31.10: 'leak',                                   # her note: the push on Gagan is cut out (29.78-30.88), a light leak over the join
-         14.30: 'whip', 24.60: 'whip', 38.30: 'whip', 47.70: 'whip', 69.93: 'whip', 80.10: 'whip'}   # her pick (F, 22 Dec): whip-blur cuts
+         # her pick (22 Dec): transitions 1, 2, 3 from transitions-sample.mp4 (4, 5, 6 not okay); the slow 9-frame whip is gone
+         14.30: 't2', 24.60: 't1', 38.30: 't3', 47.70: 't1', 69.93: 't2', 80.10: 't1'}
 CUT_OUT = (29.78, 30.88)
 
 # ---------------- running English captions (timed to the words they say) ----------------
@@ -178,9 +179,12 @@ def push(img, t):
     M = np.float32([[z, 0, px - z * px], [0, z, py - z * py]])
     return cv2.warpAffine(img, M, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
 
+_TST = {}
 def transition(img, t):
     for c, kind in TRANS.items():
         d = t - c
+        if kind in ('t1', 't2', 't3') and -.15 <= d < .25:    # 1 hard cut + punch-in, 2 fast whip, 3 zoom-blur push
+            img = transfx.apply({'t1': 'punch', 't2': 'whip', 't3': 'zoomblur'}[kind], img, round(d, 4), _TST.setdefault(c, {}))
         if kind == 'whip' and -.15 <= d < .15:          # fast flicked pan, out then in
             k = (d + .15) / .3; off = (ease(k) - (0 if k < .5 else 1)) * W * .9
             px = int(W * .25 * math.sin(math.pi * k)) * 2 + 1
