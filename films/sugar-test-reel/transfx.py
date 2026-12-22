@@ -84,3 +84,47 @@ def apply(kind, img, d, st, word='SERIOUSLY?', spot=(.42, .32)):
             lvl = .18 + .82 * (light * (1 - .3 * (1 - k)) + k * k * (1 - light))
             img = (img * np.clip(lvl, 0, 1)[..., None]).astype(np.uint8)
     return img
+
+# ---------------- cut-out 3D transitions (her ask, 22 Dec: "I move away in 3D and the next one comes") ----------------
+import gfx
+BGC = (246, 236, 250)        # very light lavender behind the 3D moves
+def easeIO(k): k = clamp(k); return 2 * k * k if k < .5 else 1 - (-2 * k + 2) ** 2 / 2
+
+def _P(out, img, M, vis=1., shadow=.35, a=None):
+    rgb = img.astype(np.float32); a = np.ones(img.shape[:2], np.float32) if a is None else a
+    gfx.paste(out, rgb, a, M, vis, shadow=shadow)
+
+def apply3d(kind, img, d, st, mask_fn, dur=.45):
+    """img: the frame at c + d (uint8). Before the cut nothing changes; after it the last frame before the cut is animated away."""
+    if d < 0: st['last'] = img; return img
+    if d >= dur or 'last' not in st: return img
+    A = st['last']; k = d / dur; e = easeIO(k)
+    if kind in ('cutfly', 'cutfall', 'cutpop') and 'm' not in st:
+        st['m'] = cv2.GaussianBlur(mask_fn(A).astype(np.float32), (0, 0), 1.5)
+    out = np.zeros((H, W, 3), np.float32) + BGC
+    if kind == 'flip':                       # C1 the whole screen turns over like a card; the next shot is on its back
+        if k < .5: _P(out, A, gfx.project(W, H, W / 2, H / 2, ry=-88 * easeIn(k * 2), sc=1 - .12 * math.sin(math.pi * k)))
+        else: _P(out, img, gfx.project(W, H, W / 2, H / 2, ry=88 * (1 - easeOut((k - .5) * 2)), sc=1 - .12 * math.sin(math.pi * k)))
+    elif kind == 'cube':                     # C2 the screen turns like a cube to the next face
+        x = W * (1 - e)
+        _P(out, img, gfx.project(W, H, x, H / 2, ry=-85 * (1 - e), anchor=(0, .5), sc=.96 + .04 * abs(2 * e - 1)), shadow=0)
+        _P(out, A, gfx.project(W, H, x, H / 2, ry=85 * e, anchor=(1, .5), sc=.96 + .04 * abs(2 * e - 1)), shadow=0)
+    elif kind == 'doors':                    # C3 the shot splits in the middle and opens like two doors
+        out[:] = zoom(img, 1.08 - .08 * e)
+        hw = W // 2; L, R = A[:, :hw], A[:, hw:]
+        _P(out, L, gfx.project(hw, H, 0, H / 2, ry=-100 * e, anchor=(0, .5)), shadow=.4)
+        _P(out, R, gfx.project(W - hw, H, W, H / 2, ry=100 * e, anchor=(1, .5)), shadow=.4)
+    elif kind == 'cutfly':                   # C4 cut-out: the people lift off the frame and fly out sideways in 3D, the next shot is behind
+        out[:] = zoom(img, 1.06 - .06 * e)
+        M = gfx.project(W, H, W / 2 - W * 1.25 * easeIn(k), H / 2, ry=-55 * easeIn(k), rz=-6 * e, sc=1 + .08 * math.sin(math.pi * min(1, k * 1.6)))
+        _P(out, A, M, shadow=.5, a=st['m'])
+    elif kind == 'cutfall':                  # C5 cut-out: the people tip back like a cardboard stand-up and fall flat
+        out[:] = zoom(img, 1.06 - .06 * e)
+        M = gfx.project(W, H, W / 2, H, rx=-86 * easeIn(k), anchor=(.5, 1))
+        _P(out, A, M, shadow=.45, a=st['m'])
+    elif kind == 'cutpop':                   # C6 cut-out: the people pop forward off the old room, the room changes behind, then they slide off
+        out[:] = img
+        if k < .55: M = gfx.project(W, H, W / 2, H / 2, sc=1 + .1 * easeOut(k / .55))
+        else: kk = (k - .55) / .45; M = gfx.project(W, H, W / 2 + W * 1.2 * easeIn(kk), H / 2, ry=40 * easeIn(kk), sc=1.1)
+        _P(out, A, M, shadow=.55, a=st['m'])
+    return np.clip(out, 0, 255).astype(np.uint8)
