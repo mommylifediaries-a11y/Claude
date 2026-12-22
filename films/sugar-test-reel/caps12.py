@@ -16,10 +16,10 @@ LINES = [
     (13.96, 15.00, 'Arre aapko *Riya* yaad hai?'), (15.00, 16.10, 'meri college friend?'),
     (16.26, 17.40, 'Haan haan, tumhari'), (17.40, 19.30, 'best friend *Riya*, yaad hai'),
     (19.30, 20.36, "She's *lost*"), (20.36, 22.02, '*25 kgs* in *4 months*'), (22.02, 23.55, '*literally* with'),
-    (23.55, 24.50, '*SugarFit*'), (24.50, 25.39, '*Seriously?*'),
+    (23.55, 24.50, '@SugarFit'), (24.50, 25.39, '*Seriously?*'),
     (25.39, 26.29, 'Batao, ek hum hain'), (26.29, 27.72, 'jinka *Monday* ka diet plan'), (27.72, 29.78, '*Monday* tak nahi pahunchta'),
     (30.88, 32.83, "it's just not about *Riya*"), (32.83, 34.40, '*1 lakh* se zyada logon ne'),
-    (34.40, 36.88, 'apni *health* transform ki hai'), (36.88, 38.04, 'with *SugarFit*'),
+    (34.40, 36.88, 'apni *health* transform ki hai'), (36.88, 38.04, 'with @SugarFit'),
     (38.04, 39.47, 'Aur toh aur, they were also'), (39.47, 40.42, '*awarded* at the'),
     (40.42, 42.65, 'Times Network *HealthVerse*'), (42.65, 43.68, 'Summit and *Awards 2026*'),
     (43.68, 45.11, 'where Union Minister'), (45.11, 45.95, '*JP Nadda* ji'), (45.95, 47.38, 'presented the *award*'),
@@ -35,7 +35,7 @@ LINES = [
     (81.47, 83.06, 'Ab Monday wale *excuses* band'), (83.06, 83.58, '*Done!*'), (83.58, 85.78, '*2027* resolution decided'),
     (85.78, 86.91, 'Being *parents*,'), (86.91, 89.00, 'managing *home, work* and *kids*'), (89.00, 90.40, 'kai baar apni *health* ko'),
     (90.40, 92.80, '*prioritize* karna mushkil ho jaata hai'), (92.80, 94.44, 'But with right *guidance and support*'),
-    (94.44, 94.98, 'by *SugarFit*'), (94.98, 96.47, "You don't have to *figure out*"), (96.47, 97.85, 'everything on your *own*'),
+    (94.44, 94.98, 'by @SugarFit'), (94.98, 96.47, "You don't have to *figure out*"), (96.47, 97.85, 'everything on your *own*'),
 ]
 
 def _parts(text):
@@ -52,7 +52,7 @@ def _img(text):
     sp = fo.getlength(' '); words = _parts(text)
     lines, cur, cw = [], [], 0
     for w, k in words:
-        lw = LOGO_W if 'SugarFit' in w else fo.getlength(w)
+        lw = LOGO_W if w.startswith('@') else fo.getlength(w)
         if cur and cw + sp + lw > MAXW: lines.append(cur); cur, cw = [], 0
         cur.append((w, k, lw)); cw += (sp if len(cur) > 1 else 0) + lw
     lines.append(cur)
@@ -61,7 +61,7 @@ def _img(text):
     for j, ln in enumerate(lines):
         x = (wd - (sum(l[2] for l in ln) + sp * (len(ln) - 1))) / 2
         for w, k, lw in ln:
-            if 'SugarFit' in w:                      # her note: the logo stands in for the word (not twice)
+            if w.startswith('@'):                    # her note: the logo stands in for the word (not twice), only at 23.5 / 37.3 / 94.5
                 lg = _logo_pill(); im.alpha_composite(lg, (int(x), int(30 + j * lh + SIZE * .62 - lg.height / 2)))
             else: d.text((x, 30 + j * lh), w, font=fo, fill=(KEY if k else WHITE) + (255,))
             x += lw + sp
@@ -75,13 +75,16 @@ def _logo_pill():
     pill = Image.new('RGBA', (LOGO_W, lg.height + 30)); ImageDraw.Draw(pill).rounded_rectangle((0, 0, LOGO_W - 1, pill.height - 1), pill.height // 2, fill=(255, 255, 255, 255))
     pill.alpha_composite(lg, (22, 15)); return pill
 
+_DARK = {}
 def draw(out, t):
     for t0, t1, text in LINES:
         if t0 <= t < t1:
             rgb, a = cached(('cap12', text), lambda: _img(text))
             k = easeOut(clamp((t - t0) / .12))
             import gfx
-            if any(g0 <= t < g1 for g0, g1, _ in gfx.PHONE):      # over the white phone screen: a soft dark card behind the words
+            h, w = a.shape; y0 = int(CY - h / 2); x0 = int(W * .5 - w / 2)
+            reg = cv2.cvtColor(out[max(0, y0):y0 + h, max(0, x0):x0 + w].astype(np.uint8), cv2.COLOR_BGR2GRAY)
+            if _DARK.setdefault(t0, any(g0 <= t < g1 for g0, g1, _ in gfx.PHONE) or t < 6.2 or reg.std() > 45 or reg.mean() > 175):   # busy or bright behind: a soft dark card (decided once per line: no flicker)
                 h, w = a.shape; bx = np.zeros((h, w), np.float32)
                 cv2.rectangle(bx, (14, 18), (w - 14, h - 14), 1, -1); bx = cv2.GaussianBlur(bx, (0, 0), 8) * .55
                 paste(out, np.zeros((h, w, 3), np.float32) + (60, 25, 45), bx, flat(rgb, a, W * .5, CY))

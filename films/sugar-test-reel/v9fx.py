@@ -252,10 +252,34 @@ def _card(path, label):
     d.rounded_rectangle((cx - tw / 2 - 20, ly - 21, cx + tw / 2 + 20, ly + 21), 21, fill=(LP if label == 'AFTER' else GREY) + (255,))
     d.text((cx, ly), label, font=fo, fill=WHITE + (255,), anchor='mm')
     return rgba(im)
+def _bigcard(pair):
+    """her note (22 Dec): the before/after was too small - one big card, the two photos side by side"""
+    pw, ph, B, LH = int(W * .33), int(H * .2), 14, 64
+    im = Image.new('RGBA', (2 * pw + 3 * B, ph + 2 * B + LH)); d = ImageDraw.Draw(im)
+    d.rounded_rectangle((0, 0, im.width - 1, im.height - 1), 30, fill=WHITE + (255,))
+    for i, (path, lab) in enumerate(zip(PAIRS[pair], ('BEFORE', 'AFTER'))):
+        m = Image.new('L', (pw, ph), 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, pw - 1, ph - 1), 20, fill=255)
+        x = B + i * (pw + B); im.paste(_fit(path, pw, ph), (x, B), m)
+        fo = f(F_SANS, 38); tw = d.textlength(lab, font=fo); cx = x + pw / 2; cy = B + ph + LH / 2
+        d.rounded_rectangle((cx - tw / 2 - 24, cy - 26, cx + tw / 2 + 24, cy + 26), 26, fill=((150, 150, 165) if i == 0 else LP) + (255,))
+        d.text((cx, cy), lab, font=fo, fill=WHITE + (255,), anchor='mm')
+    return rgba(im)
+def _big_before_after(out, t, mask_fn, base, t0=35.31, t1=38.30, swap=36.85):
+    """slides up from the bottom over her (not her face), lower middle; flips to the 2nd person on 'with SugarFit'"""
+    if not t0 <= t < t1: return
+    k = easeOut(clamp((t - t0) / .4)); ko = easeIn(clamp((t - (t1 - .2)) / .2))
+    kf = clamp((t - swap) / .4); pair = 1 if kf >= .5 else 0
+    rgb, a = cached(('bigba', pair), lambda: _bigcard(pair))
+    rx = -50 * (1 - k) + (180 * kf if kf < .5 else 180 * kf - 180)          # tilts up into place, then flips over (top to bottom)
+    M = project(rgb.shape[1], rgb.shape[0], W * .5, H * .585 + (1 - k) * H * .3 + ko * H * .05, rx=rx, sc=1 - .1 * ko)
+    paste(out, rgb, a, M, clamp((t - t0) / .12) * (1 - ko), shadow=.45, sh_off=.015)
+    return
+
 def before_after(out, t, mask_fn, base, t0=35.40, t1=38.30, swap=36.85):
+    """her note (22 Dec): stays behind us (on the wall), but much bigger"""
     if not t0 <= t < t1: return
     kout = 1 - easeIn(clamp((t - (t1 - .25)) / .25))
-    for side, label, cx, tin in [(0, 'BEFORE', .24, t0), (1, 'AFTER', .75, t0 + .45)]:   # AFTER inside the safe area
+    for side, label, cx, tin in [(0, 'BEFORE', .25, t0), (1, 'AFTER', .74, t0 + .45)]:   # AFTER inside the safe area
         k = (t - tin) / .4
         if k <= 0: continue
         ts = swap + (.45 if side else 0)                                 # the flip to the next person
@@ -263,10 +287,9 @@ def before_after(out, t, mask_fn, base, t0=35.40, t1=38.30, swap=36.85):
         rgb, a = cached(('bac', pair, side), lambda: _card(PAIRS[pair][side], label))
         ry = (1 if side else -1) * 75 * (1 - easeOut(k)) + (180 * kf if kf < .5 else 180 * kf - 180)
         x = W * cx + (1 if side else -1) * W * .25 * (1 - easeOut(k))
-        M = project(rgb.shape[1], rgb.shape[0], x, H * .2, ry=ry, sc=.8 * (1 + .06 * math.sin(math.pi * clamp((t - tin - .3) / .3)) * side))   # inside the safe area
+        M = project(rgb.shape[1], rgb.shape[0], x, H * .185, ry=ry, sc=1.2 * (1 + .06 * math.sin(math.pi * clamp((t - tin - .3) / .3)) * side))   # bigger (her note), behind us
         vis = clamp(k * 3) * kout
-        if side: behind(out, base, mask_fn, lambda lay: paste(lay, rgb, a, M, vis, shadow=.45, sh_off=.015))   # her hair stays in front
-        else: paste(out, rgb, a, M, vis, shadow=.45, sh_off=.015)
+        behind(out, base, mask_fn, lambda lay: paste(lay, rgb, a, M, vis, shadow=.45, sh_off=.015))   # behind both of us
         if side:                                                        # the 'after' arrives with sparkles
             for tt in (tin + .25, ts + .2):
                 sparkles(out, [(W * .79, H * .035), (W * .97, H * .09), (W * .78, H * .23), (W * .965, H * .26)], t, tt, size=.75)
@@ -277,13 +300,14 @@ def award(out, t, mask_fn, base, t0=38.45, t1=47.34):
     if not t0 <= t < t1: return
     rgb, a = cached('p0', themefx.photo_card)
     def draw(lay):
-        k = (t - t0) / .35
+        k = clamp((t - t0) / .5)
         ko = clamp((t - (t1 - .2)) / .2)
         punch = .08 * math.exp(-max(0, t - 45.11) * 5) * (t >= 45.11)              # 'JP Nadda ji'
-        sc = (.55 + .45 * backOut(k, 1.3)) * (1 + punch) * (1 + .025 * clamp((t - t0) / 8.5))
-        ry = 180 * (1 - easeOut(k)); ry = ry if ry < 90 else ry - 180            # turns over like a card being flipped
-        cy = H * .22 - H * .45 * easeIn(ko)
-        M = project(rgb.shape[1], rgb.shape[0], W * .5, cy, ry=ry, rx=-25 * easeIn(ko), sc=sc * .74)   # smaller: inside the safe area
+        sc = (1 + punch) * (1 + .025 * clamp((t - t0) / 8.5))
+        # her note (22 Dec): each graphic its own move - this one drops in like a photo print and swings to rest
+        rz = -14 * (1 - k) * math.cos(k * 9) * (1 - k) + 2 * k
+        cy = H * .22 - H * .3 * (1 - easeOut(k)) - H * .45 * easeIn(ko)
+        M = project(rgb.shape[1], rgb.shape[0], W * .5, cy, rz=rz, rx=-25 * easeIn(ko), sc=sc * .74, anchor=(.5, .5))
         paste(lay, rgb, a, M, clamp(k * 3) * (1 - easeIn(ko)), shadow=.5, sh_off=.016)
         # a light sweep across the print on 'awarded' and 'presented'
         for ts in (39.47, 45.95):

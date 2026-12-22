@@ -192,11 +192,18 @@ def scale_dial(out, t):
     im = im.resize((S, S), Image.LANCZOS)
     arr = np.asarray(im).astype(np.float32); rgb, a = arr[..., 2::-1].copy(), arr[..., 3] / 255
     sc = (.55 + .45 * backOut(kin)) * (1 - .3 * kout)
-    M = project(S, S, W * .2, H * .185, rx=18, ry=-12, sc=sc)          # on the empty wall above their heads (her note: never on the body)
+    M = project(S, S, W * .2, H * .19, rx=18, ry=-12, sc=sc * .9)          # on the empty wall above their heads (her note: never on the body)
     paste(out, rgb, a, M, clamp(kin * 3) * (1 - kout), shadow=.45)
     k1 = clamp((t - 20.36) / .3); k2 = clamp((t - 21.19) / .35)
-    soft_text(out, f'-{int(round(n))} kg', F_POP, int(W * .085), W * .53, H * .172, k1 * (1 - kout), colour=(126, 82, 228))
-    soft_text(out, 'in 4 months', F_SANS, int(W * .05), W * .53, H * .215, k2 * (1 - kout), colour=(126, 82, 228))
+    # her note (22 Dec): '25 kgs in 4 months' was not visible -> crisp deep-purple words on a white card
+    cw, ch = int(W * .4), int(H * .1); card = np.zeros((ch, cw), np.float32); r = int(ch * .22)
+    cv2.rectangle(card, (r, 0), (cw - r, ch), 1, -1); cv2.rectangle(card, (0, r), (cw, ch - r), 1, -1)
+    for x, y in [(r, r), (cw - r, r), (r, ch - r), (cw - r, ch - r)]: cv2.circle(card, (x, y), r, 1, -1, cv2.LINE_AA)
+    kc = backOut(clamp((t - 20.3) / .3), 1.5)
+    paste(out, np.full((ch, cw, 3), 255, np.float32), card, flat(None, card, W * .58, H * .19, .6 + .4 * kc), clamp((t - 20.3) / .12) * (1 - kout), shadow=.35)
+    for txt, fnt, sz, yy, kk in [(f'-{int(round(n))} kg', F_POP, int(W * .1), H * .175, k1), ('in 4 months', F_SANS, int(W * .048), H * .218, k2)]:
+        rgb2, a2 = text_rgba(txt, fnt, sz, (86, 52, 170))
+        paste(out, rgb2, a2, flat(rgb2, a2, W * .58, yy + (1 - easeOut(kk)) * H * .01, .6 + .4 * kc), kk * (1 - kout))
 
 # ---------------- 3. the Monday calendar (her diet plan never reaches Monday; later torn off) ----------------
 CAL_W, CAL_H = int(W * .25), int(W * .30)
