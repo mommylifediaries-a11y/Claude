@@ -94,8 +94,8 @@ PHONE = [
     # (33.32 app screen removed - her note: it does not make sense there; a big '1 LAKH+' word instead)
     # v12 (her list): each screen ~1.5-2 s, her face comes back in between (was 13 s of phone)
     (52.70, 54.74, [(B_, 4.5, 52.70, 54.74)]),                                # "metabolic tests" - what the test includes
-    (55.75, 61.32, [(B_, 18.0, 55.75, 57.12),                                 # "doctors decode" - Doctor reviews your history
-                    (B_, 20.7, 57.12, 58.57),                                 # "after that, a nutritionist" - Get your personalised plan
+    (55.75, 61.32, [(B_, 19.0, 55.75, 57.12),                                 # "doctors decode" - Doctor reviews your history
+                    (B_, 23.0, 57.12, 58.57),                                 # "after that, a nutritionist" - Get your personalised plan (her note: the 3rd step, settled)
                     (A_, 45.2, 58.57, 59.26),                                 # "body" - weight
                     (A_, 33.2, 59.26, 60.10),                                 # "lifestyle" - age
                     (A_, 20.6, 60.10, 61.32)]),                               # "goals" - lose weight
