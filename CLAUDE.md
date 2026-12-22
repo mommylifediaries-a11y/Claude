@@ -54,3 +54,14 @@ The cloud container is wiped when a session ends; only what is pushed survives.
 - **No captions over a phone screen or phone close-up** unless truly needed.
 - Nothing on faces; keep everything inside the Instagram safe area.
 - She wants the full video to review, not bits and samples.
+- Exception she set (22 Dec 2026): the brand's green pill behind "iD Fresh" is wanted; keep it.
+
+## Her editing rules (learned on the iD Fresh reel, 22 Dec 2026)
+
+- Follow her script and shot order; every shot on its word, never drifting. Add no pauses to her voice.
+- No colour grading, no grain, no music unless she asks. Zooms tiny (3% at most) unless she asks for a reframe.
+- Shaky shots: steady them gently but keep the natural handheld drift; never freeze the movement.
+- Sound effects: no sound for things that make none (batter). Similar moments share a sound; others alternate 2–4 variants; never the same sound twice in a row; every sound lands exactly on a cut, word or action.
+- Check every shot for blur against her original. Upscale soft clips with Real-ESRGAN general-x4v3 (natural); x4plus looks plastic.
+- Check the whole video frame by frame before sending (every cut, captions, speeds, word sync, audio): she expects every mistake found, not one.
+- She is impatient: give honest, conservative ready times in IST.
