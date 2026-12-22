@@ -247,7 +247,7 @@ def insta_pop(o, t, t0=11.25, t1=12.6):
 def qmarks():
     def mk():
         im = Image.new('RGBA', (360, 300)); d = ImageDraw.Draw(im)
-        fo = f('InstrumentSerif-Italic.ttf', 170)
+        fo = f('Inter.ttf', 150, 800)   # her check (22 Dec): the same font as the captions
         for i, (x, y, r) in enumerate([(30, 70, -12), (130, 30, 4), (235, 80, 14)]):
             t = Image.new('RGBA', (140, 200)); ImageDraw.Draw(t).text((70, 100), '?', font=fo, fill=MID + (255,), anchor='mm')
             im.alpha_composite(t.rotate(r, resample=Image.BICUBIC), (x, y))
