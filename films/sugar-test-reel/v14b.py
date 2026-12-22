@@ -109,7 +109,7 @@ def frame(img, t):
     img = seriously(edit.push(img, t), t); base = img
     o = img.astype(np.float32); P = edit.person_mask
     logo_still(o, t)
-    v14m.notes(o, t)   # her pick (22 Dec): 3D sticky notes for the Monday line, Fri/Sat/Sun ticked, Monday falls
+    v14m.diet_card(o, t, base)   # her note: a diet-plan card in the theme (was notes2); theme colours, in from the edge (was v14m.notes); her pick (22 Dec): 3D sticky notes for the Monday line, Fri/Sat/Sun ticked, Monday falls
     if not WALL[0] <= t < WALL[1]: caps13.draw(o, t)   # her note: SugarFit at the top only
     out = np.clip(o, 0, 255).astype(np.uint8)
     for c, cor in LEAKS.items(): out = leak(out, t - c, cor)
@@ -118,7 +118,7 @@ def frame(img, t):
 
 SFX = [('pop', 20.42, .3),   # her note: no meter, '25 kgs' is the caption
        ('pop', 23.58, .3), ('whoosh-short', 24.42, .3), ('impact-bass-1', 24.60, .55),
-       ('pop', 27.8, .25), ('pop', 28.05, .25), ('pop', 28.3, .25), ('pop', 28.6, .25), ('paper-fast', 28.95, .4)]
+       ('pop', 27.62, .25), ('pop', 27.9, .25), ('pop', 28.3, .25), ('paper-fast', 28.95, .4), ('whoosh-quick', 29.25, .3)]   # the diet card: in, Fri, Sat, comes loose, falls
 
 def render(a, b, dst):
     vid = 'out/v14b-video.mp4'

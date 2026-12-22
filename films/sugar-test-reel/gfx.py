@@ -100,7 +100,7 @@ PHONE = [
                     (A_, 33.2, 59.26, 60.10),                                 # "lifestyle" - age
                     (A_, 20.6, 60.10, 61.32)]),                               # "goals" - lose weight
     (71.07, 73.40, [(C_, 40.3, 71.07, 73.40)]),                               # "dedicated coaches" - Doctors & Coaches on your side
-    (77.72, 80.10, [(A_, 54.4, 77.72, 80.10)]),                               # "a plan that fits your needs" - your path to a healthier life
+    (78.05, 80.10, [(A_, 54.4, 78.05, 80.10)]),   # her v14 split: the three cards hold to 'accountability', the phone comes after                               # "a plan that fits your needs" - your path to a healthier life
 ]
 _SCR = {}
 def screen_frame(src, ss, lt, dur):

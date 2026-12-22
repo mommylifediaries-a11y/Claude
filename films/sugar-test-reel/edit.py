@@ -93,8 +93,11 @@ def read_frames(path, t0, t1, w, h):
     return list(np.frombuffer(r, np.uint8).reshape(-1, h, w, 3))
 
 _CACHE = {}
+BROLL_SKIP = [(1.62, 1.88), (5.08, 5.82)]   # pauses tighten.py cuts inside the phone b-roll: the clip and its zoom skip them too,
+def _bt(t, t0): return t - sum(b - a for a, b in BROLL_SKIP if t0 <= a <= t)   # so the zoom runs on smoothly over the cut (her note: it broke at 0:04-0:05)
 def broll(t):
     for src, ss, t0, t1 in BROLL:
+        if t0 <= t < t1: t, t1 = _bt(t, t0), _bt(t1, t0)
         second = ss > 2
         if t >= t1: _CACHE.pop((src, ss), None)
         if t0 <= t < t1:
