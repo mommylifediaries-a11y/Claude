@@ -96,7 +96,7 @@ def shake(o, t):
     M = np.float32([[1, 0, dx], [0, 1, dy]])
     return cv2.warpAffine(o, M, (W, H), borderMode=cv2.BORDER_REFLECT)
 
-def white_flash(o, t, times=((38.5, .55),)):
+def white_flash(o, t, times=()):   # her rule: no flashes (the 38.5 s award flash is off)
     for t0, amp in times:
         x = t - t0
         if -.04 <= x < .3:
