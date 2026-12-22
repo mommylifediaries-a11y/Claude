@@ -7,7 +7,7 @@
 #        python edit.py still T [T ...]        -> out/still-T.jpg
 import math, os, subprocess, sys, numpy as np, cv2
 from PIL import Image, ImageDraw, ImageFont
-import gfx, fxref, capstyle, themefx, v9fx
+import gfx, fxref, capstyle, themefx, v9fx, v10fx
 
 HERE = os.path.dirname(os.path.abspath(__file__)); os.chdir(HERE)
 FONTS = '../screen-time-talk/fonts/'
@@ -243,9 +243,10 @@ def frame(img, t):
         v9fx.scale_group(o, t, P, base); v9fx.week(o, t, P, base); v9fx.lakh(o, t, P, base); v9fx.before_after(o, t, P, base)
         v9fx.award(o, t, P, base); v9fx.pdf(o, t, P, base); themefx.orbit(o, t, P, base); v9fx.support(o, t, P, base)
         v9fx.monday_today(o, t, P, base); themefx.year_flip(o, t, P, base)
+        v10fx.all_(o, t, P, base)     # v10: her R19/R20 texting (big word + tiny lead-in, glass bars, counter cards)
     v9fx.white_flash(o, t)
     o = v9fx.shake(o, t)
-    ad_tag(o)      # no captions until she picks a caption style
+    # her note (22 Dec): no #Ad tag; no captions until she picks a caption style
     return np.clip(o, 0, 255).astype(np.uint8)
 
 def src_frames(src, ss=0.):
