@@ -44,52 +44,68 @@ def _print(path, label, TW=300, TH=370):
 # before/after photos fill it, feathered; first the Befores, then on 'transform' the Afters
 SIDES = [(P1 := ('raw/before-after/before-1.png', 'raw/before-after/after-1.jpg')), ('raw/before-after/before-2.png', 'raw/before-after/after-2.jpg')]
 PY0, PY1 = .095, .52          # the panel's photos sit from here down to the wave (faces land below the top safe line)
+# her notes (22 Dec): not purple, not dark - light grounds that sit with the light purple + white theme
+def _grad(top, bot):
+    g = np.linspace(0, 1, H, dtype=np.float32)[:, None, None]; return np.float32(top[::-1]) * (1 - g) + np.float32(bot[::-1]) * g
+def _bg_ivory(): return _grad((252, 248, 240), (240, 232, 218))      # warm ivory
+def _bg_white(): return _grad((252, 252, 252), (228, 228, 232))      # clean white-grey studio
+def _bg_blush(): return _grad((253, 241, 236), (246, 222, 214))      # soft blush peach
+def _bg_room():                                                        # their own light room, blurred
+    p = edit.src_frames('raw/couple-1080p.mp4', 33.0); fr = np.frombuffer(p.stdout.read(W * H * 3), np.uint8).reshape(H, W, 3).astype(np.float32); p.kill()
+    return cv2.GaussianBlur(fr, (0, 0), 45) * .55 + 255 * .45
+BGS = {'ivory': _bg_ivory, 'white': _bg_white, 'blush': _bg_blush, 'room': _bg_room}
+BG = _bg_ivory
+DEEP = (110, 70, 200)        # a deeper purple so it reads on a light ground
 def _panel(which):
     """her layout: 'Before' and 'After' written at the top; under them the same person, Before on the left, After on the right,
     each photo whole and big (half the width); a soft blurred copy of each photo fills its half behind it"""
     import themefx
     pan = np.zeros((H, W, 3), np.float32); b_, a_ = SIDES[which]; hw = W // 2
-    ph, pw = int(H * .535), hw - 30
+    ph, pw = int(H * (PANEL_Y - .175)), hw - 26
     g = np.linspace(0, 1, H, dtype=np.float32)[:, None, None]
-    pan[:] = np.float32([255, 240, 246]) * (1 - g) + np.float32([232, 200, 222]) * g   # the theme's soft lilac-white ground
+    pan[:] = BG()   # her note (22 Dec): not purple - the purple words must read on it
     old = dict(themefx.CROP); themefx.CROP.clear()
     for k, path in enumerate((b_, a_)):
         x0 = k * hw
         im = np.asarray(themefx._fit(path, pw, ph))[..., ::-1].astype(np.float32)
         m = np.zeros((ph, pw), np.float32); f = 22; m[f:-f, f:-f] = 1; m = cv2.GaussianBlur(m, (0, 0), f * .5)[..., None]
-        xx, yy = x0 + 15, int(H * .17); reg = pan[yy:yy + ph, xx:xx + pw]
+        xx, yy = x0 + 13, int(H * .155); reg = pan[yy:yy + ph, xx:xx + pw]
         pan[yy:yy + ph, xx:xx + pw] = reg * (1 - m) + im * m
     themefx.CROP.update(old)
-    d = Image.fromarray(np.clip(pan, 0, 255).astype(np.uint8)[..., ::-1]); dr = ImageDraw.Draw(d); fo = _serif(84)
-    for cx, lab, col in ((.25, 'Before', (255, 255, 255)), (.75, 'After', LIL)):
-        for dx, dy in ((4, 5), (2, 3)): dr.text((W * cx + dx, H * .128 + dy), lab, font=fo, fill=(40, 20, 60), anchor='mm')
+    d = Image.fromarray(np.clip(pan, 0, 255).astype(np.uint8)[..., ::-1]); dr = ImageDraw.Draw(d)
+    fo = ImageFont.truetype('fonts/Poppins-SemiBold.ttf', 76)          # her note: the straight caption font, not the cursive one
+    for cx, lab, col in ((.25, 'Before', (60, 52, 70)), (.75, 'After', DEEP)):
         dr.text((W * cx, H * .128), lab, font=fo, fill=col, anchor='mm')
     return np.asarray(d)[..., ::-1].astype(np.float32)
+PANEL_Y = .445
+SPLIT = .30          # how far the video slides down (her face then sits mid-screen, clear of the caption)
+def _split_k(t):
+    if not D0 <= t < D1: return 0.
+    return easeOut(clamp((t - D0) / .5)) * (1 - easeIn(clamp((t - (D1 - .4)) / .4)))
+def split_video(img, t):
+    """her ask (22 Dec): split the frame - they slide down, the before/after comes in on top, inside a curve (move T1)"""
+    k = _split_k(t)
+    if k <= 0: return img
+    return cv2.warpAffine(img, np.float32([[1, 0, 0], [0, 1, H * SPLIT * k]]), (W, H), borderMode=cv2.BORDER_REPLICATE)
 def before_after(o, t, base):
-    if not D0 <= t < D1: return
-    k = easeOut(clamp((t - D0) / .5)); ko = easeIn(clamp((t - (D1 - .35)) / .35))
-    Y = (-.06 + 1.12 * k) * (1 - ko) - .06 * ko
-    if Y <= -.05: return
+    k = _split_k(t)
+    if k <= 0: return
     pb = cached('panB', lambda: _panel(0)); pa = cached('panA', lambda: _panel(1))
-    z = 1 + .03 * clamp((t - D0) / 3.5)                                            # a slow push in
-    Z = np.float32([[z, 0, W * .5 * (1 - z)], [0, z, H * .25 * (1 - z)]])
     xs = np.arange(W, dtype=np.float32); ys = np.arange(H, dtype=np.float32)[:, None]
     def wave(Y, ph_):
-        return H * Y + H * .018 * np.sin(xs / W * 2 * np.pi * 1.15 + ph_) + H * .01 * np.sin(xs / W * 2 * np.pi * 2.7 - ph_ * .7)
-    e1 = wave(Y, t * 2.2)
-    # on 'transform' the After comes down the same way, over the Before, with its own white wave (no cross-fade, no double image)
-    k2 = easeOut(clamp((t - DT) / .5)); e2 = wave(-.06 + 1.14 * k2, t * 2.2 + 1.7) if k2 > 0 else None
+        return H * Y + H * .014 * np.sin(xs / W * 2 * np.pi * 1.1 + ph_) + H * .007 * np.sin(xs / W * 2 * np.pi * 2.6 - ph_ * .7)
+    e1 = wave(-.05 + (PANEL_Y + .05) * k, t * 2.0)                     # the panel's curved lower edge follows the video down
+    k2 = easeOut(clamp((t - DT) / .5))                                  # on 'transform' the second person comes in, wiped down inside the panel
+    e2 = wave(-.05 + (PANEL_Y + .1) * k2, t * 2.0 + 1.7) if k2 > 0 else None
+    pic = pb if e2 is None else pb * (1 - (m2 := np.clip((np.minimum(e2, e1)[None, :] - ys) / 2.5, 0, 1)[..., None])) + pa * m2
+    pic = cv2.warpAffine(pic, np.float32([[1, 0, 0], [0, 1, -H * PANEL_Y * (1 - k)]]), (W, H))   # the panel slides down with the edge
+    m = np.clip((e1[None, :] - ys) / 2.5, 0, 1)
     def draw(L):
-        m = np.clip((e1[None, :] - ys) / 2.5, 0, 1)
-        pic = pb
-        if e2 is not None:
-            m2 = np.clip((np.minimum(e2, e1)[None, :] - ys) / 2.5, 0, 1)[..., None]; pic = pb * (1 - m2) + pa * m2
-        pic = cv2.warpAffine(pic, Z, (W, H), borderMode=cv2.BORDER_REFLECT)
         L[:] = L * (1 - m[..., None]) + pic * m[..., None]
         for e in ([e1] + ([np.minimum(e2, e1)] if e2 is not None and k2 < 1 else [])):
-            ln = np.clip(1 - np.abs(ys - e[None, :]) / 5.0, 0, 1) * (ys < e1[None, :] + 6)
-            L[:] = L * (1 - ln[..., None]) + 255 * ln[..., None]
-    draw(o)
+            ln = np.clip(1 - np.abs(ys - e[None, :]) / 6.0, 0, 1) * (ys < e1[None, :] + 7)
+            L[:] = L * (1 - ln[..., None]) + np.float32(MID[::-1]) * ln[..., None]      # a lilac curve, so it shows on the white wall
+    behind(o, base, edit.person_mask, draw)        # her head can come up over the curve, like move T1
 
 # ---------- 37.1: the SugarFit app tile pops by her head ----------
 LOGO_T = (37.10, 37.98)
@@ -177,7 +193,7 @@ def award(o, t, base):
         paste(o, trgb, ta, M, clamp(kt / .2) * (1 - ko), shadow=.25)
 
 def frame(img, t):
-    img = punch(edit.push(img, t), t); base = img
+    img = split_video(punch(edit.push(img, t), t), t); base = img
     o = img.astype(np.float32)
     before_after(o, t, base)
     award(o, t, base)
