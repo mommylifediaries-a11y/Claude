@@ -86,7 +86,7 @@ SEQ = [
                                                # dosa from the take framed like the swirl, so the pan stays put
               # v42 (her note): on "aur lunch" she lifts the steamer lid, then sets the idli stand down, quicker
               # v43 (her note): the stand already down, her hand pulls back and the four idlis show
-              (42.60, [(35.25, 37.00), (40.30, 41.48)])]   # v44 check: the lid from 35.25 (35.17 had a panda frame)
+              (42.60, [(35.25, 37.05), (40.30, 41.48)])]   # v44 check: the lid from 35.25 (35.17 had a panda frame)
              if os.environ.get('DOSA_D') else
              [(41.60, [(59.30, 60.57), (60.57, 63.40)]),   # v32 idea B (her note: no spatula shot): the finished swirl held longer
               (43.70, [(66.40, 68.30)])]                # "...more exciting"  the cooked dosa lying on the pan, swirl melts into it
@@ -110,7 +110,7 @@ SEQ = [
 ]
 # Her v11 note (the dosa jerk): her reel has cuts the first shot list missed, at 34.03, 49.37, 56.93, 58.67, 66.33 and
 # 103.40 (found by frame difference); every shot range above now stays inside one real shot.
-SLOW = {29.15: 0.6, 34.03: 0.52, 24.17: 0.625, 26.17: 0.9, 30.37: 0.49}   # v42: the idli stand set down quicker (1.35x)   # v27 (her note): the idli torn at its own speed   # v25: one clean corn placed, the idli torn in slow motion   # v17 (her pick 5): the batter pours in slow motion (frames made in between)
+SLOW = {29.15: 0.6, 34.03: 0.52, 24.17: 0.625, 30.37: 0.49}   # v42: the idli stand set down quicker (1.35x)   # v27 (her note): the idli torn at its own speed   # v25: one clean corn placed, the idli torn in slow motion   # v17 (her pick 5): the batter pours in slow motion (frames made in between)
 RAMP_MIN = 0.25            # v18 (cinematic): a speed ramp, full speed -> x0.25 in the middle of the pour -> full speed
 UPARTS = {'UDVIR': (0.0, 1.9), 'UDVIR2': (1.9, 2.7)}   # her Udvir clip, in two parts: first bite / happy chewing
 # v32 (her note): her clips C0316 (upright), the swirl ones framed on the tawa: (file, in, out, crop)
@@ -874,18 +874,18 @@ def cap(t0, t1, img, cx, cy):
 
 C = int(H * 0.030)
 # "South Indian food... my Udvir absolutely loves": on the empty table under his plate, in green (the table is light)
-cap(out_of('V', 1.39), out_of('V', 2.80), cap_rgba(['South Indian Food'], C), 0.5, 0.88)
-cap(out_of('V', 2.80), out_of('V', 4.42), cap_rgba(["Udvir's Favourite"], C), 0.5, 0.88)
+cap(out_of('V', 1.39), out_of('V', 2.80), cap_rgba(['South Indian Food'], C), 0.5, 0.80)
+cap(out_of('V', 2.80), out_of('V', 4.42), cap_rgba(["Udvir's Favourite"], C), 0.5, 0.80)
 # the brand, while she holds the pack up: one line on the dark table under the pack
 a, b = shot_t(in_shot(18.86, 20.97)); cap(a + 0.25, b, brand_rgba(int(H * 0.052)), 0.5, 0.40)   # v24 her note: big, on her shirt above the pack
-a, b = shot_t(in_shot(30.37, 31.80)); cap(max(a + 0.1, out_of('V', 22.90)), b, cap_rgba(['Sunflower Idlis'], C), 0.5, 0.86)
-a, b = shot_t(in_shot(34.03, 35.20)); cap(a + 0.1, b, cap_rgba(['Panda Idlis'], C), 0.5, 0.86)
-a, b = (shot_t(lambda p: p == 'C16YEL')[0] if os.environ.get('DOSA_C') else shot_t(in_shot(59.0, 60.57))[0]), shot_t(in_shot(60.57, 63.40))[1]; cap(a + 0.1, b, cap_rgba(['Rainbow Dosa'], C), 0.5, 0.88)
-a, b = shot_t(in_shot(83.33, 85.07)); cap(a + 0.05, b, cap_rgba(['No Preservatives'], C), 0.5, 0.88)
-cap(out_of('P', 69.40), out_of('P', 71.95), cap_rgba(['Consistent Taste & Quality'], C), 0.5, 0.88)
-cap(out_of('P', 85.96), out_of('P', 88.25), cap_rgba(['Morning Rush Sorted'], C), 0.5, 0.88)   # v24: small, up on the wall
+a, b = shot_t(in_shot(30.37, 31.80)); cap(max(a + 0.1, out_of('V', 22.90)), b, cap_rgba(['Sunflower Idlis'], C), 0.5, 0.80)
+a, b = shot_t(in_shot(34.03, 35.20)); cap(a + 0.1, b, cap_rgba(['Panda Idlis'], C), 0.5, 0.80)
+a, b = (shot_t(lambda p: p == 'C16YEL')[0] if os.environ.get('DOSA_C') else shot_t(in_shot(59.0, 60.57))[0]), shot_t(in_shot(60.57, 63.40))[1]; cap(a + 0.1, b, cap_rgba(['Rainbow Dosa'], C), 0.5, 0.80)
+a, b = shot_t(in_shot(83.33, 85.07)); cap(a + 0.05, b, cap_rgba(['No Preservatives'], C), 0.5, 0.80)
+cap(out_of('P', 69.40), out_of('P', 71.95), cap_rgba(['Consistent Taste & Quality'], C), 0.5, 0.80)
+cap(out_of('P', 85.96), out_of('P', 88.25), cap_rgba(['Morning Rush Sorted'], C), 0.5, 0.80)   # v24: small, up on the wall
 # "tiffin khaali aaye", on Udvir: there is no empty place low in his shot, so above his head
-if any(fr[0] == 'UDVIR2' for fr in frames): a, b = shot_t(lambda p: p == 'UDVIR2'); cap(a + 0.15, b - 0.05, cap_rgba(['Finished Lunch'], C), 0.5, 0.88)
+if any(fr[0] == 'UDVIR2' for fr in frames): a, b = shot_t(lambda p: p == 'UDVIR2'); cap(a + 0.15, b - 0.05, cap_rgba(['Finished Lunch'], C), 0.5, 0.80)
 # the end: the brand, bigger, on the soft wall above the pack
 a, b = shot_t(in_shot(103.40, 106.1)); cap(a + 0.3, b, brand_rgba(int(H * 0.056)), 0.5, 0.25)
 srt = [(out_of(src, s0), out_of(src, s1), txt) for src, s0, s1, txt, _ in SUBS]   # her words, for Instagram's captions
@@ -1192,8 +1192,11 @@ def place(t, name, db, dur=3.0, start=0.0):
 # comes in, a sparkle on the brand, and the real kitchen sound of each action
 def at_pin(lo, hi): return next((fstart[k] for k, fr in enumerate(frames) if in_shot(lo, hi)(fr[0])), None)
 def at_name(nm): return next((fstart[k] for k, fr in enumerate(frames) if fr[0] == nm), None)
-for k in range(1, len(frames)):
-    if frames[k][2] == 'sync' and frames[k - 1][2] == 'sync' and fstart[k] < 18: place(fstart[k] - 0.14, 'whip-whoosh', -26, 0.4)
+MPEAK = {'punch': 0.01, 'whoosh-fast': 0.12, 'zoom-in': 0.25, 'reverse-whoosh': 0.34}
+for t, snd, kind in sfx:     # her talking-angle moves, each with its own sound from her pack, loudest on the cut
+    if snd in MPEAK: place(t - MPEAK[snd], snd, -34 if snd == 'punch' else -27, 0.8)
+t = next((fstart[k] for k in range(1, len(frames)) if abs(fstart[k] - 2.10) < 0.05), None); place(t and t - 0.12, 'whoosh-fast', -30, 0.4)
+t = next((fstart[k] for k in range(1, len(frames)) if abs(fstart[k] - 6.93) < 0.05), None); place(t and t - 0.12, 'whoosh-fast', -30, 0.4)
 for t in (at_name('UDVIR'), at_pin(72.50, 75.00), at_pin(103.40, 106.1)):
     if t is not None: place(t - 0.3, 'leak-whoosh', -30, 0.7)
 for t in pops: place(t, 'caption-pop', -31, 0.6)
