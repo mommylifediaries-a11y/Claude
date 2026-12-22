@@ -3,11 +3,12 @@ import sys; sys.path.insert(0, '.')
 import numpy as np, cv2, edit, v14c
 from PIL import Image, ImageDraw, ImageFont
 W, H = 1080, 1920
-SH = [(31.5, 'But Gagan,', 'cut par roshni'), (32.7, "it's just not about Riya.", ''), (33.9, '1 lakh se zyada logon ne', 'number ginti'),
-      (34.8, '1,00,000+ holds', ''), (36.3, 'apni health transform ki hai', ''), (37.5, 'with SugarFit', 'logo, upar baayein'),
-      (39.0, 'Aur toh aur, they were also', 'cut par roshni'), (40.0, 'awarded at the', 'award photo aati hai'),
-      (41.3, 'Times Network HealthVerse Summit', ''), (42.8, 'and Awards 2026', ''), (44.4, 'where Union Minister', ''),
-      (45.8, 'JP Nadda ji', 'photo me zoom'), (47.0, 'presented the award', 'photo jaati hai'), ]
+SH = [(31.3, 'But Gagan,', 'cut: snap zoom-in'), (32.7, "it's just not about Riya.", 'zoom wapas'),
+      (34.0, '1 lakh se zyada logon ne', 'deewar par log bharte'), (34.8, '1,00,000+', 'number ginti'),
+      (36.2, 'apni health transform ki hai', 'log purple ho jaate'), (37.5, 'with SugarFit', 'SugarFit app tile'),
+      (38.45, 'Aur toh aur, they were also', 'cut: black & white'), (38.72, '', 'rang wapas (wipe)'),
+      (40.0, 'awarded at the', 'polaroid photo'), (41.3, 'Times Network HealthVerse', 'label ke neeche line'),
+      (42.8, 'and Awards 2026', ''), (45.8, 'JP Nadda ji', 'photo me zoom'), (46.7, 'presented the award', '3D trophy'), (47.2, '', 'dono upar ud jaate')]
 tiles = []
 for t, line, note in SH:
     p = edit.src_frames('raw/couple-1080p.mp4', t); fr = np.frombuffer(p.stdout.read(W * H * 3), np.uint8).reshape(H, W, 3).copy(); p.kill()
