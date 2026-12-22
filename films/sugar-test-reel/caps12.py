@@ -9,11 +9,12 @@ FONT = 'fonts/Inter.ttf'; WHITE = (255, 255, 255); KEY = (200, 176, 255)
 CY = H * .745; MAXW = W * .72; SIZE = W * .062   # centred (her note): .14W..86W
 
 LINES = [
-    (0.00, 1.10, 'Arre Avni, yeh *dekho*'), (1.10, 2.28, 'yeh *Sachin Tendulkar*'), (2.28, 3.46, 'ke haath mein kya hai?'),
-    (4.02, 4.70, 'Show *me?*'), (4.70, 6.18, 'Arre yeh hai, yeh toh'), (6.18, 7.40, '*SugarFit* hai'), (7.40, 8.18, '*SugarFit?*'),
-    (8.18, 10.34, 'Haan, iske baare mein *suna* toh hai'), (10.34, 11.90, '*Insta* pe bhi dekha hai'),
-    (11.90, 13.96, 'Toh yeh *kaam* karta bhi hai ya nahi?'),
-    (13.96, 15.00, 'Arre aapko *Riya* yaad hai?'), (15.00, 16.10, 'meri college friend?'),
+    # 0-16 s re-timed to the real speech (faster-whisper, 22 Dec); 'yeh Sachin Tendulkar' removed (her note: it sits over the phone)
+    (0.20, 1.50, 'Arre Avni, yeh *dekho*'), (2.28, 3.46, 'ke haath mein kya hai?'),
+    (3.85, 4.70, 'Show *me?*'), (5.10, 6.70, 'Arre yeh hai, yeh toh'), (6.70, 7.40, '*SugarFit* hai'), (8.10, 8.90, '*SugarFit?*'),
+    (9.60, 10.95, 'Haan, iske baare mein *suna* toh hai'), (11.15, 12.40, '*Insta* pe bhi dekha hai'),
+    (12.65, 13.92, 'Toh yeh *kaam* karta bhi hai ya nahi?'),
+    (13.92, 15.24, 'Arre aapko *Riya* yaad hai?'), (15.24, 16.22, 'meri college friend?'),
     (16.26, 17.40, 'Haan haan, tumhari'), (17.40, 19.30, 'best friend *Riya*, yaad hai'),
     (19.30, 20.36, "She's *lost*"), (20.36, 22.02, '*25 kgs* in *4 months*'), (22.02, 23.55, '*literally* with'),
     (23.55, 24.50, '@SugarFit'), (24.50, 25.39, '*Seriously?*'),
