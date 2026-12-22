@@ -6,8 +6,9 @@ import subprocess, sys, numpy as np, cv2
 W, H, FPS, SR = 1080, 1920, 30, 44100
 # pauses to cut, in film time (measured on the voice; about .15-.25 s of breath is left on each side)
 CUT = [(0.00, 0.45), (1.62, 1.88), (5.08, 5.82), (7.62, 7.92), (9.00, 9.58), (12.24, 12.78),
-       (25.50, 25.78), (26.38, 26.66), (27.38, 27.56)]
-PUSH = [3.50, 7.35]      # hard cuts out of the phone b-roll: a short push-through instead of a jolt
+       (25.50, 25.78), (26.38, 26.66), (27.38, 27.56),
+       (29.77, 30.02)]   # her note: Gagan's stray 'hai' after 'Monday tak nahi pahunchta' (start of part 3, before the cut to Avni)
+PUSH = [1.26, 3.50, 4.75, 7.35]   # cuts into and out of the phone b-roll: a short push-through (her note: no light effect there)
 K = 4                    # frames of cross-dissolve at each pause cut
 
 def frames_of(path):
