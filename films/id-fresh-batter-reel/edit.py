@@ -33,7 +33,7 @@ VO_PAUSES = [(0.13, 1.35), (9.43, 9.86), (14.44, 14.95), (15.99, 16.27), (17.05,
 # ('vo', voice-over range(s) in C0373, groups): each group (word time in C0373, [phone (in, out), ...]) starts on its
 # word; its shots share the time until the next group, in order, sped up together (her v4 note: quick shots) by up to
 # MAX_SPEED; if there is more footage than that, each shot is trimmed to its middle. 'UDVIR' = her clip C0249.mov.
-HOLD = {25.66: 1.10, 49.75: 0.8, 51.40: 0.8}   # v38: a beat after 'fresh aur tasty hai' (chutney) and after 'nahi hai' (the tiffin)       # v23: voice-over time -> seconds held with no words (the panda torn open, on its beat)
+HOLD = {25.66: 1.10}       # v23: voice-over time -> seconds held with no words (the panda torn open, on its beat)
 MAX_SPEED = 1.0            # her v6 note: speeding up made the shots judder; trim to the best part instead
 SEQ = [
     ('sync', 0.0, 18.83, [],                          # v19 (her note): the reel opens on her, no food shot first
@@ -51,7 +51,9 @@ SEQ = [
     ('vo', [(9.86, 14.50), (21.37, 27.28), (38.37, 45.16)], [   # (her note: the "Bas pack kholo" line is removed)
         # v19 (her notes): every shot on the words she says; her decorating shots (eyes, nose) and the two dosa shots
         # on the pan are back; the three-dish frame is gone; the panda idli torn open (how soft it is) lands on a beat.
-        # v38 (iD's note: 'batter looks thin here'): the batter pouring off the ladle is gone; the mould pour gets its time
+        # v38 (iD's note: 'batter looks thin here'): the batter pouring off the ladle is replaced by her new clip (her
+        # pouring the batter at the table), in the same slot, so every idli shot stays on its word
+        (9.86, ['C02POUR']),                    # "It's so convenient ki mujhe"
         (11.20, [(26.17, 28.60)]),              # "baar baar batter banane ki"            batter into the mould (ramp)
         # v20 (her notes): the corn only a glimpse; the panda runs until its nose is on; the dosa in her order:
         # colours mixed, poured on the pan, the swirl, the dosa on the pan, flipped
@@ -73,10 +75,8 @@ SEQ = [
            (42.95, [(60.57, 63.40)]),            # "ban jaate hain more exciting"          the swirl, orange ring
            (43.95, [(66.40, 68.30)])]            # "...more exciting"                      the cooked dosa lying on the pan
           if os.environ.get('DOSA_C') else
-          [# v38 (iD's note: 'this shot isn't looking good'): the pour on the pan is replaced by her new clip, her
-           # pouring the batter at the table
-           (40.40, ['C02POUR']),
-           *([(41.60, [(59.30, 60.57), (60.57, 61.35)]),   # v32 (her pick): her own pour and swirl shots as before,
+          [# v38 (iD's note: 'this shot isn't looking good'): the pour on the pan is gone; the swirl starts on "...ke"
+           *([(40.40, [(59.30, 60.57), (60.57, 61.35)]),   # v32 (her pick): her own pour and swirl shots as before,
               (42.95, [(66.40, 68.30)])]                  # then the one cooked dosa lying on the pan (no spatula on it)
              if os.environ.get('DOSA_D') else
              [(41.60, [(59.30, 60.57), (60.57, 63.40)]),   # v32 idea B (her note: no spatula shot): the finished swirl held longer
@@ -87,10 +87,11 @@ SEQ = [
     ('vo', (45.71, 51.40), [                    # packing, with her trust line under it (her pick)
         # v38 (iD's note: stay longer on the chutney): her new chutney clip, about 2 s
         # v38 (her clip C0346): the packed tiffin up close after the chutney, in place of the idlis going in
-        # v38 (her note): packing, idlis in, the chutney longer, the dosa into the box, then her tiffin close-up
-        (45.71, [(72.50, 75.00)]), (46.95, [(75.00, 77.67)]), (48.40, ['C45CHUT']), (49.80, [(83.33, 85.07)]),
-        (50.85, ['C46TIFFIN'])]),   # v15: one tiffin shot each
-    ('sync', 68.40, 72.42),                     # her: "aur taste aur quality har baar consistently achhi rehti hai"
+        # v38 (her notes): her script's order; the chutney (her new clip) longer, on "fresh aur tasty hai"; the dosa on
+        # "Ismein koi preservatives nahi hai"; no pauses added
+        (45.71, [(72.50, 75.00), (75.00, 77.67)]), (47.95, ['C45CHUT']), (49.80, [(83.33, 85.07)])]),   # v15: one tiffin shot each
+    ('sync', 68.40, 72.42, [(68.40, [('C46TIFFIN', 1.0)])]),   # her: "aur taste aur quality har baar consistently achhi rehti hai"
+                                                # v38: her tiffin close-up for the first second, her voice running on
     ('sync', 85.05, 88.32),                     # her: "...mera morning rush bhi easily manage ho gaya"
     # v23 (her notes): the silent sofa moment before "ek mom ko" is gone; the pack comes in on "iD Fresh" under her
     # voice and the reel ends on her last word, no longer
