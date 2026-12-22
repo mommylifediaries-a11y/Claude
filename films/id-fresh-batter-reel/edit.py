@@ -55,12 +55,13 @@ SEQ = [
         # pouring the batter at the table), in the same slot, so every idli shot stays on its word
         # v40 (her note: the introduction shows only the mould being set up, nothing finished; her pouring clip
         # out): the batter into the mould runs from "It's so convenient" to "...tension hi nahi rehti" (slow)
-        (9.86, [(26.17, 28.60)]),               # "It's so convenient ki mujhe baar baar batter banane ki"  batter into the mould
+        # v41 (her note: the pour was too long): the pour shorter, then the corn petals going round the mould
+        (9.86, [(26.17, 28.60), (28.60, 29.60)]),   # "It's so convenient ki mujhe baar baar batter banane ki..."  pour, corn
         # v20 (her notes): the corn only a glimpse; the panda runs until its nose is on; the dosa in her order:
         # colours mixed, poured on the pan, the swirl, the dosa on the pan, flipped
         # v21 (her notes): the panda torn open only a moment, on "panda idlis"; on "rainbow dosa" her three mixing
         # shots share one screen (red stirred, green stirred, white poured), held through "itni saari varieties"
-        (21.42, [(28.60, 29.25)]),              # "main bana rahi hoon"                   corn petals (a glimpse)
+        (21.42, [(29.60, 30.37)]),              # "main bana rahi hoon"                   corn petals (a glimpse)
         # v23 (her notes): the panda a little longer; the panda torn open gets its own beat (HOLD: a moment with
         # no words under it) before "and my rainbow dosa"
         (22.90, [(30.37, 31.80)]),              # "mere special Sunflower Idlis"          eyes and nose: the sunflower face
@@ -81,8 +82,7 @@ SEQ = [
               # v40 (her script): "regular breakfast" the cooked dosa (short), "aur lunch" her setting the idli stand
               # down on the table, "ban jaate hain more exciting" both finished dishes in one screen, dosa over idlis
               (41.60, [(66.40, 68.30)]),
-              (42.60, [(38.68, 39.75)]),
-              (43.45, ['SPLIT2'])]
+              (42.60, [(38.68, 41.45)])]          # v41 (her note): the dosa + idli screen is gone; the idli stand runs on
              if os.environ.get('DOSA_D') else
              [(41.60, [(59.30, 60.57), (60.57, 63.40)]),   # v32 idea B (her note: no spatula shot): the finished swirl held longer
               (43.70, [(66.40, 68.30)])]                # "...more exciting"  the cooked dosa lying on the pan, swirl melts into it
@@ -94,7 +94,8 @@ SEQ = [
         # v38 (her clip C0346): the packed tiffin up close after the chutney, in place of the idlis going in
         # v38 (her notes): her script's order; the chutney (her new clip) longer, on "fresh aur tasty hai"; the dosa on
         # "Ismein koi preservatives nahi hai"; no pauses added
-        (45.71, [(72.50, 75.00), (75.00, 77.67)]), (47.95, ['C45CHUT']), (49.80, [(83.33, 85.07)])]),   # v15: one tiffin shot each
+        # v41 (her note: the chutney longer): packing, idlis in, the chutney (2.6 s), the dosa on "preservatives"
+        (45.71, [(72.50, 75.00)]), (46.71, [(75.00, 77.67)]), (47.71, ['C45CHUT']), (50.31, [(83.33, 85.07)])]),   # v15: one tiffin shot each
     ('sync', 68.40, 72.42, [(68.40, [('C46TIFFIN', 1.25), (42.04, 1.45)])]),   # v40 (her note): tiffin close-up, idli torn open, then her   # her: "aur taste aur quality har baar consistently achhi rehti hai"
                                                 # v38: her tiffin close-up for the first second, her voice running on
     ('sync', 85.05, 88.32),                     # her: "...mera morning rush bhi easily manage ho gaya"
@@ -105,7 +106,7 @@ SEQ = [
 ]
 # Her v11 note (the dosa jerk): her reel has cuts the first shot list missed, at 34.03, 49.37, 56.93, 58.67, 66.33 and
 # 103.40 (found by frame difference); every shot range above now stays inside one real shot.
-SLOW = {34.03: 0.7, 24.17: 0.625, 26.17: 0.5, 30.37: 0.65, 28.60: 0.6}   # v27 (her note): the idli torn at its own speed   # v25: one clean corn placed, the idli torn in slow motion   # v17 (her pick 5): the batter pours in slow motion (frames made in between)
+SLOW = {29.60: 0.6, 34.03: 0.7, 24.17: 0.625, 26.17: 0.65, 30.37: 0.65, 28.60: 0.6}   # v27 (her note): the idli torn at its own speed   # v25: one clean corn placed, the idli torn in slow motion   # v17 (her pick 5): the batter pours in slow motion (frames made in between)
 RAMP_MIN = 0.25            # v18 (cinematic): a speed ramp, full speed -> x0.25 in the middle of the pour -> full speed
 UPARTS = {'UDVIR': (0.0, 1.9), 'UDVIR2': (1.9, 2.7)}   # her Udvir clip, in two parts: first bite / happy chewing
 # v32 (her note): her clips C0316 (upright), the swirl ones framed on the tawa: (file, in, out, crop)
