@@ -374,6 +374,7 @@ def steady(k, f, sigma=9.0, zcap=1.05):
             if ok.sum() > 10:
                 M, _ = cv2.estimateAffinePartial2D(pts[ok], nx[ok], method=cv2.RANSAC, ransacReprojThreshold=2)
                 if M is not None: d = np.array([M[0, 2], M[1, 2], np.arctan2(M[1, 0], M[0, 0])])
+        if abs(d[0]) > 12 or abs(d[1]) > 12 or abs(d[2]) > 0.03: d = np.zeros(3)   # a cut or a hand sweep, not shake
         tr.append(tr[-1] + d)
     tr = np.array(tr)
     r = int(3 * sigma); ker = np.exp(-0.5 * (np.arange(-r, r + 1) / sigma) ** 2); ker /= ker.sum()
@@ -381,6 +382,7 @@ def steady(k, f, sigma=9.0, zcap=1.05):
     sm = np.stack([np.convolve(pad[:, c], ker, 'valid') for c in range(3)], 1)
     cor = sm - tr
     cor[:, 0] *= W / sw; cor[:, 1] *= H / sh
+    cor[:, 0] = np.clip(cor[:, 0], -W * (zcap - 1) / 2, W * (zcap - 1) / 2); cor[:, 1] = np.clip(cor[:, 1], -H * (zcap - 1) / 2, H * (zcap - 1) / 2)
     z = min(zcap, 1 + 2 * max(np.abs(cor[:, 0]).max() / W, np.abs(cor[:, 1]).max() / H) + 0.004)
     dec = subprocess.Popen(['ffmpeg', '-v', 'error', '-i', f, '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-'], stdout=subprocess.PIPE)
     enc = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r', str(FPS),
