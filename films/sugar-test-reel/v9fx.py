@@ -20,24 +20,11 @@ GREY = (170, 160, 185)
 
 # ---------------- shared pieces ----------------
 def extrude(text, size):
-    """3D extruded word: white outline, light purple face (lighter at the top), deep purple sides"""
-    fo = f(F_SANS, size); sw = max(3, int(size * .04)); depth = max(6, int(size * .1))
-    d0 = ImageDraw.Draw(Image.new('L', (1, 1)))
-    x0, y0, x1, y1 = d0.textbbox((0, 0), text, font=fo, stroke_width=sw)
-    pad = depth + sw * 2 + 12; w, h = x1 - x0 + pad * 2, y1 - y0 + pad * 2
-    ox, oy = pad - x0 - depth // 3, pad - y0 - depth // 2
-    im = Image.new('RGBA', (w, h)); d = ImageDraw.Draw(im)
-    for i in range(depth, 0, -1):                                   # the sides, back to front
-        s = .75 + .25 * (1 - i / depth); c = tuple(int(v * s) for v in DEEP) + (255,)
-        d.text((ox + i * .45, oy + i), text, font=fo, fill=c, stroke_width=sw, stroke_fill=c)
-    d.text((ox, oy), text, font=fo, fill=WHITE + (255,), stroke_width=sw, stroke_fill=WHITE + (255,))   # white rim
-    face = Image.new('L', (w, h), 0); ImageDraw.Draw(face).text((ox, oy), text, font=fo, fill=255)
-    yy = np.linspace(0, 1, h)[:, None]; fb = face.getbbox() or (0, 0, w, h)
-    k = np.clip((yy * h - fb[1]) / max(1, fb[3] - fb[1]), 0, 1)
-    grad = np.zeros((h, w, 4), np.uint8)
-    for j in range(3): grad[..., j] = (LP_TOP[j] * (1 - k) + LP[j] * k).repeat(w, 1)
-    grad[..., 3] = 255
-    im.paste(Image.fromarray(grad, 'RGBA'), (0, 0), face)
+    """her note: plain, human text - one flat light purple, no outline, no 3D, no double effect"""
+    fo = f(F_SANS, size); d0 = ImageDraw.Draw(Image.new('L', (1, 1)))
+    x0, y0, x1, y1 = d0.multiline_textbbox((0, 0), text, font=fo, align='center')
+    pad = 12; im = Image.new('RGBA', (x1 - x0 + 2 * pad, y1 - y0 + 2 * pad))
+    ImageDraw.Draw(im).multiline_text((pad - x0, pad - y0), text, font=fo, fill=LP + (255,), align='center')
     return rgba(im)
 
 def _ring_img():
@@ -94,10 +81,7 @@ def slam_word(lay, rgb, a, cx, cy, t, t0, kout=1., hold_grow=.03, t1=None):
     sc, al = r
     if t1: sc *= 1 + hold_grow * clamp((t - t0) / (t1 - t0))
     k = (t - t0) / .2
-    if k < 1:                                                       # motion trail while it flies in
-        for g in (1.35, 1.18):
-            paste(lay, rgb, a, flat(rgb, a, cx, cy, sc * g), al * .18 * kout)
-    paste(lay, rgb, a, flat(rgb, a, cx, cy, sc), al * kout, shadow=.35, sh_off=.01, sh_blur=.012)
+    paste(lay, rgb, a, flat(rgb, a, cx, cy, sc), al * kout)
 
 # camera shakes on the hits (time, strength in px)
 HITS = [(50.8, 12), (21.75, 10), (28.95, 9), (33.6, 18), (38.5, 10), (45.11, 9), (73.92, 14), (74.32, 10), (82.36, 16)]
@@ -124,54 +108,41 @@ def scale_group(out, t, mask_fn, base, t0=20.2, t1=24.45):
     if not t0 <= t < t1: return
     kout = 1 - easeIn(clamp((t - (t1 - .3)) / .3))
     def draw(lay):
-        # the machine, centred, drops in and lands
-        gfx_scale(lay, t, t0, kout)
         n = int(round(25 * easeOut(clamp((t - 20.36) / 1.3))))
-        if t >= 20.36:
-            rgb, a = cached(('kg', n), lambda: extrude(f'-{n} kg', int(W * .1)))
-            sc = 1 + .12 * (1 - easeOut(clamp((t - 21.66) / .25))) * (t >= 21.66)     # pops when it reaches 25
-            paste(lay, rgb, a, flat(rgb, a, W * .185, H * .13, sc * (.9 + .1 * backOut(clamp((t - 20.36) / .3)))), clamp((t - 20.36) / .12) * kout, shadow=.3)
-        if t >= 21.19:
-            rgb, a = cached('4m', lambda: extrude('in 4\nmonths', int(W * .068)))
-            paste(lay, rgb, a, flat(rgb, a, W * .815, H * .13, .9 + .1 * backOut(clamp((t - 21.19) / .3))), clamp((t - 21.19) / .12) * kout, shadow=.3)
-        if t >= 21.66:
-            ring(lay, W * .5, H * .2, (t - 21.66) / .6, W * .3)
-            sparkles(lay, [(W * .33, H * .06), (W * .68, H * .055), (W * .3, H * .19), (W * .71, H * .2)], t, 21.66)
+        on = clamp((t - 20.3) / .12); months = clamp((t - 21.19) / .3); pulse = math.exp(-max(0, t - 21.66) * 5) * (t >= 21.66)
+        rgb, a = cached(('scale', n, round(on, 1), round(months, 1), round(pulse, 1)), lambda: _scale(n, on, months, pulse))
+        k = (t - t0) / .55; e = backOut(k, 1.3)
+        M = project(rgb.shape[1], rgb.shape[0], W * .5, H * .125 - (1 - e) * H * .2, rx=22, rz=4 * (1 - easeOut(k)) * math.sin(k * 9))
+        paste(lay, rgb, a, M, clamp(k * 3) * kout, shadow=.5, sh_off=.02)
     behind(out, base, mask_fn, draw)
 
-_SC = {}
-def gfx_scale(lay, t, t0, kout):
-    """the bathroom scale from gfx.scale_dial, centred and bigger; it drops in from the top and lands with a bounce"""
-    S = int(W * .29); q = 3; s = S * q
-    n = 25 * easeOut(clamp((t - 20.36) / 1.3)); key = round(n, 1)
-    if key not in _SC:
-        _SC.clear()
-        im = Image.new('RGBA', (s, s)); d = ImageDraw.Draw(im)
-        d.rounded_rectangle((0, 0, s - 1, s - 1), int(s * .17), fill=(206, 206, 214, 255))
-        top = Image.new('L', (s, s), 0); ImageDraw.Draw(top).rounded_rectangle((s * .025, s * .02, s * .975, s * .97), int(s * .155), fill=255)
-        grad = Image.fromarray(np.uint8(np.linspace(252, 222, s)[:, None].repeat(s, 1)))
-        im.paste(Image.merge('RGBA', (grad, grad, grad.point(lambda v: min(255, v + 4)), top)), (0, 0), top)
-        d = ImageDraw.Draw(im)
-        wx0, wy0, wx1, wy1 = s * .2, s * .1, s * .8, s * .36
-        d.rounded_rectangle((wx0, wy0, wx1, wy1), int(s * .05), fill=(34, 34, 42, 255))
-        fo = f(F_SANS, s * .085); val = 95 - n; ppk = s * .045; cxw = (wx0 + wx1) / 2
-        for v in range(int(val) - 9, int(val) + 10):
-            x = cxw + (v - val) * ppk
-            if not wx0 + s * .02 < x < wx1 - s * .02: continue
-            tall = v % 5 == 0
-            d.line([(x, wy1 - s * .02), (x, wy1 - s * (.09 if tall else .05))], fill=(235, 235, 240, 255), width=max(2, int(s * (.008 if tall else .004))))
-            if tall: d.text((x, wy0 + s * .08), str(v), font=fo, fill=(245, 245, 250, 255), anchor='mm')
-        d.line([(cxw, wy0 + s * .015), (cxw, wy1 - s * .015)], fill=LP + (255,), width=int(s * .014))      # needle in the theme purple
-        for x0, x1 in [(.1, .46), (.54, .9)]:
-            d.rounded_rectangle((s * x0, s * .45, s * x1, s * .9), int(s * .07), fill=(196, 196, 206, 255))
-            for k in range(7):
-                y = s * (.5 + k * .055); d.line([(s * (x0 + .04), y), (s * (x1 - .04), y)], fill=(176, 176, 188, 255), width=int(s * .008))
-        _SC[key] = rgba(im.resize((S, S), Image.LANCZOS))
-    rgb, a = _SC[key]
-    k = (t - t0) / .55; e = backOut(k, 1.3)
-    cy = H * .125 - (1 - e) * H * .2
-    M = project(S, S, W * .5, cy, rx=24, ry=0, rz=4 * (1 - easeOut(k)) * math.sin(k * 9), sc=1.)
-    paste(lay, rgb, a, M, clamp(k * 3) * kout, shadow=.5, sh_off=.02)
+def _scale(n, on, months, pulse):
+    q = 2; w, h = int(W * .44) * q, int(W * .4) * q
+    im = Image.new('RGBA', (w, h)); d = ImageDraw.Draw(im)
+    d.rounded_rectangle((0, 0, w - 1, h - 1), int(h * .14), fill=(214, 208, 232, 255))                       # rim
+    top = Image.new('L', (w, h), 0); ImageDraw.Draw(top).rounded_rectangle((w * .018, h * .02, w * .982, h * .965), int(h * .13), fill=255)
+    g = np.linspace(255, 236, h)[:, None].repeat(w, 1)
+    im.paste(Image.merge('RGBA', [Image.fromarray(np.uint8(g)), Image.fromarray(np.uint8(g - 3)), Image.fromarray(np.uint8(np.minimum(255, g + 6))), top]), (0, 0), top)
+    d = ImageDraw.Draw(im)
+    lx0, ly0, lx1, ly1 = w * .14, h * .08, w * .86, h * .44                                                   # the display
+    d.rounded_rectangle((lx0, ly0, lx1, ly1), int(h * .06), fill=(36, 30, 52, 255))
+    if on > 0:
+        txt = f'-{n} kg'; fo = f(F_SANS, h * .2)
+        glow = Image.new('L', (w, h), 0); ImageDraw.Draw(glow).text(((lx0 + lx1) / 2, (ly0 + ly1) / 2), txt, font=fo, fill=255, anchor='mm')
+        from PIL import ImageFilter
+        gl = np.asarray(glow.filter(ImageFilter.GaussianBlur(h * .025))).astype(np.float32) / 255 * (.8 + .6 * pulse) * on
+        lit = tuple(int(min(255, c + 50 * pulse)) for c in LP_TOP)
+        arr = np.asarray(im).astype(np.float32); m = (np.zeros((h, w), bool)); m[int(ly0):int(ly1), int(lx0):int(lx1)] = True
+        for j in range(3): arr[..., j] = np.where(m, arr[..., j] * (1 - gl) + LP[j] * gl, arr[..., j])
+        im = Image.fromarray(np.uint8(arr)); d = ImageDraw.Draw(im)
+        d.text(((lx0 + lx1) / 2, (ly0 + ly1) / 2), txt, font=fo, fill=lit + (int(255 * on),), anchor='mm')
+    if months > 0:
+        d.text((w / 2, h * .555), 'in 4 months', font=f(F_SANS, h * .14), fill=LP + (int(255 * months),), anchor='mm')
+    for x0, x1 in [(.1, .46), (.54, .9)]:                                                                     # foot pads
+        d.rounded_rectangle((w * x0, h * .7, w * x1, h * .93), int(h * .06), fill=(226, 221, 240, 255))
+        for k in range(4):
+            y = h * (.75 + k * .05); d.line([(w * (x0 + .04), y), (w * (x1 - .04), y)], fill=(208, 200, 228, 255), width=q * 2)
+    return rgba(im.resize((w // q, h // q), Image.LANCZOS))
 
 # ---------------- 2. "our Monday diet plan never reaches Monday": week strip ----------------
 TW_, TH_ = int(W * .22), int(H * .14)
@@ -198,14 +169,14 @@ def _tile(day, ticked, tick_k=1.):
     return rgba(im)
 
 WEEK = [('FRI', 26.35, 26.6), ('SAT', 26.74, 26.99), ('SUN', 27.13, 27.38), ('MONDAY', 27.6, None)]
-def week(out, t, mask_fn, base, t0=26.3, t1=31.0, fall=28.89):
+def week(out, t, mask_fn, base, t0=26.3, t1=29.78, fall=28.89):
     if not t0 <= t < t1: return
     def draw(lay):
         for i, (day, ta, tk) in enumerate(WEEK):
             k = (t - ta) / .4
             if k <= 0: continue
             cx = W * (.135 + .243 * i); cy = H * .11
-            ko = clamp((t - (t1 - .45 + .07 * i)) / .3)                 # flips away at the end
+            ko = clamp((t - (t1 - .3 + .05 * i)) / .2)                 # flips away at the end
             if ko >= 1: continue
             rx = -90 * (1 - backOut(k, 1.4)) + 90 * easeIn(ko)
             ry = (.5 - cx / W) * 22
@@ -220,7 +191,7 @@ def week(out, t, mask_fn, base, t0=26.3, t1=31.0, fall=28.89):
                 rz = 0.; y = cy; x = cx; al = clamp(k * 3)
                 if 28.26 <= t < fall: rz = 9 * math.sin((t - 28.26) * 40) * clamp((t - 28.26) / .15)
                 if t >= fall:
-                    kf = (t - fall) / .9; y = cy + H * .7 * easeIn(kf); x = cx + W * .08 * kf; rz = 50 * easeIn(kf); al *= 1 - clamp((kf - .7) / .3)
+                    kf = (t - fall) / .62; y = cy + H * .7 * easeIn(kf); x = cx + W * .08 * kf; rz = 50 * easeIn(kf); al *= 1 - clamp((kf - .7) / .3)
                     if kf >= 1: continue
                 M = project(TW_, TH_, x, y, rx=rx, ry=ry, rz=rz, anchor=(.5, 0) if t < fall else (.5, .5))
                 if t < fall: M = project(TW_, TH_, x, y - TH_ / 2, rx=rx, ry=ry, rz=rz, anchor=(.5, 0))
@@ -232,16 +203,16 @@ def week(out, t, mask_fn, base, t0=26.3, t1=31.0, fall=28.89):
 def lakh(out, t, mask_fn, base, t0=33.57, t1=35.31):
     if not t0 <= t < t1: return
     kout = 1 - easeIn(clamp((t - (t1 - .25)) / .25))
-    rgb, a = cached('lakh', lambda: extrude('1 LAKH+', int(W * .19)))
+    rgb, a = cached('lakh', lambda: extrude('1 LAKH+', int(W * .2)))
     def draw(lay):
-        slam_word(lay, rgb, a, W * .5, H * .08, t, t0, kout, .05, t1)
+        slam_word(lay, rgb, a, W * .5, H * .105, t, t0, kout, .05, t1)     # behind her head (her note: text behind us is fine)
         ring(lay, W * .5, H * .1, (t - t0 - .2) / .6, W * .55)
         sparkles(lay, [(W * .07, H * .04), (W * .93, H * .05), (W * .12, H * .14), (W * .9, H * .145), (W * .5, H * .015)], t, t0 + .2, size=1.2)
     behind(out, base, mask_fn, draw)
 
 # ---------------- 4. before / after: bigger, in front, beside her head; the cards flip to the next person ----------------
 PAIRS = [('raw/before-after/before-1.png', 'raw/before-after/after-1.jpg'), ('raw/before-after/before-2.png', 'raw/before-after/after-2.jpg')]
-CW_, CHP = int(W * .23), int(H * .22)
+CW_, CHP = int(W * .2), int(H * .19)
 def _card(path, label):
     B = 9; LH = 52; im = Image.new('RGBA', (CW_ + 2 * B, CHP + 2 * B + LH)); d = ImageDraw.Draw(im)
     d.rounded_rectangle((0, 0, im.width - 1, im.height - 1), 22, fill=WHITE + (255,))
@@ -253,7 +224,7 @@ def _card(path, label):
 def before_after(out, t, mask_fn, base, t0=35.40, t1=38.30, swap=36.85):
     if not t0 <= t < t1: return
     kout = 1 - easeIn(clamp((t - (t1 - .25)) / .25))
-    for side, label, cx, tin in [(0, 'BEFORE', .215, t0), (1, 'AFTER', .875, t0 + .45)]:
+    for side, label, cx, tin in [(0, 'BEFORE', .225, t0), (1, 'AFTER', .835, t0 + .45)]:
         k = (t - tin) / .4
         if k <= 0: continue
         ts = swap + (.45 if side else 0)                                 # the flip to the next person
@@ -261,8 +232,10 @@ def before_after(out, t, mask_fn, base, t0=35.40, t1=38.30, swap=36.85):
         rgb, a = cached(('bac', pair, side), lambda: _card(PAIRS[pair][side], label))
         ry = (1 if side else -1) * 75 * (1 - easeOut(k)) + (180 * kf if kf < .5 else 180 * kf - 180)
         x = W * cx + (1 if side else -1) * W * .25 * (1 - easeOut(k))
-        M = project(rgb.shape[1], rgb.shape[0], x, H * .155, ry=ry, sc=1 + .06 * math.sin(math.pi * clamp((t - tin - .3) / .3)) * side)
-        paste(out, rgb, a, M, clamp(k * 3) * kout, shadow=.45, sh_off=.015)
+        M = project(rgb.shape[1], rgb.shape[0], x, H * .148, ry=ry, sc=1 + .06 * math.sin(math.pi * clamp((t - tin - .3) / .3)) * side)
+        vis = clamp(k * 3) * kout
+        if side: behind(out, base, mask_fn, lambda lay: paste(lay, rgb, a, M, vis, shadow=.45, sh_off=.015))   # her hair stays in front
+        else: paste(out, rgb, a, M, vis, shadow=.45, sh_off=.015)
         if side:                                                        # the 'after' arrives with sparkles
             for tt in (tin + .25, ts + .2):
                 sparkles(out, [(W * .79, H * .035), (W * .97, H * .09), (W * .78, H * .23), (W * .965, H * .26)], t, tt, size=.75)
@@ -297,10 +270,10 @@ def award(out, t, mask_fn, base, t0=38.45, t1=47.34):
 def support(out, t, mask_fn, base, t0=73.89, t1=77.65):
     if not t0 <= t < t1: return
     kout = 1 - easeIn(clamp((t - (t1 - .25)) / .25))
-    r24 = cached('24', lambda: extrude('24', int(W * .22))); r7 = cached('/7', lambda: extrude('/7', int(W * .22)))
+    r24 = cached('24', lambda: extrude('24', int(W * .25))); r7 = cached('/7', lambda: extrude('/7', int(W * .25)))
     def draw(lay):
-        slam_word(lay, *r24, W * .385, H * .075, t, t0, kout, .03, t1)
-        slam_word(lay, *r7, W * .625, H * .075, t, 74.29, kout, .03, t1)
+        slam_word(lay, *r24, W * .38, H * .095, t, t0, kout, .03, t1)
+        slam_word(lay, *r7, W * .64, H * .095, t, 74.29, kout, .03, t1)
         ring(lay, W * .5, H * .1, (t - 74.49) / .6, W * .5)
         sparkles(lay, [(W * .1, H * .05), (W * .9, H * .04), (W * .12, H * .14), (W * .88, H * .14)], t, 74.49)
     behind(out, base, mask_fn, draw)
