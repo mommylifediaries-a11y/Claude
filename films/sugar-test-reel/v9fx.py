@@ -31,6 +31,7 @@ def _ring_img():
     s = 400; im = Image.new('RGBA', (s, s)); ImageDraw.Draw(im).ellipse((10, 10, s - 10, s - 10), outline=LP + (255,), width=16)
     return rgba(im)
 def ring(out, cx, cy, k, r, squash=.45):
+    return   # her rule: no rings
     return   # her note: removed (childish)
     """a shock ring that grows and fades (k 0..1)"""
     if not 0 < k < 1: return
@@ -45,6 +46,7 @@ def _star_img():
     col = np.float32(LP[::-1]); rgb = rgb * a[..., None] + col * (1 - a[..., None])
     return rgb, np.clip(a + glow * .8, 0, 1)
 def sparkles(out, pts, t, t0, dur=.55, size=1.):
+    return   # her rule: no sparkles
     return   # her note: removed (childish)
     """white four-point stars with a purple glow: pop, twist, fade"""
     rgb, a = cached('star', _star_img)
@@ -177,9 +179,9 @@ def week(out, t, mask_fn, base, t0=26.3, t1=29.78, fall=28.89):
     if not t0 <= t < t1: return
     def draw(lay):
         for i, (day, ta, tk) in enumerate(WEEK):
-            k = (t - ta) / .4
+            k = (t - ta) / .22   # her note (22 Dec): faster, drops in
             if k <= 0: continue
-            cx = W * (.135 + .243 * i); cy = H * .11
+            cx = W * (.135 + .243 * i); cy = H * .155 - (1 - easeOut(k)) * H * .06
             ko = clamp((t - (t1 - .3 + .05 * i)) / .2)                 # flips away at the end
             if ko >= 1: continue
             rx = -90 * (1 - backOut(k, 1.4)) + 90 * easeIn(ko)
@@ -254,14 +256,14 @@ def before_after(out, t, mask_fn, base, t0=35.40, t1=38.30, swap=36.85):
     if not t0 <= t < t1: return
     kout = 1 - easeIn(clamp((t - (t1 - .25)) / .25))
     for side, label, cx, tin in [(0, 'BEFORE', .225, t0), (1, 'AFTER', .835, t0 + .45)]:
-        k = (t - tin) / .4
+        k = (t - tin) / .25
         if k <= 0: continue
         ts = swap + (.45 if side else 0)                                 # the flip to the next person
         kf = clamp((t - ts) / .36); pair = 1 if kf >= .5 else 0
         rgb, a = cached(('bac', pair, side), lambda: _card(PAIRS[pair][side], label))
         ry = (1 if side else -1) * 75 * (1 - easeOut(k)) + (180 * kf if kf < .5 else 180 * kf - 180)
         x = W * cx + (1 if side else -1) * W * .25 * (1 - easeOut(k))
-        M = project(rgb.shape[1], rgb.shape[0], x, H * .148, ry=ry, sc=1 + .06 * math.sin(math.pi * clamp((t - tin - .3) / .3)) * side)
+        M = project(rgb.shape[1], rgb.shape[0], x, H * .175, ry=ry, sc=1.3 * (1 + .06 * math.sin(math.pi * clamp((t - tin - .3) / .3)) * side))   # her note: bigger
         vis = clamp(k * 3) * kout
         if side: behind(out, base, mask_fn, lambda lay: paste(lay, rgb, a, M, vis, shadow=.45, sh_off=.015))   # her hair stays in front
         else: paste(out, rgb, a, M, vis, shadow=.45, sh_off=.015)
@@ -334,10 +336,10 @@ def monday_today(out, t, mask_fn, base, t0=80.74, t1=83.12, strike=81.61, stamp=
     (rgb, a), ty = cached('mon', _mon_card); srgb, sa = cached('stamp', _stamp)
     h_, w_ = a.shape
     def draw(lay):
-        k = (t - t0) / .45; ko = clamp((t - (t1 - .3)) / .3)
-        cx, cy = W * .71, H * .155
+        k = (t - t0) / .25; ko = clamp((t - (t1 - .2)) / .2)
+        cx, cy = W * .7, H * .17
         ry = -14 + 3 * math.sin(t * 1.5) - 80 * (1 - backOut(k, 1.3))
-        M = project(w_, h_, cx, cy, ry=ry, sc=(1 - .3 * easeIn(ko)))
+        M = project(w_, h_, cx, cy, ry=ry, sc=1.25 * (1 - .3 * easeIn(ko)))
         card = rgb.copy(); al = a
         if t >= strike:                                                 # a line drawn through MONDAY
             ks = clamp((t - strike) / .3); x0, x1 = w_ * .14, w_ * .14 + w_ * .72 * easeOut(ks)
@@ -347,7 +349,7 @@ def monday_today(out, t, mask_fn, base, t0=80.74, t1=83.12, strike=81.61, stamp=
         r = slam_scale(t, stamp, .18)
         if r:
             s, sal = r
-            Ms = project(srgb.shape[1], srgb.shape[0], cx + W * .01, cy + h_ * .22, ry=ry * .6, rz=-11, sc=s * (1 - .3 * easeIn(ko)))
+            Ms = project(srgb.shape[1], srgb.shape[0], cx + W * .01, cy + h_ * .27, ry=ry * .6, rz=-11, sc=1.25 * s * (1 - .3 * easeIn(ko)))
             paste(lay, srgb, sa, Ms, sal * (1 - ko), shadow=.5)
             ring(lay, cx, cy + h_ * .22, (t - stamp - .18) / .55, W * .32)
             sparkles(lay, [(cx - W * .17, cy - H * .06), (cx + W * .16, cy - H * .07), (cx + W * .18, cy + H * .08), (cx - W * .15, cy + H * .085)], t, stamp + .18, size=.9)
@@ -377,15 +379,15 @@ def pdf(out, t, mask_fn, base, t0=48.94, t1=51.40, cross=50.74):
             x1 = w_ * .1 + (w_ * (.8 - .2 * q)) * easeOut(clamp(k * 1.4 - .2 * q))
             cv2.rectangle(rgb, (int(w_ * .1), int(y + h_ * (.09 + .055 * q))), (int(x1), int(y + h_ * (.115 + .055 * q))), (222, 214, 228), -1)
     def draw(lay):
-        k = (t - t0) / .5; ko = clamp((t - (t1 - .25)) / .25)
-        cx = W * .8 + (1 - easeOut(k)) * W * .5; cy = H * .205
+        k = (t - t0) / .3; ko = clamp((t - (t1 - .2)) / .2)
+        cx = W * .76 + (1 - easeOut(k)) * W * .5; cy = H * .215
         shake_x = 0   # her note (22 Dec): no shaking
-        M = project(w_, h_, cx + shake_x, cy + H * .3 * easeIn(ko), ry=-60 * (1 - easeOut(k)) - 8, rz=6 - 14 * (1 - easeOut(k)) + 25 * easeIn(ko))
+        M = project(w_, h_, cx + shake_x, cy + H * .3 * easeIn(ko), ry=-60 * (1 - easeOut(k)) - 8, rz=6 - 60 * (1 - easeOut(k)) + 25 * easeIn(ko), sc=1.2)
         paste(lay, rgb, a, M, clamp(k * 3), shadow=.45, sh_off=.015)
         r = slam_scale(t, cross, .18)
         if r:                                                            # a big X slams onto it
             s, al = r; xr, xa = cached('X', _cross)
-            paste(lay, xr, xa, project(xr.shape[1], xr.shape[0], cx + shake_x, cy + H * .3 * easeIn(ko), rz=25 * easeIn(ko), sc=s), al, shadow=.4)
+            paste(lay, xr, xa, project(xr.shape[1], xr.shape[0], cx + shake_x, cy + H * .3 * easeIn(ko), rz=25 * easeIn(ko), sc=1.2 * s), al, shadow=.4)
     behind(out, base, mask_fn, draw)
 def _row(lab, w):
     im = Image.new('RGBA', (w, int(w * .1))); ImageDraw.Draw(im).text((w * .1, w * .05), lab, font=f(F_SANS, w * .075), fill=(90, 80, 110, 255), anchor='lm'); return im
