@@ -111,7 +111,8 @@ EXTS = {'C16PINK': (os.path.join(C16, 'C0316.mov'), 0.8, 1.5, 'null'),          
         # v38 (her new clips, 720x1280 at 100 fps, upright): the chutney spooned into the tiffin; her pouring batter
         'C45CHUT': (os.environ.get('C0345', ''), 6.3, 8.9, 'null'),
         'C02POUR': (os.environ.get('C0302', ''), 5.1, 6.6, 'null'),
-        'C46TIFFIN': (os.environ.get('C0346', ''), 0.4, 5.6, 'null')}   # the packed tiffin up close (838x1490)
+        'C46A': (os.environ.get('C0346', ''), 0.3, 3.8, 'null'),
+        'C46TIFFIN': (os.environ.get('C0346', ''), 4.5, 5.6, 'null')}   # the packed tiffin up close (838x1490)
 # v17 (her pick 3), the three-dish frame, top to bottom: (phone in, out, zoom, centre x, centre y)
 # v18 (her note: the dosa and idli were cut off): each band is framed so the whole dish shows
 # (zoom below 1: the whole dish, with a soft blurred copy of the same shot filling the sides)
@@ -592,7 +593,8 @@ def piece_in(k, idx):
     f, n, hd = pieces[k]
     move = ''
     if k == len(pieces) - 1:               # E63, end pack shot: comes into focus over 0.45 s
-        move = (f'split[e1][e2];[e2]gblur=sigma={H / 90:.1f}[e3];[e3][e1]blend=all_expr='
+        # v39 fix: its own labels (it used [e1]-[e3], the same names as the other shots in its join group)
+        move = (f'split[pk1][pk2];[pk2]gblur=sigma={H / 90:.1f}[pk3];[pk3][pk1]blend=all_expr='
                 f"'A*(1-clip(T/0.45,0,1))+B*clip(T/0.45,0,1)',")
     s0, s1 = trim[k]
     cut = f'trim=start_frame={s0}:end_frame={n + hd - s1},setpts=PTS-STARTPTS,' if s0 or s1 else ''
@@ -900,7 +902,7 @@ def words_frame(t, canvas):
     return any_
 
 
-LEAK_BEFORE = lambda pin: pin == 'UDVIR' or in_shot(72.50, 75.0)(pin) or at(68.40)(pin)   # v15: Udvir, packing, her, sofa   # v13: light leak into Udvir and into the sofa; other parts have moves
+LEAK_BEFORE = lambda pin: pin in ('UDVIR', 'C46A') or in_shot(72.50, 75.0)(pin) or at(68.40)(pin)   # v15: Udvir, packing, her, sofa   # v13: light leak into Udvir and into the sofa; other parts have moves
 lead = leak_clip(f'{tmp}/leak')
 # v25 (her note: the idli and dosa shots look darker than the talking shots, but the dosa's colour must not change):
 # only the dull background (tawa, plate, table) is lifted, gently, keeping pure black black; anything with colour
