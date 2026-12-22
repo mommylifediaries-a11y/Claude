@@ -104,16 +104,19 @@ def white_flash(o, t, times=((38.5, .55),)):
             o[:] = o * (1 - a) + 255 * a
 
 # ---------------- 1. "25 kgs in 4 months": scale + text centred as one group ----------------
-def scale_group(out, t, mask_fn, base, t0=20.2, t1=24.45):
+def scale_group(out, t, mask_fn, base, t0=20.36, t1=24.45):
+    """her note: no weighing machine. Just the words, plain, behind the two of them: '-25 kg' counts up, 'in 4 months' under it"""
     if not t0 <= t < t1: return
     kout = 1 - easeIn(clamp((t - (t1 - .3)) / .3))
+    n = int(round(25 * easeOut(clamp((t - t0) / 1.3))))
+    big = cached(('kg', n), lambda: extrude(f'-{n} kg', int(W * .26)))
+    small = cached('4m', lambda: extrude('in 4 months', int(W * .115)))
     def draw(lay):
-        n = int(round(25 * easeOut(clamp((t - 20.36) / 1.3))))
-        on = clamp((t - 20.3) / .12); months = clamp((t - 21.19) / .3); pulse = math.exp(-max(0, t - 21.66) * 5) * (t >= 21.66)
-        rgb, a = cached(('scale', n, round(on, 1), round(months, 1), round(pulse, 1)), lambda: _scale(n, on, months, pulse))
-        k = (t - t0) / .55; e = backOut(k, 1.3)
-        M = project(rgb.shape[1], rgb.shape[0], W * .5, H * .125 - (1 - e) * H * .2, rx=22, rz=4 * (1 - easeOut(k)) * math.sin(k * 9))
-        paste(lay, rgb, a, M, clamp(k * 3) * kout, shadow=.5, sh_off=.02)
+        k = clamp((t - t0) / .3)
+        sc = (1 + .06 * math.exp(-max(0, t - 21.66) * 7) * (t >= 21.66)) * (1 + .03 * clamp((t - t0) / (t1 - t0)))
+        paste(lay, *big, flat(*big, W * .5, H * .225 + (1 - easeOut(k)) * H * .03, sc), k * kout)    # her note: right behind her head
+        k2 = clamp((t - 21.19) / .35)
+        if k2 > 0: paste(lay, *small, flat(*small, W * .5, H * .1 + (1 - easeOut(k2)) * H * .02), k2 * kout)
     behind(out, base, mask_fn, draw)
 
 def _scale(n, on, months, pulse):
@@ -203,9 +206,9 @@ def week(out, t, mask_fn, base, t0=26.3, t1=29.78, fall=28.89):
 def lakh(out, t, mask_fn, base, t0=33.57, t1=35.31):
     if not t0 <= t < t1: return
     kout = 1 - easeIn(clamp((t - (t1 - .25)) / .25))
-    rgb, a = cached('lakh', lambda: extrude('1 LAKH+', int(W * .2)))
+    rgb, a = cached('lakh', lambda: extrude('1 LAKH+', int(W * .22)))
     def draw(lay):
-        slam_word(lay, rgb, a, W * .5, H * .105, t, t0, kout, .05, t1)     # behind her head (her note: text behind us is fine)
+        slam_word(lay, rgb, a, W * .5, H * .19, t, t0, kout, .05, t1)     # behind her head (her note: text behind us is fine)
         ring(lay, W * .5, H * .1, (t - t0 - .2) / .6, W * .55)
         sparkles(lay, [(W * .07, H * .04), (W * .93, H * .05), (W * .12, H * .14), (W * .9, H * .145), (W * .5, H * .015)], t, t0 + .2, size=1.2)
     behind(out, base, mask_fn, draw)
@@ -270,10 +273,10 @@ def award(out, t, mask_fn, base, t0=38.45, t1=47.34):
 def support(out, t, mask_fn, base, t0=73.89, t1=77.65):
     if not t0 <= t < t1: return
     kout = 1 - easeIn(clamp((t - (t1 - .25)) / .25))
-    r24 = cached('24', lambda: extrude('24', int(W * .25))); r7 = cached('/7', lambda: extrude('/7', int(W * .25)))
+    r24 = cached('24', lambda: extrude('24', int(W * .3))); r7 = cached('/7', lambda: extrude('/7', int(W * .3)))
     def draw(lay):
-        slam_word(lay, *r24, W * .38, H * .095, t, t0, kout, .03, t1)
-        slam_word(lay, *r7, W * .64, H * .095, t, 74.29, kout, .03, t1)
+        slam_word(lay, *r24, W * .355, H * .2, t, t0, kout, .03, t1)
+        slam_word(lay, *r7, W * .665, H * .2, t, 74.29, kout, .03, t1)
         ring(lay, W * .5, H * .1, (t - 74.49) / .6, W * .5)
         sparkles(lay, [(W * .1, H * .05), (W * .9, H * .04), (W * .12, H * .14), (W * .88, H * .14)], t, 74.49)
     behind(out, base, mask_fn, draw)
