@@ -57,7 +57,7 @@ SEQ = [
         # out): the batter into the mould runs from "It's so convenient" to "...tension hi nahi rehti" (slow)
         # v41 (her note: the pour was too long): the pour shorter, then the corn petals going round the mould
         # v42 (her note: no long corn struggle, one neat corn shot): the pour, then one short neat corn shot
-        (9.86, [(26.17, 28.60), (29.15, 29.95), (31.90, 33.10)]),   # v43 (her note: 0:28-0:30 one shot too long): pour shorter, corn, raisins on   # "It's so convenient ki mujhe baar baar batter banane ki..."  pour, corn
+        (9.86, [(26.17, 28.60), (29.15, 29.95), (31.90, 33.40)]),   # v43 (her note: 0:28-0:30 one shot too long): pour shorter, corn, raisins on   # "It's so convenient ki mujhe baar baar batter banane ki..."  pour, corn
         # v20 (her notes): the corn only a glimpse; the panda runs until its nose is on; the dosa in her order:
         # colours mixed, poured on the pan, the swirl, the dosa on the pan, flipped
         # v21 (her notes): the panda torn open only a moment, on "panda idlis"; on "rainbow dosa" her three mixing
