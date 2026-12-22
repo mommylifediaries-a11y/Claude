@@ -84,7 +84,7 @@ def slam_word(lay, rgb, a, cx, cy, t, t0, kout=1., hold_grow=.03, t1=None):
     paste(lay, rgb, a, flat(rgb, a, cx, cy, sc), al * kout)
 
 # camera shakes on the hits (time, strength in px)
-HITS = [(50.8, 12), (21.75, 10), (28.95, 9), (33.6, 18), (38.5, 10), (45.11, 9), (73.92, 14), (74.32, 10), (82.36, 16)]
+HITS = []   # her note (22 Dec): no screen shake anywhere
 def shake(o, t):
     dx = dy = 0.
     for th, amp in HITS:
@@ -96,7 +96,7 @@ def shake(o, t):
     M = np.float32([[1, 0, dx], [0, 1, dy]])
     return cv2.warpAffine(o, M, (W, H), borderMode=cv2.BORDER_REFLECT)
 
-def white_flash(o, t, times=((38.5, .55),)):
+def white_flash(o, t, times=()):   # her rule: no flashes (the 38.5 s award flash is off)
     for t0, amp in times:
         x = t - t0
         if -.04 <= x < .3:
@@ -105,7 +105,7 @@ def white_flash(o, t, times=((38.5, .55),)):
 
 # ---------------- 1. "25 kgs in 4 months": scale + text centred as one group ----------------
 def scale_group(out, t, mask_fn, base, t0=20.36, t1=24.45):
-    import scale3d; return scale3d.draw(out, t, mask_fn, base)   # her pick A (22 Dec): the Blender 3D scale
+    return gfx.scale_dial(out, t)   # her pick (22 Dec): version 2, the weighing scale with the dial (v7)
     """her note: no weighing machine. Just the words, plain, behind the two of them: '-25 kg' counts up, 'in 4 months' under it"""
     if not t0 <= t < t1: return
     kout = 1 - easeIn(clamp((t - (t1 - .3)) / .3))
@@ -193,7 +193,7 @@ def week(out, t, mask_fn, base, t0=26.3, t1=29.78, fall=28.89):
             else:                                                       # MONDAY: shakes on 'never', then falls off the wall
                 rgb, a = cached(('tile', day), lambda: _tile(day, False))
                 rz = 0.; y = cy; x = cx; al = clamp(k * 3)
-                if 28.26 <= t < fall: rz = 9 * math.sin((t - 28.26) * 40) * clamp((t - 28.26) / .15)
+                # her note (22 Dec): no shaking - the Monday tile just falls
                 if t >= fall:
                     kf = (t - fall) / .62; y = cy + H * .7 * easeIn(kf); x = cx + W * .08 * kf; rz = 50 * easeIn(kf); al *= 1 - clamp((kf - .7) / .3)
                     if kf >= 1: continue
@@ -379,7 +379,7 @@ def pdf(out, t, mask_fn, base, t0=48.94, t1=51.40, cross=50.74):
     def draw(lay):
         k = (t - t0) / .5; ko = clamp((t - (t1 - .25)) / .25)
         cx = W * .8 + (1 - easeOut(k)) * W * .5; cy = H * .205
-        shake_x = math.sin((t - cross) * 60) * 10 * (1 - clamp((t - cross) / .3)) if t >= cross else 0
+        shake_x = 0   # her note (22 Dec): no shaking
         M = project(w_, h_, cx + shake_x, cy + H * .3 * easeIn(ko), ry=-60 * (1 - easeOut(k)) - 8, rz=6 - 14 * (1 - easeOut(k)) + 25 * easeIn(ko))
         paste(lay, rgb, a, M, clamp(k * 3), shadow=.45, sh_off=.015)
         r = slam_scale(t, cross, .18)

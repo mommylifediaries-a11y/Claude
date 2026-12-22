@@ -138,6 +138,10 @@ def k3(out, t, mask_fn, base):
     behind(out, base, mask_fn, draw)
 
 OPTIONS = {'K1 Glass widget': k1, 'K2 3D bar chart': k2, 'K3 Weight plates': k3}
+import sys as _sys
+if '--two' in _sys.argv:          # her ask (22 Dec): try 2 (the v7 machine + dial) and 7 (K1 glass card)
+    import gfx as _g
+    OPTIONS = {'2  v7 machine': lambda o, t, P, b: _g.scale_dial(o, t), '7  K1 glass card': k1}
 
 if __name__ == '__main__':
     import sys, subprocess, edit, v9fx
@@ -157,9 +161,9 @@ if __name__ == '__main__':
         cv2.imwrite('out/kg-stills.jpg', np.vstack(rows))
     else:   # her ask: show just this part - one side-by-side clip of the three options, with the sound
         rd = edit.src_frames('raw/couple-1080p.mp4', A); n = int((B - A) * edit.FPS); cw, chh = 540, 960
-        wr = subprocess.Popen(['ffmpeg', '-loglevel', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{cw * 3}x{chh + 70}', '-r', '30', '-i', '-',
+        wr = subprocess.Popen(['ffmpeg', '-loglevel', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{cw * len(names)}x{chh + 70}', '-r', '30', '-i', '-',
                                '-ss', str(A), '-t', str(B - A), '-i', 'raw/couple-1080p.mp4', '-map', '0:v', '-map', '1:a', '-c:v', 'libx264', '-crf', '20',
-                               '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-shortest', 'kg-options.mp4'], stdin=subprocess.PIPE)
+                               '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-shortest', 'kg-2-7.mp4' if '--two' in sys.argv else 'kg-options.mp4'], stdin=subprocess.PIPE)
         mask_cache = {}
         real_mask = edit.person_mask
         for i in range(n):
