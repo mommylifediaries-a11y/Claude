@@ -235,7 +235,7 @@ def lakh(out, t, mask_fn, base, t0=33.45, t1=35.31):
     import counters
     kout = 1 - easeIn(clamp((t - (t1 - .25)) / .25))
     rgb, a = counters.tall(t, t0)
-    def draw(lay): paste(lay, rgb, a, flat(rgb, a, W * .5, H * .155), clamp((t - t0) / .15) * kout)
+    def draw(lay): paste(lay, rgb, a, flat(rgb, a, W * .5, H * .125), clamp((t - t0) / .15) * kout)   # her note: a little higher so 7 and 0 show
     behind(out, base, mask_fn, draw)
     lower_third(out, t, 'people', 34.4, t1)
 
