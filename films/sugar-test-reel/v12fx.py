@@ -9,10 +9,7 @@ LOGO = 'assets/sugarfit-logo.png'
 
 # ---------- gaps: the same big-word style she approved for 'monday wale / excuses' ----------
 def gaps(out, t, mask_fn, base):
-    v10fx.word_pair(out, t, mask_fn, base, 'seen it on', 9.95, 'insta', 10.34, 11.9, .5, H * .19, .44)
-    v10fx.word_pair(out, t, mask_fn, base, 'does it actually', 12.1, 'work?', 12.44, 14.25, .5, H * .19, .5)
-    word_swap(out, t, mask_fn, base, 'managing', 86.91, [('home', 87.61), ('work', 88.04), ('kids', 88.65)], 89.6, .5, H * .74, .5)   # her head is high here: lower third, in white (like 'support')
-    v10fx.word_pair(out, t, mask_fn, base, 'figure out everything', 95.89, 'on your own', 97.12, 97.95, .5, H * .2, .66)
+    return   # her note (22 Dec): these lines are in the bottom captions now; only the main things stay big on top
 
 def word_swap(out, t, mask_fn, base, lead, lead_t, words, t1, cx, cy, width):
     """one lead line; the big word below it changes on each spoken word (old one slides out left, new one in from the right)"""
@@ -50,7 +47,7 @@ def logo(out, t):
         if t0 <= t < t1:
             rgb, a = cached('logopill', _pill)
             k = backOut(clamp((t - t0) / .22), 1.4); ko = easeIn(clamp((t - (t1 - .15)) / .15))
-            paste(out, rgb, a, flat(rgb, a, W * .45, H * .79 + ko * H * .03, .8 + .2 * k), clamp((t - t0) / .1) * (1 - ko), shadow=.3)
+            paste(out, rgb, a, flat(rgb, a, W * .45, H * .64 + ko * H * .03, .8 + .2 * k), clamp((t - t0) / .1) * (1 - ko), shadow=.3)
 
 # ---------- the ending: the last shot shrinks into a card, the logo lands under it ----------
 def endcard(last, k):

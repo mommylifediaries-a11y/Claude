@@ -8,7 +8,7 @@ from gfx import W, H, paste, flat, project, clamp, easeOut, easeIn, backOut
 from themefx import rgba, cached
 
 SANS = '../screen-time-talk/fonts/GoogleSans-700.ttf'; DIDONE = 'fonts/PlayfairDisplay.ttf'
-LP, LAV, WHITE, INK = (150, 110, 235), (205, 188, 255), (255, 255, 255), (60, 40, 110)
+LP, LAV, WHITE, INK = (126, 82, 228), (205, 188, 255), (255, 255, 255), (60, 40, 110)
 f = lambda p, s: ImageFont.truetype(p, int(s))
 
 def value(t, t0, dur=.9): return 99000 + 1000 * easeOut(clamp((t - t0) / dur))      # 99,000 -> 1,00,000
@@ -60,7 +60,8 @@ def roll_number(t, t0, font, size, col=LP, wght=None, blur=True):
 # C1 odometer, Google Sans bold
 def odometer(t, t0): return roll_number(t, t0, SANS, W * .2)
 # C3 tall odometer, Anton (tall condensed)
-def tall(t, t0): return roll_number(t, t0, ANTON, W * .27)
+def tall(t, t0):
+    import themefx; return themefx.lift(*roll_number(t, t0, ANTON, W * .27))
 # C5 tall serif odometer, Playfair heavy
 def serif_count(t, t0): return roll_number(t, t0, DIDONE, W * .21, wght=800)
 

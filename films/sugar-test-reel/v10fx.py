@@ -11,7 +11,7 @@ from gfx import W, H, paste, flat, clamp, ease, easeOut, easeIn, backOut
 from themefx import rgba, behind, cached
 
 ANTON, SANS, THIN, SERIF_I = 'fonts/Anton-Regular.ttf', '../screen-time-talk/fonts/GoogleSans-700.ttf', 'fonts/Inter.ttf', 'fonts/InstrumentSerif-Italic.ttf'
-LP, LP_TOP, DEEP, WHITE = (150, 110, 235), (196, 172, 255), (86, 52, 170), (255, 255, 255)
+LP, LP_TOP, DEEP, WHITE = (126, 82, 228), (196, 172, 255), (86, 52, 170), (255, 255, 255)   # LP a bit deeper (her note)
 f = lambda p, s: ImageFont.truetype(p, int(s))
 
 def _txt(text, font, size, col, wght=None):
@@ -24,7 +24,7 @@ def _txt(text, font, size, col, wght=None):
 def big_img(text, width):
     size = 700
     while _txt(text, ANTON, size, LP).width > width: size *= .95
-    return rgba(_txt(text, ANTON, size, LP))
+    import themefx; return themefx.lift(*rgba(_txt(text, ANTON, size, LP)))
 
 def lead_img(text, size=W * .062):
     return rgba(_txt(text, THIN, size, DEEP, (24, 560)))

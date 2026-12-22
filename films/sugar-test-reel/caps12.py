@@ -1,0 +1,78 @@
+"""her note (22 Dec): the whole video gets normal captions at the bottom (what they say, in Roman Hinglish);
+only the main things stay big at the top. Words in *stars* are the key words, in light purple."""
+import numpy as np, cv2
+from PIL import Image, ImageDraw, ImageFont, ImageFilter
+from gfx import paste, flat, clamp, easeOut
+from themefx import cached, rgba
+W, H = 1080, 1920
+FONT = 'fonts/Inter.ttf'; WHITE = (255, 255, 255); KEY = (200, 176, 255)
+CY = H * .745; MAXW = W * .78; SIZE = W * .062
+
+LINES = [
+    (0.00, 1.10, 'Arre Avni, yeh *dekho*'), (1.10, 2.28, 'yeh *Sachin Tendulkar*'), (2.28, 3.46, 'ke haath mein kya hai?'),
+    (4.02, 4.70, 'Show *me?*'), (4.70, 6.18, 'Arre yeh hai, yeh toh'), (6.18, 7.40, '*SugarFit* hai'), (7.40, 8.18, '*SugarFit?*'),
+    (8.18, 10.34, 'Haan, iske baare mein *suna* toh hai'), (10.34, 11.90, '*Insta* pe bhi dekha hai'),
+    (11.90, 13.96, 'Toh yeh *kaam* karta bhi hai ya nahi?'),
+    (13.96, 15.00, 'Arre aapko *Riya* yaad hai?'), (15.00, 16.10, 'meri college friend?'),
+    (16.26, 17.40, 'Haan haan, tumhari'), (17.40, 19.30, 'best friend *Riya*, yaad hai'),
+    (19.30, 20.36, "She's *lost*"), (20.36, 22.02, '*25 kgs* in *4 months*'), (22.02, 23.55, '*literally* with'),
+    (23.55, 24.50, '*SugarFit*'), (24.50, 25.39, '*Seriously?*'),
+    (25.39, 26.29, 'Batao, ek hum hain'), (26.29, 27.72, 'jinka *Monday* ka diet plan'), (27.72, 29.78, '*Monday* tak nahi pahunchta'),
+    (30.88, 32.83, "it's just not about *Riya*"), (32.83, 34.40, '*1 lakh* se zyada logon ne'),
+    (34.40, 36.88, 'apni *health* transform ki hai'), (36.88, 38.04, 'with *SugarFit*'),
+    (38.04, 39.47, 'Aur toh aur, they were also'), (39.47, 40.42, '*awarded* at the'),
+    (40.42, 42.65, 'Times Network *HealthVerse*'), (42.65, 43.68, 'Summit and *Awards 2026*'),
+    (43.68, 45.11, 'where Union Minister'), (45.11, 45.95, '*JP Nadda* ji'), (45.95, 47.38, 'presented the *award*'),
+    (47.38, 48.94, 'Achha, yeh karte kya hain *exactly?*'), (48.94, 49.93, 'Bas ek *PDF* diet chart'), (49.93, 50.74, 'pakda dete hain?'),
+    (50.74, 51.48, 'Arre *nahi!*'), (51.48, 52.79, 'pehle ghar pe hi aapke'), (52.79, 54.74, '*metabolic tests* hote hain'),
+    (54.74, 55.80, 'phir woh *results*'), (55.80, 57.12, '*doctors* decode karte hain'), (57.12, 58.57, 'uske baad *nutritionist*'),
+    (58.57, 60.10, 'aapki *body, lifestyle*'), (60.10, 61.32, 'aur *goals* ke according'),
+    (61.32, 63.20, '*personalized* nutrition'), (63.20, 64.76, 'and fitness *plans* banate hain'),
+    (64.76, 66.33, 'Par *office, ghar, Udvir*'), (66.33, 67.38, 'aur phir yeh, yeh sab'), (67.38, 69.56, 'manage karna *mushkil* nahi hua?'),
+    (69.96, 71.07, 'Actually *nahi*,'), (71.07, 72.94, 'you get dedicated *coaches*'), (72.94, 73.89, 'help, you get'),
+    (73.89, 75.20, '*24 by 7 support*,'), (75.20, 76.31, '*guidance* and'), (76.31, 77.72, '*accountability*'),
+    (77.72, 79.92, 'with a *plan* that fits your needs'), (79.92, 80.54, 'Wow *Avni!*'), (80.74, 81.47, "*Let's do it!*"),
+    (81.47, 83.06, 'Ab Monday wale *excuses* band'), (83.06, 83.58, '*Done!*'), (83.58, 85.78, '*2027* resolution decided'),
+    (85.78, 86.91, 'Being *parents*,'), (86.91, 89.00, 'managing *home, work* and *kids*'), (89.00, 90.40, 'kai baar apni *health* ko'),
+    (90.40, 92.80, '*prioritize* karna mushkil ho jaata hai'), (92.80, 94.44, 'But with right *guidance and support*'),
+    (94.44, 94.98, 'by *SugarFit*'), (94.98, 96.47, "You don't have to *figure out*"), (96.47, 97.85, 'everything on your *own*'),
+]
+
+def _parts(text):
+    out = []
+    for i, seg in enumerate(text.split('*')):
+        for w in seg.split(' '):
+            if not w: continue
+            if out and w[0] in ',.!?' : out[-1] = (out[-1][0] + w, out[-1][1]); continue   # stick punctuation to the word before
+            out.append((w, i % 2 == 1))
+    return out
+
+def _img(text):
+    fo = ImageFont.truetype(FONT, int(SIZE)); fo.set_variation_by_axes([24, 800]) if hasattr(fo, 'set_variation_by_axes') else None
+    sp = fo.getlength(' '); words = _parts(text)
+    lines, cur, cw = [], [], 0
+    for w, k in words:
+        lw = fo.getlength(w)
+        if cur and cw + sp + lw > MAXW: lines.append(cur); cur, cw = [], 0
+        cur.append((w, k, lw)); cw += (sp if len(cur) > 1 else 0) + lw
+    lines.append(cur)
+    lh = int(SIZE * 1.22); wd = int(max(sum(l[2] for l in ln) + sp * (len(ln) - 1) for ln in lines)) + 60
+    im = Image.new('RGBA', (wd, lh * len(lines) + 60)); d = ImageDraw.Draw(im)
+    for j, ln in enumerate(lines):
+        x = (wd - (sum(l[2] for l in ln) + sp * (len(ln) - 1))) / 2
+        for w, k, lw in ln: d.text((x, 30 + j * lh), w, font=fo, fill=(KEY if k else WHITE) + (255,)); x += lw + sp
+    sh = Image.new('RGBA', im.size, (20, 8, 24, 0)); sh.putalpha(im.split()[3].point(lambda v: v * 170 // 255)); sh = sh.filter(ImageFilter.GaussianBlur(9))
+    o = Image.new('RGBA', im.size); o.alpha_composite(sh, (0, 4)); o.alpha_composite(im); return rgba(o)
+
+def draw(out, t):
+    for t0, t1, text in LINES:
+        if t0 <= t < t1:
+            rgb, a = cached(('cap12', text), lambda: _img(text))
+            k = easeOut(clamp((t - t0) / .12))
+            import gfx
+            if any(g0 <= t < g1 for g0, g1, _ in gfx.PHONE):      # over the white phone screen: a soft dark card behind the words
+                h, w = a.shape; bx = np.zeros((h, w), np.float32)
+                cv2.rectangle(bx, (14, 18), (w - 14, h - 14), 1, -1); bx = cv2.GaussianBlur(bx, (0, 0), 8) * .55
+                paste(out, np.zeros((h, w, 3), np.float32) + (60, 25, 45), bx, flat(rgb, a, W * .46, CY))
+            paste(out, rgb, a, flat(rgb, a, W * .46, CY + (1 - k) * H * .008, .96 + .04 * k), clamp((t - t0) / .08))
+            return

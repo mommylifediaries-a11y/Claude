@@ -13,7 +13,7 @@ import gfx, themefx
 from gfx import W, H, paste, flat, project, clamp, ease, easeOut, easeIn, backOut
 from themefx import rgba, behind, cached, f, F_SANS, WHITE, _fit
 
-LP = (150, 110, 235)            # light purple (RGB)
+LP = (126, 82, 228)             # purple (RGB) - her note: a bit deeper so it shows on the light wall
 LP_TOP = (196, 172, 255)        # lighter top of the letter faces
 DEEP = (86, 52, 170)            # the 3D sides
 GREY = (170, 160, 185)
@@ -211,7 +211,7 @@ def big_word(text, maxw=W * .94, sq=.72, size=700, fit_to=None):
     while d0.textlength(fit_to or text, font=fo) * sq > maxw: size = int(size * .95); fo = f(BOLD, size)   # fit_to: keep one size for a counter
     x0, y0, x1, y1 = d0.textbbox((0, 0), text, font=fo)
     im = Image.new('RGBA', (x1 - x0 + 40, y1 - y0 + 40)); ImageDraw.Draw(im).text((20 - x0, 20 - y0), text, font=fo, fill=LP + (255,))
-    return rgba(im.resize((int(im.width * sq), im.height), Image.LANCZOS))
+    return themefx.lift(*rgba(im.resize((int(im.width * sq), im.height), Image.LANCZOS)))
 def serif_word(text, size=W * .13):
     from PIL import ImageFilter
     fo = f(SERIF_I, size); d0 = ImageDraw.Draw(Image.new('L', (1, 1))); x0, y0, x1, y1 = d0.textbbox((0, 0), text, font=fo)
@@ -237,7 +237,7 @@ def lakh(out, t, mask_fn, base, t0=33.45, t1=35.31):
     rgb, a = counters.tall(t, t0)
     def draw(lay): paste(lay, rgb, a, flat(rgb, a, W * .5, H * .125), clamp((t - t0) / .15) * kout)   # her note: a little higher so 7 and 0 show
     behind(out, base, mask_fn, draw)
-    lower_third(out, t, 'people', 34.4, t1)
+    # her note (22 Dec): 'people' is in the captions now
 
 # ---------------- 4. before / after: bigger, in front, beside her head; the cards flip to the next person ----------------
 PAIRS = [('raw/before-after/before-1.png', 'raw/before-after/after-1.jpg'), ('raw/before-after/before-2.png', 'raw/before-after/after-2.jpg')]
@@ -305,7 +305,7 @@ def support(out, t, mask_fn, base, t0=73.89, t1=77.65):
         k = clamp((t - t0) / .25)
         paste(lay, rgb, a, flat(rgb, a, W * .52, H * .222 - a.shape[0] / 2 + 20, 1 + .05 * (1 - easeOut(k))), k * kout)
     behind(out, base, mask_fn, draw)
-    lower_third(out, t, 'support', 74.39, t1)
+    # her note (22 Dec): 'support' is in the captions now
 
 def step_zoom(t):
     """her note: three small zoom steps on 'you get 24x7 support / guidance / accountability'"""

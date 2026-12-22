@@ -7,7 +7,7 @@
 #        python edit.py still T [T ...]        -> out/still-T.jpg
 import math, os, subprocess, sys, numpy as np, cv2
 from PIL import Image, ImageDraw, ImageFont
-import gfx, fxref, capstyle, themefx, v9fx, v10fx, transfx, yearfx, v12fx
+import gfx, fxref, capstyle, themefx, v9fx, v10fx, transfx, yearfx, v12fx, caps12
 
 HERE = os.path.dirname(os.path.abspath(__file__)); os.chdir(HERE)
 FONTS = '../screen-time-talk/fonts/'
@@ -268,6 +268,7 @@ def frame(img, t):
         v10fx.all_(o, t, P, base)     # v10: her R19/R20 texting (big word + tiny lead-in, glass bars, counter cards)
         v12fx.gaps(o, t, P, base)     # v12: words in the empty parts (same big-word style)
     v12fx.logo(o, t)                  # v12: the logo only where 'SugarFit' is said
+    caps12.draw(o, t)                 # her note (22 Dec): normal captions at the bottom, the whole video
     v9fx.white_flash(o, t)
     o = v9fx.shake(o, t)
     # her note (22 Dec): no #Ad tag; no captions until she picks a caption style

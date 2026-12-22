@@ -16,6 +16,16 @@ f = lambda p, s: ImageFont.truetype(p, int(s))
 def rgba(im):
     a = np.asarray(im).astype(np.float32); return a[..., 2::-1].copy(), a[..., 3] / 255
 
+def lift(rgb, a, blur=12, op=.38, dy=7):
+    """her note (22 Dec): the purple words on top were hard to see - a soft shadow under them (no outline)"""
+    import cv2
+    p = blur * 2 + dy; h, w = a.shape
+    A = np.zeros((h + 2 * p, w + 2 * p), np.float32); A[p:p + h, p:p + w] = a
+    R = np.zeros((h + 2 * p, w + 2 * p, 3), np.float32); R[p:p + h, p:p + w] = rgb
+    S = np.roll(cv2.GaussianBlur(A, (0, 0), blur), dy, axis=0) * op
+    oa = A + S * (1 - A); orgb = (R * A[..., None] + np.float32([40, 18, 30]) * (S * (1 - A))[..., None]) / np.maximum(oa, 1e-4)[..., None]
+    return orgb, oa
+
 def behind(out, base, mask_fn, draw):
     """draw onto a copy, then keep the people in front"""
     lay = out.copy(); draw(lay)
