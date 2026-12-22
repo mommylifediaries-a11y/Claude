@@ -22,7 +22,7 @@ LINES = [
     (25.70, 27.35, 'Batao, ek hum hain'), (27.60, 28.82, 'jinka *Monday* ka diet plan'), (28.82, 29.78, '*Monday* tak nahi pahunchta'),
     # 30-47 s re-timed to the real speech (faster-whisper, 22 Dec)
     (30.88, 31.85, 'But *Gagan,*'), (32.05, 33.45, "it's just not about *Riya.*"),
-    (33.58, 35.55, '*1 lakh* se zyada logon ne'), (35.55, 37.08, 'apni *health* transform ki hai'), (37.10, 37.95, 'with @SugarFit'),
+    (33.58, 35.55, '*1 lakh* se zyada logon ne'), (35.55, 37.08, 'apni *health* transform ki hai'), (37.10, 37.95, 'with *SugarFit*'),
     (38.10, 39.60, 'Aur toh aur, they were also'), (39.60, 40.45, '*awarded* at the'),
     (40.45, 42.20, 'Times Network *HealthVerse* Summit'), (42.20, 43.70, 'and *Awards 2026*'),
     (43.80, 45.14, 'where Union *Minister*'), (45.14, 46.12, '*JP Nadda* ji'), (46.12, 47.40, 'presented the *award*'),

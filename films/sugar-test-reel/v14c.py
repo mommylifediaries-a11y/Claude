@@ -40,8 +40,8 @@ def _print(path, label, TW=300, TH=370):
     im = Image.new('RGB', (TW + 2 * b, TH + b + bb), (253, 252, 250)); im.paste(ph, (b, b)); d = ImageDraw.Draw(im)
     d.text((im.width / 2, TH + b + bb * .5), label, font=_serif(44), fill=INK if label == 'Before' else MID, anchor='mm')
     return np.asarray(im)[..., ::-1].astype(np.float32)
-CARDS = [('raw/before-after/before-1.png', 'raw/before-after/after-1.jpg', .2, .225, -5, 0.0),
-         ('raw/before-after/before-2.png', 'raw/before-after/after-2.jpg', .745, .235, 5, .25)]
+CARDS = [('raw/before-after/before-1.png', 'raw/before-after/after-1.jpg', .22, .265, -4, 0.0),
+         ('raw/before-after/before-2.png', 'raw/before-after/after-2.jpg', .27, .58, 4, .25)]
 def before_after(o, t, base):
     if not D0 <= t < D1: return
     ko = easeIn(clamp((t - (D1 - .25)) / .25))
@@ -51,10 +51,10 @@ def before_after(o, t, base):
             if k <= 0: continue
             f = clamp((t - DT - dl) / .4); ry = 180 * (f * f * (3 - 2 * f))               # 'transform': the print flips over to the after
             img = cached(('ba', a if ry > 90 else b), lambda: _print(a if ry > 90 else b, 'After' if ry > 90 else 'Before'))
-            h, w = img.shape[:2]; sc = (.5 + .5 * backOut(k, 1.7)) * .74 * (1 - .1 * ko)
+            h, w = img.shape[:2]; sc = (.5 + .5 * backOut(k, 1.7)) * 1.2 * (1 - .1 * ko)
             M = project(w, h, W * cx, H * cy - H * .1 * ko, ry=(ry if ry <= 90 else ry - 180), rz=rot, sc=sc)
             paste(L, img, np.ones((h, w), np.float32), M, clamp(k / .25) * (1 - ko), shadow=.35)
-    behind(o, base, edit.person_mask, draw)
+    draw(o)   # her note: in front and clear, on the left beside her, never hidden behind her
 
 # ---------- 37.1: the SugarFit app tile pops by her head ----------
 LOGO_T = (37.10, 37.98)
@@ -101,19 +101,19 @@ def _hand(n):
     return fo
 def photo_img():
     if not _P:
-        im = Image.open('raw/award-photo-x4.jpg').convert('RGB'); pw = int(W * .44); ph = int(pw * im.height / im.width)
+        im = Image.open('raw/award-photo-x4.jpg').convert('RGB'); pw = int(W * .64); ph = int(pw * im.height / im.width)
         _P['src'] = np.asarray(im.resize((pw * 2, ph * 2), Image.LANCZOS))[..., ::-1].astype(np.float32); _P['size'] = (pw, ph)
         b, bb = 16, 78; card = Image.new('RGB', (pw + 2 * b, ph + b + bb), (253, 252, 250)); d = ImageDraw.Draw(card)
-        d.text((card.width / 2, ph + b + bb * .5), 'HealthVerse Awards 2026', font=_serif(40), fill=INK, anchor='mm')
+        d.text((card.width / 2, ph + b + bb * .5), 'HealthVerse Awards 2026', font=_serif(54), fill=INK, anchor='mm')
         _P['card'] = np.asarray(card)[..., ::-1].astype(np.float32); _P['b'] = b
-        lw = _serif(40).getlength('HealthVerse Awards 2026'); _P['ul'] = (card.width / 2 - lw / 2, card.width / 2 + lw / 2, ph + b + bb * .5 + 28)
+        lw = _serif(54).getlength('HealthVerse Awards 2026'); _P['ul'] = (card.width / 2 - lw / 2, card.width / 2 + lw / 2, ph + b + bb * .5 + 28)
     return _P
 def _trophy(t):
     fs = sorted(glob.glob('out/trophy/trophy_*.png'))
     if not fs: return None
     f = fs[int((t - TR0) * 15) % len(fs)]
     return cached(('tr', f), lambda: rgba(Image.open(f).convert('RGBA')))
-def award(o, t):
+def award(o, t, base):
     if not PH0 <= t < PH1: return
     P = photo_img(); pw, ph = P['size']; src = P['src']; b = P['b']
     kz = easeOut(clamp((t - NADDA) / .45)); z = 1.02 + .02 * clamp((t - PH0) / 5) + .55 * kz
@@ -131,21 +131,22 @@ def award(o, t):
     R = cv2.getRotationMatrix2D((cw / 2, ch / 2), rot, sc); R[0, 2] += cx - cw / 2; R[1, 2] += cy - ch / 2
     A = cv2.warpAffine(np.ones((ch, cw), np.float32), R, (W, H)) * clamp(k / .25) * (1 - ko); C = cv2.warpAffine(card, R, (W, H))
     S = cv2.GaussianBlur(np.roll(A, (16, 6), (0, 1)), (0, 0), 16) * .35
-    o[:] = o * (1 - S[..., None]) + np.float32([40, 20, 30]) * S[..., None]
-    o[:] = o * (1 - A[..., None]) + C * A[..., None]
+    def lay(L):
+        L[:] = L * (1 - S[..., None]) + np.float32([40, 20, 30]) * S[..., None]
+        L[:] = L * (1 - A[..., None]) + C * A[..., None]
+    behind(o, base, edit.person_mask, lay)
     tr = _trophy(t) if t >= TR0 else None
     if tr is not None:
         trgb, ta = tr; kt = clamp((t - TR0) / .3)
-        M = project(ta.shape[1], ta.shape[0], W * .14, H * .2 - H * .12 * ko + H * .02 * (1 - easeOut(kt)), sc=1.0 * (.4 + .6 * backOut(kt, 1.8)))
+        M = project(ta.shape[1], ta.shape[0], W * .17, H * .3 - H * .12 * ko + H * .02 * (1 - easeOut(kt)), sc=.75 * (.4 + .6 * backOut(kt, 1.8)))
         paste(o, trgb, ta, M, clamp(kt / .2) * (1 - ko), shadow=.25)
 
 def frame(img, t):
     img = punch(edit.push(img, t), t); base = img
     o = img.astype(np.float32)
     before_after(o, t, base)
-    award(o, t)
-    logo(o, t)
-    if not LOGO_T[0] <= t < LOGO_T[1]: caps13.draw(o, t)
+    award(o, t, base)
+    caps13.draw(o, t)   # her note: 'with SugarFit' written in the captions, no logo tile
     out = np.clip(o, 0, 255).astype(np.uint8)
     for c, cor in LEAKS.items(): out = v14a.leak(out, t - c, cor)
     return out
