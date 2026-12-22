@@ -13,7 +13,8 @@ set -- whoosh-short 6.10 .3  pop 20.25 .35  click-soft 26.29 .4  click-soft 28.2
        whoosh-short 33.24 .25  whoosh 48.94 .25  impact-bass-2 50.74 .3  whoosh-short 50.95 .25 \
        ping 73.45 .22  whoosh-short 81.6 .3  pop 94.44 .35 \
        whoosh 14.0 .3  impact-bass-1 24.60 .35  whoosh 38.18 .3  whoosh-short 47.45 .35  whoosh 50.6 .25  whoosh-short 64.66 .35  whoosh 69.9 .3  whoosh-short 73.33 .35  whoosh 80.05 .3  click-soft 81.61 .3  whoosh-short 82.2 .3 \
-       typing 20.8 .16  ping 21.95 .22
+       typing 20.8 .16  ping 21.95 .22 \
+       whoosh-short 83.5 .25  pop 83.75 .35
 IN="-i $SRC"; FC=""; MIX="[0:a]"; n=1
 while [ $# -gt 0 ]; do
   ms=$(echo "$2*1000/1" | bc); IN="$IN -i $FX/$1.mp3"
