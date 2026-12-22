@@ -859,7 +859,8 @@ def brand_rgba(size, inline=False):
         w, h = int(max(wa, wb)) + 2 * pad, int(size * 1.2 + 2 * py + size * 0.95) + 2 * pad
     fg = Image.new('RGBA', (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(fg)
     x0 = pad if inline else (w - wa) / 2
-    # v44 (her rule: never a box or card behind text): no green pill, the words stand on the picture with a soft shadow
+    # v45 (her note: the green pill behind 'iD Fresh' was needed, put it back): the brand's own pill stays
+    d.rounded_rectangle((x0, pad, x0 + wa, pad + size * 1.2 + 2 * py), radius=(size * 1.2 + 2 * py) / 2, fill=GREEN + (255,))
     d.text((x0 + wa / 2, pad + py + size * 0.6), a, font=fp, fill=WHITE + (255,), anchor='mm')
     if inline: d.text((x0 + wa + size * 0.35, pad + py + size * 0.6), b, font=fs, fill=WHITE + (255,), anchor='lm')
     else: d.text((w / 2, pad + size * 1.2 + 2 * py + size * 0.08), b, font=fs, fill=WHITE + (255,), anchor='mt')
@@ -1158,7 +1159,7 @@ FOLEY = [(in_shot(20.90, 22.67), 'pack-crinkle', 0.2, -27), (in_shot(35.20, 37.1
          (in_shot(37.13, 38.63), 'steam', 0.5, -32), (in_shot(55.17, 56.93), 'dosa-pour-sizzle', 0.0, -26),
          (in_shot(58.67, 63.40), 'tawa-sizzle', 1.0, -27),
          # v44 (her note: 'add SFX wherever they fit, the reel feels plain'): louder, and on more of the cooking shots
-         (in_shot(23.10, 24.17), 'batter-pour-short', 0.0, -29), (in_shot(26.17, 28.60), 'batter-pour', 0.5, -26),
+         # v45 (her note: 'batter makes no sound, it looks unnatural'): no pour or stir sounds on the batter
          (in_shot(63.40, 66.33), 'tawa-sizzle', 3.0, -29)]
 
 
@@ -1202,9 +1203,6 @@ for t in (at_name('UDVIR'), at_pin(72.50, 75.00), at_pin(103.40, 106.1)):
 for t in pops: place(t, 'caption-pop', -31, 0.6)
 for t in (at_pin(18.86, 20.97), at_pin(103.40, 106.1)):
     if t is not None: place(t + 0.3, 'pack-sparkle', -30, 1.6)
-sp = at_name('SPLIT')
-if sp is not None:
-    place(sp, 'batter-pour-short', -29, 1.4); place(sp + 1.47, 'spoon-stir', -29, 1.6, 0.45)
 t = at_pin(63.40, 66.33); t is not None and place(t + 0.15, 'spatula-flip', -26, 0.3)
 t = at_pin(40.0, 41.6); t is not None and place(t + 0.5, 'steel-clink', -28, 0.4)       # the stand set down
 t = at_pin(72.50, 75.00); t is not None and place(t + 0.4, 'steel-clink', -30, 0.4)     # packing the tiffin
