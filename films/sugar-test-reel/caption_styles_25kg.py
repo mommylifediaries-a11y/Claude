@@ -1,59 +1,58 @@
+"""Six caption styles for '25 kgs in 4 months', all in the text style of her reference reels R21/R24/R25:
+a small white bold sans word (Poppins SemiBold) with a big bold italic serif key word (Playfair Display Black Italic), no box, soft shadow only.
+Run from films/sugar-test-reel: python caption_styles_25kg.py -> caption-styles-25kg.jpg"""
 import sys; sys.path.insert(0, '.')
 import numpy as np, cv2, edit
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
-W, H = 1080, 1920; WHITE = (255, 255, 255); KEY = (200, 176, 255)
-def F(name, n, wt=None):
-    fo = ImageFont.truetype('fonts/' + name, int(n))
-    if wt:
-        try: fo.set_variation_by_axes([24, wt] if 'Inter' in name else [wt])
-        except Exception: pass
-    return fo
+W, H = 1080, 1920; WHITE = (255, 255, 255); KEY = (200, 176, 255); DEEP = (150, 110, 235)
+def serif(n, wt=900):
+    fo = ImageFont.truetype('fonts/PlayfairDisplay-Italic.ttf', int(n)); fo.set_variation_by_axes([wt]); return fo
+def sans(n): return ImageFont.truetype('fonts/Poppins-SemiBold.ttf', int(n))
 p = edit.src_frames('raw/couple-1080p.mp4', 21.6); fr = np.frombuffer(p.stdout.read(W * H * 3), np.uint8).reshape(H, W, 3).copy(); p.kill()
 base = Image.fromarray(cv2.cvtColor(edit.push(fr, 21.6), cv2.COLOR_BGR2RGB)).convert('RGBA')
-def lines_img(lines, gap=6):
-    """lines: list of lists of (text, font, colour, dy). Each line centred; returns RGBA with soft shadow."""
-    meas = []
-    for ln in lines:
-        wsum = 0; asc = 0; desc = 0
-        for tx, fo, col, dy in ln:
-            b = fo.getbbox(tx, anchor='ls'); wsum += b[2] - b[0] + fo.getlength(' ') * .9; asc = max(asc, -b[1] + dy * -1); desc = max(desc, b[3])
-        meas.append((wsum, asc, desc))
-    wd = int(max(m[0] for m in meas)) + 80; ht = int(sum(m[1] + m[2] for m in meas) + gap * len(lines)) + 80
-    im = Image.new('RGBA', (wd, ht)); d = ImageDraw.Draw(im); y = 40
-    for ln, (wsum, asc, desc) in zip(lines, meas):
-        x = (wd - wsum) / 2; y += asc
-        for tx, fo, col, dy in ln:
-            d.text((x, y + dy), tx, font=fo, fill=col + (255,), anchor='ls'); b = fo.getbbox(tx, anchor='ls'); x += b[2] - b[0] + fo.getlength(' ') * .9
-        y += desc + gap
-    sh = Image.new('RGBA', im.size, (20, 8, 24, 0)); sh.putalpha(im.split()[3].point(lambda v: v * 170 // 255)); sh = sh.filter(ImageFilter.GaussianBlur(9))
-    o = Image.new('RGBA', im.size); o.alpha_composite(sh, (0, 4)); o.alpha_composite(im); return o
-def put(cap, cy=.76):
-    im = base.copy(); im.alpha_composite(cap, (int(W / 2 - cap.width / 2), int(H * cy - cap.height / 2))); return im.convert('RGB')
-S = 64   # today's caption size
-opts = []
-# 1 today's style, key words bigger
-i8 = F('Inter.ttf', S, 800); i8b = F('Inter.ttf', S * 1.7, 800)
-opts.append(('Aaj wala font,\nbade 25 kgs / 4 months', put(lines_img([[('25 kgs', i8b, KEY, 0), ('in', i8, WHITE, 0), ('4 months', i8b, KEY, 0)]]))))
-# 2 hierarchy stack: small white sans + big italic serif key words (R16)
-pf = F('PlayfairDisplay-Italic.ttf' if __import__('os').path.exists('fonts/PlayfairDisplay-Italic.ttf') else 'PlayfairDisplay.ttf', S * 2.1, 800)
-opts.append(('Hierarchy: chhote safed\n+ bade serif shabd', put(lines_img([[('25 kgs', pf, KEY, 0)], [('in', F('Inter.ttf', S * .9, 800), WHITE, 0), ('4 months', pf, KEY, 0)]], gap=18))))
-# 3 word-by-word: current word lights up + pops
-opts.append(('Word-by-word: bolta\nhua shabd purple + bada', put(lines_img([[('25 kgs', i8, WHITE, 0), ('in', i8, WHITE, 0), ('4 months', i8b, KEY, 0)]]))))
-# 4 editorial: Instrument Serif italic key words, Inter medium small
-isf = F('InstrumentSerif-Italic.ttf', S * 2.4)
-opts.append(('Editorial: patla italic\n+ saaf chhota font', put(lines_img([[('25 kgs', isf, WHITE, 0), ('in', F('Inter.ttf', S * .85, 600), WHITE, -12), ('4 months', isf, KEY, 0)]]))))
-# 5 tall condensed caps
-lg = F('LeagueGothic.ttf' if __import__('os').path.exists('fonts/LeagueGothic.ttf') else 'LeagueGothic-Regular.ttf', S * 2.6)
-opts.append(('Lambe caps\n(League Gothic)', put(lines_img([[('25 KGS', lg, KEY, 0), ('IN', F('Inter.ttf', S * .8, 800), WHITE, -20), ('4 MONTHS', lg, KEY, 0)]]))))
-# 6 soft lowercase, numbers in big italic serif
-nm = F('PlayfairDisplay-Italic.ttf' if __import__('os').path.exists('fonts/PlayfairDisplay-Italic.ttf') else 'PlayfairDisplay.ttf', S * 2.2, 700)
-sm = F('Inter.ttf', S * .95, 600)
-opts.append(('Soft: chhote akshar,\nnumber bade serif', put(lines_img([[('25', nm, KEY, 0), ('kgs in', sm, WHITE, 0), ('4', nm, KEY, 0), ('months', sm, WHITE, 0)]]))))
+def grad_fill(size, c0, c1):
+    w, h = size; g = np.linspace(0, 1, h)[:, None, None]; a = np.array(c0)[None, None] * (1 - g) + np.array(c1)[None, None] * g
+    return Image.fromarray(np.repeat(a, w, 1).astype(np.uint8)).convert('RGBA')
+def block(items):
+    """items: (text, font, fill, x, y) with x,y the left baseline in a 1080-wide canvas; fill = colour or (c0, c1) gradient"""
+    im = Image.new('RGBA', (W, 700))
+    for tx, fo, fill, x, y in items:
+        m = Image.new('L', im.size, 0); ImageDraw.Draw(m).text((x, y), tx, font=fo, fill=255, anchor='ls', features=['lnum'])   # straight-standing numbers, like her reels
+        col = grad_fill(im.size, *fill) if isinstance(fill[0], tuple) else Image.new('RGBA', im.size, fill + (255,))
+        layer = Image.new('RGBA', im.size); layer.paste(col, (0, 0), m); im.alpha_composite(layer)
+    bb = im.getbbox(); cx = (bb[0] + bb[2]) / 2
+    sh = Image.new('RGBA', im.size, (20, 8, 24, 0)); sh.putalpha(im.split()[3].point(lambda v: v * 150 // 255)); sh = sh.filter(ImageFilter.GaussianBlur(10))
+    o = Image.new('RGBA', im.size); o.alpha_composite(sh, (0, 5)); o.alpha_composite(im)
+    return o, cx, bb
+def put(items, bottom=.79):
+    o, cx, bb = block(items); im = base.copy()
+    im.alpha_composite(o, (int(W / 2 - cx), int(H * bottom - bb[3]))); return im.convert('RGB')
+B = 165; s = 58
+def row(parts, x, y, gap=22):
+    """words placed one after another on one baseline, spaced by their real widths"""
+    out = []
+    for i, (tx, fo, fill) in enumerate(parts):
+        if i and 'Playfair' in fo.path: x += fo.size * .12          # italic serif leans left: give it room
+        out.append((tx, fo, fill, x, y)); x += fo.getlength(tx, features=['lnum']) + gap
+    return out
+def stack(fill_big, fill_small):
+    return row([('25 kgs', serif(B), fill_big)], 200, 260) + row([('in', sans(s), fill_small), ('4 months', serif(B), fill_big)], 300, 260 + int(B * .92))
+opts = [
+    ('Lilac: chhota safed "in",\nbade tedhe serif shabd', put(stack(KEY, WHITE))),
+    ('Purple gradient\n(R25 ke hare jaisa)', put(stack(((176, 140, 255), (236, 226, 255)), WHITE))),
+    ('Safed bade shabd,\nlilac chhota "in"', put(stack(WHITE, KEY))),
+    ('Ek line me', put(row([('25 kgs', serif(118), KEY), ('in', sans(48), WHITE), ('4 months', serif(118), KEY)], 40, 300))),
+    ('R25 jaisa: chhota upar,\nbada beech, neeche chhota', put([("She's lost", sans(s), WHITE, 245, 175), ('25 kgs', serif(B * 1.15), KEY, 230, 340)] + row([('in', sans(s), WHITE), ('4 months', serif(B * .62), KEY)], 470, 478))),
+    ('Sirf numbers bade:\n25 aur 4 tedhe serif', put(row([('25', serif(B * 1.2), KEY), ('kgs', sans(s * 1.2), WHITE), ('in', sans(s * .8), WHITE), ('4', serif(B * 1.2), KEY), ('months', sans(s * 1.2), WHITE)], 100, 300, 18))),
+]
 cw, ch = 340, 604; sheet = Image.new('RGB', (1080, 120 + 2 * (ch + 100)), (250, 248, 255)); d = ImageDraw.Draw(sheet)
-d.text((30, 36), '"25 kgs in 4 months": 6 caption styles', font=F('Inter.ttf', 40, 700), fill=(52, 30, 100))
+d.text((30, 36), 'Aapki reels jaisa text: 6 options', font=sans(40), fill=(52, 30, 100))
 for i, (lab, o) in enumerate(opts):
     r, c = divmod(i, 3); x = 15 + c * (cw + 15); y = 110 + r * (ch + 100)
-    sheet.paste(o.resize((cw, ch), Image.LANCZOS), (x, y)); d.ellipse((x + 10, y + 10, x + 74, y + 74), fill=(124, 92, 214)); d.text((x + 42, y + 42), str(i + 1), font=F('Inter.ttf', 36, 700), fill=WHITE, anchor='mm')
-    d.multiline_text((x + 4, y + ch + 10), lab, font=F('Inter.ttf', 26, 500), fill=(40, 36, 52), spacing=4)
+    sheet.paste(o.resize((cw, ch), Image.LANCZOS), (x, y)); d.ellipse((x + 10, y + 10, x + 74, y + 74), fill=(124, 92, 214)); d.text((x + 42, y + 42), str(i + 1), font=sans(36), fill=WHITE, anchor='mm')
+    d.multiline_text((x + 4, y + ch + 10), lab, font=ImageFont.truetype('fonts/Inter.ttf', 26), fill=(40, 36, 52), spacing=4)
 sheet.save('caption-styles-25kg.jpg', quality=90)
-for i, (lab, o) in enumerate(opts): o.crop((0, int(H * .6), W, int(H * .92))).save(f'/tmp/claude-0/s/877951032138/scratchpad/cap/o{i+1}.jpg')
+strip = Image.new('RGB', (W * 3, 640)); [strip.paste(o.crop((0, int(H * .55), W, int(H * .88))), (W * k, 0)) for k, (l, o) in enumerate(opts[:3])]
+strip.resize((1620, 320)).save('/tmp/claude-0/s/877951032138/scratchpad/cap/s1.jpg')
+strip = Image.new('RGB', (W * 3, 640)); [strip.paste(o.crop((0, int(H * .55), W, int(H * .88))), (W * k, 0)) for k, (l, o) in enumerate(opts[3:])]
+strip.resize((1620, 320)).save('/tmp/claude-0/s/877951032138/scratchpad/cap/s2.jpg')
