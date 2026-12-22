@@ -154,8 +154,7 @@ def photo_img():
     if not _P:
         im = Image.open('raw/award-photo-x4.jpg').convert('RGB'); pw = int(W * .64); ph = int(pw * im.height / im.width)
         _P['src'] = np.asarray(im.resize((pw * 2, ph * 2), Image.LANCZOS))[..., ::-1].astype(np.float32); _P['size'] = (pw, ph)
-        b, bb = 16, 78; card = Image.new('RGB', (pw + 2 * b, ph + b + bb), (253, 252, 250)); d = ImageDraw.Draw(card)
-        d.text((card.width / 2, ph + b + bb * .5), 'HealthVerse Awards 2026', font=_serif(54), fill=INK, anchor='mm')
+        b, bb = 16, 16; card = Image.new('RGB', (pw + 2 * b, ph + b + bb), (253, 252, 250)); d = ImageDraw.Draw(card)
         _P['card'] = np.asarray(card)[..., ::-1].astype(np.float32); _P['b'] = b
         lw = _serif(54).getlength('HealthVerse Awards 2026'); _P['ul'] = (card.width / 2 - lw / 2, card.width / 2 + lw / 2, ph + b + bb * .5 + 28)
     return _P
@@ -168,11 +167,11 @@ def award(o, t, base):
     if not PH0 <= t < PH1: return
     P = photo_img(); pw, ph = P['size']; src = P['src']; b = P['b']
     kz = easeOut(clamp((t - NADDA) / .45)); z = 1.02 + .02 * clamp((t - PH0) / 5) + .55 * kz
-    fx, fy = .5 + (.78 - .5) * kz, .5 + (.36 - .5) * kz
+    fx, fy = .5 + (.67 - .5) * kz, .5 + (.27 - .5) * kz   # JP Nadda: face at (.67, .18) of the photo
     sw, sh = src.shape[1] / z, src.shape[0] / z; x0 = np.clip(fx * src.shape[1] - sw / 2, 0, src.shape[1] - sw); y0 = np.clip(fy * src.shape[0] - sh / 2, 0, src.shape[0] - sh)
     card = P['card'].copy(); card[b:b + ph, b:b + pw] = cv2.resize(src[int(y0):int(y0 + sh), int(x0):int(x0 + sw)], (pw, ph), interpolation=cv2.INTER_AREA)
     ku = easeOut(clamp((t - UL) / .4))                                     # the hand-drawn underline
-    if ku > 0:
+    if False and ku > 0:
         u0, u1, uy = P['ul']; xs = np.linspace(u0, u0 + (u1 - u0) * ku, 60); ys = uy + 4 * np.sin(xs / 37)
         cv2.polylines(card, [np.int32(np.stack([xs, ys], 1))], False, MID[::-1], 6, cv2.LINE_AA)
     ch, cw = card.shape[:2]
@@ -189,7 +188,7 @@ def award(o, t, base):
     tr = _trophy(t) if t >= TR0 else None
     if tr is not None:
         trgb, ta = tr; kt = clamp((t - TR0) / .3)
-        M = project(ta.shape[1], ta.shape[0], W * .17, H * .3 - H * .12 * ko + H * .02 * (1 - easeOut(kt)), sc=.75 * (.4 + .6 * backOut(kt, 1.8)))
+        M = project(ta.shape[1], ta.shape[0], W * .12, H * .19 - H * .12 * ko + H * .02 * (1 - easeOut(kt)), sc=.5 * (.4 + .6 * backOut(kt, 1.8)))
         paste(o, trgb, ta, M, clamp(kt / .2) * (1 - ko), shadow=.25)
 
 def frame(img, t):
