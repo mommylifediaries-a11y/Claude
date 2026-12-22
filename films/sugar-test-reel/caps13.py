@@ -8,7 +8,8 @@ from gfx import paste, flat, clamp, easeOut, backOut
 from themefx import cached, rgba
 import caps12
 W, H = 1080, 1920; WHITE = (255, 255, 255); KEY = (200, 176, 255)
-SMALL, BIG = 58, 140; BOTTOM = H * .79; MAXW = W * .74
+SMALL, BIG = 58, 140; BOTTOM = H * .855;   # her note (22 Dec): a little lower
+MAXW = W * .74
 def _serif(n=BIG):
     fo = ImageFont.truetype('fonts/PlayfairDisplay-Italic.ttf', int(n)); fo.set_variation_by_axes([900]); return fo
 def _sans(n=SMALL): return ImageFont.truetype('fonts/Poppins-SemiBold.ttf', int(n))
@@ -18,7 +19,8 @@ FEAT = ['lnum']   # straight numbers, like her reels
 MERGE = (19.55, 23.35, [("She's lost", 19.55), ('25 kgs', 20.42), ('in 4 months', 22.14)])
 
 # lines that had no key word get one, so every caption has the same look
-REKEY = {'meri college friend?': 'meri *college* friend?', 'Haan haan, tumhari': 'Haan haan, *tumhari*', 'Batao, ek hum hain': 'Batao, ek *hum* hain',
+REKEY = {'Show *me?*': 'Show me?',   # her note: 'Show me' stays plain, one line
+         'meri college friend?': 'meri *college* friend?', 'Haan haan, tumhari': 'Haan haan, *tumhari*', 'Batao, ek hum hain': 'Batao, ek *hum* hain',
          'Arre yeh hai, yeh toh': 'Arre yeh hai, *yeh toh*', 'ke haath mein kya hai?': 'ke haath mein *kya* hai?'}
 def _split(text):
     text = REKEY.get(text, text)
@@ -48,6 +50,14 @@ def _layout(before, key, after):
         for ln in top: items.append((ln, fs, WHITE, (W - fs.getlength(ln)) / 2, y)); y += gap
         return items
     wk = fb.getlength(key, features=FEAT); wt = max([fs.getlength(l) for l in top] or [0]); wb = max([fs.getlength(l) for l in bot] or [0])
+    sp = 18
+    one = (fs.getlength(before) + sp if before else 0) + wk + (sp + fs.getlength(after) if after else 0)
+    if one <= W * .84:                                 # her note: a short line stays on one line - small words and the big word side by side
+        x = (W - one) / 2; y = int(BIG * .8)
+        if before: items.append((before, fs, WHITE, x, y)); x += fs.getlength(before) + sp
+        items.append((key, fb, KEY, x, y)); x += wk + sp
+        if after: items.append((after, fs, WHITE, x, y))
+        return items
     kx = (W - wk) / 2; y = 0
     stagger = wt <= wk + 40 and wb <= wk + 40          # her pick: lead-in on the left, trailing words to the right
     for ln in top:
@@ -83,8 +93,10 @@ def draw(out, t):
     m0, m1, parts = MERGE
     if m0 <= t < m1:
         n = sum(t >= pt for _, pt in parts)
+        if n > 1:                                        # the parts already there stay still, the new one fades up on its word
+            rgb, a = cached(('cap13m', n - 1), lambda: _render(_merge_items(), set(range(n - 1)))); _put(out, rgb, a, m0, t)
         rgb, a = cached(('cap13m', n), lambda: _render(_merge_items(), set(range(n))))
-        _put(out, rgb, a, m0, t)
+        _put(out, rgb, a, parts[n - 1][1], t)
         return
     for t0, t1, text in caps12.LINES:
         if t0 <= t < t1:

@@ -4,8 +4,6 @@ import sys; sys.path.insert(0, '.')
 import numpy as np, cv2
 from PIL import Image, ImageDraw, ImageFont
 import edit, caps12, caps13, v9fx
-caps12.draw = caps13.draw                      # the new caption style everywhere
-v9fx.scale_group = lambda *a, **k: None        # her note: the 25 kg meter goes; the caption carries it
 import v14a, v14b
 W, H = 1080, 1920
 shots = []

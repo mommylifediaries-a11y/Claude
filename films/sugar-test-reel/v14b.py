@@ -8,7 +8,7 @@
 Real speech times from faster-whisper (see caps12)."""
 import subprocess, sys, numpy as np, cv2
 from PIL import Image, ImageDraw, ImageFont
-import edit, caps12, v9fx, v14a, v14m
+import edit, caps12, caps13, v9fx, v14a, v14m
 from gfx import W, H, paste, project, clamp, easeOut, easeIn, backOut
 from themefx import rgba, behind, lift
 from v14a import cached, grid_panel, logo_top, leak, MID, INK
@@ -108,17 +108,16 @@ def flash(out, t):
 def frame(img, t):
     img = seriously(edit.push(img, t), t); base = img
     o = img.astype(np.float32); P = edit.person_mask
-    v9fx.scale_group(o, t, P, base)        # her weight meter
     logo_still(o, t)
     v14m.notes(o, t)   # her pick (22 Dec): 3D sticky notes for the Monday line, Fri/Sat/Sun ticked, Monday falls
-    if not WALL[0] <= t < WALL[1]: caps12.draw(o, t)   # her note: SugarFit at the top only
+    if not WALL[0] <= t < WALL[1]: caps13.draw(o, t)   # her note: SugarFit at the top only
     out = np.clip(o, 0, 255).astype(np.uint8)
     for c, cor in LEAKS.items(): out = leak(out, t - c, cor)
     flash(out, t)
     return out
 
-SFX = [('pop-hard', 20.36, .4), ('tick1', 20.62, .2), ('ding1', 21.62, .25),
-       ('whoosh-quick', 23.55, .3), ('pop', 23.58, .3), ('whoosh-short', 24.42, .3), ('impact-bass-1', 24.60, .55),
+SFX = [('pop', 20.42, .3),   # her note: no meter, '25 kgs' is the caption
+       ('pop', 23.58, .3), ('whoosh-short', 24.42, .3), ('impact-bass-1', 24.60, .55),
        ('pop', 27.8, .25), ('pop', 28.05, .25), ('pop', 28.3, .25), ('pop', 28.6, .25), ('paper-fast', 28.95, .4)]
 
 def render(a, b, dst):

@@ -15,7 +15,7 @@ The wall behind them may change when it looks nice.
  14.45  'Riya yaad hai? meri college friend': a glass contact pill at the bottom, breaks into pixels as it leaves (R25)"""
 import json, math, subprocess, sys, numpy as np, cv2
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
-import edit, caps12
+import edit, caps12, caps13
 from gfx import W, H, paste, project, flat, clamp, ease, easeOut, easeIn, backOut
 from themefx import rgba, behind, lift
 
@@ -371,7 +371,7 @@ def frame(img, t):
         # her note: the Riya pill is not needed
     if BW[0] <= t < BW[1] + .2:   # her note: only lightly grey; the captions and ??? keep their colour
         o = grey(np.clip(o, 0, 255).astype(np.uint8), .6 * clamp((t - BW[0]) / .15) * (1 - clamp((t - BW[1]) / .2))).astype(np.float32)
-    if not 7.35 <= t < 8.9: caps12.draw(o, t)   # her note: SugarFit at the top only, not again at the bottom
+    if not 7.35 <= t < 8.9: caps13.draw(o, t)   # her note: SugarFit at the top only, not again at the bottom
     out = np.clip(o, 0, 255).astype(np.uint8)
     if b is None and Q0 <= t < Q1:
         oq = out.astype(np.float32); doodles(oq, t); out = np.clip(oq, 0, 255).astype(np.uint8)
