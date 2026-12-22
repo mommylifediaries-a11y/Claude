@@ -86,7 +86,8 @@ SEQ = [
               (42.95, [(63.40, 64.97)])])])]),   # "ban jaate hain more exciting"  the dosa on the pan, spatula on it (v30: her note, the flip shot removed)
     ('vo', (45.71, 51.40), [                    # packing, with her trust line under it (her pick)
         # v38 (iD's note: stay longer on the chutney): her new chutney clip, about 2 s
-        (45.71, [(72.50, 75.00), (75.00, 77.67)]), (48.20, ['C45CHUT']), (50.20, [(83.33, 85.07)])]),   # v15: one tiffin shot each
+        # v38 (her clip C0346): the packed tiffin up close after the chutney, in place of the idlis going in
+        (45.71, [(72.50, 75.00)]), (47.21, ['C45CHUT']), (49.11, ['C46TIFFIN']), (50.26, [(83.33, 85.07)])]),   # v15: one tiffin shot each
     ('sync', 68.40, 72.42),                     # her: "aur taste aur quality har baar consistently achhi rehti hai"
     ('sync', 85.05, 88.32),                     # her: "...mera morning rush bhi easily manage ho gaya"
     # v23 (her notes): the silent sofa moment before "ek mom ko" is gone; the pack comes in on "iD Fresh" under her
@@ -106,7 +107,8 @@ EXTS = {'C16PINK': (os.path.join(C16, 'C0316.mov'), 0.8, 1.5, 'null'),          
         'C16WHITE': (os.path.join(C16, 'C0316.mp4'), 8.3, 9.0, 'crop=600:1066:60:130'),        # white in the middle
         # v38 (her new clips, 720x1280 at 100 fps, upright): the chutney spooned into the tiffin; her pouring batter
         'C45CHUT': (os.environ.get('C0345', ''), 6.45, 8.8, 'null'),
-        'C02POUR': (os.environ.get('C0302', ''), 5.1, 6.6, 'null')}
+        'C02POUR': (os.environ.get('C0302', ''), 5.1, 6.6, 'null'),
+        'C46TIFFIN': (os.environ.get('C0346', ''), 0.4, 5.6, 'null')}   # the packed tiffin up close (838x1490)
 # v17 (her pick 3), the three-dish frame, top to bottom: (phone in, out, zoom, centre x, centre y)
 # v18 (her note: the dosa and idli were cut off): each band is framed so the whole dish shows
 # (zoom below 1: the whole dish, with a soft blurred copy of the same shot filling the sides)
