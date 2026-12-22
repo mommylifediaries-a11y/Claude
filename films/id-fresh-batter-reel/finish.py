@@ -9,6 +9,7 @@ usage: [PRESET=slow CRF=17] python3 finish.py render.mp4 voice_mix.wav out.mp4 [
   EQ/compression, mixed with the natural sounds and limited (see review-v33.md, v33g).
 """
 import os, sys, subprocess, numpy as np, cv2
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import colorsafe  # accurate BT.709 both ways
 
 src, wav, out = sys.argv[1:4]
 maxrate = sys.argv[4] if len(sys.argv) > 4 else '10M'
@@ -38,7 +39,6 @@ dec = subprocess.Popen(['ffmpeg', '-v', 'error', '-i', src, '-f', 'rawvideo', '-
 enc = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{w}x{h}', '-r', '30',
                         '-i', '-', '-i', wav, '-map', '0:v', '-map', '1:a', '-c:v', 'libx264', '-preset', os.environ.get('PRESET', 'slow'),
                         '-crf', os.environ.get('CRF', '17'), *([] if maxrate == 'none' else ['-maxrate', maxrate, '-bufsize', '20M']), '-pix_fmt', 'yuv420p',
-                        '-vf', 'scale=out_color_matrix=bt709:out_range=tv',
                         '-color_range', 'tv', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709',
                         '-c:a', 'aac', '-b:a', '256k', '-shortest', '-movflags', '+faststart', out], stdin=subprocess.PIPE)
 i = 0

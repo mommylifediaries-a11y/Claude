@@ -9,6 +9,7 @@ shortened into fast cuts; never break a line while she speaks (cuts in the voice
 no music; where her reel has no shot for a line, ask her (a placeholder card marks the spot until she sends one).
 """
 import os, shutil, subprocess, sys, tempfile
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import colorsafe  # v36: accurate BT.709 both ways
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 PHONE, VO, OUT = sys.argv[1:4]
