@@ -109,6 +109,32 @@ def board(t, opts, names, dst, title):
     out = np.hstack([np.pad(x, ((0, 0), (8, 8), (0, 0)), constant_values=255) for x in tiles])
     cv2.imwrite(dst, out, [cv2.IMWRITE_JPEG_QUALITY, 90]); print('wrote', dst)
 
-if __name__ == '__main__':
+if __name__ == '__main__' and len(__import__('sys').argv) == 1:
     board(66.8, [pA, pB, pC, pD], ['A  prints', 'B  split', 'C  round', 'D  fan'], 'options-p5-photos.jpg', '')
     board(77.4, [sA, sB, sC, sD], ['A  24x7 big', 'B  ticks', 'C  on wall', 'D  coach card'], 'options-p5-support.jpg', '')
+
+# ---------------- her note (22 Dec): not the split again - other ways (Gagan, 66.8) ----------------
+def qA(o, base):     # A: pile-up - each print lands on the one before, a stack piling up beside him
+    def draw(L):
+        for i, (dx, dy, rz) in enumerate([(-.03, .07, -9), (.03, .0, 7), (-.01, -.07, -3)]):
+            rgb, a = print_(i, 250, 200); paste(L, rgb, a, project(a.shape[1], a.shape[0], W * (.72 + dx), H * (.24 + dy), rz=rz), 1, shadow=.4)
+    behind(o, base, edit.person_mask, draw)
+def qB(o, base):     # B: orbit - the three prints circle round his head, passing behind him
+    def draw(L):
+        for i, ang in enumerate([215, 325, 270]):
+            r = np.radians(ang); x = W * (.46 + .32 * np.cos(r)); y = H * (.25 + .09 * np.sin(r)); s = .9 + .15 * np.sin(-r)
+            rgb, a = print_(i, 210, 170); paste(L, rgb, a, project(a.shape[1], a.shape[0], x, y, ry=-25 * np.cos(r), rz=6 * np.cos(r), sc=s), 1, shadow=.35)
+    behind(o, base, edit.person_mask, draw)
+def qC(o, base):     # C: one big print on the wall that flips to the next photo on each word (now: Udvir)
+    def draw(L):
+        rgb, a = print_(2, 300, 280); paste(L, rgb, a, project(a.shape[1], a.shape[0], W * .74, H * .24, ry=-12, rz=3), 1, shadow=.4)
+    behind(o, base, edit.person_mask, draw)
+def qD(o, base):     # D: the words stand on the wall in the captions' look, each with its photo in a small circle
+    def draw(L):
+        for i, y in enumerate([.15, .245, .34]):
+            rgb, a = circle(i, 150); paste(L, rgb, a, project(a.shape[1], a.shape[0], W * .64, H * y), 1, shadow=.3)
+    behind(o, base, edit.person_mask, draw)
+    for i, y in enumerate([.15, .245, .34]): text(o, PH[i][1].lower(), W * .72, H * y, v14c._serif(84), (126, 82, 228), 'lm')
+
+if __name__ == '__main__' and len(__import__('sys').argv) > 1 and __import__('sys').argv[1] == 'nosplit':
+    board(66.8, [qA, qB, qC, qD], ['A  pile-up', 'B  orbit', 'C  flip', 'D  words'], 'options-p5-nosplit.jpg', '')
