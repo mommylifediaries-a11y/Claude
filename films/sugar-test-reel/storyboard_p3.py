@@ -4,9 +4,9 @@ import numpy as np, cv2, edit, v14c
 from PIL import Image, ImageDraw, ImageFont
 W, H = 1080, 1920
 SH = [(31.3, 'But Gagan,', 'cut: snap zoom-in'), (32.7, "it's just not about Riya.", 'zoom wapas'),
-      (34.0, '1 lakh se zyada logon ne', 'deewar par log bharte'), (34.8, '1,00,000+', 'number ginti'),
-      (36.2, 'apni health transform ki hai', 'log purple ho jaate'), (37.5, 'with SugarFit', 'SugarFit app tile'),
-      (38.45, 'Aur toh aur, they were also', 'cut: black & white'), (38.72, '', 'rang wapas (wipe)'),
+      (34.0, '1 lakh se zyada logon ne', '2 Before photos'), (34.8, '1,00,000+', 'number ginti'),
+      (36.2, 'apni health transform ki hai', 'photos palat kar After'), (37.5, 'with SugarFit', 'SugarFit app tile'),
+      (38.6, 'Aur toh aur, they were also', 'cut par roshni'),
       (40.0, 'awarded at the', 'polaroid photo'), (41.3, 'Times Network HealthVerse', 'label ke neeche line'),
       (42.8, 'and Awards 2026', ''), (45.8, 'JP Nadda ji', 'photo me zoom'), (46.7, 'presented the award', '3D trophy'), (47.2, '', 'dono upar ud jaate')]
 tiles = []
