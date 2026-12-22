@@ -79,9 +79,10 @@ def _panel(which):
     return np.asarray(d)[..., ::-1].astype(np.float32)
 PANEL_Y = .445
 SPLIT = .30          # how far the video slides down (her face then sits mid-screen, clear of the caption)
+def _ss(x): x = clamp(x); return x * x * x * (x * (6 * x - 15) + 10)   # smootherstep: starts and stops softly
 def _split_k(t):
     if not D0 <= t < D1: return 0.
-    return easeOut(clamp((t - D0) / .5)) * (1 - easeIn(clamp((t - (D1 - .4)) / .4)))
+    return _ss((t - D0) / .55) * (1 - _ss((t - (D1 - .5)) / .5))   # her note: smooth, no jerk - eased at both ends
 def split_video(img, t):
     """her ask (22 Dec): split the frame - they slide down, the before/after comes in on top, inside a curve (move T1)"""
     k = _split_k(t)
@@ -196,7 +197,7 @@ AW0, AW1 = 39.62, 47.36; AW_SHIFT, AW_Y = .14, .375
 _AW = {}
 def _aw_k(t):
     if not AW0 <= t < AW1: return 0.
-    return easeOut(clamp((t - AW0) / .5)) * (1 - easeIn(clamp((t - (AW1 - .4)) / .4)))
+    return _ss((t - AW0) / .55) * (1 - _ss((t - (AW1 - .5)) / .5))
 def split_award(img, t):
     k = _aw_k(t)
     if k <= 0: return img
