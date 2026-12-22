@@ -36,7 +36,7 @@ BROLL = [('raw/IMG_1885.mov', 0.6, 1.26, 3.50), ('raw/IMG_1885.mov', 2.9, 4.75, 
 # transitions on the cuts (most cuts stay plain, as in her edit)
 TRANS = {1.26: 'punch', 3.50: 'punch', 4.75: 'punch', 7.35: 'punch', 83.23: 'flash', 86.03: 'leak', 92.93: 'blur',
          29.78: 'leak', 31.10: 'leak',                                   # her note: the push on Gagan is cut out (29.78-30.88), a light leak over the join
-         14.30: 'glideR', 24.60: 'glideL', 38.30: 'glideL', 47.70: 'glideL', 69.93: 'glideR', 80.10: 'glideL'}   # cinematic camera moves to the next speaker
+         14.30: 'whip', 24.60: 'whip', 38.30: 'whip', 47.70: 'whip', 69.93: 'whip', 80.10: 'whip'}   # her pick (F, 22 Dec): whip-blur cuts
 CUT_OUT = (29.78, 30.88)
 
 # ---------------- running English captions (timed to the words they say) ----------------
