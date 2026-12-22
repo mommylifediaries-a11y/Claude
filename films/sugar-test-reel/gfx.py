@@ -129,7 +129,7 @@ def phone(out, t, base):
             if t >= g1:   # this group is over: let its frames go
                 for src, ss, *_ in segs: _SCR.pop((src, ss), None)
             continue
-        kin = (t - g0) / .28; kout = clamp((t - (g1 - .1)) / .1)   # her note: faster; the phone leaves with the cut's camera move
+        kin = (t - g0) / .4; kout = clamp((t - (g1 - .3)) / .3)   # her note (22 Dec): smooth, no jerk - softer in and out
         # background: the shot behind goes soft and a little darker
         bgk = clamp(kin * 1.5) * (1 - kout)
         soft = cv2.GaussianBlur(out, (0, 0), W * .028) * .72
@@ -146,7 +146,7 @@ def phone(out, t, base):
         img = np.zeros((PH_H, PH_W, 3), np.float32) + 18
         img[BEZEL:BEZEL + SCREEN_H, BEZEL:BEZEL + SCREEN_W] = img[BEZEL:BEZEL + SCREEN_H, BEZEL:BEZEL + SCREEN_W] * (1 - sm[..., None]) + scr * sm[..., None]
         img = img + 255 * glare[..., None]
-        e = backOut(kin, 1.2); drop = easeIn(kout)
+        e = backOut(clamp(kin), .5); drop = kout * kout * (3 - 2 * kout)
         cy = H * PH_Y + (1 - e) * H * .55 + drop * H * .6
         rx = 22 * (1 - easeOut(kin)) - 18 * drop
         # her note: no floating - the phone stands still, straight
