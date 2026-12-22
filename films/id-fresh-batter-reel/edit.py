@@ -51,7 +51,7 @@ SEQ = [
     ('vo', [(9.86, 14.50), (21.37, 27.28), (38.37, 45.16)], [   # (her note: the "Bas pack kholo" line is removed)
         # v19 (her notes): every shot on the words she says; her decorating shots (eyes, nose) and the two dosa shots
         # on the pan are back; the three-dish frame is gone; the panda idli torn open (how soft it is) lands on a beat.
-        (9.86, [(24.17, 26.17)]),               # "It's so convenient ki mujhe"           batter pours off the ladle (ramp)
+        # v38 (iD's note: 'batter looks thin here'): the batter pouring off the ladle is gone; the mould pour gets its time
         (11.20, [(26.17, 28.60)]),              # "baar baar batter banane ki"            batter into the mould (ramp)
         # v20 (her notes): the corn only a glimpse; the panda runs until its nose is on; the dosa in her order:
         # colours mixed, poured on the pan, the swirl, the dosa on the pan, flipped
@@ -73,7 +73,9 @@ SEQ = [
            (42.95, [(60.57, 63.40)]),            # "ban jaate hain more exciting"          the swirl, orange ring
            (43.95, [(66.40, 68.30)])]            # "...more exciting"                      the cooked dosa lying on the pan
           if os.environ.get('DOSA_C') else
-          [(40.40, [(55.17, 56.93)]),            # "...ke"                                 poured on the pan
+          [# v38 (iD's note: 'this shot isn't looking good'): the pour on the pan is replaced by her new clip, her
+           # pouring the batter at the table
+           (40.40, ['C02POUR']),
            *([(41.60, [(59.30, 60.57), (60.57, 61.35)]),   # v32 (her pick): her own pour and swirl shots as before,
               (42.95, [(66.40, 68.30)])]                  # then the one cooked dosa lying on the pan (no spatula on it)
              if os.environ.get('DOSA_D') else
@@ -83,12 +85,13 @@ SEQ = [
              [(41.60, [(59.30, 60.57), (60.57, 61.35)]),   # v23 (her note: blur): the swirl's sharp part              # "regular breakfast aur lunch"           the rainbow swirl
               (42.95, [(63.40, 64.97)])])])]),   # "ban jaate hain more exciting"  the dosa on the pan, spatula on it (v30: her note, the flip shot removed)
     ('vo', (45.71, 51.40), [                    # packing, with her trust line under it (her pick)
-        (45.71, [(72.50, 75.00), (75.00, 77.67), (79.07, 80.27), (83.33, 85.07)])]),   # v15: one tiffin shot each
+        # v38 (iD's note: stay longer on the chutney): her new chutney clip, about 2 s
+        (45.71, [(72.50, 75.00), (75.00, 77.67)]), (48.20, ['C45CHUT']), (50.20, [(83.33, 85.07)])]),   # v15: one tiffin shot each
     ('sync', 68.40, 72.42),                     # her: "aur taste aur quality har baar consistently achhi rehti hai"
     ('sync', 85.05, 88.32),                     # her: "...mera morning rush bhi easily manage ho gaya"
     # v23 (her notes): the silent sofa moment before "ek mom ko" is gone; the pack comes in on "iD Fresh" under her
     # voice and the reel ends on her last word, no longer
-    ('sync', 90.17, 101.21, [(95.30, [('UDVIR2', 1.83)]), (98.10, [(103.48, 3.11, 0.84)])], [97.13]),   # v17 (her pick 8): Udvir on "tiffin khaali aaye"
+    ('sync', 90.17, 101.21, [(98.10, [(103.48, 3.11, 0.84)])], [97.13]),   # v17 (her pick 8): Udvir on "tiffin khaali aaye"
                       # sofa: "ek mom ko sabse zyada khushi... So moms, do try..."
 ]
 # Her v11 note (the dosa jerk): her reel has cuts the first shot list missed, at 34.03, 49.37, 56.93, 58.67, 66.33 and
@@ -100,7 +103,10 @@ UPARTS = {'UDVIR': (0.0, 1.9), 'UDVIR2': (1.9, 2.7)}   # her Udvir clip, in two 
 C16 = os.environ.get('C16DIR', '')
 EXTS = {'C16PINK': (os.path.join(C16, 'C0316.mov'), 0.8, 1.5, 'null'),                         # pink on the tawa (100 fps, upright)
         'C16YEL': (os.path.join(C16, 'C0316.mp4'), 0.3, 1.0, 'crop=600:1066:60:130'),          # yellow in the middle
-        'C16WHITE': (os.path.join(C16, 'C0316.mp4'), 8.3, 9.0, 'crop=600:1066:60:130')}        # white in the middle
+        'C16WHITE': (os.path.join(C16, 'C0316.mp4'), 8.3, 9.0, 'crop=600:1066:60:130'),        # white in the middle
+        # v38 (her new clips, 720x1280 at 100 fps, upright): the chutney spooned into the tiffin; her pouring batter
+        'C45CHUT': (os.environ.get('C0345', ''), 6.45, 8.8, 'null'),
+        'C02POUR': (os.environ.get('C0302', ''), 5.1, 6.6, 'null')}
 # v17 (her pick 3), the three-dish frame, top to bottom: (phone in, out, zoom, centre x, centre y)
 # v18 (her note: the dosa and idli were cut off): each band is framed so the whole dish shows
 # (zoom below 1: the whole dish, with a soft blurred copy of the same shot filling the sides)
@@ -154,11 +160,15 @@ def jitter(path):
     return float(np.abs(np.diff(mv, axis=0)).sum(1).mean()) if len(mv) > 2 else 0.0
 
 
-def fair(use, avail):
+WEIGHT = {79.07: 1.8}      # v38 (iD's note): stay a little longer on the chutney pour (it also plays in slow motion)
+
+
+def fair(use, avail, w=None):
     """share the time equally between the shots (a shot shorter than its share keeps all of it), so no shot flashes"""
-    lens, left, todo = [0.0] * len(use), avail, sorted(range(len(use)), key=lambda c: use[c])
+    w = w or [1.0] * len(use)
+    lens, left, todo = [0.0] * len(use), avail, sorted(range(len(use)), key=lambda c: use[c] / w[c])
     for i, c in enumerate(todo):
-        lens[c] = min(use[c], left / (len(todo) - i)); left -= lens[c]
+        lens[c] = min(use[c], left * w[c] / sum(w[d] for d in todo[i:])); left -= lens[c]
     return lens
 
 
@@ -255,7 +265,7 @@ for item in SEQ:
         U = sum(use)
         if U >= avail or last:
             speed = 1.0 if U >= avail else U / avail
-            lens = fair(use, avail) if U >= avail else use
+            lens = fair(use, avail, [WEIGHT.get(a, 1.0) for a, b in clips]) if U >= avail else use
             start = slot_end
         else:
             speed, lens = 1.0, use
@@ -847,7 +857,7 @@ a, b = shot_t(in_shot(83.33, 85.07)); cap(a + 0.05, b, cap_rgba(['No Preservativ
 cap(out_of('P', 69.40), out_of('P', 71.95), cap_rgba(['Consistent Taste & Quality'], C), 0.5, 0.88)
 cap(out_of('P', 85.96), out_of('P', 88.25), cap_rgba(['Morning Rush Sorted'], C), 0.5, 0.88)   # v24: small, up on the wall
 # "tiffin khaali aaye", on Udvir: there is no empty place low in his shot, so above his head
-a, b = shot_t(lambda p: p == 'UDVIR2'); cap(a + 0.15, b - 0.05, cap_rgba(['Finished Lunch'], C), 0.5, 0.88)
+if any(fr[0] == 'UDVIR2' for fr in frames): a, b = shot_t(lambda p: p == 'UDVIR2'); cap(a + 0.15, b - 0.05, cap_rgba(['Finished Lunch'], C), 0.5, 0.88)
 # the end: the brand, bigger, on the soft wall above the pack
 a, b = shot_t(in_shot(103.40, 106.1)); cap(a + 0.3, b, brand_rgba(int(H * 0.056)), 0.5, 0.25)
 srt = [(out_of(src, s0), out_of(src, s1), txt) for src, s0, s1, txt, _ in SUBS]   # her words, for Instagram's captions

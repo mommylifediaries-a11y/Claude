@@ -18,6 +18,8 @@ w, h = map(int, subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'v:
 k = h / 1920                                     # previews were tuned at 1920 high
 SWIRL = range(1273, 1301)
 SOFT = [range(851, 977), range(1073, 1116)]
+if os.environ.get('SWIRL_F'): SWIRL = range(*[int(x) for x in os.environ['SWIRL_F'].split('-')])   # v38: frames move with the edit
+if os.environ.get('SOFT_F'): SOFT = [range(*[int(x) for x in r.split('-')]) for r in os.environ['SOFT_F'].split(',')]
 cap = np.ones((h, w), np.float32); cap[int(h * 0.84):int(h * 0.92)] = 0; cap = cv2.GaussianBlur(cap, (0, 0), 8 * k)
 
 
