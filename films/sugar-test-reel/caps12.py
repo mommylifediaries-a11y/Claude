@@ -35,10 +35,10 @@ LINES = [
     (69.96, 71.07, 'Actually *nahi*,'), (71.07, 72.94, 'you get dedicated *coaches*'), (72.94, 73.89, 'help, you get'),
     (73.89, 76.05, '*24 by 7 support*,'), (76.05, 77.02, '*guidance* and'), (77.02, 77.62, '*accountability*'),
     (77.62, 79.92, 'with a *plan* that fits your needs'), (79.92, 80.54, 'Wow *Avni!*'), (80.74, 81.47, "*Let's do it!*"),
-    (81.47, 83.06, 'Ab Monday wale *excuses* band'), (83.06, 83.58, '*Done!*'), (83.58, 85.78, '*2027* resolution decided'),
+    (81.47, 83.06, 'Ab Monday wale *excuses* band'), (83.06, 83.58, '*Done!*'), (83.58, 85.78, 'resolution *decided*'),   # (the big 2027 is above them: no double)
     (85.78, 86.91, 'Being *parents*,'), (86.91, 89.00, 'managing *home, work* and *kids*'), (89.00, 90.40, 'kai baar apni *health* ko'),
     (90.40, 92.80, '*prioritize* karna mushkil ho jaata hai'), (92.80, 94.44, 'But with right *guidance and support*'),
-    (94.44, 94.98, 'by @SugarFit'), (94.98, 96.47, "You don't have to *figure out*"), (96.47, 97.85, 'everything on your *own*'),
+    (94.44, 94.98, 'by *SugarFit*'), (94.98, 96.47, "You don't have to *figure out*"), (96.47, 97.85, 'everything on your *own*'),
 ]
 
 def _parts(text):
