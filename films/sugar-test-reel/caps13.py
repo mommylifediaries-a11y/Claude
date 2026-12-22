@@ -8,8 +8,8 @@ from gfx import paste, flat, clamp, easeOut, backOut
 from themefx import cached, rgba
 import caps12
 W, H = 1080, 1920; WHITE = (255, 255, 255); KEY = (200, 176, 255)
-SMALL, BIG = 58, 140; BOTTOM = H * .855;   # her note (22 Dec): a little lower
-MAXW = W * .74
+SMALL, BIG = 58, 108; BOTTOM = H * .855   # her notes (22 Dec): a little lower; the purple word smaller for a reel (was 140)
+MAXW = W * .70   # her check (22 Dec): inside the safe sides (.15W-.85W; the right 12% has the like/comment buttons)
 def _serif(n=BIG):
     fo = ImageFont.truetype('fonts/PlayfairDisplay-Italic.ttf', int(n)); fo.set_variation_by_axes([900]); return fo
 def _sans(n=SMALL): return ImageFont.truetype('fonts/Poppins-SemiBold.ttf', int(n))
@@ -22,6 +22,13 @@ MERGE = (19.55, 23.35, [("She's lost", 19.55), ('25 kgs', 20.42), ('in 4 months'
 REKEY = {'Show *me?*': 'Show me?',   # her note: 'Show me' stays plain, one line
          'meri college friend?': 'meri *college* friend?', 'Haan haan, tumhari': 'Haan haan, *tumhari*', 'Batao, ek hum hain': 'Batao, ek *hum* hain',
          'Arre yeh hai, yeh toh': 'Arre yeh hai, *yeh toh*', 'ke haath mein kya hai?': 'ke haath mein *kya* hai?'}
+COUNT = {'*1 lakh* se zyada logon ne': (33.58, 34.40, '1,00,000+')}
+def _indian(n):
+    s = str(n)
+    if len(s) <= 3: return s
+    head, tail = s[:-3], s[-3:]; parts = []
+    while len(head) > 2: parts.insert(0, head[-2:]); head = head[:-2]
+    return ','.join([head] + parts + [tail]) if head else ','.join(parts + [tail])
 def _split(text):
     text = REKEY.get(text, text)
     """-> (before, key, after); key '' when the line has no *key word*. Extra key words stay small, in lilac."""
@@ -38,6 +45,9 @@ def _wrap(text, fo):
         if cur and fo.getlength(t) > MAXW: lines.append(cur); cur = w
         else: cur = t
     if cur: lines.append(cur)
+    if len(lines) == 2:                                  # no lonely word on the second line: split as evenly as the words allow
+        ws = text.split(); best = min(range(1, len(ws)), key=lambda i: max(fo.getlength(' '.join(ws[:i])), fo.getlength(' '.join(ws[i:]))))
+        lines = [' '.join(ws[:best]), ' '.join(ws[best:])]
     return lines
 
 def _layout(before, key, after):
@@ -52,7 +62,7 @@ def _layout(before, key, after):
     wk = fb.getlength(key, features=FEAT); wt = max([fs.getlength(l) for l in top] or [0]); wb = max([fs.getlength(l) for l in bot] or [0])
     sp = 18
     one = (fs.getlength(before) + sp if before else 0) + wk + (sp + fs.getlength(after) if after else 0)
-    if one <= W * .84:                                 # her note: a short line stays on one line - small words and the big word side by side
+    if one <= MAXW:                                 # her note: a short line stays on one line - small words and the big word side by side
         x = (W - one) / 2; y = int(BIG * .8)
         if before: items.append((before, fs, WHITE, x, y)); x += fs.getlength(before) + sp
         items.append((key, fb, KEY, x, y)); x += wk + sp
@@ -99,6 +109,14 @@ def draw(out, t):
         _put(out, rgb, a, parts[n - 1][1], t)
         return
     for t0, t1, text in caps12.LINES:
+        if t0 <= t < t1 and text in COUNT:              # the number counts up on its word, then holds
+            c0, c1, final = COUNT[text]; k = easeOut(clamp((t - c0) / (c1 - c0)))
+            n = int(round(100000 * k / 1000)) * 1000
+            shown = final if k >= 1 else _indian(n)
+            txt = text.replace('*1 lakh*', '*' + shown + '*')
+            rgb, a = cached(('cap13', txt), lambda: _render(_layout(*_split(txt))))
+            _put(out, rgb, a, t0, t)
+            return
         if t0 <= t < t1:
             if '@' in text: return                      # the SugarFit logo line: the logo is on screen instead
             rgb, a = cached(('cap13', text), lambda: _render(_layout(*_split(text))))
