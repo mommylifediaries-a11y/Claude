@@ -44,29 +44,24 @@ def _print(path, label, TW=300, TH=370):
 # before/after photos fill it, feathered; first the Befores, then on 'transform' the Afters
 SIDES = [(P1 := ('raw/before-after/before-1.png', 'raw/before-after/after-1.jpg')), ('raw/before-after/before-2.png', 'raw/before-after/after-2.jpg')]
 PY0, PY1 = .095, .52          # the panel's photos sit from here down to the wave (faces land below the top safe line)
-def _bg_ink():
-    """deep ink with a soft light in the middle: white and lilac words read on it"""
-    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32); r = np.hypot((xx - W * .5) / W, (yy - H * .4) / H)
-    k = np.clip(1 - r * 1.6, 0, 1)[..., None]
-    return np.float32([30, 22, 26]) * (1 - k) + np.float32([70, 58, 62]) * k
-def _bg_room():
-    """their own room, blurred and darkened"""
+# her notes (22 Dec): not purple, not dark - light grounds that sit with the light purple + white theme
+def _grad(top, bot):
+    g = np.linspace(0, 1, H, dtype=np.float32)[:, None, None]; return np.float32(top[::-1]) * (1 - g) + np.float32(bot[::-1]) * g
+def _bg_ivory(): return _grad((252, 248, 240), (240, 232, 218))      # warm ivory
+def _bg_white(): return _grad((252, 252, 252), (228, 228, 232))      # clean white-grey studio
+def _bg_blush(): return _grad((253, 241, 236), (246, 222, 214))      # soft blush peach
+def _bg_room():                                                        # their own light room, blurred
     p = edit.src_frames('raw/couple-1080p.mp4', 33.0); fr = np.frombuffer(p.stdout.read(W * H * 3), np.uint8).reshape(H, W, 3).astype(np.float32); p.kill()
-    return cv2.GaussianBlur(fr, (0, 0), 45) * .45
-def _bg_black():
-    return np.full((H, W, 3), 14, np.float32)
-def _bg_teal():
-    """the sofa's deep teal, dark"""
-    g = np.linspace(0, 1, H, dtype=np.float32)[:, None, None]
-    return np.float32([70, 58, 18]) * (1 - g) + np.float32([38, 30, 8]) * g
-BGS = {'ink': _bg_ink, 'room': _bg_room, 'black': _bg_black, 'teal': _bg_teal}
-BG = _bg_room
+    return cv2.GaussianBlur(fr, (0, 0), 45) * .55 + 255 * .45
+BGS = {'ivory': _bg_ivory, 'white': _bg_white, 'blush': _bg_blush, 'room': _bg_room}
+BG = _bg_ivory
+DEEP = (110, 70, 200)        # a deeper purple so it reads on a light ground
 def _panel(which):
     """her layout: 'Before' and 'After' written at the top; under them the same person, Before on the left, After on the right,
     each photo whole and big (half the width); a soft blurred copy of each photo fills its half behind it"""
     import themefx
     pan = np.zeros((H, W, 3), np.float32); b_, a_ = SIDES[which]; hw = W // 2
-    ph, pw = int(H * .535), hw - 30
+    ph, pw = int(H * .49), hw - 30
     g = np.linspace(0, 1, H, dtype=np.float32)[:, None, None]
     pan[:] = BG()   # her note (22 Dec): not purple - the purple words must read on it
     old = dict(themefx.CROP); themefx.CROP.clear()
@@ -77,15 +72,15 @@ def _panel(which):
         xx, yy = x0 + 15, int(H * .17); reg = pan[yy:yy + ph, xx:xx + pw]
         pan[yy:yy + ph, xx:xx + pw] = reg * (1 - m) + im * m
     themefx.CROP.update(old)
-    d = Image.fromarray(np.clip(pan, 0, 255).astype(np.uint8)[..., ::-1]); dr = ImageDraw.Draw(d); fo = _serif(84)
-    for cx, lab, col in ((.25, 'Before', (255, 255, 255)), (.75, 'After', LIL)):
-        for dx, dy in ((4, 5), (2, 3)): dr.text((W * cx + dx, H * .128 + dy), lab, font=fo, fill=(40, 20, 60), anchor='mm')
+    d = Image.fromarray(np.clip(pan, 0, 255).astype(np.uint8)[..., ::-1]); dr = ImageDraw.Draw(d)
+    fo = ImageFont.truetype('fonts/Poppins-SemiBold.ttf', 76)          # her note: the straight caption font, not the cursive one
+    for cx, lab, col in ((.25, 'Before', (60, 52, 70)), (.75, 'After', DEEP)):
         dr.text((W * cx, H * .128), lab, font=fo, fill=col, anchor='mm')
     return np.asarray(d)[..., ::-1].astype(np.float32)
 def before_after(o, t, base):
     if not D0 <= t < D1: return
     k = easeOut(clamp((t - D0) / .5)); ko = easeIn(clamp((t - (D1 - .35)) / .35))
-    Y = (-.06 + 1.12 * k) * (1 - ko) - .06 * ko
+    Y = (-.06 + .75 * k) * (1 - ko) - .06 * ko          # down to her lap: the caption stays on her, as everywhere
     if Y <= -.05: return
     pb = cached('panB', lambda: _panel(0)); pa = cached('panA', lambda: _panel(1))
     z = 1 + .03 * clamp((t - D0) / 3.5)                                            # a slow push in
@@ -95,7 +90,7 @@ def before_after(o, t, base):
         return H * Y + H * .018 * np.sin(xs / W * 2 * np.pi * 1.15 + ph_) + H * .01 * np.sin(xs / W * 2 * np.pi * 2.7 - ph_ * .7)
     e1 = wave(Y, t * 2.2)
     # on 'transform' the After comes down the same way, over the Before, with its own white wave (no cross-fade, no double image)
-    k2 = easeOut(clamp((t - DT) / .5)); e2 = wave(-.06 + 1.14 * k2, t * 2.2 + 1.7) if k2 > 0 else None
+    k2 = easeOut(clamp((t - DT) / .5)); e2 = wave(-.06 + .79 * k2, t * 2.2 + 1.7) if k2 > 0 else None
     def draw(L):
         m = np.clip((e1[None, :] - ys) / 2.5, 0, 1)
         pic = pb
