@@ -14,7 +14,7 @@ sh sfx/get.sh
 set -- whoosh-short 6.10 .3  whoosh 14.0 .3 \
        pop-hard 20.25 .4  tick1 20.4 .18  ding1 21.95 .25  impact-bass-1 22.02 .25  pop-long 23.55 .35  impact-bass-1 24.60 .35 \
        page 26.35 .4  click-soft 26.6 .3  page 26.74 .4  click-soft 26.99 .3  page 27.13 .4  click-soft 27.38 .3  page 27.6 .4  whoosh-quick 28.89 .3 \
-       tick1 33.45 .2  ding1 34.4 .22  sweep 35.31 .4  paper-fast 36.85 .35  pop-long 37.3 .35  whoosh 38.18 .3 \
+       tick1 32.95 .25  ding1 34.3 .25  sweep 35.31 .4  paper-fast 36.85 .35  pop-long 37.3 .35  whoosh 38.18 .3 \
        shutter 38.45 .45  impact-bass-2 39.47 .22  shutter 45.95 .35  whoosh-short 47.45 .35 \
        paper-slide 48.94 .45  impact-bass-1 49.18 .25  stamp 50.74 .5 \
        click 52.75 .25  click 55.8 .25  click 57.66 .25  click-soft 58.57 .25  click-soft 59.26 .25  click-soft 60.1 .25 \

@@ -107,7 +107,8 @@ def white_flash(o, t, times=()):   # her rule: no flashes (the 38.5 s award flas
 
 # ---------------- 1. "25 kgs in 4 months": scale + text centred as one group ----------------
 def scale_group(out, t, mask_fn, base, t0=20.36, t1=24.45):
-    return gfx.scale_dial(out, t)   # her pick (22 Dec): version 2, the weighing scale with the dial (v7)
+    if not 20.25 <= t < 24.45: return
+    return behind(out, base, mask_fn, lambda lay: gfx.scale_dial(lay, t))   # her rule: text goes behind or above her head, never stuck on it. her pick (22 Dec): version 2, the weighing scale with the dial (v7)
     """her note: no weighing machine. Just the words, plain, behind the two of them: '-25 kg' counts up, 'in 4 months' under it"""
     if not t0 <= t < t1: return
     kout = 1 - easeIn(clamp((t - (t1 - .3)) / .3))
@@ -151,7 +152,7 @@ def _scale(n, on, months, pulse):
     return rgba(im.resize((w // q, h // q), Image.LANCZOS))
 
 # ---------------- 2. "our Monday diet plan never reaches Monday": week strip ----------------
-TW_, TH_ = int(W * .18), int(H * .1)   # four tiles inside .05W..86W
+TW_, TH_ = int(W * .17), int(H * .064)   # four tiles inside .05W..86W, clear above his head (top at .178H)
 def _tile(day, ticked, tick_k=1.):
     w, h = TW_, TH_; hb = int(h * .3)
     im = Image.new('RGBA', (w, h)); d = ImageDraw.Draw(im)
@@ -181,7 +182,7 @@ def week(out, t, mask_fn, base, t0=26.3, t1=29.78, fall=28.89):
         for i, (day, ta, tk) in enumerate(WEEK):
             k = (t - ta) / .4
             if k <= 0: continue
-            cx = W * (.15 + .205 * i); cy = H * .15
+            cx = W * (.15 + .205 * i); cy = H * .128
             ko = clamp((t - (t1 - .3 + .05 * i)) / .2)                 # flips away at the end
             if ko >= 1: continue
             rx = -90 * (1 - backOut(k, 1.4)) + 90 * easeIn(ko)
@@ -231,13 +232,13 @@ def indian(n):
     while len(head) > 2: parts.insert(0, head[-2:]); head = head[:-2]
     if head: parts.insert(0, head)
     return ','.join(parts + [tail])
-def lakh(out, t, mask_fn, base, t0=33.45, t1=35.31):
+def lakh(out, t, mask_fn, base, t0=32.95, t1=35.31):
     """her pick C3: a tall rolling counter 99,000 -> 1,00,000, then the + pops in; just behind her head"""
     if not t0 <= t < t1: return
     import counters
     kout = 1 - easeIn(clamp((t - (t1 - .25)) / .25))
-    rgb, a = counters.tall(t, t0)
-    def draw(lay): paste(lay, rgb, a, flat(rgb, a, W * .4, H * .14, .62), clamp((t - t0) / .15) * kout)   # inside the safe area (her note 22 Dec)   # her note: a little higher so 7 and 0 show
+    rgb, a = counters.tile_counter(t, t0)   # her note (22 Dec): a proper counter, bigger, centred
+    def draw(lay): paste(lay, rgb, a, flat(rgb, a, W * .5, H * .121), kout)   # inside the safe area (her note 22 Dec)   # her note: a little higher so 7 and 0 show
     behind(out, base, mask_fn, draw)
     # her note (22 Dec): 'people' is in the captions now
 
@@ -326,10 +327,10 @@ def support(out, t, mask_fn, base, t0=73.89, t1=77.65):
     if not t0 <= t < t1: return
     kout = 1 - easeIn(clamp((t - (t1 - .25)) / .25))
     text = '24/7' if t >= 74.29 else '24'
-    rgb, a = cached(('big4', text), lambda: big_word(text, sq=1., maxw=W * .44, fit_to='24/7'))   # her note: 24/7 fully visible above her head
+    rgb, a = cached(('big4', text), lambda: big_word(text, sq=1., maxw=W * .34, fit_to='24/7'))   # her note: 24/7 fully visible above her head
     def draw(lay):
         k = clamp((t - t0) / .25)
-        paste(lay, rgb, a, flat(rgb, a, W * .52, H * .232 - a.shape[0] / 2 + 20, 1 + .05 * (1 - easeOut(k))), k * kout)
+        paste(lay, rgb, a, flat(rgb, a, W * .52, H * .178 - a.shape[0] / 2 + 20, 1 + .05 * (1 - easeOut(k))), k * kout)
     behind(out, base, mask_fn, draw)
     # her note (22 Dec): 'support' is in the captions now
 
@@ -361,9 +362,9 @@ def monday_today(out, t, mask_fn, base, t0=80.74, t1=83.12, strike=81.61, stamp=
     h_, w_ = a.shape
     def draw(lay):
         k = (t - t0) / .45; ko = clamp((t - (t1 - .3)) / .3)
-        cx, cy = W * .71, H * .185
+        cx, cy = W * .71, H * .155
         ry = -14 + 3 * math.sin(t * 1.5) - 80 * (1 - backOut(k, 1.3))
-        M = project(w_, h_, cx, cy, ry=ry, sc=(1 - .3 * easeIn(ko)))
+        M = project(w_, h_, cx, cy, ry=ry, sc=.68 * (1 - .3 * easeIn(ko)))   # clear above his head
         card = rgb.copy(); al = a
         if t >= strike:                                                 # a line drawn through MONDAY
             ks = clamp((t - strike) / .3); x0, x1 = w_ * .14, w_ * .14 + w_ * .72 * easeOut(ks)
@@ -373,7 +374,7 @@ def monday_today(out, t, mask_fn, base, t0=80.74, t1=83.12, strike=81.61, stamp=
         r = slam_scale(t, stamp, .18)
         if r:
             s, sal = r
-            Ms = project(srgb.shape[1], srgb.shape[0], cx + W * .01, cy + h_ * .22, ry=ry * .6, rz=-11, sc=s * (1 - .3 * easeIn(ko)))
+            Ms = project(srgb.shape[1], srgb.shape[0], cx + W * .01, cy + h_ * .15, ry=ry * .6, rz=-11, sc=.68 * s * (1 - .3 * easeIn(ko)))
             paste(lay, srgb, sa, Ms, sal * (1 - ko), shadow=.5)
             ring(lay, cx, cy + h_ * .22, (t - stamp - .18) / .55, W * .32)
             sparkles(lay, [(cx - W * .17, cy - H * .06), (cx + W * .16, cy - H * .07), (cx + W * .18, cy + H * .08), (cx - W * .15, cy + H * .085)], t, stamp + .18, size=.9)

@@ -77,6 +77,9 @@ def _logo_pill():
 
 _DARK = {}
 def draw(out, t):
+    # her rule (22 Dec): never a box / grey background behind text; no captions over the phone
+    import gfx
+    if 1.26 <= t < 3.50 or 4.75 <= t < 7.35 or any(g0 <= t < g1 for g0, g1, _ in gfx.PHONE): return   # the phone shots
     for t0, t1, text in LINES:
         if t0 <= t < t1:
             rgb, a = cached(('cap12', text), lambda: _img(text))
@@ -84,7 +87,7 @@ def draw(out, t):
             import gfx
             h, w = a.shape; y0 = int(CY - h / 2); x0 = int(W * .5 - w / 2)
             reg = cv2.cvtColor(out[max(0, y0):y0 + h, max(0, x0):x0 + w].astype(np.uint8), cv2.COLOR_BGR2GRAY)
-            if _DARK.setdefault(t0, any(g0 <= t < g1 for g0, g1, _ in gfx.PHONE) or t < 6.2 or reg.std() > 45 or reg.mean() > 175):   # busy or bright behind: a soft dark card (decided once per line: no flicker)
+            if False and _DARK.setdefault(t0, any(g0 <= t < g1 for g0, g1, _ in gfx.PHONE) or t < 6.2 or reg.std() > 45 or reg.mean() > 175):   # busy or bright behind: a soft dark card (decided once per line: no flicker)
                 h, w = a.shape; bx = np.zeros((h, w), np.float32)
                 cv2.rectangle(bx, (14, 18), (w - 14, h - 14), 1, -1); bx = cv2.GaussianBlur(bx, (0, 0), 8) * .55
                 paste(out, np.zeros((h, w, 3), np.float32) + (60, 25, 45), bx, flat(rgb, a, W * .5, CY))

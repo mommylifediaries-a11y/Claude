@@ -125,3 +125,40 @@ if __name__ == '__main__':
         lab = np.full((324, 90, 3), 255, np.uint8); cv2.putText(lab, st, (8, 170), cv2.FONT_HERSHEY_SIMPLEX, 1.4, (120, 60, 90), 3, cv2.LINE_AA)
         rows.append(np.hstack([lab] + cells))
     cv2.imwrite('counter-options.jpg', np.vstack(rows), [cv2.IMWRITE_JPEG_QUALITY, 88])
+
+# her note (22 Dec): "a proper counter" - dark purple tiles, white digits spinning like a counter, big and centred
+TDEEP = (70, 40, 150)
+def tile_counter(t, t0, dur=1.3):
+    tw, th, gap, cw = int(W * .062), int(W * .088), int(W * .009), int(W * .024)   # fits above her head with clear space (her head top is at .155H here)
+    fo = f(ANTON, th * .74); v = 100000 * (1 - (1 - clamp((t - t0) / dur)) ** 3); done = t >= t0 + dur
+    layout = ['d5', ',', 'd4', 'd3', ',', 'd2', 'd1', 'd0', '+']
+    wid = sum(cw if c == ',' else tw + gap for c in layout)
+    im = Image.new('RGBA', (wid + 20, th + 40)); x = 10
+    for c in layout:
+        if c == ',':
+            ImageDraw.Draw(im).text((x + cw / 2, th * .85 + 20), ',', font=f(ANTON, th * .6), fill=TDEEP + (255,), anchor='mm'); x += cw; continue
+        if c == '+':
+            kp = clamp((t - t0 - dur - .05) / .2)
+            if kp > 0:
+                s = backOut(kp); g = Image.new('RGBA', (tw, th)); dg_ = ImageDraw.Draw(g); dg_.rounded_rectangle((0, 0, tw - 1, th - 1), int(tw * .18), fill=LP + (255,))
+                dg_.text((tw / 2, th * .47), '+', font=f(ANTON, th * .95), fill=(255, 255, 255, 255), anchor='mm')
+                g = g.resize((max(1, int(tw * s)), max(1, int(th * s)))); im.alpha_composite(g, (int(x + tw / 2 - g.width / 2), int(20 + th / 2 - g.height / 2)))
+            continue
+        p = int(c[1]); i = 5 - p
+        kin = clamp((t - t0 + .3 - .05 * i) / .25)                     # tiles flip in left to right
+        if kin <= 0: x += tw + gap; continue
+        tile = Image.new('RGBA', (tw, th)); d = ImageDraw.Draw(tile)
+        d.rounded_rectangle((0, 0, tw - 1, th - 1), int(tw * .18), fill=TDEEP + (255,))
+        q = v / 10 ** p; dg = int(q) % 10; fr = 0. if done else q - int(q)
+        if p == 5 and v < 100000: dg, fr = 0, (q if q > .9 else 0) * 0    # the leading 1 rolls in at the end
+        if p == 5: dg = 1 if v >= 99999.5 else 0; fr = 0.
+        strip = Image.new('RGBA', (tw, th * 2))
+        for j, ch in enumerate((str(dg), str((dg + 1) % 10))): ImageDraw.Draw(strip).text((tw / 2, th * (j + .5)), ch, font=fo, fill=(255, 255, 255, 255), anchor='mm')
+        off = int(fr * th); cell = strip.crop((0, off, tw, off + th))
+        if not done and p <= 2: cell = Image.fromarray(cv2.blur(np.asarray(cell), (1, 9 + 6 * (2 - p))))   # fast digits blur
+        tile.alpha_composite(cell)
+        ImageDraw.Draw(tile).line((4, th / 2, tw - 4, th / 2), fill=(40, 20, 100, 255), width=3)          # split line, like a counter
+        sq = max(1, int(th * easeOut(kin))); tile = tile.resize((tw, sq)); im.alpha_composite(tile, (x, int(20 + (th - sq) / 2)))
+        x += tw + gap
+    sh = Image.new('RGBA', im.size, (20, 10, 40, 0)); sh.putalpha(im.split()[3].point(lambda a: a * 90 // 255)); sh = sh.filter(ImageFilter.GaussianBlur(10))
+    o = Image.new('RGBA', im.size); o.alpha_composite(sh, (0, 8)); o.alpha_composite(im); return rgba(o)
