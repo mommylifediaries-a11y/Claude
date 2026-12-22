@@ -26,15 +26,25 @@ def env(x):
 # cuts: her talking angles 2.10 5.10 6.93 10.67 16.40; Udvir 18.83; pack 22.13; idli making 27.03; split 36.30;
 # tawa 39.43; lid 41.63; packing 44.30 46.30 48.90; tiffin close-up 50.13; sofa 57.40; the pack 65.33
 CUES = [
-    (2.10, 'zoom-in', -27, 'peak'), (5.10, 'reverse-whoosh', -25, 'peak'), (6.93, 'zoom-in', -27, 'peak'),
-    (10.67, 'whoosh-fast', -25, 'peak'), (14.18, 'punch', -27, 'peak'), (14.73, 'punch', -27, 'peak'),
-    (15.46, 'punch', -27, 'peak'), (16.40, 'rm-swipe', -27, 'peak'),
-    (18.83, 'leak-whoosh', -26, 'peak'), (22.13, 'rm-swipe', -28, 'peak'), (27.03, 'rm-swipe', -29, 'peak'),
-    (36.30, 'whoosh-fast', -26, 'peak'), (39.43, 'rm-swipe', -28, 'peak'), (44.30, 'leak-whoosh', -26, 'peak'),
-    (46.30, 'rm-swipe', -30, 'peak'), (48.90, 'rm-swipe', -30, 'peak'), (50.13, 'whoosh-fast', -27, 'peak'),
-    (57.40, 'rm-swipe', -29, 'peak'), (65.33, 'leak-whoosh', -25, 'peak'),
-    # captions (as they pop in) and the brand
-    *[(t, 'rm-pop', -29, 'peak') for t in (18.87, 20.33, 33.17, 34.43, 39.57, 49.00, 51.15, 54.13)],
+    # her talking angles: each move keeps its own sound (they are all different moves)
+    (2.10, 'zoom-in', -27, 'peak'), (5.10, 'reverse-whoosh', -25, 'peak'), (6.93, 'zoom-in', -28, 'peak', 2),
+    (10.67, 'whoosh-fast', -25, 'peak'), (16.40, 'rm-swipe', -27, 'peak'),
+    # v47 (her note: repetitive): 'Fresh, Healthy, Tasty' appear with the camera stepping in: one soft punch, a step
+    # higher on each word, so the three read as one rising phrase and not the same hit three times
+    (14.15, 'punch', -28, 'peak', 0), (14.48, 'punch', -28, 'peak', 3), (15.48, 'punch', -27, 'peak', 7),
+    # light leaks (Udvir, packing, the end pack): the same kind of moment, the same sound
+    (18.83, 'leak-whoosh', -26, 'peak'), (44.30, 'leak-whoosh', -27, 'peak', -2), (65.33, 'leak-whoosh', -25, 'peak'),
+    # cooking cuts: a soft short whoosh, varied in pitch; the split and the tiffin close-up get a quicker one
+    (22.13, 'hf-whoosh-short', -29, 'peak'), (27.03, 'hf-whoosh-short', -30, 'peak', 2),
+    (36.30, 'whoosh-fast', -27, 'peak'), (39.43, 'hf-whoosh-short', -29, 'peak', -2),
+    # packing cuts: a light swipe, alternating with the short whoosh
+    (46.30, 'rm-swipe', -30, 'peak'), (48.90, 'hf-whoosh-short', -30, 'peak', 3), (50.13, 'rm-swipe', -30, 'peak', -2),
+    (57.40, 'hf-whoosh', -30, 'peak'), (63.30, 'rm-swipe', -32, 'peak', 2),
+    # captions: three families, never the same pop twice in a row
+    (18.87, 'hf-pop', -30, 'peak'), (20.33, 'hf-pop', -31, 'peak', 3),             # Udvir
+    (33.17, 'rm-pop', -29, 'peak'), (34.43, 'rm-bubble', -30, 'peak'), (39.57, 'rm-pop', -29, 'peak', 2),  # the dishes
+    (49.00, 'hf-click-soft', -29, 'peak'), (51.15, 'rm-bubble', -31, 'peak', -2), (54.13, 'hf-click-soft', -29, 'peak', 2),  # the promises
+    # the brand: the same sparkle both times (it is the same moment)
     (22.38, 'rm-sparkle', -28, 'start'), (65.63, 'rm-sparkle', -27, 'start'),
     # the real sounds of what is on screen
     (24.03, 'pack-crinkle', -29, 'start'), (39.43, 'tawa-sizzle', -34, 'start'), (40.80, 'spatula-flip', -29, 'start'),
@@ -44,8 +54,10 @@ LEN = {'tawa-sizzle': 2.2, 'pack-crinkle': 1.9}
 
 out, total = sys.argv[1], float(sys.argv[2])
 track = np.zeros(int(total * SR) + SR)
-for t, name, db, how in CUES:
+for t, name, db, how, *st_ in CUES:
     x = load(name)
+    if st_ and st_[0]:      # a pitch step (semitones), so a repeated sound is never exactly the same
+        r = 2 ** (st_[0] / 12); x = np.interp(np.arange(0, len(x) - 1, r), np.arange(len(x)), x)
     if name in LEN: x = x[:int(LEN[name] * SR)]
     e = env(x)
     x = x * 10 ** (db / 20) / max(np.percentile(e, 90) if len(e) > 4 else e.max(), 1e-4)
