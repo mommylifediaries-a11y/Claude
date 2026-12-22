@@ -23,17 +23,22 @@ if os.environ.get('SOFT_F'): SOFT = [range(*[int(x) for x in r.split('-')]) for 
 cap = np.ones((h, w), np.float32); cap[int(h * 0.84):int(h * 0.92)] = 0; cap = cv2.GaussianBlur(cap, (0, 0), 8 * k)
 
 
+def core(d, t=3.0):
+    # v44 (her note: no grain in any shot): fine noise (detail smaller than t levels) is not sharpened, only real edges
+    return d * np.clip((np.abs(d) - t) / t, 0, 1)
+
+
 def swirl(a, i):
     s = 1.0 if i < 1292 else max(0.0, 1 - (i - 1291) / 9)
     lab = cv2.cvtColor(a, cv2.COLOR_BGR2LAB).astype(np.float32); L = lab[..., 0]
-    Ls = L + s * (0.7 * (L - cv2.GaussianBlur(L, (0, 0), 1.6 * k)) + 0.25 * (L - cv2.GaussianBlur(L, (0, 0), 6 * k)))
+    Ls = L + s * (0.7 * core(L - cv2.GaussianBlur(L, (0, 0), 1.6 * k)) + 0.25 * (L - cv2.GaussianBlur(L, (0, 0), 6 * k)))
     lab[..., 0] = np.clip(L * (1 - cap) + Ls * cap, 0, 255)
     return cv2.cvtColor(lab.astype(np.uint8), cv2.COLOR_LAB2BGR)
 
 
 def soft(a):                                     # same as ffmpeg unsharp=5:5:0.75 at 1920, luma only
     lab = cv2.cvtColor(a, cv2.COLOR_BGR2LAB).astype(np.float32); L = lab[..., 0]
-    lab[..., 0] = np.clip(L + 0.75 * (L - cv2.GaussianBlur(L, (0, 0), 1.0 * k)), 0, 255)
+    lab[..., 0] = np.clip(L + 0.75 * core(L - cv2.GaussianBlur(L, (0, 0), 1.0 * k)), 0, 255)
     return cv2.cvtColor(lab.astype(np.uint8), cv2.COLOR_LAB2BGR)
 
 

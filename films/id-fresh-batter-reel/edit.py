@@ -86,7 +86,7 @@ SEQ = [
                                                # dosa from the take framed like the swirl, so the pan stays put
               # v42 (her note): on "aur lunch" she lifts the steamer lid, then sets the idli stand down, quicker
               # v43 (her note): the stand already down, her hand pulls back and the four idlis show
-              (42.60, [(35.10, 36.85), (40.40, 41.48)])]
+              (42.60, [(35.25, 37.00), (40.30, 41.48)])]   # v44 check: the lid from 35.25 (35.17 had a panda frame)
              if os.environ.get('DOSA_D') else
              [(41.60, [(59.30, 60.57), (60.57, 63.40)]),   # v32 idea B (her note: no spatula shot): the finished swirl held longer
               (43.70, [(66.40, 68.30)])]                # "...more exciting"  the cooked dosa lying on the pan, swirl melts into it
@@ -548,7 +548,8 @@ def make_split(k, n, name='SPLIT'):
             fr[y:y + bh] = img
             if i < len(hs) - 1: fr[y + bh:y + bh + g] = (255, 255, 255)   # thin white line between bands
             y += bh + g
-        if j < 5: fr = (fr.astype(np.float32) * (j + 1) / 6 + back.astype(np.float32) * (1 - (j + 1) / 6)).astype(np.uint8)
+        if j < 5 and name != 'SPLIT':   # v44 check: no fade over the panda (it ghosted through the katoris); a clean cut
+            fr = (fr.astype(np.float32) * (j + 1) / 6 + back.astype(np.float32) * (1 - (j + 1) / 6)).astype(np.uint8)
         enc.stdin.write(np.ascontiguousarray(fr).tobytes())
     enc.stdin.close(); enc.wait()
     return out
@@ -858,7 +859,7 @@ def brand_rgba(size, inline=False):
         w, h = int(max(wa, wb)) + 2 * pad, int(size * 1.2 + 2 * py + size * 0.95) + 2 * pad
     fg = Image.new('RGBA', (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(fg)
     x0 = pad if inline else (w - wa) / 2
-    d.rounded_rectangle((x0, pad, x0 + wa, pad + size * 1.2 + 2 * py), radius=(size * 1.2 + 2 * py) / 2, fill=GREEN + (255,))
+    # v44 (her rule: never a box or card behind text): no green pill, the words stand on the picture with a soft shadow
     d.text((x0 + wa / 2, pad + py + size * 0.6), a, font=fp, fill=WHITE + (255,), anchor='mm')
     if inline: d.text((x0 + wa + size * 0.35, pad + py + size * 0.6), b, font=fs, fill=WHITE + (255,), anchor='lm')
     else: d.text((w / 2, pad + size * 1.2 + 2 * py + size * 0.08), b, font=fs, fill=WHITE + (255,), anchor='mt')
@@ -1153,9 +1154,12 @@ run(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', f'{tmp}/
 # v17 (her pick 4) / v18 (her note: the made-up sounds were bad): real recorded kitchen sounds (public domain, see
 # sfx/SOURCES.md) under the cooking shots only, well under her voice: the pack's crinkle, the steel lid and steam,
 # batter hitting the hot tawa and the sizzle. No sound where the real action is silent (cold batter pouring).
-FOLEY = [(in_shot(20.90, 22.67), 'pack-crinkle', 0.2, -33), (in_shot(35.20, 37.13), 'steel-lid', 0.0, -27),
-         (in_shot(37.13, 38.63), 'steam', 0.5, -36), (in_shot(55.17, 56.93), 'dosa-pour-sizzle', 0.0, -30),
-         (in_shot(58.67, 63.40), 'tawa-sizzle', 1.0, -32)]
+FOLEY = [(in_shot(20.90, 22.67), 'pack-crinkle', 0.2, -27), (in_shot(35.20, 37.13), 'steel-lid', 0.0, -23),
+         (in_shot(37.13, 38.63), 'steam', 0.5, -32), (in_shot(55.17, 56.93), 'dosa-pour-sizzle', 0.0, -26),
+         (in_shot(58.67, 63.40), 'tawa-sizzle', 1.0, -27),
+         # v44 (her note: 'add SFX wherever they fit, the reel feels plain'): louder, and on more of the cooking shots
+         (in_shot(23.10, 24.17), 'batter-pour-short', 0.0, -29), (in_shot(26.17, 28.60), 'batter-pour', 0.5, -26),
+         (in_shot(63.40, 66.33), 'tawa-sizzle', 3.0, -29)]
 
 
 def foley(name, dur, start, db):
@@ -1183,6 +1187,29 @@ def place(t, name, db, dur=3.0, start=0.0):
     ftrack[i:i + len(y)] += y[:max(0, len(ftrack) - i)]
 # v24 (her note): no pops, squish, swoosh, pour, stir or sparkle: only the flip, a real utensil on the tawa
 # v30: the flip shot is gone, and its spatula sound with it
+# v44 (her note: 'add SFX wherever they fit, the reel feels plain'): free sounds (sfx/SOURCES.md) on each moment:
+# a whoosh on every whip between her talking angles, a soft whoosh into each light leak, a soft pop as each caption
+# comes in, a sparkle on the brand, and the real kitchen sound of each action
+def at_pin(lo, hi): return next((fstart[k] for k, fr in enumerate(frames) if in_shot(lo, hi)(fr[0])), None)
+def at_name(nm): return next((fstart[k] for k, fr in enumerate(frames) if fr[0] == nm), None)
+for k in range(1, len(frames)):
+    if frames[k][2] == 'sync' and frames[k - 1][2] == 'sync' and fstart[k] < 18: place(fstart[k] - 0.14, 'whip-whoosh', -26, 0.4)
+for t in (at_name('UDVIR'), at_pin(72.50, 75.00), at_pin(103.40, 106.1)):
+    if t is not None: place(t - 0.3, 'leak-whoosh', -30, 0.7)
+for t in pops: place(t, 'caption-pop', -31, 0.6)
+for t in (at_pin(18.86, 20.97), at_pin(103.40, 106.1)):
+    if t is not None: place(t + 0.3, 'pack-sparkle', -30, 1.6)
+sp = at_name('SPLIT')
+if sp is not None:
+    place(sp, 'batter-pour-short', -29, 1.4); place(sp + 1.47, 'spoon-stir', -29, 1.6, 0.45)
+t = at_pin(63.40, 66.33); t is not None and place(t + 0.15, 'spatula-flip', -26, 0.3)
+t = at_pin(40.0, 41.6); t is not None and place(t + 0.5, 'steel-clink', -28, 0.4)       # the stand set down
+t = at_pin(72.50, 75.00); t is not None and place(t + 0.4, 'steel-clink', -30, 0.4)     # packing the tiffin
+t = at_pin(75.00, 77.67); t is not None and place(t + 0.2, 'soft-squish', -32, 1.0)     # idlis into the tiffin
+t = at_name('C45CHUT'); t is not None and place(t + 0.6, 'soft-squish', -30, 1.2)       # the chutney spooned in
+t = at_pin(83.33, 85.07); t is not None and place(t + 0.3, 'steel-clink', -29, 0.4)     # the dosa into the tiffin
+t = at_name('C46TIFFIN'); t is not None and place(t + 0.1, 'lid-click', -30, 0.4)
+t = at_pin(41.9, 42.2); t is not None and place(t + 0.25, 'soft-squish', -28, 1.2)      # the idli torn open
 import wave
 with wave.open(f'{tmp}/foley.wav', 'wb') as wf:
     wf.setnchannels(1); wf.setsampwidth(2); wf.setframerate(48000)
