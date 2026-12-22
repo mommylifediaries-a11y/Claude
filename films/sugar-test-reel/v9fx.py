@@ -105,7 +105,7 @@ def white_flash(o, t, times=((38.5, .55),)):
 
 # ---------------- 1. "25 kgs in 4 months": scale + text centred as one group ----------------
 def scale_group(out, t, mask_fn, base, t0=20.36, t1=24.45):
-    return   # her note: no text here; waiting for her idea
+    import scale3d; return scale3d.draw(out, t, mask_fn, base)   # her pick A (22 Dec): the Blender 3D scale
     """her note: no weighing machine. Just the words, plain, behind the two of them: '-25 kg' counts up, 'in 4 months' under it"""
     if not t0 <= t < t1: return
     kout = 1 - easeIn(clamp((t - (t1 - .3)) / .3))

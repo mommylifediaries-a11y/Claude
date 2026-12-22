@@ -5,13 +5,15 @@
 set -e; cd "$(dirname "$0")"; mkdir -p out; NAME=${1:-draft}
 P=~/lemo-opuscar/.venv/bin/python
 SRC=${SRC:-raw/couple-1080p.mp4}
+[ -f out/scale/f12.png ] || blender -b -P blender/scale.py >/dev/null   # her 3D scale (25 kg)
 [ -n "$SKIP_RENDER" ] || $P edit.py render "$SRC" out/video.mp4
 FX=$(find ~/.claude/plugins -path '*media-use/audio/assets/sfx' | head -1)
 # (sound, time in s, volume): each big moment gets its own sound, none on every cut
 set -- whoosh-short 6.10 .3  pop 20.25 .35  click-soft 26.29 .4  click-soft 28.26 .35  click-soft 28.85 .35 \
        whoosh-short 33.24 .25  whoosh 48.94 .25  impact-bass-2 50.74 .3  whoosh-short 50.95 .25 \
        ping 73.45 .22  whoosh-short 81.6 .3  pop 94.44 .35 \
-       whoosh 14.15 .3  whoosh 24.45 .3  whoosh 38.15 .3  whoosh 47.55 .3  whoosh 69.78 .3  whoosh 79.95 .3  click-soft 81.61 .3  whoosh-short 82.2 .3
+       whoosh 14.15 .3  whoosh 24.45 .3  whoosh 38.15 .3  whoosh 47.55 .3  whoosh 69.78 .3  whoosh 79.95 .3  click-soft 81.61 .3  whoosh-short 82.2 .3 \
+       typing 20.8 .16  ping 21.95 .22
 IN="-i $SRC"; FC=""; MIX="[0:a]"; n=1
 while [ $# -gt 0 ]; do
   ms=$(echo "$2*1000/1" | bc); IN="$IN -i $FX/$1.mp3"
