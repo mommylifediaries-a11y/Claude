@@ -57,7 +57,7 @@ SEQ = [
         # out): the batter into the mould runs from "It's so convenient" to "...tension hi nahi rehti" (slow)
         # v41 (her note: the pour was too long): the pour shorter, then the corn petals going round the mould
         # v42 (her note: no long corn struggle, one neat corn shot): the pour, then one short neat corn shot
-        (9.86, [(26.17, 28.60), (29.15, 29.95)]),   # "It's so convenient ki mujhe baar baar batter banane ki..."  pour, corn
+        (9.86, [(26.17, 28.60), (29.15, 29.95), (31.90, 33.10)]),   # v43 (her note: 0:28-0:30 one shot too long): pour shorter, corn, raisins on   # "It's so convenient ki mujhe baar baar batter banane ki..."  pour, corn
         # v20 (her notes): the corn only a glimpse; the panda runs until its nose is on; the dosa in her order:
         # colours mixed, poured on the pan, the swirl, the dosa on the pan, flipped
         # v21 (her notes): the panda torn open only a moment, on "panda idlis"; on "rainbow dosa" her three mixing
@@ -66,7 +66,7 @@ SEQ = [
         (21.42, [(30.37, 31.80)]),              # "main bana rahi hoon mere special Sunflower Idlis"  the sunflower face
         # v23 (her notes): the panda a little longer; the panda torn open gets its own beat (HOLD: a moment with
         # no words under it) before "and my rainbow dosa"
-        (24.09, [(33.40, 34.03), (34.03, 35.20)]),   # "Panda Idlis"                      raisins on, the panda done
+        (24.09, [(34.03, 35.20)]),              # "Panda Idlis"   v43: the panda done (its raisins went on earlier)
         # v40 (her note): the idli torn open moves to "taste aur quality"; no held beat here any more
         (26.18, ['SPLIT']),                     # "Rainbow Dosa... itni saari varieties"  red and green mixed, two halves
         # v32 (her note, DOSA_C): the rings built up one colour at a time, only shots without her hands:
@@ -85,7 +85,8 @@ SEQ = [
               (41.60, [(63.45, 64.95)]),       # v42 (her note: the pan jerked between the dosa shots): the cooked
                                                # dosa from the take framed like the swirl, so the pan stays put
               # v42 (her note): on "aur lunch" she lifts the steamer lid, then sets the idli stand down, quicker
-              (42.60, [(35.25, 36.50), (38.75, 40.85)])]
+              # v43 (her note): the stand already down, her hand pulls back and the four idlis show
+              (42.60, [(35.10, 36.85), (40.40, 41.48)])]
              if os.environ.get('DOSA_D') else
              [(41.60, [(59.30, 60.57), (60.57, 63.40)]),   # v32 idea B (her note: no spatula shot): the finished swirl held longer
               (43.70, [(66.40, 68.30)])]                # "...more exciting"  the cooked dosa lying on the pan, swirl melts into it
@@ -109,7 +110,7 @@ SEQ = [
 ]
 # Her v11 note (the dosa jerk): her reel has cuts the first shot list missed, at 34.03, 49.37, 56.93, 58.67, 66.33 and
 # 103.40 (found by frame difference); every shot range above now stays inside one real shot.
-SLOW = {29.15: 0.6, 34.03: 0.7, 24.17: 0.625, 26.17: 0.65, 30.37: 0.49, 38.75: 1.35}   # v42: the idli stand set down quicker (1.35x)   # v27 (her note): the idli torn at its own speed   # v25: one clean corn placed, the idli torn in slow motion   # v17 (her pick 5): the batter pours in slow motion (frames made in between)
+SLOW = {29.15: 0.6, 34.03: 0.52, 24.17: 0.625, 26.17: 0.9, 30.37: 0.49}   # v42: the idli stand set down quicker (1.35x)   # v27 (her note): the idli torn at its own speed   # v25: one clean corn placed, the idli torn in slow motion   # v17 (her pick 5): the batter pours in slow motion (frames made in between)
 RAMP_MIN = 0.25            # v18 (cinematic): a speed ramp, full speed -> x0.25 in the middle of the pour -> full speed
 UPARTS = {'UDVIR': (0.0, 1.9), 'UDVIR2': (1.9, 2.7)}   # her Udvir clip, in two parts: first bite / happy chewing
 # v32 (her note): her clips C0316 (upright), the swirl ones framed on the tawa: (file, in, out, crop)
@@ -307,7 +308,7 @@ CAMS = [('in', 1.00, 1.06, 0.5, 0.5, 0.5, 0.5), ('in', 1.00, 1.06, 0.5, 0.5, 0.5
         ('out', 1.06, 1.00, 0.5, 0.5, 0.5, 0.5)]     # v15 (her v14 note, R11): a calm push in, now and then a pull out
 FRAME = {42.00: ('still', 1.30, 1.30, 0.40, 0.53, 0.40, 0.53),   # v27: the idli she tears, in the centre of the screen
          56.12: ('ladle', 1.35, 1.38, 0.63, 0.55, 0.63, 0.55),   # v32: the green ring, her ladle kept out of frame
-         26.33: ('tilt', 1.20, 1.23, 0.5, 0.41, 0.5, 0.59),
+         26.27: ('tilt', 1.20, 1.23, 0.5, 0.41, 0.5, 0.59),
          # v42 (her note: the rainbow dosa jerks from shot to shot): the pan held in one place across the swirl, the
          # ring and the cooked dosa: the swirl nudged up, the ring nudged down (5% zoom, the least that lines them up)
          59.63: ('align', 1.05, 1.05, 0.5, 0.524, 0.5, 0.524),
@@ -877,7 +878,7 @@ cap(out_of('V', 2.80), out_of('V', 4.42), cap_rgba(["Udvir's Favourite"], C), 0.
 # the brand, while she holds the pack up: one line on the dark table under the pack
 a, b = shot_t(in_shot(18.86, 20.97)); cap(a + 0.25, b, brand_rgba(int(H * 0.052)), 0.5, 0.40)   # v24 her note: big, on her shirt above the pack
 a, b = shot_t(in_shot(30.37, 31.80)); cap(max(a + 0.1, out_of('V', 22.90)), b, cap_rgba(['Sunflower Idlis'], C), 0.5, 0.86)
-a, b = shot_t(in_shot(33.40, 34.03))[0], shot_t(in_shot(34.03, 35.20))[1]; cap(a + 0.1, b, cap_rgba(['Panda Idlis'], C), 0.5, 0.86)
+a, b = shot_t(in_shot(34.03, 35.20)); cap(a + 0.1, b, cap_rgba(['Panda Idlis'], C), 0.5, 0.86)
 a, b = (shot_t(lambda p: p == 'C16YEL')[0] if os.environ.get('DOSA_C') else shot_t(in_shot(59.0, 60.57))[0]), shot_t(in_shot(60.57, 63.40))[1]; cap(a + 0.1, b, cap_rgba(['Rainbow Dosa'], C), 0.5, 0.88)
 a, b = shot_t(in_shot(83.33, 85.07)); cap(a + 0.05, b, cap_rgba(['No Preservatives'], C), 0.5, 0.88)
 cap(out_of('P', 69.40), out_of('P', 71.95), cap_rgba(['Consistent Taste & Quality'], C), 0.5, 0.88)
