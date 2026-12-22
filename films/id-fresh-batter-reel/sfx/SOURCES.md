@@ -15,3 +15,6 @@ Added for v23 (Creative Commons 0, freesound.org previews):
 
 From the HyperFrames plugin's free sound folder (Pixabay Content License, free for commercial use):
 - caption-pop.wav (pop.mp3), split-swoosh.wav (whoosh-short.mp3), pack-sparkle.wav (sparkle.mp3)
+
+Added for v44 (made in code by my-styles/reel-moves/sfx/make_sfx.py, free):
+- whip-whoosh.wav (whoosh-fast.wav), leak-whoosh.wav (whoosh-deep.wav)
