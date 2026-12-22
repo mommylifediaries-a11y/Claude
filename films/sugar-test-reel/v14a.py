@@ -151,8 +151,9 @@ def _thumbs():
         def clip(p, t):
             r = subprocess.run(['ffmpeg', '-loglevel', 'error', '-ss', str(t), '-i', p, '-frames:v', '1', '-f', 'image2pipe', '-vcodec', 'png', '-'], capture_output=True).stdout
             return cv2.imdecode(np.frombuffer(r, np.uint8), 1)
-        return [fit(cv2.imread('raw/insta/t1-diabetes-plan.jpg')), fit(cv2.imread('raw/insta/t2-sachin-point.jpg')), fit(cv2.imread('raw/insta/t3-new-mission.jpg')),
-                fit(cv2.imread('raw/insta/t4-phone.jpg')), fit(cv2.imread('raw/insta/t6-new-avatar.jpg')), fit(cv2.imread('raw/insta/t5-cake.jpg'))]   # her pick: real SugarFit reels from her Instagram search
+        # her note: no Sachin thumbnails
+        return [fit(cv2.imread('raw/insta/n1-girls-outdoor.jpg')), fit(cv2.imread('raw/insta/n2-atta.jpg')), fit(cv2.imread('raw/insta/n8-phone-man.jpg')),
+                fit(cv2.imread('raw/insta/n5-atta-shravani.jpg')), fit(cv2.imread('raw/insta/n6-centre.jpg')), fit(cv2.imread('raw/insta/n7-patch.jpg'))]   # her pick: real SugarFit reels from her Instagram search
         return [fit(clip('raw/screen-site-doctors.mp4', 1.0)), _post_thumb(), fit(cv2.imread('raw/before-after/after-1.jpg')),
                 fit(clip('raw/screen-site-test.mp4', 1.0)), fit(cv2.imread('raw/before-after/after-2.jpg')), fit(clip('raw/screen-app-signup.mp4', 1.0))]
     return cached('thumbs', mk)
