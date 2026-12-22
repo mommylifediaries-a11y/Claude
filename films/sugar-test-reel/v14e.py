@@ -109,8 +109,7 @@ def coach(o, t, base):
 
 # her note (22 Dec): the photos and the coach card felt 'fake n artificial' - no graphics here, only the camera:
 # a small step in on each word, eased, and the camera opens out again (the words are in her captions)
-STEPS = [(64.98, 65.86, 66.38, 68.95, (.40, .33)),    # Gagan: office, ghar, Udvir ... out on 'mushkil'
-         (73.96, 76.14, 77.08, 77.62, (.53, .30))]    # Avni: 24 by 7 support, guidance, accountability ... out on 'with a plan'
+STEPS = [(73.96, 76.14, 77.08, 77.62, (.53, .30))]    # Avni: 24 by 7 support, guidance, accountability ... out on 'with a plan'
 def steps(img, t):
     for *ts, out, (fx, fy) in STEPS:
         if not ts[0] <= t < out + .45: continue
@@ -118,21 +117,36 @@ def steps(img, t):
         M = np.float32([[z, 0, W * fx * (1 - z)], [0, z, H * fy * (1 - z)]])
         return cv2.warpAffine(img, M, (W, H), flags=cv2.INTER_LANCZOS4, borderMode=cv2.BORDER_REFLECT)
     return img
+# her pick A (22 Dec, 'split is too common now'): pile-up - each of her photos drops onto the one before on its word,
+# a stack piling up beside Gagan; on 'mushkil' the pile leans, then it slides away before the cut
+PILE = [(-.03, .06, -9), (.03, 0., 7), (-.01, -.06, -3)]
+def pile(o, t, base):
+    if not GT[0] <= t < G1: return
+    lean = v14c._ss((t - 68.95) / .4) * 5; ko = easeIn(clamp((t - (G1 - .35)) / .35))
+    def draw(L):
+        for i, ((dx, dy, rz), t0) in enumerate(zip(PILE, GT)):
+            k = clamp((t - t0) / .3)
+            if k <= 0: continue
+            rgb, a = cached(('pile', i), lambda: OP.print_(i, 250, 200))
+            drop = 1 - backOut(k, 1.3)                                         # falls in from above, lands with a little bounce
+            cx = W * (.72 + dx) + W * .4 * ko; cy = H * (.19 + dy) - H * .12 * drop
+            paste(L, rgb, a, project(a.shape[1], a.shape[0], cx, cy, rz=rz + 14 * drop + lean, sc=1.12 + .1 * drop), clamp(k / .15) * (1 - ko), shadow=.4)
+    behind(o, base, edit.person_mask, draw)
 def split_video(img, t):
-    s = H * (G_SHIFT * gk(t) + S_SHIFT * sk(t))
+    s = H * G_SHIFT * gk(t)
     if s <= 0: return img
     return cv2.warpAffine(img, np.float32([[1, 0, 0], [0, 1, s]]), (W, H), borderMode=cv2.BORDER_REPLICATE)
 
 def frame(img, t):
     img = steps(edit.push(img, t), t); base = img
     o = img.astype(np.float32)
-    gfx.phone(o, t, base)   # the real SugarFit screens on "coaches" and "plan"
+    if not gfx.phone(o, t, base): pile(o, t, base)   # the real SugarFit screens on "coaches" and "plan"
     caps13.draw(o, t)
     out = np.clip(o, 0, 255).astype(np.uint8)
     for c, cor in LEAKS.items(): out = v14a.leak(out, t - c, cor)
     return out
 
-SFX = [('whoosh-quick', 69.85, .25),
+SFX = [('whoosh-short', 64.75, .3), ('pop', 64.98, .3), ('pop', 65.86, .3), ('pop', 66.38, .3), ('whoosh-quick', 69.4, .3),
        ('whoosh-short', 70.98, .3), 
        ('whoosh-short', 77.98, .3)]
 
