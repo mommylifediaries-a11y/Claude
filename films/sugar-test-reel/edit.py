@@ -45,8 +45,9 @@ def cam_transition(o, t, base):
     for c, kind in CAM.items():
         d = round(t - c, 4)
         if -.55 <= d < .5:
-            m = lambda _img: person_mask(base)
             st = _CST.setdefault(c, {})
+            if d < 0: st['lastbase'] = base
+            m = (lambda _img: person_mask(st['lastbase'])) if kind == 'cutfly' else (lambda _img: person_mask(base))
             if kind == 'cutfly': return transfx.apply3d(kind, o, d, st, m)
             return transfx.applycam(kind, o, d, st, m)
     return o
