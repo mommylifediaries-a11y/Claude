@@ -8,7 +8,7 @@
 Run: python v14f.py still t... | python v14f.py render 80.10 98.12 sugarfit-v14-part6.mp4"""
 import subprocess, sys, math, numpy as np, cv2
 from PIL import Image, ImageDraw
-import edit, caps13, v14a, v14c, v14m, yearfx, gfx
+import edit, caps13, v14a, v14c, v14m, v14g, gfx
 from gfx import W, H, clamp, easeOut, easeIn, backOut, project, paste
 from themefx import behind, rgba, cached
 FPS = 30
@@ -50,7 +50,7 @@ END = 98.12
 def frame(img, t):
     img = steps(edit.push(img, t), t); base = img
     o = img.astype(np.float32)
-    diet_again(o, t, base); yearfx.draw(o, t, edit.person_mask, base)
+    v14g.excuses(o, t, base, edit.person_mask); v14g.calendar(o, t, base, edit.person_mask)   # her note (23 Dec): show the story
     caps13.draw(o, t)
     out = np.clip(o, 0, 255).astype(np.uint8)
     for c, cor in LEAKS.items(): out = v14a.leak(out, t - c, cor)
@@ -58,8 +58,8 @@ def frame(img, t):
     if f > 0: out = np.clip(out * (1 - f) + 252 * f, 0, 255).astype(np.uint8)
     return out
 
-SFX = [('pop', 81.5, .3), ('whoosh-quick', 81.85, .2), ('pop-bubble', 82.64, .4), ('whoosh-quick', 83.05, .25),
-       ('whoosh-short', 83.6, .3), ('pop', 83.9, .35), ('whoosh-quick', 85.9, .25)]
+SFX = [('pop', 81.52, .3), ('pop-bubble', 81.84, .3), ('pop', 82.18, .3), ('stamp', 82.66, .45), ('whoosh-quick', 82.88, .25),
+       ('whoosh-short', 83.25, .3), ('paper-fast', 83.76, .45), ('pop-hard', 85.22, .4), ('whoosh-quick', 85.7, .25)]
 
 def render(a, b, dst):
     vid = 'out/v14f-video.mp4'
