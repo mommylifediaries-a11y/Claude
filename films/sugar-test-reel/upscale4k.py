@@ -40,7 +40,7 @@ wr = subprocess.Popen(['ffmpeg', '-loglevel', 'error', '-y', '-f', 'rawvideo', '
                        '-map', '0:v', '-map', '1:a', '-c:v', 'libx264', '-crf', '16', '-preset', 'medium', '-pix_fmt', 'yuv420p', '-c:a', 'copy', '-movflags', '+faststart', dst], stdin=subprocess.PIPE)
 small = lambda x: cv2.resize(cv2.cvtColor(x, cv2.COLOR_BGR2GRAY), (270, 480), interpolation=cv2.INTER_AREA).astype(np.float32)
 import os; TEST = [int(float(x) * 30) for x in os.environ.get('TEST', '').split()]
-crit = (cv2.TERM_CRITERIA_EPS | cv2.TERM_CRITERIA_COUNT, 40, 1e-4); warp = np.eye(2, 3, dtype=np.float32); used = 0; off = 2; LOG = open(dst + '.log', 'w')
+crit = (cv2.TERM_CRITERIA_EPS | cv2.TERM_CRITERIA_COUNT, 40, 1e-4); warp = np.eye(2, 3, dtype=np.float32); used = 0; off = 2; lastok = True; LOG = open(dst + '.log', 'w')
 for k, i in enumerate(seq):
     b = rr.stdout.read(W * H * 3)
     if len(b) < W * H * 3: break
@@ -49,10 +49,10 @@ for k, i in enumerate(seq):
     if TEST and k not in TEST: continue
     up = cv2.resize(f, (W4, H4), interpolation=cv2.INTER_CUBIC)
     sf = small(f)
-    def try_off(o):
+    def try_off(o, inits=None):
         """best match of this reel frame against source frame j+o (the edit's frames sit 1-4 frames off the plain timeline)"""
         s1 = small(g1(max(0, j + o))); bb = None
-        for init in [warp] + ([] if np.allclose(warp, np.eye(2, 3)) else [np.eye(2, 3, dtype=np.float32)]) + [np.float32([[z, 0, 135 * (1 - z)], [0, z, 240 * (1 - z)]]) for z in (1.12, 1.3)]:
+        for init in (inits or [warp]):
             try:
                 cc, w0 = cv2.findTransformECC(s1, sf, init.astype(np.float32).copy(), cv2.MOTION_AFFINE, crit, None, 1)
                 if bb is None or cc > bb[0]: bb = (cc, w0, o)
@@ -60,10 +60,13 @@ for k, i in enumerate(seq):
             except cv2.error: pass
         return bb
     cands = [r for r in (try_off(o) for o in (off - 1, off, off + 1)) if r]
-    if not cands or max(c[0] for c in cands) < .9:
-        cands += [r for r in (try_off(o) for o in range(-2, 7) if abs(o - off) > 1) if r]
+    if (not cands or max(c[0] for c in cands) < .9) and lastok:      # lost the match: look wider (only once per lost stretch)
+        Z = [np.eye(2, 3, dtype=np.float32)] + [np.float32([[z, 0, 135 * (1 - z)], [0, z, 240 * (1 - z)]]) for z in (1.12, 1.3)]
+        cands += [r for r in (try_off(o, Z) for o in range(-2, 7)) if r]
+    elif not cands or max(c[0] for c in cands) < .6:
+        cands += [r for r in (try_off(o, [np.eye(2, 3, dtype=np.float32)]) for o in (off,)) if r]
     best = max(cands, key=lambda c: c[0]) if cands else None
-    ok = best is not None and best[0] > .6
+    ok = best is not None and best[0] > .6; lastok = ok
     if ok:
         w0, off = best[1], best[2]; a1, a4 = g1(max(0, j + off)), g4(max(0, j + off))
     if ok:
@@ -71,11 +74,15 @@ for k, i in enumerate(seq):
         reg1 = cv2.warpAffine(a1, M1, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
         res = cv2.GaussianBlur(np.abs(reg1.astype(np.float32) - f.astype(np.float32)).mean(2), (0, 0), 3)
         m = np.clip((12 - res) / 6, 0, 1)
-        if m.mean() > .05:
+        if m.mean() > .05 and abs(np.linalg.det(warp[:, :2])) > .6:   # footage shown smaller (split screens) needs no 4K detail
             M4 = M1.copy(); M4[:, 2] *= 2                                # 1080 -> 2160 wide
             reg4 = cv2.warpAffine(a4, M4, (W4, H4), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT).astype(np.float32)
             # everything the 4K picture has that the edit's 1080 picture lost (fine detail, and the softness of the edit's zooms)
             det = reg4 - cv2.resize(reg1, (W4, H4), interpolation=cv2.INTER_CUBIC).astype(np.float32)
+            # safety: real detail has no low-frequency part; where it does, the match is wrong (blotches) - leave those pixels alone
+            lo = np.abs(cv2.GaussianBlur(cv2.resize(det, (W4 // 8, H4 // 8), interpolation=cv2.INTER_AREA), (0, 0), 1.5)).max(2)
+            good = cv2.resize(np.clip((7 - lo) / 4, 0, 1), (W4, H4), interpolation=cv2.INTER_LINEAR)[..., None]
+            det = np.clip(det, -40, 40) * good
             m4 = cv2.resize(m, (W4, H4), interpolation=cv2.INTER_LINEAR)[..., None]
             up = np.clip(up.astype(np.float32) + det * m4, 0, 255).astype(np.uint8); used += 1
     else:
