@@ -8,7 +8,7 @@ import sys, subprocess, collections, numpy as np, cv2
 import tighten
 reel, s1, s4, dst = sys.argv[1:5]
 W, H, W4, H4, FPS = 1080, 1920, 2160, 3840, 30
-PARTS = [(0, 16.26), (16.26, 30.00), (30.88, 47.40), (47.40, 64.72), (64.72, 80.10), (80.10, 98.12)]
+PARTS = [(0, 16.26), (16.26, 30.00), (30.88, 47.40), (47.40, 64.72), (64.72, 80.10), (80.10, 86.03)]   # her note 23 Dec: the reel ends on 'decided'
 # pre-tighten frame -> source frame
 src_of = []
 for a, b in PARTS: src_of += [int(round(a * FPS)) + k for k in range(int(round((b - a) * FPS)))]
