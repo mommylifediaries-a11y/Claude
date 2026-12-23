@@ -15,7 +15,7 @@ The wall behind them may change when it looks nice.
  14.45  'Riya yaad hai? meri college friend': a glass contact pill at the bottom, breaks into pixels as it leaves (R25)"""
 import json, math, subprocess, sys, numpy as np, cv2
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
-import edit, caps12, caps13
+import edit, caps12, caps13, riya
 from gfx import W, H, paste, project, flat, clamp, ease, easeOut, easeIn, backOut
 from themefx import rgba, behind, lift
 
@@ -359,7 +359,7 @@ WIPE = []   # her note: no haze; 7.35 is a plain cut, the purple wall is the mov
 BW = (13.0, 13.95)   # her note: grey on 'kaam karta bhi hai ya nahi' (said 12.95-13.95); colour comes back under the light leak at 14.3
 def frame(img, t):
     b = edit.broll(t)
-    img = b if b is not None else edit.push(img, t)
+    img = b if b is not None else riya.split_video(edit.push(img, t), t)   # her note (23 Dec): Riya's photos
     base = img
     o = img.astype(np.float32)
     P = edit.person_mask
@@ -367,6 +367,7 @@ def frame(img, t):
         reels_wall(o, t, P, base)
         logo_top(o, t)   # her note: the SugarFit logo at the top of the purple wall when the name is said
         insta_pop(o, t)
+        riya.panel(o, t, base)
         # (the ??? are drawn after the grey, so they keep their colour)
         # her note: the Riya pill is not needed
     if BW[0] <= t < BW[1] + .2:   # her note: only lightly grey; the captions and ??? keep their colour
@@ -383,7 +384,7 @@ def frame(img, t):
 
 SFX = [('whoosh-short', 1.10, .35), ('whoosh-quick', 4.62, .35), 
        ('whoosh-quick', 7.42, .3), ('pop', 7.97, .3), ('whoosh-quick', 11.0, .25), ('pop-bubble', 11.27, .45),
-       ('pop', 12.5, .35), ('impact-bass-1', 13.0, .25), ('whoosh', 14.15, .3)]
+       ('pop', 12.5, .35), ('impact-bass-1', 13.0, .25), ('whoosh', 14.15, .3), ('paper-slide', 14.62, .3)]   # the Riya photo panel slides in
 
 def render(a, b, dst):
     vid = 'out/v14a-video.mp4'
