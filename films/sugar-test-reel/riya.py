@@ -7,7 +7,8 @@ from PIL import Image
 import edit, rvm
 from gfx import W, H, clamp, easeOut
 from themefx import behind, cached
-R0, RT, R1 = 14.62, 19.55, 23.40
+R0, R0E = 14.50, 15.42   # her note 23 Dec: the photo of the two of them only on 'Arre aapko Riya yaad hai?' (14.32-15.37 in her voice), not on 'meri college friend'
+RT, R1 = 19.55, 23.55     # Riya now: 'She's lost 25 kgs' until the purple wall (23.55)
 PHOTO1, PHOTO2 = 'raw/riya/riya-avni.jpg', 'raw/riya/riya-after.jpg'
 COUNTER_XY, COUNTER_W = (.79, .2), .28      # the 25 KG counter, right of her photo, inside the safe area
 
@@ -25,10 +26,9 @@ def mask(t):
     return lambda b: rvm.matte(b, t)
 def split_video(img, t): return img          # (the split of the first layout is gone: her pick C keeps the frame as it is)
 def panel(o, t, base):
-    if not R0 <= t < R1: return
-    out = clamp((R1 - t) / .3)
-    a1 = easeOut(clamp((t - R0) / .35)) * (1 - clamp((t - RT) / .35)) * out
-    a2 = clamp((t - RT) / .35) * out
+    if not (R0 <= t < R0E or RT <= t < R1): return
+    a1 = easeOut(clamp((t - R0) / .2)) * clamp((R0E - t) / .2) if t < R0E else 0.
+    a2 = clamp((t - RT) / .3) * clamp((R1 - t) / .25) if t >= RT else 0.
     def draw(L):
         for which, a in ((0, a1), (1, a2)):
             if a <= 0: continue

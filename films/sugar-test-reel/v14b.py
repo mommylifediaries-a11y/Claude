@@ -118,7 +118,7 @@ def frame(img, t):
     flash(out, t)
     return out
 
-SFX = [('page', 19.55, .3), ('whoosh-short', 20.36, .3), ('coin', 20.86, .4),   # her note 23 Dec: 'in 4 months' cut out, so it lands on 'kgs'   # her pick (23 Dec): the 25 KG counter rolls up and lands
+SFX = [('page', 19.55, .3), ('whoosh-short', 20.36, .3), ('coin', 21.22, .4),   # her pick (23 Dec): the 25 KG counter rolls up and lands
        ('pop', 23.58, .3), ('whoosh-short', 24.42, .3), ('impact-bass-1', 24.60, .55),
        ('pop', 27.62, .25), ('pop', 27.9, .25), ('pop', 28.3, .25), ('paper-fast', 28.95, .4), ('whoosh-quick', 29.25, .3)]   # the diet card: in, Fri, Sat, comes loose, falls
 

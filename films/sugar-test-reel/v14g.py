@@ -96,7 +96,7 @@ def calendar(o, t, base, mask_fn):
     behind(o, base, mask_fn, draw)
 
 # ---------------- her pick (23 Dec) #1: '25 kgs' - a big counter on the wall above Avni, 0 -> 25 KG ----------------
-K0, K_ROLL, K1 = 20.36, .5, 23.40   # her note 23 Dec: 'in 4 months' is cut, so it rolls on '25' and lands on 'kgs'
+K0, K_ROLL, K1 = 20.42, .8, 23.55   # rolls on '25', lands on 'kgs'; stays with Riya's photo until the purple wall
 def kg_counter(o, t, base, mask_fn):
     if not K0 - .05 <= t < K1: return
     k = clamp((t - K0) / K_ROLL); n = int(round(25 * (1 - (1 - k) ** 3)))

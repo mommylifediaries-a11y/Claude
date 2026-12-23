@@ -384,7 +384,7 @@ def frame(img, t):
 
 SFX = [('whoosh-short', 1.10, .35), ('whoosh-quick', 4.62, .35), 
        ('whoosh-quick', 7.42, .3), ('pop', 7.97, .3), ('whoosh-quick', 11.0, .25), ('pop-bubble', 11.27, .45),
-       ('pop', 12.5, .35), ('impact-bass-1', 13.0, .25), ('whoosh', 14.15, .3), ('paper-slide', 14.62, .3)]   # the Riya photo panel slides in
+       ('pop', 12.5, .35), ('impact-bass-1', 13.0, .25), ('whoosh', 14.15, .3), ('paper-slide', 14.50, .3)]   # the Riya photo panel slides in
 
 def render(a, b, dst):
     vid = 'out/v14a-video.mp4'

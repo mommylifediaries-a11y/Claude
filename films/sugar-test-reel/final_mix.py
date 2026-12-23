@@ -30,10 +30,10 @@ x = int(.02 * SR); r = np.linspace(0, 1, x, dtype=np.float32)[:, None]
 head = vo[:P0].copy(); head[-x:] = head[-x:] * (1 - r) + raw[:x] * r
 tail = raw[x:].copy(); fo_ = int(.03 * SR); tail[-fo_:] *= np.linspace(1, 0, fo_, dtype=np.float32)[:, None]
 v = np.vstack([head, tail, vo[P1:]])
-# her note 23 Dec: 'in 4 months' out - the same frames tighten.py cuts (src 21.40-22.17), cut in her voice with 10 ms fades (both ends sit in silence)
+# her note 23 Dec: 'in 4 months' out - the same frames tighten.py cuts (src 22.10-23.30), cut in her voice with 10 ms fades (both ends sit in silence)
 import tighten
-_pre = sum(int(round(b * 30)) - int(round(a * 30)) for a, b in tighten.CUT if b <= 21.40)
-c0, c1 = int((int(round(21.40 * 30)) - _pre) / 30 * SR), int((int(round(22.17 * 30)) - _pre) / 30 * SR)
+_pre = sum(int(round(b * 30)) - int(round(a * 30)) for a, b in tighten.CUT if b <= 22.10)
+c0, c1 = int((int(round(22.10 * 30)) - _pre) / 30 * SR), int((int(round(23.30 * 30)) - _pre) / 30 * SR)
 xf = int(.01 * SR); r2 = np.linspace(0, 1, xf, dtype=np.float32)[:, None]
 v = np.vstack([v[:c0 - xf], v[c0 - xf:c0] * (1 - r2) + v[c1 - xf:c1] * r2, v[c1:]])
 v = np.pad(v, ((0, max(0, N - len(v))), (0, 0)))[:N] * 10 ** (13.0 / 20)   # her voice at the old voice's level: effects keep their balance
