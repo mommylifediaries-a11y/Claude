@@ -114,6 +114,7 @@ def frame(img, t):
     if not WALL[0] <= t < WALL[1]: caps13.draw(o, t)   # her note: SugarFit at the top only
     out = np.clip(o, 0, 255).astype(np.uint8)
     for c, cor in LEAKS.items(): out = leak(out, t - c, cor)
+    out = edit.cam_transition(edit.transition(out, t), t, base)   # her note (23 Dec): every scene change has its transition (they were never applied in v14)
     flash(out, t)
     return out
 

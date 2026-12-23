@@ -376,6 +376,7 @@ def frame(img, t):
     if b is None and Q0 <= t < Q1:
         oq = out.astype(np.float32); doodles(oq, t); out = np.clip(oq, 0, 255).astype(np.uint8)
     for c, cor in LEAKS.items(): out = leak(out, t - c, cor)
+    out = edit.cam_transition(edit.transition(out, t), t, base)   # her note (23 Dec): every scene change has its transition (they were never applied in v14)
     for c in BLOOM: out = bloom(out, t - c)
     for c in WIPE: out = colour_wipe(out, t - c)
     return out

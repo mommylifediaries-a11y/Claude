@@ -144,9 +144,10 @@ def frame(img, t):
     caps13.draw(o, t)
     out = np.clip(o, 0, 255).astype(np.uint8)
     for c, cor in LEAKS.items(): out = v14a.leak(out, t - c, cor)
+    out = edit.cam_transition(edit.transition(out, t), t, base)   # her note (23 Dec): every scene change has its transition (they were never applied in v14)
     return out
 
-SFX = [('whoosh-short', 64.75, .3), ('pop', 64.98, .3), ('pop', 65.86, .3), ('pop', 66.38, .3), ('whoosh-quick', 69.4, .3),
+SFX = [('whoosh-short', 64.75, .3), ('shutter', 64.98, .6), ('click', 65.86, .6), ('shutter', 66.38, .6), ('whoosh-quick', 69.4, .3),
        ('whoosh-short', 70.98, .3), 
        ('whoosh-short', 77.98, .3)]
 

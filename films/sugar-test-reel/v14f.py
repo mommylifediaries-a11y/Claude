@@ -70,12 +70,14 @@ def frame(img, t):
     caps13.draw(o, t)
     out = np.clip(o, 0, 255).astype(np.uint8)
     for c, cor in LEAKS.items(): out = v14a.leak(out, t - c, cor)
+    out = edit.cam_transition(edit.transition(out, t), t, base)   # her note (23 Dec): every scene change has its transition (they were never applied in v14)
     f = clamp((t - (END - .45)) / .45)                                    # a soft fade to white at the very end
     if f > 0: out = np.clip(out * (1 - f) + 252 * f, 0, 255).astype(np.uint8)
     return out
 
 SFX = [('pop', 81.52, .3), ('pop-bubble', 81.84, .3), ('pop', 82.18, .3), ('stamp', 82.66, .45), ('whoosh-quick', 82.88, .25),
-       ('whoosh-short', 83.25, .3), ('paper-fast', 83.76, .45), ('pop-hard', 85.22, .4), ('whoosh-short', 85.85, .3), ('whoosh-short', 94.22, .35), ('pop', 94.75, .3), ('whoosh-quick', 95.15, .25)]
+       ('whoosh-short', 83.25, .3), ('paper-fast', 83.76, .45), ('confetti-pop', 83.74, 1.), ('crowd-cheer-happy', 83.8, .3),   # her pick B (23 Dec)
+       ('pop-hard', 85.22, .4), ('whoosh-short', 85.85, .3), ('whoosh-short', 94.22, .35), ('pop', 94.75, .3), ('whoosh-quick', 95.15, .25)]
 
 def render(a, b, dst):
     vid = 'out/v14f-video.mp4'

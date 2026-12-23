@@ -247,6 +247,7 @@ def frame(img, t):
     caps13.draw(o, t)   # her note: 'with SugarFit' written in the captions, no logo tile
     out = np.clip(o, 0, 255).astype(np.uint8)
     for c, cor in LEAKS.items(): out = v14a.leak(out, t - c, cor)
+    out = edit.cam_transition(edit.transition(out, t), t, base)   # her note (23 Dec): every scene change has its transition (they were never applied in v14)
     return out
 
 SFX = [('whoosh-quick', 30.9, .3), ('impact-bass-1', 31.10, .35), ('whoosh-short', 33.5, .35), ('chime', 35.58, .3),

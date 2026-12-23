@@ -50,6 +50,7 @@ def frame(img, t):
     caps13.draw(o, t)      # (no captions over the phone: caps13 skips gfx.PHONE)
     out = np.clip(o, 0, 255).astype(np.uint8)
     for c, cor in LEAKS.items(): out = v14a.leak(out, t - c, cor)
+    out = edit.cam_transition(edit.transition(out, t), t, base)   # her note (23 Dec): every scene change has its transition (they were never applied in v14)
     return out
 
 SFX = [('whoosh-quick', 47.6, .3), ('paper-slide', 48.95, .4), ('whoosh-quick', 50.98, .3), ('stamp', 51.30, .45),
