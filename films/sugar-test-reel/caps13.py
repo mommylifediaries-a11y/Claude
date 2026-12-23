@@ -59,7 +59,10 @@ def _layout(before, key, after):
         y = 0
         for ln in top: items.append((ln, fs, WHITE, (W - fs.getlength(ln)) / 2, y)); y += gap
         return items
-    wk = fb.getlength(key, features=FEAT); wt = max([fs.getlength(l) for l in top] or [0]); wb = max([fs.getlength(l) for l in bot] or [0])
+    wk = fb.getlength(key, features=FEAT)
+    if wk > MAXW:                                   # a long purple phrase ('Health Minister') is set a little smaller so it stays inside the safe sides
+        fb = _serif(fb.size * MAXW / wk); wk = fb.getlength(key, features=FEAT)
+    wt = max([fs.getlength(l) for l in top] or [0]); wb = max([fs.getlength(l) for l in bot] or [0])
     sp = 18
     one = (fs.getlength(before) + sp if before else 0) + wk + (sp + fs.getlength(after) if after else 0)
     if one <= MAXW:                                 # her note: a short line stays on one line - small words and the big word side by side
@@ -81,7 +84,7 @@ def _render(items, show=None):
     im = Image.new('RGBA', (W, 900)); d = ImageDraw.Draw(im); oy = 160
     for i, (tx, fo, col, x, y) in enumerate(items):
         if show is not None and i not in show: continue
-        d.text((x, y + oy), tx, font=fo, fill=col + (255,), anchor='ls', features=FEAT if fo.size == BIG or 'Playfair' in fo.path else None)
+        d.text((x, y + oy), tx, font=fo, fill=col + (255,), anchor='ls', features=FEAT if fo.size >= SMALL * 1.5 or 'Playfair' in fo.path else None)
     full = Image.new('L', im.size, 0); fd = ImageDraw.Draw(full)
     for tx, fo, col, x, y in items: fd.text((x, y + oy), tx, font=fo, fill=255, anchor='ls')
     bb = full.getbbox()   # the whole block's box, so a part-built block never moves
