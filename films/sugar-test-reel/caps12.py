@@ -17,7 +17,7 @@ LINES = [
     (13.92, 15.24, 'Arre aapko *Riya* yaad hai?'), (15.24, 16.22, 'meri college friend?'),
     # 16-30 s re-timed to the real speech (faster-whisper, 22 Dec)
     (16.26, 17.36, 'Haan haan, tumhari'), (17.36, 19.35, 'best friend *Riya*, yaad hai'),
-    (19.55, 21.03, "She's *lost*"), (22.17, 23.55, '*literally* with'),   # her note 23 Dec: 'in 4 months' cut out (21.03-22.17)
+    (19.55, 21.40, "She's *lost*"), (22.10, 23.55, '*literally* with'),   # her note 23 Dec: 'in 4 months' cut out (21.40-22.17)
     (24.02, 24.56, '@SugarFit'), (24.56, 25.45, '*Seriously?*'),
     (25.70, 27.35, 'Batao, ek hum hain'), (27.60, 28.82, 'jinka *Monday* ka diet plan'), (28.82, 30.00, '*Monday* tak nahi pahunchta'),
     # 30-47 s re-timed to the real speech (faster-whisper, 22 Dec)

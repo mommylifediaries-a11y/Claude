@@ -16,7 +16,7 @@ def _sans(n=SMALL): return ImageFont.truetype('fonts/Poppins-SemiBold.ttf', int(
 FEAT = ['lnum']   # straight numbers, like her reels
 
 # 'She's lost' + '25 kgs in 4 months' are one block (her pick): the parts come in on their words
-MERGE = (19.55, 21.03, [("She's lost", 19.55)])   # her note 23 Dec: 'in 4 months' cut out of her voice and the text   # her pick (23 Dec): '25 KG' is a big counter on the wall now
+MERGE = (19.55, 21.40, [("She's lost", 19.55)])   # her note 23 Dec: 'in 4 months' cut out of her voice and the text   # her pick (23 Dec): '25 KG' is a big counter on the wall now
 
 # lines that had no key word get one, so every caption has the same look
 REKEY = {'Show *me?*': 'Show me?',   # her note: 'Show me' stays plain, one line

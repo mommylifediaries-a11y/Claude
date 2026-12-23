@@ -9,16 +9,16 @@ from gfx import W, H, clamp, easeOut
 from themefx import behind, cached
 R0, RT, R1 = 14.62, 19.55, 23.40
 PHOTO1, PHOTO2 = 'raw/riya/riya-avni.jpg', 'raw/riya/riya-after.jpg'
-COUNTER_XY, COUNTER_W = (.75, .2), .3      # the 25 KG counter, right of her photo, inside the safe area
+COUNTER_XY, COUNTER_W = (.79, .2), .28      # the 25 KG counter, right of her photo, inside the safe area
 
 def _fit(img, w, h):
     s = max(w / img.shape[1], h / img.shape[0]); r = cv2.resize(img, (int(img.shape[1] * s) + 1, int(img.shape[0] * s) + 1), interpolation=cv2.INTER_AREA)
     y = int((r.shape[0] - h) * .2); x = (r.shape[1] - w) // 2; return r[y:y + h, x:x + w]
 def _photo(which):
     p = np.asarray(Image.open(PHOTO1 if which == 0 else PHOTO2).convert('RGB'))[..., ::-1].astype(np.float32)
-    w = 470 if which == 0 else 400; h = int(w * p.shape[0] / p.shape[1]); ph = _fit(p, w, h)
+    w = 640; h = int(w * p.shape[0] / p.shape[1]); ph = _fit(p, w, h)   # her note 23 Dec: photos bigger, both the same size
     f = 26; m = np.zeros((h, w), np.float32); m[f:-f, f:-f] = 1; m = cv2.GaussianBlur(m, (0, 0), f * .5)
-    x0 = int(W * (.3 if which == 0 else .42) - w / 2); y0 = int(H * .12)
+    x0 = int(W * (.37 if which == 0 else .33) - w / 2); y0 = int(H * .115)
     return ph, m, x0, y0
 def split_video(img, t): return img          # (the split of the first layout is gone: her pick C keeps the frame as it is)
 def panel(o, t, base):
