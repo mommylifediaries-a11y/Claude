@@ -93,3 +93,42 @@ def calendar(o, t, base, mask_fn):
             tr, ta = cached('caltick', _tick); pt = M_() @ np.float32([CW * .86, CH * .3, 1]); pt = pt[:2] / pt[2]
             paste(L, tr, ta, project(130, 130, pt[0], pt[1], rz=-10, sc=sc * (.85 + .9 * (1 - backOut(kt, 1.8)))), clamp(kt * 4) * (1 - ko), shadow=.3)
     behind(o, base, mask_fn, draw)
+
+# ---------------- her pick (23 Dec) #1: '25 kgs' - a big counter on the wall above Avni, 0 -> 25 KG ----------------
+K0, K_ROLL, K1 = 20.42, .8, 23.35
+def kg_counter(o, t, base, mask_fn):
+    if not K0 - .05 <= t < K1: return
+    k = clamp((t - K0) / K_ROLL); n = int(round(25 * (1 - (1 - k) ** 3)))
+    rgb, a = cached(('kg', n), lambda: v9fx.big_word(f'{n} KG', sq=1., maxw=W * .46, fit_to='25 KG'))
+    ko = easeIn(clamp((t - (K1 - .25)) / .25)); land = clamp((t - K0 - K_ROLL) / .3)
+    sc = (.85 + .15 * easeOut(clamp((t - K0) / .2))) * (1 + .08 * math.sin(math.pi * land) * (land < 1))
+    def draw(L): paste(L, rgb, a, project(a.shape[1], a.shape[0], W * .6, H * .215, sc=sc * (1 - .1 * ko)), clamp((t - K0 + .05) / .12) * (1 - ko))
+    behind(o, base, mask_fn, draw)
+
+# ---------------- her pick (23 Dec) #2: Avni 'managing home, work and kids... health... mushkil' ----------------
+# three 3D tags come round her on their words; on 'health' a small pale HEALTH tag squeezes in, and on 'mushkil' it falls off
+TAGS = [('HOME', 87.62, (.2, .17), -5), ('WORK', 87.94, (.21, .26), 4), ('KIDS', 88.56, (.2, .35), -3)]   # a list down the free wall on her left
+HEALTH, DROP_H, T_END = 90.20, 91.62, 92.93
+def _tag(text, pale=False):
+    fo = f(SANS, (44 if pale else 66) * Q); tw = fo.getlength(text); w, h = int(tw + (60 if pale else 90) * Q), int((82 if pale else 118) * Q)
+    im = Image.new('RGBA', (w, h)); d = ImageDraw.Draw(im)
+    d.rounded_rectangle((0, 0, w - 1, h - 1), int(h * .3), fill=(255, 255, 255, 255) if not pale else (240, 236, 248, 255))
+    d.text((w / 2, h / 2), text, font=fo, fill=(LP if not pale else GREY) + (255,), anchor='mm')
+    return lift(*rgba(im.resize((w // Q, h // Q), Image.LANCZOS)), blur=12, op=.3, dy=6)
+def life_tags(o, t, base, mask_fn):
+    if not TAGS[0][1] <= t < T_END: return
+    ko = easeIn(clamp((t - (T_END - .3)) / .3))
+    def draw(L):
+        for i, (txt, t0, (x, y), rz) in enumerate(TAGS):
+            k = clamp((t - t0) / .3)
+            if k <= 0: continue
+            rgb, a = cached(('tag', txt), lambda: _tag(txt))
+            bob = H * .004 * math.sin((t - t0) * 4 + i * 2)
+            paste(L, rgb, a, project(a.shape[1], a.shape[0], W * x, H * y + bob, ry=-70 * (1 - easeOut(k)), rz=rz, sc=.5 + .5 * backOut(k, 1.6)),
+                  clamp(k * 3) * (1 - ko), shadow=.3)
+        k = clamp((t - HEALTH) / .3); u = clamp((t - DROP_H) / .5)
+        if k > 0 and u < 1:                                               # health: small, pale, squeezed in at the side; then it falls
+            rgb, a = cached(('tag', 'health'), lambda: _tag('HEALTH', pale=True))
+            paste(L, rgb, a, project(a.shape[1], a.shape[0], W * .2, H * .43 + H * .4 * easeIn(u), rz=5 - 70 * easeIn(u), sc=.6 + .4 * backOut(k, 1.4)),
+                  clamp(k * 3) * (1 - u) * (1 - ko), shadow=.25)
+    behind(o, base, mask_fn, draw)

@@ -353,7 +353,7 @@ def logo_top(o, t, t0=7.45, t1=10.25, cy0=.19):
         paste(o, nrgb, na * reveal, M, fade)
 
 # ---------------- the frame ----------------
-LEAKS = {14.30: (1, .1)}   # her note (22 Dec): no light effect before the Sachin phone shots
+LEAKS = {}   # her note (23 Dec): no white-pink light effect anywhere; 14.30 keeps its parallax move   # her note (22 Dec): no light effect before the Sachin phone shots
 BLOOM = []   # her note: no haze at 3.5
 WIPE = []   # her note: no haze; 7.35 is a plain cut, the purple wall is the move
 BW = (13.0, 13.95)   # her note: grey on 'kaam karta bhi hai ya nahi' (said 12.95-13.95); colour comes back under the light leak at 14.3

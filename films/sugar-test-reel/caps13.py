@@ -16,7 +16,7 @@ def _sans(n=SMALL): return ImageFont.truetype('fonts/Poppins-SemiBold.ttf', int(
 FEAT = ['lnum']   # straight numbers, like her reels
 
 # 'She's lost' + '25 kgs in 4 months' are one block (her pick): the parts come in on their words
-MERGE = (19.55, 23.35, [("She's lost", 19.55), ('25 kgs', 20.42), ('in 4 months', 22.14)])
+MERGE = (19.55, 23.35, [("She's lost", 19.55), ('in 4 months', 22.14)])   # her pick (23 Dec): '25 KG' is a big counter on the wall now
 
 # lines that had no key word get one, so every caption has the same look
 REKEY = {'Show *me?*': 'Show me?',   # her note: 'Show me' stays plain, one line
@@ -90,8 +90,8 @@ def _render(items, show=None):
     o = o.crop((0, bb[1] - 30, W, bb[3] + 40)); return rgba(o)
 
 def _merge_items():
-    fs, fb = _sans(), _serif(); wk = fb.getlength('25 kgs', features=FEAT); kx = (W - wk) / 2; wb = fs.getlength('in 4 months')
-    yk = int(BIG * 1.02); return [("She's lost", fs, WHITE, kx + 15, 0), ('25 kgs', fb, KEY, kx, yk), ('in 4 months', fs, WHITE, kx + wk - wb + 30, yk + int(SMALL * 1.4))]
+    fs, fb = _sans(), _serif(); wk = fb.getlength('4 months', features=FEAT); kx = (W - wk) / 2
+    yk = int(BIG * 1.02); return [("She's lost in", fs, WHITE, kx + 15, 0), ('4 months', fb, KEY, kx, yk)]
 
 def _put(out, rgb, a, t0, t):
     h, w = a.shape; k = easeOut(clamp((t - t0) / .14))

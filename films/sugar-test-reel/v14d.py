@@ -14,7 +14,7 @@ import edit, caps12, caps13, v14a, v9fx, gfx
 from gfx import W, H, clamp, easeOut, easeIn, backOut, project, paste
 from themefx import behind, rgba, cached
 FPS = 30
-LEAKS = {47.70: (0, 0), 51.03: (1, .1)}
+LEAKS = {}   # her note (23 Dec): no light effect; transitions in edit.TRANS
 MID = (150, 110, 235); DEEP = (110, 70, 200); INK = (60, 52, 70)
 
 # ---------- the PDF: comes in by Gagan's head on 'PDF'; over the cut it slides to the wall left of Avni's head,

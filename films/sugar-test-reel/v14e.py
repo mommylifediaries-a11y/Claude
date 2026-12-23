@@ -14,7 +14,7 @@ import edit, caps13, v14a, v14c, gfx
 from gfx import W, H, clamp, easeOut, easeIn, backOut, project, paste
 from themefx import behind, rgba, cached
 FPS = 30
-LEAKS = {69.93: (1, .1), 73.40: (0, 0)}
+LEAKS = {}   # her note (23 Dec): no light effect; transitions in edit.TRANS / CAM
 MID, DEEP, INK, LP, LIL = (150, 110, 235), (110, 70, 200), (60, 52, 70), (200, 176, 255), (236, 230, 248)
 PS = lambda n: ImageFont.truetype('fonts/Poppins-SemiBold.ttf', n)
 

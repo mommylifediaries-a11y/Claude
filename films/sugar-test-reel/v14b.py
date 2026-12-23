@@ -14,6 +14,7 @@ from themefx import rgba, behind, lift
 from v14a import cached, grid_panel, logo_top, leak, MID, INK
 
 FPS = 30
+import v14g
 EM = '/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf'
 def F(n, k='Inter.ttf'): return ImageFont.truetype('fonts/' + k, n)
 
@@ -108,7 +109,7 @@ def flash(out, t):
 def frame(img, t):
     img = seriously(edit.push(img, t), t); base = img
     o = img.astype(np.float32); P = edit.person_mask
-    logo_still(o, t)
+    logo_still(o, t); v14g.kg_counter(o, t, base, P)   # her pick (23 Dec): 25 KG counter on the wall
     v14m.diet_card(o, t, base)   # her note: a diet-plan card in the theme (was notes2); theme colours, in from the edge (was v14m.notes); her pick (22 Dec): 3D sticky notes for the Monday line, Fri/Sat/Sun ticked, Monday falls
     if not WALL[0] <= t < WALL[1]: caps13.draw(o, t)   # her note: SugarFit at the top only
     out = np.clip(o, 0, 255).astype(np.uint8)
@@ -116,7 +117,7 @@ def frame(img, t):
     flash(out, t)
     return out
 
-SFX = [('pop', 20.42, .3),   # her note: no meter, '25 kgs' is the caption
+SFX = [('whoosh-short', 20.36, .3), ('coin', 21.22, .4),   # her pick (23 Dec): the 25 KG counter rolls up and lands
        ('pop', 23.58, .3), ('whoosh-short', 24.42, .3), ('impact-bass-1', 24.60, .55),
        ('pop', 27.62, .25), ('pop', 27.9, .25), ('pop', 28.3, .25), ('paper-fast', 28.95, .4), ('whoosh-quick', 29.25, .3)]   # the diet card: in, Fri, Sat, comes loose, falls
 

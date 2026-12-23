@@ -34,8 +34,8 @@ def shot_of(t): return max(i for i in range(len(CUTS) - 1) if CUTS[i] <= t + 1e-
 BROLL = [('raw/IMG_1885.mov', 0.6, 1.26, 3.50), ('raw/IMG_1885.mov', 2.9, 4.75, 7.35)]   # 2nd: "Oh, this is SugarFit!" - same phone shot, pushing in on Sachin's arm (her note)    # "what's on Sachin Tendulkar's arm?" - the Instagram post on the phone
 
 # transitions on the cuts (most cuts stay plain, as in her edit)
-TRANS = {1.26: 'punch', 3.50: 'punch', 4.75: 'punch', 7.35: 'punch', 86.03: 'leak', 92.93: 'blur',   # her rule: no flash (83.23 is a plain cut now)
-         29.78: 'leak', 31.10: 'leak',                                   # her note: the push on Gagan is cut out (29.78-30.88), a light leak over the join
+TRANS = {1.26: 'punch', 3.50: 'punch', 4.75: 'punch', 7.35: 'punch', 86.03: 't3', 92.93: 'blur', 83.23: 't1',   # her note (23 Dec): every scene change has a transition, no light effect   # her rule: no flash (83.23 is a plain cut now)
+         29.78: 'blur', 31.10: 'glideR', 51.03: 'glideR',                # glide = the camera moves across from Gagan to Avni                                   # her note: the push on Gagan is cut out (29.78-30.88), a light leak over the join
          # her pick (22 Dec): transitions 1, 2, 3 from transitions-sample.mp4 (4, 5, 6 not okay); the slow 9-frame whip is gone
          24.60: 't1', 38.30: 't3', 73.40: 't2'}
 # her picks (22 Dec): camera moves M2-M6 and the C4 cut-out, done on the finished frame (graphics move with the camera)

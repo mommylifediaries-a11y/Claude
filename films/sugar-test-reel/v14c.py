@@ -18,7 +18,7 @@ import edit, caps12, caps13, v14a
 from gfx import W, H, clamp, easeOut, easeIn, backOut, project, paste
 from themefx import behind, rgba, cached
 FPS = 30
-LEAKS = {31.10: (1, .1), 38.30: (0, 0)}      # the same soft light leak as on the cuts in part 1
+LEAKS = {}   # her note (23 Dec): no light effect; transitions in edit.TRANS      # the same soft light leak as on the cuts in part 1
 MID = (150, 110, 235); LIL = (200, 176, 255); INK = (70, 40, 140)
 
 # ---------- 31.10: snap punch-in on 'But Gagan,' ----------
@@ -249,7 +249,7 @@ def frame(img, t):
     for c, cor in LEAKS.items(): out = v14a.leak(out, t - c, cor)
     return out
 
-SFX = [('impact-bass-1', 31.10, .35), ('whoosh-short', 33.5, .35), ('chime', 35.58, .3),
+SFX = [('whoosh-quick', 30.9, .3), ('impact-bass-1', 31.10, .35), ('whoosh-short', 33.5, .35), ('chime', 35.58, .3),
        ('pop-bubble', 37.12, .4), ('whoosh-quick', 38.2, .3), ('whoosh-short', 39.55, .35),
        ('whoosh-short', 45.1, .3), ('pop', 45.42, .3), ('whoosh-quick', 47.0, .3)]
 
