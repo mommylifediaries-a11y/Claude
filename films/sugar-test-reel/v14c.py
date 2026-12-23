@@ -95,7 +95,7 @@ def before_after(o, t, base):
     e1 = wave(-.05 + (PANEL_Y + .05) * k, t * 2.0)                     # the panel's curved lower edge follows the video down
     k2 = easeOut(clamp((t - DT) / .5))                                  # on 'transform' the second person comes in, wiped down inside the panel
     e2 = wave(-.05 + (PANEL_Y + .1) * k2, t * 2.0 + 1.7) if k2 > 0 else None
-    pic = pb if e2 is None else pb * (1 - (m2 := np.clip((np.minimum(e2, e1)[None, :] - ys) / 2.5, 0, 1)[..., None])) + pa * m2
+    pic = pb if e2 is None else pb * (1 - (m2 := np.clip((e2[None, :] - ys) / 2.5, 0, 1)[..., None])) + pa * m2   # (not tied to e1: on the way out the Befores flashed back)
     pic = cv2.warpAffine(pic, np.float32([[1, 0, 0], [0, 1, -H * PANEL_Y * (1 - k)]]), (W, H))   # the panel slides down with the edge
     m = np.clip((e1[None, :] - ys) / 2.5, 0, 1)
     def draw(L):
