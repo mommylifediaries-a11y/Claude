@@ -318,12 +318,12 @@ def logo_parts():
         ic = rgba(icon); nm = lift(*rgba(name), blur=14, op=.14, dy=7)
         return ic, nm, cut, im.height
     return cached('logoparts', mk)
-def logo_top(o, t, t0=7.45, t1=10.25):
+def logo_top(o, t, t0=7.45, t1=10.25, cy0=.19):
     """her note: the logo animated - the round icon spins in 3D and lands, then the name opens out beside it"""
     if not t0 <= t < t1: return
     (irgb, ia), (nrgb, na), cut, lh = logo_parts()
     u = t - t0; ko = clamp((t - (t1 - .22)) / .22); fade = 1 - ko
-    cy = H * .19 - H * .01 * easeIn(ko)
+    cy = H * cy0 - H * .01 * easeIn(ko)
     x0 = W * .5 - LOGO_W / 2
     icx = x0 + cut / 2
     # the icon: drops in and spins two turns about its upright axis, with a little thickness, then floats

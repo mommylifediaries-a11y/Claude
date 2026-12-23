@@ -46,11 +46,27 @@ def steps(img, t):
         return cv2.warpAffine(img, M, (W, H), flags=cv2.INTER_LANCZOS4, borderMode=cv2.BORDER_REFLECT)
     return img
 
+# her note (23 Dec): on 'by SugarFit' the purple wall drops in behind Gagan with the logo, as at 0:07; not in the captions
+SF0, SF1 = 94.24, 96.0
+def sugarfit_wall(o, t, base):
+    if not SF0 <= t < SF1: return
+    k = clamp((t - SF0) / .3); kp = clamp((t - (SF1 - .3)) / .3)
+    def draw(L):
+        prgb, pa = cached('sf-panel', lambda: rgba(v14a.grid_panel())); ph = pa.shape[0]
+        fade = np.clip((ph - np.arange(ph)) / (ph * .25), 0, 1)[:, None]
+        drop = int(-ph * (1 - easeOut(k)) - ph * 1.1 * easeIn(kp)); y0 = max(0, drop); s0 = y0 - drop
+        if s0 < ph:
+            hh = min(ph - s0, H - y0); A = (pa[s0:s0 + hh] * fade[s0:s0 + hh])[..., None]
+            L[y0:y0 + hh] = L[y0:y0 + hh] * (1 - A) + prgb[s0:s0 + hh] * A
+    behind(o, base, edit.person_mask, draw)
+    v14a.logo_top(o, t, SF0 + .08, SF1 - .1, cy0=.145)   # above his head
+
 END = 98.12
 def frame(img, t):
     img = steps(edit.push(img, t), t); base = img
     o = img.astype(np.float32)
     v14g.excuses(o, t, base, edit.person_mask); v14g.calendar(o, t, base, edit.person_mask)   # her note (23 Dec): show the story
+    sugarfit_wall(o, t, base)
     caps13.draw(o, t)
     out = np.clip(o, 0, 255).astype(np.uint8)
     for c, cor in LEAKS.items(): out = v14a.leak(out, t - c, cor)
@@ -59,7 +75,7 @@ def frame(img, t):
     return out
 
 SFX = [('pop', 81.52, .3), ('pop-bubble', 81.84, .3), ('pop', 82.18, .3), ('stamp', 82.66, .45), ('whoosh-quick', 82.88, .25),
-       ('whoosh-short', 83.25, .3), ('paper-fast', 83.76, .45), ('pop-hard', 85.22, .4), ('whoosh-quick', 85.7, .25)]
+       ('whoosh-short', 83.25, .3), ('paper-fast', 83.76, .45), ('pop-hard', 85.22, .4), ('whoosh-quick', 85.7, .25), ('whoosh-short', 94.22, .35), ('pop', 94.75, .3), ('whoosh-quick', 95.15, .25)]
 
 def render(a, b, dst):
     vid = 'out/v14f-video.mp4'

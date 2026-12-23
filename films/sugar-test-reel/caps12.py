@@ -38,7 +38,7 @@ LINES = [
     (81.47, 83.06, 'Ab Monday wale *excuses* band'), (83.06, 83.58, '*Done!*'), (83.58, 85.78, 'resolution *decided*'),   # (the big 2027 is above them: no double)
     (85.78, 86.91, 'Being *parents*,'), (86.91, 89.00, 'managing *home, work* and *kids*'), (89.00, 90.40, 'kai baar apni *health* ko'),
     (90.40, 92.80, '*prioritize* karna mushkil ho jaata hai'), (92.80, 94.44, 'But with right *guidance* and support'),   # (the whole phrase big ran off both sides)
-    (94.44, 94.98, 'by *SugarFit*'), (94.98, 96.47, "You don't have to *figure out*"), (96.47, 97.85, 'everything on your *own*'),
+    (94.98, 96.47, "You don't have to *figure out*"), (96.47, 97.85, 'everything on your *own*'),
 ]
 
 def _parts(text):
