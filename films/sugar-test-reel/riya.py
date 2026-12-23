@@ -4,7 +4,7 @@ above them (no frame, feathered edges), behind their heads (person mask); it fad
 before the purple wall (23.55)."""
 import numpy as np, cv2
 from PIL import Image
-import edit
+import edit, rvm
 from gfx import W, H, clamp, easeOut
 from themefx import behind, cached
 R0, RT, R1 = 14.62, 19.55, 23.40
@@ -20,6 +20,9 @@ def _photo(which):
     f = 26; m = np.zeros((h, w), np.float32); m[f:-f, f:-f] = 1; m = cv2.GaussianBlur(m, (0, 0), f * .5)
     x0 = int(W * (.37 if which == 0 else .33) - w / 2); y0 = int(H * .115)
     return ph, m, x0, y0
+def mask(t):
+    """her note 23 Dec (photo flickering through Gagan's hair and her shirt): the steady RVM matte, not U2-Net"""
+    return lambda b: rvm.matte(b, t)
 def split_video(img, t): return img          # (the split of the first layout is gone: her pick C keeps the frame as it is)
 def panel(o, t, base):
     if not R0 <= t < R1: return
@@ -33,4 +36,4 @@ def panel(o, t, base):
             dy = int((1 - easeOut(clamp((t - (R0 if which == 0 else RT)) / .35))) * H * .008)
             h, w = m.shape; reg = L[y0 + dy:y0 + dy + h, x0:x0 + w]; k = (m * a)[..., None]
             L[y0 + dy:y0 + dy + h, x0:x0 + w] = reg * (1 - k) + ph * k
-    behind(o, base, edit.person_mask, draw)
+    behind(o, base, mask(t), draw)

@@ -70,6 +70,10 @@ do_realesrgan() {
 has_librosa() { venv_has librosa librosa && venv_has librosa soundfile.py; }
 do_librosa() { mkdir -p "$T/librosa" && cd "$T/librosa" && uv venv -q --clear --python 3.11 .venv && uv pip install -q --python .venv/bin/python librosa soundfile; }
 
+# Robust Video Matting (GPL-3.0 model, used only as a tool): a steady person matte for things placed behind people.
+has_rvm() { [ -s "$T/rvm/rvm_mobilenetv3_fp32.onnx" ]; }
+do_rvm() { mkdir -p "$T/rvm" && curl -fsSL -o "$T/rvm/rvm_mobilenetv3_fp32.onnx" https://github.com/PeterL1n/RobustVideoMatting/releases/download/v1.0.0/rvm_mobilenetv3_fp32.onnx; }
+
 # Remotion shot recipes (Apache-2.0), linked as a skill.
 has_shotcraft() { [ -d "$T/video-shotcraft/template/node_modules/remotion" ] && [ -e "$HOME/.claude/skills/video-shotcraft" ]; }
 do_shotcraft() {
@@ -94,7 +98,7 @@ do_styles() {
   ln -s "$REPO/my-styles" "$HOME/lemo-my-styles"
 }
 
-ALL="styles hyperframes plugins autoeditor gsap librosa voicecleaner shotcraft transitions remotion blender mmaudio realesrgan"
+ALL="styles hyperframes plugins autoeditor gsap librosa rvm voicecleaner shotcraft transitions remotion blender mmaudio realesrgan"
 
 if [ "$1" = --check ]; then
   bad=0

@@ -24,6 +24,7 @@ They install by themselves in the background at every session start (`.claude/ho
 - **motion-graphics** skill (`.claude/skills/motion-graphics`): picks which motion-graphics tool fits a job.
 - **OpenScreen** plugin: screen-recording demo skills. Its desktop app cannot run in the cloud, so it is only useful for its sound/motion advice.
 - **auto-editor** (cuts silences), **GSAP** (`~/tools/gsap`), **Blender** (`blender`, 3D), **Real-ESRGAN** (`~/tools/realesrgan`, upscaling on CPU, slow: keep it to stills or short clips) and **Remotion** (`films/gritzo-spread-reel/remotion/`) are also installed by `tools/install-video-tools.sh` (added 2026-12-21). Speech-to-text: `hyperframes transcribe` (whisper; `-m large-v3 -l hi` for Hindi).
+- **RVM** (Robust Video Matting, `~/tools/rvm`, added 2026-12-23): a steady person matte with clean hair; use it through `films/sugar-test-reel/rvm.py` for anything placed behind people.
 - **librosa** (`~/tools/librosa/.venv/bin/python`, added 2026-12-22): finds the beats in a music track so cuts land on them.
 - **Voice cleaner** (`~/tools/librosa/.venv/bin/python tools/voice-cleaner/clean.py IN OUT.m4a`): removes hum and noise from a recorded voice, evens its level and sets loudness. Free, on this machine.
 - **video-shotcraft** (`~/tools/video-shotcraft`, linked as a skill, added 2026-12-22): 124 ready shot recipes (`references/shots/`) and a promo template in Remotion. Its guide is in Chinese; take single shots from it for reels and keep the user's own style and text rules over its defaults.
@@ -70,4 +71,5 @@ The cloud container is wiped when a session ends; only what is pushed survives.
 - Sound effects: no sound for things that make none (batter). Similar moments share a sound; others alternate 2–4 variants; never the same sound twice in a row; every sound lands exactly on a cut, word or action.
 - Check every shot for blur against her original. Upscale soft clips with Real-ESRGAN general-x4v3 (natural); x4plus looks plastic.
 - Check the whole video frame by frame before sending (every cut, captions, speeds, word sync, audio): she expects every mistake found, not one.
+- **Anything placed behind people** (her rule, 23 Dec 2026): use the steady RVM matte (`films/sugar-test-reel/rvm.py`, model in `~/tools/rvm`), not U2-Net. Before sending, check every frame at full size where it meets a person: no hair cut off, nothing showing through clothes or hands, no flicker coming and going between frames. If it cannot be made clean, put the picture somewhere it does not go behind anyone.
 - She is impatient: give honest, conservative ready times in IST.

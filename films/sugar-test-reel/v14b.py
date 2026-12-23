@@ -109,7 +109,7 @@ def flash(out, t):
 def frame(img, t):
     img = seriously(riya.split_video(edit.push(img, t), t), t); base = img   # her note (23 Dec): Riya's photos
     o = img.astype(np.float32); P = edit.person_mask
-    riya.panel(o, t, base); logo_still(o, t); v14g.kg_counter(o, t, base, P)   # her pick (23 Dec): 25 KG counter on the wall
+    riya.panel(o, t, base); logo_still(o, t); v14g.kg_counter(o, t, base, riya.mask(t))   # her pick (23 Dec): 25 KG counter on the wall
     v14m.diet_card(o, t, base)   # her note: a diet-plan card in the theme (was notes2); theme colours, in from the edge (was v14m.notes); her pick (22 Dec): 3D sticky notes for the Monday line, Fri/Sat/Sun ticked, Monday falls
     if not WALL[0] <= t < WALL[1]: caps13.draw(o, t)   # her note: SugarFit at the top only
     out = np.clip(o, 0, 255).astype(np.uint8)
