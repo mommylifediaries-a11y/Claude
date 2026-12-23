@@ -14,7 +14,7 @@ moves she picked (6 app icon by the head, 10 photo beside them, 14 the wall turn
 Run: python v14c.py still t... | python v14c.py render 30.88 47.40 sugarfit-v14-part3.mp4"""
 import subprocess, sys, math, glob, numpy as np, cv2
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
-import edit, caps12, caps13, v14a
+import rvm, edit, caps12, caps13, v14a
 from gfx import W, H, clamp, easeOut, easeIn, backOut, project, paste
 from themefx import behind, rgba, cached
 FPS = 30
@@ -60,23 +60,20 @@ def _panel(which):
     """her layout: 'Before' and 'After' written at the top; under them the same person, Before on the left, After on the right,
     each photo whole and big (half the width); a soft blurred copy of each photo fills its half behind it"""
     import themefx
-    pan = np.zeros((H, W, 3), np.float32); b_, a_ = SIDES[which]; hw = W // 2
-    ph, pw = int(H * (PANEL_Y - .175)), hw - 26
+    # her note 23 Dec: no 'Before'/'After' words on top; first both Befores side by side, then on 'transform' both Afters
+    pan = np.zeros((H, W, 3), np.float32); paths = (SIDES[0][which], SIDES[1][which]); hw = W // 2
+    ph, pw = int(H * (PANEL_Y - .145)), hw - 26
     g = np.linspace(0, 1, H, dtype=np.float32)[:, None, None]
     pan[:] = BG()   # her note (22 Dec): not purple - the purple words must read on it
     old = dict(themefx.CROP); themefx.CROP.clear()
-    for k, path in enumerate((b_, a_)):
+    for k, path in enumerate(paths):
         x0 = k * hw
         im = np.asarray(themefx._fit(path, pw, ph))[..., ::-1].astype(np.float32)
         m = np.zeros((ph, pw), np.float32); f = 22; m[f:-f, f:-f] = 1; m = cv2.GaussianBlur(m, (0, 0), f * .5)[..., None]
-        xx, yy = x0 + 13, int(H * .155); reg = pan[yy:yy + ph, xx:xx + pw]
+        xx, yy = x0 + 13, int(H * .125); reg = pan[yy:yy + ph, xx:xx + pw]
         pan[yy:yy + ph, xx:xx + pw] = reg * (1 - m) + im * m
     themefx.CROP.update(old)
-    d = Image.fromarray(np.clip(pan, 0, 255).astype(np.uint8)[..., ::-1]); dr = ImageDraw.Draw(d)
-    fo = ImageFont.truetype('fonts/Poppins-SemiBold.ttf', 76)          # her note: the straight caption font, not the cursive one
-    for cx, lab, col in ((.25, 'Before', (60, 52, 70)), (.75, 'After', DEEP)):
-        dr.text((W * cx, H * .128), lab, font=fo, fill=col, anchor='mm')
-    return np.asarray(d)[..., ::-1].astype(np.float32)
+    return pan
 PANEL_Y = .445
 SPLIT = .30          # how far the video slides down (her face then sits mid-screen, clear of the caption)
 def _ss(x): x = clamp(x); return x * x * x * (x * (6 * x - 15) + 10)   # smootherstep: starts and stops softly
@@ -91,7 +88,7 @@ def split_video(img, t):
 def before_after(o, t, base):
     k = _split_k(t)
     if k <= 0: return
-    pb = cached('panB', lambda: _panel(0)); pa = cached('panA', lambda: _panel(1))
+    pb = cached('panB2', lambda: _panel(0)); pa = cached('panA2', lambda: _panel(1))
     xs = np.arange(W, dtype=np.float32); ys = np.arange(H, dtype=np.float32)[:, None]
     def wave(Y, ph_):
         return H * Y + H * .014 * np.sin(xs / W * 2 * np.pi * 1.1 + ph_) + H * .007 * np.sin(xs / W * 2 * np.pi * 2.6 - ph_ * .7)
@@ -106,7 +103,7 @@ def before_after(o, t, base):
         for e in ([e1] + ([np.minimum(e2, e1)] if e2 is not None and k2 < 1 else [])):
             ln = np.clip(1 - np.abs(ys - e[None, :]) / 6.0, 0, 1) * (ys < e1[None, :] + 7)
             L[:] = L * (1 - ln[..., None]) + np.float32(MID[::-1]) * ln[..., None]      # a lilac curve, so it shows on the white wall
-    behind(o, base, edit.person_mask, draw)        # her head can come up over the curve, like move T1
+    behind(o, base, lambda b: rvm.matte(b, t), draw)   # her head can come up over the curve, like move T1 (her rule 23 Dec: the steady RVM matte)
 
 # ---------- 37.1: the SugarFit app tile pops by her head ----------
 LOGO_T = (37.10, 37.98)

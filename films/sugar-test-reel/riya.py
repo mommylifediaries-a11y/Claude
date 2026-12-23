@@ -7,7 +7,7 @@ from PIL import Image
 import edit, rvm
 from gfx import W, H, clamp, easeOut
 from themefx import behind, cached
-R0, R0E = 14.50, 15.42   # her note 23 Dec: the photo of the two of them only on 'Arre aapko Riya yaad hai?' (14.32-15.37 in her voice), not on 'meri college friend'
+R0, R0E = 14.50, 16.24   # her note 23 Dec: the photo of the two of them on 'Arre aapko Riya yaad hai? meri college ki friend?' (14.32-16.12 in her voice)
 RT, R1 = 19.55, 23.55     # Riya now: 'She's lost 25 kgs' until the purple wall (23.55)
 PHOTO1, PHOTO2 = 'raw/riya/riya-avni.jpg', 'raw/riya/riya-after.jpg'
 COUNTER_XY, COUNTER_W = (.79, .2), .28      # the 25 KG counter, right of her photo, inside the safe area
