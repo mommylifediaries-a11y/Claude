@@ -34,7 +34,7 @@ def shot_of(t): return max(i for i in range(len(CUTS) - 1) if CUTS[i] <= t + 1e-
 BROLL = [('raw/IMG_1885.mov', 0.6, 1.26, 3.50), ('raw/IMG_1885.mov', 2.9, 4.75, 7.35)]   # 2nd: "Oh, this is SugarFit!" - same phone shot, pushing in on Sachin's arm (her note)    # "what's on Sachin Tendulkar's arm?" - the Instagram post on the phone
 
 # transitions on the cuts (most cuts stay plain, as in her edit)
-TRANS = {86.03: 't3', 80.10: 'glideL',   # (the b-roll cuts 1.26-7.35 get tighten.PUSH; 80.10 is a part join, so a glide, not the truck)
+TRANS = {80.10: 'glideL',   # (86.03 't3' gone: her note 23 Dec, the reel ends at 85.99)   # (the b-roll cuts 1.26-7.35 get tighten.PUSH; 80.10 is a part join, so a glide, not the truck)
          92.93: 'blur', 83.23: 't1',   # her note (23 Dec): every scene change has a transition, no light effect   # her rule: no flash (83.23 is a plain cut now)
          30.00: 'blur', 31.10: 'glideR', 51.03: 'glideR',                # glide = the camera moves across from Gagan to Avni                                   # her note: the push on Gagan is cut out (29.78-30.88), a light leak over the join
          # her pick (22 Dec): transitions 1, 2, 3 from transitions-sample.mp4 (4, 5, 6 not okay); the slow 9-frame whip is gone

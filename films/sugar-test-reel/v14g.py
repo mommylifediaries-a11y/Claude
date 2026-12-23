@@ -45,7 +45,7 @@ def excuses(o, t, base, mask_fn):
     behind(o, base, mask_fn, draw)
 
 # ---------------- the 2027 calendar ----------------
-C0, FLIP, TICK, C1 = 83.23, 83.76, 85.22, 85.85
+C0, FLIP, TICK, C1 = 83.23, 83.76, 85.22, 86.40   # her note 23 Dec: the reel ends here, so the calendar stays to the last frame
 CW, CH, BAND_H = 400, 460, 120
 def _page(day, year, line):
     w, h = CW * Q, CH * Q; im = Image.new('RGBA', (w, h)); d = ImageDraw.Draw(im); r = 30 * Q; bh = BAND_H * Q
