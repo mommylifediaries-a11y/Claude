@@ -159,14 +159,12 @@ def applycam(kind, img, d, st, mask_fn):
     elif kind == 'vertigo' and -.5 <= d < 0:        # M3 dolly zoom: the room rushes in behind her, she stays the same
         k = easeIn((d + .5) / .5); m = cv2.GaussianBlur(mask_fn(img).astype(np.float32), (0, 0), 2)[..., None]
         bg = zoom(clean_bg(img, m[..., 0]), 1 + .9 * k); f = (img * m + bg * (1 - m)).astype(np.uint8)
-    elif kind == 'parallax' and -.35 <= d < .3:     # M4 the camera arcs round: people and room move at different speeds
-        m = cv2.GaussianBlur(mask_fn(img).astype(np.float32), (0, 0), 2)[..., None]
-        if d < 0: k = easeIn((d + .35) / .35); fx, bx, fz = -W * .2 * k, W * .35 * k, 1 + .08 * k
-        else: k = 1 - easeOut(d / .3); fx, bx, fz = W * .2 * k, -W * .35 * k, 1 + .08 * k
+    elif kind == 'parallax' and -.35 <= d < .3:     # M4, her note 23 Dec: the WHOLE frame swings together (people never move apart from the room)
+        if d < 0: k = easeIn((d + .35) / .35); fx, fz = -W * .07 * k, 1 + .16 * k
+        else: k = 1 - easeOut(d / .3); fx, fz = W * .07 * k, 1 + .16 * k
         L = int(W * .04 * k) * 2 + 1
-        bg = cv2.blur(zoom(clean_bg(img, m[..., 0]), 1.12, dx=bx), (L, 1)); fg = zoom(img, fz, dx=fx); fm = zoom((m * 255).astype(np.uint8), fz, dx=fx)
-        fm = (fm.astype(np.float32) / 255)[..., None] if fm.ndim == 3 else (fm.astype(np.float32) / 255)[..., None]
-        f = (fg * fm + bg * (1 - fm)).astype(np.uint8)
+        f = zoom(img, fz, dx=fx)
+        if L > 2: f = cv2.blur(f, (L, 1))
     elif kind == 'lean' and -.4 <= d < .2:          # M5 the camera leans in on her and tilts, the next shot carries on the lean
         if d < 0: k = easeIn((d + .4) / .4); f = rot(img, -5 * k, 1 + .3 * k)
         else: k = 1 - easeOut(d / .2); f = rot(img, 5 * k, 1 + .15 * k)

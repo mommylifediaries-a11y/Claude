@@ -40,24 +40,32 @@ wr = subprocess.Popen(['ffmpeg', '-loglevel', 'error', '-y', '-f', 'rawvideo', '
                        '-map', '0:v', '-map', '1:a', '-c:v', 'libx264', '-crf', '16', '-preset', 'medium', '-pix_fmt', 'yuv420p', '-c:a', 'copy', '-movflags', '+faststart', dst], stdin=subprocess.PIPE)
 small = lambda x: cv2.resize(cv2.cvtColor(x, cv2.COLOR_BGR2GRAY), (270, 480), interpolation=cv2.INTER_AREA).astype(np.float32)
 import os; TEST = [int(float(x) * 30) for x in os.environ.get('TEST', '').split()]
-crit = (cv2.TERM_CRITERIA_EPS | cv2.TERM_CRITERIA_COUNT, 40, 1e-4); warp = np.eye(2, 3, dtype=np.float32); used = 0
+crit = (cv2.TERM_CRITERIA_EPS | cv2.TERM_CRITERIA_COUNT, 40, 1e-4); warp = np.eye(2, 3, dtype=np.float32); used = 0; off = 2; LOG = open(dst + '.log', 'w')
 for k, i in enumerate(seq):
     b = rr.stdout.read(W * H * 3)
     if len(b) < W * H * 3: break
     f = np.frombuffer(b, np.uint8).reshape(H, W, 3)
     j = src_of[min(i, len(src_of) - 1)]
     if TEST and k not in TEST: continue
-    a1, a4 = g1(j), g4(j)
     up = cv2.resize(f, (W4, H4), interpolation=cv2.INTER_CUBIC)
-    best = None
-    for init in [warp] + ([] if np.allclose(warp, np.eye(2, 3)) else [np.eye(2, 3, dtype=np.float32)]) + [np.float32([[z, 0, 135 * (1 - z)], [0, z, 240 * (1 - z)]]) for z in (1.12, 1.3)]:
-        try:
-            cc, w0 = cv2.findTransformECC(small(a1), small(f), init.astype(np.float32).copy(), cv2.MOTION_AFFINE, crit, None, 1)
-            if best is None or cc > best[0]: best = (cc, w0)
-            if cc > .85: break
-        except cv2.error: pass
+    sf = small(f)
+    def try_off(o):
+        """best match of this reel frame against source frame j+o (the edit's frames sit 1-4 frames off the plain timeline)"""
+        s1 = small(g1(max(0, j + o))); bb = None
+        for init in [warp] + ([] if np.allclose(warp, np.eye(2, 3)) else [np.eye(2, 3, dtype=np.float32)]) + [np.float32([[z, 0, 135 * (1 - z)], [0, z, 240 * (1 - z)]]) for z in (1.12, 1.3)]:
+            try:
+                cc, w0 = cv2.findTransformECC(s1, sf, init.astype(np.float32).copy(), cv2.MOTION_AFFINE, crit, None, 1)
+                if bb is None or cc > bb[0]: bb = (cc, w0, o)
+                if cc > .85: break
+            except cv2.error: pass
+        return bb
+    cands = [r for r in (try_off(o) for o in (off - 1, off, off + 1)) if r]
+    if not cands or max(c[0] for c in cands) < .9:
+        cands += [r for r in (try_off(o) for o in range(-2, 7) if abs(o - off) > 1) if r]
+    best = max(cands, key=lambda c: c[0]) if cands else None
     ok = best is not None and best[0] > .6
-    if ok: w0 = best[1]
+    if ok:
+        w0, off = best[1], best[2]; a1, a4 = g1(max(0, j + off)), g4(max(0, j + off))
     if ok:
         warp = w0; M1 = warp.copy(); M1[:, 2] *= 4                   # 270-wide -> 1080-wide
         reg1 = cv2.warpAffine(a1, M1, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
@@ -73,6 +81,7 @@ for k, i in enumerate(seq):
     else:
         warp = np.eye(2, 3, dtype=np.float32)
     wr.stdin.write(up.tobytes())
+    LOG.write(f"{k} {off} {best[0] if best else 0:.3f} {float(m.mean()) if ok else 0:.3f}\n")
     if TEST and os.environ.get('SAVE'): cv2.imwrite(f'out/test4k-{k}.png', up)
     if TEST: print('LOG', k, int(ok), round(float(best[0]) if best else 0, 3), round(float(m.mean()) if ok else 0, 3), flush=True)
     if k % 150 == 0: print(f'{k / FPS:.1f}s  detail on {used}/{k + 1}', flush=True)
