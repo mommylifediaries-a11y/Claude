@@ -63,9 +63,9 @@ def sugarfit_wall(o, t, base):
 
 END = 98.12
 def frame(img, t):
-    img = edit.push(img, t); base = img   # her pick (23 Dec): the 3D tags tell it now (no zoom steps on home/work/kids)
+    img = steps(edit.push(img, t), t); base = img   # her note (23 Dec): no tags here ('2 leave it') - the zoom steps stay
     o = img.astype(np.float32)
-    v14g.excuses(o, t, base, edit.person_mask); v14g.calendar(o, t, base, edit.person_mask); v14g.life_tags(o, t, base, edit.person_mask)   # her note (23 Dec): show the story
+    v14g.excuses(o, t, base, edit.person_mask); v14g.calendar(o, t, base, edit.person_mask)   # her note (23 Dec): show the story
     sugarfit_wall(o, t, base)
     caps13.draw(o, t)
     out = np.clip(o, 0, 255).astype(np.uint8)
@@ -75,7 +75,7 @@ def frame(img, t):
     return out
 
 SFX = [('pop', 81.52, .3), ('pop-bubble', 81.84, .3), ('pop', 82.18, .3), ('stamp', 82.66, .45), ('whoosh-quick', 82.88, .25),
-       ('whoosh-short', 83.25, .3), ('paper-fast', 83.76, .45), ('pop-hard', 85.22, .4), ('whoosh-short', 85.85, .3), ('pop', 87.64, .3), ('pop-bubble', 87.96, .3), ('pop', 88.58, .3), ('pop-long', 90.22, .3), ('whoosh-quick', 91.64, .3), ('whoosh-short', 94.22, .35), ('pop', 94.75, .3), ('whoosh-quick', 95.15, .25)]
+       ('whoosh-short', 83.25, .3), ('paper-fast', 83.76, .45), ('pop-hard', 85.22, .4), ('whoosh-short', 85.85, .3), ('whoosh-short', 94.22, .35), ('pop', 94.75, .3), ('whoosh-quick', 95.15, .25)]
 
 def render(a, b, dst):
     vid = 'out/v14f-video.mp4'
