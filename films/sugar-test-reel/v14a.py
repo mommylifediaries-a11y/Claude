@@ -403,7 +403,8 @@ def render(a, b, dst):
 def mix_audio(a, b, vid, dst):
     import glob
     FX = glob.glob(__import__('os').path.expanduser('~/.claude/plugins/**/media-use/audio/assets/sfx'), recursive=True)[0]
-    ins = ['-ss', str(a), '-t', str(b - a), '-i', 'raw/couple-1080p.mp4']; fc = ''; mix = '[1:a]'
+    ins = ['-ss', str(a), '-t', str(b - a), '-i', 'raw/couple-1080p.mp4']
+    fc = f"[1:a]volume={0 if __import__('os').environ.get('NOVOICE') else 1}[v0];"; mix = '[v0]'   # NOVOICE=1: effects only, her cleaned voice goes on later
     for j, (nm, tt, v) in enumerate(SFX, 1):
         p = f'sfx/{nm}.mp3'
         import os
