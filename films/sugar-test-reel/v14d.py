@@ -14,7 +14,7 @@ import edit, caps12, caps13, v14a, v9fx, gfx
 from gfx import W, H, clamp, easeOut, easeIn, backOut, project, paste
 from themefx import behind, rgba, cached
 FPS = 30
-LEAKS = {47.70: (0, 0), 51.03: (1, .1)}
+LEAKS = {}   # her note (23 Dec): no light effect; transitions in edit.TRANS
 MID = (150, 110, 235); DEEP = (110, 70, 200); INK = (60, 52, 70)
 
 # ---------- the PDF: comes in by Gagan's head on 'PDF'; over the cut it slides to the wall left of Avni's head,
@@ -50,6 +50,7 @@ def frame(img, t):
     caps13.draw(o, t)      # (no captions over the phone: caps13 skips gfx.PHONE)
     out = np.clip(o, 0, 255).astype(np.uint8)
     for c, cor in LEAKS.items(): out = v14a.leak(out, t - c, cor)
+    out = edit.cam_transition(edit.transition(out, t), t, base)   # her note (23 Dec): every scene change has its transition (they were never applied in v14)
     return out
 
 SFX = [('whoosh-quick', 47.6, .3), ('paper-slide', 48.95, .4), ('whoosh-quick', 50.98, .3), ('stamp', 51.30, .45),

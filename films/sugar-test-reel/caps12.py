@@ -31,14 +31,15 @@ LINES = [
     (54.72, 55.92, 'phir woh *results*'), (55.92, 57.06, '*doctors* decode karte hain'), (57.06, 58.42, 'uske baad *nutritionist*'),
     (58.42, 59.90, 'aapki *body, lifestyle*'), (59.90, 61.22, 'aur *goals* ke according'),
     (61.22, 62.60, '*personalized* nutrition'), (62.60, 64.72, 'and fitness *plans* banate hain'),
-    (64.76, 66.33, 'Par *office, ghar, Udvir*'), (66.33, 67.38, 'aur phir yeh, yeh sab'), (67.38, 69.56, 'manage karna *mushkil* nahi hua?'),
+    (64.76, 65.86, 'Par *office,*'), (65.86, 66.33, '*ghar, Udvir*'),   # her note (23 Dec): the line ran past the safe area
+    (66.33, 67.38, 'aur phir yeh, yeh sab'), (67.38, 69.56, 'manage karna *mushkil* nahi hua?'),
     (69.96, 71.07, 'Actually *nahi*,'), (71.07, 72.94, 'you get dedicated *coaches*'), (72.94, 73.89, 'help, you get'),
     (73.89, 76.05, '*24 by 7 support*,'), (76.05, 77.02, '*guidance* and'), (77.02, 77.62, '*accountability*'),
     (77.62, 79.92, 'with a *plan* that fits your needs'), (79.92, 80.54, 'Wow *Avni!*'), (80.74, 81.47, "*Let's do it!*"),
     (81.47, 83.06, 'Ab Monday wale *excuses* band'), (83.06, 83.58, '*Done!*'), (83.58, 85.78, 'resolution *decided*'),   # (the big 2027 is above them: no double)
     (85.78, 86.91, 'Being *parents*,'), (86.91, 89.00, 'managing *home, work* and *kids*'), (89.00, 90.40, 'kai baar apni *health* ko'),
-    (90.40, 92.80, '*prioritize* karna mushkil ho jaata hai'), (92.80, 94.44, 'But with right *guidance and support*'),
-    (94.44, 94.98, 'by *SugarFit*'), (94.98, 96.47, "You don't have to *figure out*"), (96.47, 97.85, 'everything on your *own*'),
+    (90.40, 92.80, '*prioritize* karna mushkil ho jaata hai'), (92.80, 94.44, 'But with right *guidance* and support'),   # (the whole phrase big ran off both sides)
+    (94.98, 96.47, "You don't have to *figure out*"), (96.47, 97.85, 'everything on your *own*'),
 ]
 
 def _parts(text):

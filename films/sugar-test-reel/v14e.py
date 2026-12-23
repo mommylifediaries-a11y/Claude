@@ -14,7 +14,7 @@ import edit, caps13, v14a, v14c, gfx
 from gfx import W, H, clamp, easeOut, easeIn, backOut, project, paste
 from themefx import behind, rgba, cached
 FPS = 30
-LEAKS = {69.93: (1, .1), 73.40: (0, 0)}
+LEAKS = {}   # her note (23 Dec): no light effect; transitions in edit.TRANS / CAM
 MID, DEEP, INK, LP, LIL = (150, 110, 235), (110, 70, 200), (60, 52, 70), (200, 176, 255), (236, 230, 248)
 PS = lambda n: ImageFont.truetype('fonts/Poppins-SemiBold.ttf', n)
 
@@ -144,9 +144,10 @@ def frame(img, t):
     caps13.draw(o, t)
     out = np.clip(o, 0, 255).astype(np.uint8)
     for c, cor in LEAKS.items(): out = v14a.leak(out, t - c, cor)
+    out = edit.cam_transition(edit.transition(out, t), t, base)   # her note (23 Dec): every scene change has its transition (they were never applied in v14)
     return out
 
-SFX = [('whoosh-short', 64.75, .3), ('pop', 64.98, .3), ('pop', 65.86, .3), ('pop', 66.38, .3), ('whoosh-quick', 69.4, .3),
+SFX = [('whoosh-short', 64.75, .3), ('shutter', 64.98, .6), ('click', 65.86, .6), ('shutter', 66.38, .6), ('whoosh-quick', 69.4, .3),
        ('whoosh-short', 70.98, .3), 
        ('whoosh-short', 77.98, .3)]
 

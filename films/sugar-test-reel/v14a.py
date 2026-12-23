@@ -318,12 +318,12 @@ def logo_parts():
         ic = rgba(icon); nm = lift(*rgba(name), blur=14, op=.14, dy=7)
         return ic, nm, cut, im.height
     return cached('logoparts', mk)
-def logo_top(o, t, t0=7.45, t1=10.25):
+def logo_top(o, t, t0=7.45, t1=10.25, cy0=.19):
     """her note: the logo animated - the round icon spins in 3D and lands, then the name opens out beside it"""
     if not t0 <= t < t1: return
     (irgb, ia), (nrgb, na), cut, lh = logo_parts()
     u = t - t0; ko = clamp((t - (t1 - .22)) / .22); fade = 1 - ko
-    cy = H * .19 - H * .01 * easeIn(ko)
+    cy = H * cy0 - H * .01 * easeIn(ko)
     x0 = W * .5 - LOGO_W / 2
     icx = x0 + cut / 2
     # the icon: drops in and spins two turns about its upright axis, with a little thickness, then floats
@@ -353,7 +353,7 @@ def logo_top(o, t, t0=7.45, t1=10.25):
         paste(o, nrgb, na * reveal, M, fade)
 
 # ---------------- the frame ----------------
-LEAKS = {14.30: (1, .1)}   # her note (22 Dec): no light effect before the Sachin phone shots
+LEAKS = {}   # her note (23 Dec): no white-pink light effect anywhere; 14.30 keeps its parallax move   # her note (22 Dec): no light effect before the Sachin phone shots
 BLOOM = []   # her note: no haze at 3.5
 WIPE = []   # her note: no haze; 7.35 is a plain cut, the purple wall is the move
 BW = (13.0, 13.95)   # her note: grey on 'kaam karta bhi hai ya nahi' (said 12.95-13.95); colour comes back under the light leak at 14.3
@@ -376,6 +376,7 @@ def frame(img, t):
     if b is None and Q0 <= t < Q1:
         oq = out.astype(np.float32); doodles(oq, t); out = np.clip(oq, 0, 255).astype(np.uint8)
     for c, cor in LEAKS.items(): out = leak(out, t - c, cor)
+    out = edit.cam_transition(edit.transition(out, t), t, base)   # her note (23 Dec): every scene change has its transition (they were never applied in v14)
     for c in BLOOM: out = bloom(out, t - c)
     for c in WIPE: out = colour_wipe(out, t - c)
     return out
