@@ -47,6 +47,12 @@ The cloud container is wiped when a session ends; only what is pushed survives.
 - Intermediate renders (`out/`, frames, caches, `node_modules/`, `.venv/`) are git-ignored; commit the source, `<name>.mp4`, `poster.jpg`, `.srt` files and voiceover audio. Keep each file under 100 MB.
 - **Commit and push without being asked** whenever a film is delivered, a storyboard or style is saved, or the user approves a change: push the session branch, then fast-forward the repository's default branch (`git remote show origin` names it) to the same commit, so the next session starts with it. The user has given standing permission for both pushes. If the default branch has moved on, merge it into the session branch first, then push both; never force-push.
 
+## Delivering heavy renders (4K)
+
+- The chat takes files up to 400 MB (SendUserFile), and that is the reliable way: it downloads straight from the chat. Make every 4K final fit: high quality (CRF 12–14) with a bitrate cap of about 3000 Mbit ÷ length in seconds (a 68 s reel: `maxrate 44M`, bufsize twice that), so the file lands near 380 MB with no visible loss.
+- Google Drive's connector cannot carry videos (only small files through the chat). gofile.io uploads can be refused from the cloud; she approves those herself when asked. Never give her a "4K" made by enlarging the full-HD file: render 4K from the original footage.
+- Long renders stop if the session goes quiet: keep watching the render in the same turn until it is delivered.
+
 ## Her text rules (every video, said 22 Dec 2026: "इसको लिख लो, बांध लो")
 
 - **Never a box, grey/dark band or card behind text or captions.** Text stands on the picture by itself.
