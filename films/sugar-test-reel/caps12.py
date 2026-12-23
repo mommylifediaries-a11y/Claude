@@ -25,7 +25,7 @@ LINES = [
     (33.58, 35.55, '*1 lakh* se zyada logon ne'), (35.55, 37.08, 'apni *health* transform ki hai'), (37.10, 37.95, 'with *SugarFit*'),
     (38.10, 39.60, 'Aur toh aur, they were also'), (39.60, 40.45, '*awarded* at the'),
     (40.45, 42.20, 'Times Network *HealthVerse* Summit'), (42.20, 43.70, 'and *Awards 2026*'),
-    (43.80, 45.14, 'where Union *Minister*'), (45.14, 46.12, '*JP Nadda* ji'), (46.12, 47.40, 'presented the *award*'),
+    (43.80, 45.14, 'where Union *Health Minister*'), (45.14, 46.12, '*JP Nadda* ji'), (46.12, 47.40, 'presented the *award*'),   # her note 23 Dec: Union Health Minister
     (47.38, 48.60, 'Achha, yeh karte kya hain *exactly?*'), (48.60, 50.22, 'Bas ek *PDF* diet chart'), (50.22, 50.90, 'pakda dete hain?'),
     (50.90, 51.78, 'Arre *nahi!*'), (51.78, 53.45, 'pehle ghar pe hi aapke'), (53.45, 54.72, '*metabolic tests* hote hain'),
     (54.72, 55.92, 'phir woh *results*'), (55.92, 57.06, '*doctors* decode karte hain'), (57.06, 58.42, 'uske baad *nutritionist*'),
