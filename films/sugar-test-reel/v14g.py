@@ -96,11 +96,11 @@ def calendar(o, t, base, mask_fn):
     behind(o, base, mask_fn, draw)
 
 # ---------------- her pick (23 Dec) #1: '25 kgs' - a big counter on the wall above Avni, 0 -> 25 KG ----------------
-K0, K_ROLL, K1 = 20.36, .5, 23.00   # her note 23 Dec: 'in 4 months' is cut, so it rolls on '25' and lands on 'kgs'
+K0, K_ROLL, K1 = 20.36, .5, 23.40   # her note 23 Dec: 'in 4 months' is cut, so it rolls on '25' and lands on 'kgs'
 def kg_counter(o, t, base, mask_fn):
     if not K0 - .05 <= t < K1: return
     k = clamp((t - K0) / K_ROLL); n = int(round(25 * (1 - (1 - k) ** 3)))
-    rgb, a = cached(('kg2', n), lambda: v9fx.big_word(f'{n} KG', sq=1., maxw=W * .34, fit_to='25 KG'))   # on the Riya panel, beside her photo
+    rgb, a = cached(('kg3', n), lambda: v9fx.big_word(f'{n} KG', sq=1., maxw=W * riya.COUNTER_W, fit_to='25 KG'))   # beside Riya's photo (her pick C)
     ko = easeIn(clamp((t - (K1 - .25)) / .25)); land = clamp((t - K0 - K_ROLL) / .3)
     sc = (.85 + .15 * easeOut(clamp((t - K0) / .2))) * (1 + .08 * math.sin(math.pi * land) * (land < 1))
     def draw(L): paste(L, rgb, a, project(a.shape[1], a.shape[0], W * riya.COUNTER_XY[0], H * riya.COUNTER_XY[1], sc=sc * (1 - .1 * ko)), clamp((t - K0 + .05) / .12) * (1 - ko))

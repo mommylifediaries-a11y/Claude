@@ -1,54 +1,36 @@
-"""Her note (23 Dec): Riya's photos. On 'Arre aapko Riya yaad hai / tumhari best friend Riya' a photo of Avni and Riya;
-on 'She's lost 25 kgs' Riya's weight-loss photo, with the 25 KG counter beside it. Same move and look as the approved
-before/after (v14c, move T1): they slide down, an ivory panel with a lilac wavy edge comes in on top; on 'lost' the
-second photo wipes down inside the panel."""
+"""Her note (23 Dec): Riya's photos, her pick C. On 'Arre aapko Riya yaad hai / tumhari best friend Riya' a photo of Avni and
+Riya; on 'She's lost 25 kgs' Riya's weight-loss photo, with the 25 KG counter beside it. Each photo sits softly on the wall
+above them (no frame, feathered edges), behind their heads (person mask); it fades in, cross-fades on 'lost' and fades out
+before the purple wall (23.55)."""
 import numpy as np, cv2
 from PIL import Image
-import edit, themefx
+import edit
 from gfx import W, H, clamp, easeOut
 from themefx import behind, cached
-MID = (150, 110, 235)
-R0, RT, R1 = 14.62, 19.55, 23.45          # in after the 14.30 swing settles; second photo on 'She's lost'; out before the purple wall (23.55)
+R0, RT, R1 = 14.62, 19.55, 23.40
 PHOTO1, PHOTO2 = 'raw/riya/riya-avni.jpg', 'raw/riya/riya-after.jpg'
-PANEL_Y, SPLIT = .445, .30          # as the approved before/after panel (v14c)
-COUNTER_XY = (.73, .285)                  # the 25 KG counter on the panel's right half, inside the safe area
+COUNTER_XY, COUNTER_W = (.75, .2), .3      # the 25 KG counter, right of her photo, inside the safe area
 
-def _put(pan, path, x0, y0, pw, ph):
-    im = np.asarray(themefx._fit(path, pw, ph))[..., ::-1].astype(np.float32)
-    m = np.zeros((ph, pw), np.float32); f = 22; m[f:-f, f:-f] = 1; m = cv2.GaussianBlur(m, (0, 0), f * .5)[..., None]
-    reg = pan[y0:y0 + ph, x0:x0 + pw]; pan[y0:y0 + ph, x0:x0 + pw] = reg * (1 - m) + im * m
-def _panel(which):
-    pan = np.zeros((H, W, 3), np.float32); g = np.linspace(0, 1, H, dtype=np.float32)[:, None, None]; pan[:] = np.float32((240, 248, 252)) * (1 - g) + np.float32((218, 232, 240)) * g   # the same warm ivory (BGR)
-    old = dict(themefx.CROP); themefx.CROP.clear()
-    top = int(H * .118); ph = int(H * (PANEL_Y - .02)) - top
-    if which == 0: pw = int(ph * 1408 / 1552); _put(pan, PHOTO1, (W - pw) // 2, top, pw, ph)        # Avni and Riya, whole
-    else: pw = W // 2 - 26; _put(pan, PHOTO2, 40, top, pw, ph)                                       # Riya now, on the left
-    themefx.CROP.update(old)
-    return pan
-def _ss(x): x = clamp(x); return x * x * x * (x * (6 * x - 15) + 10)
-def split_k(t):
-    if not R0 <= t < R1: return 0.
-    return _ss((t - R0) / .55) * (1 - _ss((t - (R1 - .5)) / .5))
-def split_video(img, t):
-    k = split_k(t)
-    if k <= 0: return img
-    return cv2.warpAffine(img, np.float32([[1, 0, 0], [0, 1, H * SPLIT * k]]), (W, H), borderMode=cv2.BORDER_REPLICATE)
+def _fit(img, w, h):
+    s = max(w / img.shape[1], h / img.shape[0]); r = cv2.resize(img, (int(img.shape[1] * s) + 1, int(img.shape[0] * s) + 1), interpolation=cv2.INTER_AREA)
+    y = int((r.shape[0] - h) * .2); x = (r.shape[1] - w) // 2; return r[y:y + h, x:x + w]
+def _photo(which):
+    p = np.asarray(Image.open(PHOTO1 if which == 0 else PHOTO2).convert('RGB'))[..., ::-1].astype(np.float32)
+    w = 470 if which == 0 else 400; h = int(w * p.shape[0] / p.shape[1]); ph = _fit(p, w, h)
+    f = 26; m = np.zeros((h, w), np.float32); m[f:-f, f:-f] = 1; m = cv2.GaussianBlur(m, (0, 0), f * .5)
+    x0 = int(W * (.3 if which == 0 else .42) - w / 2); y0 = int(H * .12)
+    return ph, m, x0, y0
+def split_video(img, t): return img          # (the split of the first layout is gone: her pick C keeps the frame as it is)
 def panel(o, t, base):
-    k = split_k(t)
-    if k <= 0: return
-    pb = cached('riyaP1', lambda: _panel(0)); pa = cached('riyaP2', lambda: _panel(1))
-    xs = np.arange(W, dtype=np.float32); ys = np.arange(H, dtype=np.float32)[:, None]
-    def wave(Y, ph_):
-        return H * Y + H * .014 * np.sin(xs / W * 2 * np.pi * 1.1 + ph_) + H * .007 * np.sin(xs / W * 2 * np.pi * 2.6 - ph_ * .7)
-    e1 = wave(-.05 + (PANEL_Y + .05) * k, t * 2.0)
-    k2 = easeOut(clamp((t - RT) / .5))
-    e2 = wave(-.05 + (PANEL_Y + .1) * k2, t * 2.0 + 1.7) if k2 > 0 else None
-    pic = pb if e2 is None else pb * (1 - (m2 := np.clip((np.minimum(e2, e1)[None, :] - ys) / 2.5, 0, 1)[..., None])) + pa * m2
-    pic = cv2.warpAffine(pic, np.float32([[1, 0, 0], [0, 1, -H * PANEL_Y * (1 - k)]]), (W, H))
-    m = np.clip((e1[None, :] - ys) / 2.5, 0, 1)
+    if not R0 <= t < R1: return
+    out = clamp((R1 - t) / .3)
+    a1 = easeOut(clamp((t - R0) / .35)) * (1 - clamp((t - RT) / .35)) * out
+    a2 = clamp((t - RT) / .35) * out
     def draw(L):
-        L[:] = L * (1 - m[..., None]) + pic * m[..., None]
-        for e in ([e1] + ([np.minimum(e2, e1)] if e2 is not None and k2 < 1 else [])):
-            ln = np.clip(1 - np.abs(ys - e[None, :]) / 6.0, 0, 1) * (ys < e1[None, :] + 7)
-            L[:] = L * (1 - ln[..., None]) + np.float32(MID[::-1]) * ln[..., None]
+        for which, a in ((0, a1), (1, a2)):
+            if a <= 0: continue
+            ph, m, x0, y0 = cached(('riyaC', which), lambda: _photo(which))
+            dy = int((1 - easeOut(clamp((t - (R0 if which == 0 else RT)) / .35))) * H * .008)
+            h, w = m.shape; reg = L[y0 + dy:y0 + dy + h, x0:x0 + w]; k = (m * a)[..., None]
+            L[y0 + dy:y0 + dy + h, x0:x0 + w] = reg * (1 - k) + ph * k
     behind(o, base, edit.person_mask, draw)
