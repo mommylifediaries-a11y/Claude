@@ -42,7 +42,9 @@ VL = lufs(v[talk]) if talk.any() else lufs(v)
 m *= 10 ** ((VL - 2.0 - lufs(m)) / 20)                               # gaps: music ~2 dB under the voice (her note 23 Dec: music was too low)
 g = 1.0 - (1.0 - 10 ** (-9.5 / 20)) * np.clip(env, 0, 1)             # under speech 9.5 dB further down: voice ~12 dB above it (was 19: too low)
 fi, fo = int(.3 * SR), int(2.2 * SR); g[:fi] *= np.linspace(0, 1, fi); g[-fo:] *= np.linspace(1, 0, fo)
+f = f * 10 ** (-4 / 20)                                               # her note 23 Dec: SFX a little lower, music a little higher, her voice the highest
 mix = v + f + m * g[:, None]
+print("levels LUFS: voice", round(lufs(v[talk]), 1), "sfx", round(lufs(f), 1), "music under speech", round(lufs((m * g[:, None])[talk]), 1), "music in gaps", round(lufs((m * g[:, None])[~talk]), 1) if (~talk).any() else None)
 mix *= 10 ** ((-14 - lufs(mix)) / 20); pk = np.abs(mix).max()
 if pk > .89: print('peak', round(float(pk), 2))
 subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', fx, '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', '-', '-map', '0:v', '-map', '1:a',
