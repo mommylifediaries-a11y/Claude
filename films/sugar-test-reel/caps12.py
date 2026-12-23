@@ -19,7 +19,7 @@ LINES = [
     (16.26, 17.36, 'Haan haan, tumhari'), (17.36, 19.35, 'best friend *Riya*, yaad hai'),
     (19.55, 20.42, "She's *lost*"), (20.42, 23.35, '*25 kgs* in *4 months*'), (23.40, 24.02, '*literally* with'),
     (24.02, 24.56, '@SugarFit'), (24.56, 25.45, '*Seriously?*'),
-    (25.70, 27.35, 'Batao, ek hum hain'), (27.60, 28.82, 'jinka *Monday* ka diet plan'), (28.82, 29.78, '*Monday* tak nahi pahunchta'),
+    (25.70, 27.35, 'Batao, ek hum hain'), (27.60, 28.82, 'jinka *Monday* ka diet plan'), (28.82, 30.00, '*Monday* tak nahi pahunchta'),
     # 30-47 s re-timed to the real speech (faster-whisper, 22 Dec)
     (30.88, 31.85, 'But *Gagan,*'), (32.05, 33.45, "it's just not about *Riya.*"),
     (33.58, 35.55, '*1 lakh* se zyada logon ne'), (35.55, 37.08, 'apni *health* transform ki hai'), (37.10, 37.95, 'with *SugarFit*'),

@@ -1,14 +1,17 @@
 """Final sound: her cleaned voice (voice-cleaned.mp3, 98 ms late against the reel - trimmed) + the reel's sound effects
 (out/fx-full.mp4: the parts rendered with NOVOICE=1, joined by tighten.py) + music.
 Music (her pick 23 Dec: 1 Sweet September, Mixkit free licence) starts MOFF s into the track, chosen with librosa (152 BPM):
-of every start point, 2.67 s puts the most scene changes on a beat (10 of 17 within 0.1 s; cuts are fixed by her words).
+of every start point, 3.20 s puts the most scene changes on a beat (14 of 17 within 0.1 s; cuts are fixed by her words).
+Her note 23 Dec ('Monday tak nahi pahunchta' cut short): part 2 now runs to 30.00; her cleaned voice was cut at the old
+join, so the line's last 0.55 s (src 29.45-30.00, 'pahunchta') comes from the original 4K sound, matched in level.
 Music level copies her approved Santa Land reel (her note 23 Dec: 'as in my previous reels, not louder; raise our voice instead'):
 under speech the voice sits ~19 dB above the music; in the gaps the music comes up to ~3.5 dB under the voice level;
 it dips 0.15 s before each line and comes back 0.45 s after. Effects keep the balance she approved. Whole mix -14 LUFS.
 Run: python final_mix.py out/fx-full.mp4 sugarfit-v14-full.mp4"""
 import sys, re, subprocess, numpy as np
 fx, dst = sys.argv[1], sys.argv[2]
-SR = 48000; MUSIC, MOFF = 'music/lifestyle/1-sweet-september.mp3', 2.67
+SR = 48000; MUSIC, MOFF = 'music/lifestyle/1-sweet-september.mp3', 3.20
+SRC4K = '/tmp/claude-0/s/877951032138/scratchpad/dl/drive/drivefile'
 def load(p, ss=0.0, n=None):
     x = np.frombuffer(subprocess.run(['ffmpeg', '-loglevel', 'error', '-ss', str(ss), '-i', p, '-vn', '-ac', '2', '-ar', str(SR), '-f', 'f32le', '-'],
                                      capture_output=True).stdout, np.float32).reshape(-1, 2).copy()
@@ -18,7 +21,16 @@ def lufs(y):
                        input=y.astype(np.float32).tobytes(), capture_output=True).stderr.decode()
     return float(re.findall(r'I:\s+(-?[\d.]+) LUFS', e)[-1])
 f = load(fx); N = len(f)
-v = load('voice-cleaned.mp3', 0.098, N) * 10 ** (13.0 / 20)          # her voice at the old voice's level: effects keep their balance
+vo = load('voice-cleaned.mp3', 0.098)                                # her cleaned voice, on the old timeline (join at old film 26.16)
+P0, P1 = int(25.84 * SR), int(26.16 * SR)                            # old film 25.84 = src 29.45 (just before 'pahunchta'); 26.16 = src 31.12
+raw = load(SRC4K, 29.45 - .02)[:int(.57 * SR)]                       # src 29.43-30.00 from the original sound
+ref_c, ref_r = vo[int(24.39 * SR):P0], load(SRC4K, 28.0)[:P0 - int(24.39 * SR)]   # the same words just before (src 28.00-29.45), to match the level
+raw *= np.sqrt((ref_c ** 2).mean() / ((ref_r ** 2).mean() + 1e-12))
+x = int(.02 * SR); r = np.linspace(0, 1, x, dtype=np.float32)[:, None]
+head = vo[:P0].copy(); head[-x:] = head[-x:] * (1 - r) + raw[:x] * r
+tail = raw[x:].copy(); fo_ = int(.03 * SR); tail[-fo_:] *= np.linspace(1, 0, fo_, dtype=np.float32)[:, None]
+v = np.vstack([head, tail, vo[P1:]])
+v = np.pad(v, ((0, max(0, N - len(v))), (0, 0)))[:N] * 10 ** (13.0 / 20)   # her voice at the old voice's level: effects keep their balance
 m = load(MUSIC, MOFF, N)
 # where she speaks (voice envelope), held 0.15 s before and 0.45 s after each line
 hop = int(.01 * SR); e = np.sqrt(np.add.reduceat(v.mean(1) ** 2, np.arange(0, N, hop)) / hop); e = 20 * np.log10(e + 1e-7)

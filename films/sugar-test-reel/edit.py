@@ -36,7 +36,7 @@ BROLL = [('raw/IMG_1885.mov', 0.6, 1.26, 3.50), ('raw/IMG_1885.mov', 2.9, 4.75, 
 # transitions on the cuts (most cuts stay plain, as in her edit)
 TRANS = {86.03: 't3', 80.10: 'glideL',   # (the b-roll cuts 1.26-7.35 get tighten.PUSH; 80.10 is a part join, so a glide, not the truck)
          92.93: 'blur', 83.23: 't1',   # her note (23 Dec): every scene change has a transition, no light effect   # her rule: no flash (83.23 is a plain cut now)
-         29.78: 'blur', 31.10: 'glideR', 51.03: 'glideR',                # glide = the camera moves across from Gagan to Avni                                   # her note: the push on Gagan is cut out (29.78-30.88), a light leak over the join
+         30.00: 'blur', 31.10: 'glideR', 51.03: 'glideR',                # glide = the camera moves across from Gagan to Avni                                   # her note: the push on Gagan is cut out (29.78-30.88), a light leak over the join
          # her pick (22 Dec): transitions 1, 2, 3 from transitions-sample.mp4 (4, 5, 6 not okay); the slow 9-frame whip is gone
          24.60: 't1', 38.30: 't3', 73.40: 't2'}
 # her picks (22 Dec): camera moves M2-M6 and the C4 cut-out, done on the finished frame (graphics move with the camera)
@@ -52,7 +52,7 @@ def cam_transition(o, t, base):
             if kind == 'cutfly': return transfx.apply3d(kind, o, d, st, m)
             return transfx.applycam(kind, o, d, st, m)
     return o
-CUT_OUT = (29.78, 30.88)
+CUT_OUT = (30.00, 30.88)   # her note 23 Dec: 'pahunchta' was clipped at 29.78
 PUNCH = [(22.02, .06), (49.18, .07), (70.64, .06), (80.74, .07), (90.40, .06)]   # v12 (her list): 'literally', 'PDF', 'nahi', 'let's do it', 'prioritize'
 
 # ---------------- running English captions (timed to the words they say) ----------------

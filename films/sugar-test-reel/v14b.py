@@ -87,7 +87,7 @@ BOT = (25.80, 27.40)   # 'Batao, ek hum hain' 25.76-27.26
 def bottom_icons(o, t):
     for i in range(3):
         rgb, a = bottom_icon(i); pop(o, rgb, a, W * (.25 + .25 * i), H * .565, t, BOT[0] + .14 * i, BOT[1])
-MON = (27.85, 29.76)   # 'jinka Monday ka diet plan' 27.66-28.82, 'Monday tak nahi pahunchta' 28.82-29.78
+MON = (27.85, 29.98)   # 'jinka Monday ka diet plan' 27.66-28.82, 'Monday tak nahi pahunchta' 28.82-29.78
 FLIPS = [28.95, 29.2, 29.45]
 def side_icons(o, t):
     day = 6 + 7 * sum(t >= f for f in FLIPS)

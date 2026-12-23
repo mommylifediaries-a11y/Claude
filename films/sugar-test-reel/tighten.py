@@ -7,7 +7,7 @@ W, H, FPS, SR = 1080, 1920, 30, 44100
 # pauses to cut, in film time (measured on the voice; about .15-.25 s of breath is left on each side)
 CUT = [(0.00, 0.45), (1.62, 1.88), (5.08, 5.82), (7.62, 7.92), (9.00, 9.58), (12.24, 12.78),
        (25.50, 25.78), (26.38, 26.66), (27.38, 27.56),
-       (29.77, 30.02)]   # her note: Gagan's stray 'hai' after 'Monday tak nahi pahunchta' (start of part 3, before the cut to Avni)
+       (30.00, 30.24)]   # her notes: the whole 'pahunchta' (ends 29.86; part 2 now runs to 30.00), then Gagan's stray 'hai' after 'Monday tak nahi pahunchta' (start of part 3, before the cut to Avni)
 PUSH = [1.26, 3.50, 4.75, 7.35]   # cuts into and out of the phone b-roll: a short push-through (her note: no light effect there)
 K = 4                    # frames of cross-dissolve at each pause cut
 
@@ -45,15 +45,15 @@ def main(dst, parts):
         n0 = i
         for fr in frames_of(path):
             fr, pushed = push(fr, i)
-            if pushed and prev is not None: fr = cv2.addWeighted(fr, .7, prev, .3, 0)   # a touch of motion blur through the push
+            # (her note 23 Dec, client: 'glitches' - no blending of the previous frame through the push: it left ghost images)
             prev = fr
             out = fr
             for a, b in cuts:
                 if a == 0 and i < b: out = None; break
                 if a - K <= i < a: held[(a, i - (a - K))] = fr; out = None; break        # hold the last K frames before the pause
                 if b - K <= i < b:                                                       # blend them into the K frames before the restart
-                    m = i - (b - K); w = (m + 1) / (K + 1)
-                    out = cv2.addWeighted(held.pop((a, m)), 1 - w, fr, w, 0); break
+                    m = i - (b - K); h_ = held.pop((a, m))
+                    out = h_ if m < K // 2 else fr; break        # her note 23 Dec ('glitches'): a clean cut, no see-through double image
                 if a <= i < b - K: out = None; break
             if out is not None: wr.stdin.write(np.ascontiguousarray(out).tobytes())
             i += 1

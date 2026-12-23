@@ -4,7 +4,7 @@ Run: python voice_only.py sugarfit-voice-only.mp3"""
 import sys, subprocess, numpy as np
 import tighten
 SR, FPS = tighten.SR, tighten.FPS
-PARTS = [(0, 16.26), (16.26, 29.78), (30.88, 47.40), (47.40, 64.72), (64.72, 80.10), (80.10, 98.12)]
+PARTS = [(0, 16.26), (16.26, 30.00), (30.88, 47.40), (47.40, 64.72), (64.72, 80.10), (80.10, 98.12)]
 def src_audio(a, n):
     x = np.frombuffer(subprocess.run(['ffmpeg', '-loglevel', 'error', '-ss', str(a), '-i', '/tmp/claude-0/s/877951032138/scratchpad/dl/drive/drivefile',
                                       '-t', str(n / FPS + .5), '-vn', '-ac', '2', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True).stdout, np.float32).reshape(-1, 2)
