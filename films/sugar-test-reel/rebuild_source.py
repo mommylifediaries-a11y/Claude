@@ -3,7 +3,7 @@
 close-ups (soft even in the 4K) a natural sharpen at 4K plus a light one at 1080 - no AI, so skin stays real.
 Run: python rebuild_source.py 4K_FILE raw/couple-1080p.mp4"""
 import sys, subprocess, time, numpy as np, cv2
-GAGAN = [(24.60, 31.10), (47.70, 51.033), (64.733, 69.933), (80.10, 83.233), (92.933, 98.13)]   # his close-ups (source seconds)
+GAGAN = []   # her note 23 Dec: the sharpening brought grain - none now, just a clean 4K-to-1080 resize
 def sharp(f4k):
     b = cv2.GaussianBlur(f4k, (0, 0), 3.0); us = cv2.addWeighted(f4k, 2.0, b, -1.0, 0)
     s = cv2.resize(us, (1080, 1924), interpolation=cv2.INTER_AREA)
