@@ -32,10 +32,12 @@ tail = raw[x:].copy(); fo_ = int(.03 * SR); tail[-fo_:] *= np.linspace(1, 0, fo_
 v = np.vstack([head, tail, vo[P1:]])
 # her note 23 Dec: 'in 4 months' out - the same frames tighten.py cuts (src 22.10-23.30), cut in her voice with 10 ms fades (both ends sit in silence)
 import tighten
-_pre = sum(int(round(b * 30)) - int(round(a * 30)) for a, b in tighten.CUT if b <= 22.10)
-c0, c1 = int((int(round(22.10 * 30)) - _pre) / 30 * SR), int((int(round(23.30 * 30)) - _pre) / 30 * SR)
+# her note 24 Dec: the award line out too ('Aur toh aur' to 'presented the award', film 37.27-46.43)
 xf = int(.01 * SR); r2 = np.linspace(0, 1, xf, dtype=np.float32)[:, None]
-v = np.vstack([v[:c0 - xf], v[c0 - xf:c0] * (1 - r2) + v[c1 - xf:c1] * r2, v[c1:]])
+for A, B in [(16.20, 19.58), (22.10, 23.30), (37.27, 46.43)]:   # (16.20: Gagan's 'Haan haan ... yaad hai' out, her note 24 Dec)
+    _pre = sum(int(round(b * 30)) - int(round(a * 30)) for a, b in tighten.CUT if b <= A)   # cuts already out of the voice before this one
+    c0, c1 = int((int(round(A * 30)) - _pre) / 30 * SR), int((int(round(B * 30)) - _pre) / 30 * SR)
+    v = np.vstack([v[:c0 - xf], v[c0 - xf:c0] * (1 - r2) + v[c1 - xf:c1] * r2, v[c1:]])
 v = np.pad(v, ((0, max(0, N - len(v))), (0, 0)))[:N] * 10 ** (13.0 / 20)   # her voice at the old voice's level: effects keep their balance
 m = load(MUSIC, MOFF, N)
 # where she speaks (voice envelope), held 0.15 s before and 0.45 s after each line

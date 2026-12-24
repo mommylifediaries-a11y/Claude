@@ -6,9 +6,11 @@ import subprocess, sys, numpy as np, cv2
 W, H, FPS, SR = 1080, 1920, 30, 44100
 # pauses to cut, in film time (measured on the voice; about .15-.25 s of breath is left on each side)
 CUT = [(0.00, 0.45), (1.62, 1.88), (5.08, 5.82), (7.62, 7.92), (9.00, 9.58), (12.24, 12.78),
+       (16.20, 19.58),   # her note 24 Dec: Gagan's 'Haan haan, tumhari best friend Riya, yaad hai' out - 'meri college ki friend?' goes straight to 'She's lost' (19.63)
        (22.10, 23.30),   # her note 23 Dec: 'in 4 months' out of her voice (her voice, transcribed: '25' 20.54-21.30, 'kgs' 21.47-22.06, 'in four months' 22.20-23.30, 'literally' 23.31)
        (25.50, 25.78), (26.38, 26.66), (27.38, 27.56),
-       (30.00, 30.24)]   # her notes: the whole 'pahunchta' (ends 29.86; part 2 now runs to 30.00), then Gagan's stray 'hai' after 'Monday tak nahi pahunchta' (start of part 3, before the cut to Avni)
+       (30.00, 30.24),
+       (37.27, 46.43)]   # her note 24 Dec: 'Aur toh aur ... presented the award' out (src 38.15-47.31; 'Achha' starts at src 47.38)   # her notes: the whole 'pahunchta' (ends 29.86; part 2 now runs to 30.00), then Gagan's stray 'hai' after 'Monday tak nahi pahunchta' (start of part 3, before the cut to Avni)
 PUSH = [1.26, 3.50, 4.75, 7.35]   # cuts into and out of the phone b-roll: a short push-through (her note: no light effect there)
 K = 4                    # frames of cross-dissolve at each pause cut
 
