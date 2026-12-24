@@ -121,7 +121,7 @@ def frame(img, t):
 SFX = [('page', 19.55, .3), ('whoosh-short', 20.36, .3), ('coin', 21.22, .4),   # her pick (23 Dec): the 25 KG counter rolls up and lands
        ('pop', 23.58, .3), ('whoosh-short', 24.42, .3), ('impact-bass-1', 24.60, .55),
        ('pop', 27.62, .25),   # (her note 24 Dec: the two pops on Fri/Sat sounded odd - out)
-       ('paper-fast', 28.95, .4), ('whoosh-quick', 29.25, .3)]   # the diet card: in, Fri, Sat, comes loose, falls
+       ]   # (her note 24 Dec: no sound between 'Monday tak nahi pahunchta' and 'But Gagan' - paper-fast 28.95 and whoosh-quick 29.25 out)   # the diet card: in, Fri, Sat, comes loose, falls
 
 def render(a, b, dst):
     vid = 'out/v14b-video.mp4'

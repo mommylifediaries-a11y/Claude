@@ -34,8 +34,9 @@ v = np.vstack([head, tail, vo[P1:]])
 import tighten
 # her note 24 Dec: the award line out too ('Aur toh aur' to 'presented the award', film 37.27-46.43)
 xf = int(.01 * SR); r2 = np.linspace(0, 1, xf, dtype=np.float32)[:, None]
-for A, B in [(16.20, 19.58), (22.10, 23.30), (37.27, 46.43)]:   # (16.20: Gagan's 'Haan haan ... yaad hai' out, her note 24 Dec)
-    _pre = sum(int(round(b * 30)) - int(round(a * 30)) for a, b in tighten.CUT if b <= A)   # cuts already out of the voice before this one
+VCUTS = [(1.5, 1.62), (1.88, 1.933), (3.733, 4.033), (5.0, 5.08), (5.82, 5.9), (7.6, 7.62), (7.92, 8.0), (8.9, 9.0), (9.58, 9.667), (10.9, 11.2), (12.1, 12.24), (12.78, 12.833), (16.2, 19.58), (22.1, 23.3), (25.267, 25.5), (25.78, 25.833), (37.27, 46.43), (51.067, 51.267), (60.567, 60.833), (66.767, 67.067), (68.833, 69.1)]   # her notes 24 Dec: Gagan's 'Haan haan' (16.20), 'in 4 months' (22.10), the award line (37.27), and the empty gaps
+for A, B in VCUTS:
+    _FA = int(round(A * 30)); _pre = sum(max(0, min(int(round(b * 30)), _FA) - int(round(a * 30))) for a, b in tighten.CUT if int(round(a * 30)) < _FA)   # all that is already out before A
     c0, c1 = int((int(round(A * 30)) - _pre) / 30 * SR), int((int(round(B * 30)) - _pre) / 30 * SR)
     v = np.vstack([v[:c0 - xf], v[c0 - xf:c0] * (1 - r2) + v[c1 - xf:c1] * r2, v[c1:]])
 v = np.pad(v, ((0, max(0, N - len(v))), (0, 0)))[:N] * 10 ** (13.0 / 20)   # her voice at the old voice's level: effects keep their balance
@@ -52,6 +53,7 @@ g = 1.0 - (1.0 - 10 ** (-9.5 / 20)) * np.clip(env, 0, 1)             # under spe
 fi, fo = int(.3 * SR), int(1.0 * SR)   # her note 23 Dec: the reel now ends on 'decided'; g[:fi] *= np.linspace(0, 1, fi); g[-fo:] *= np.linspace(1, 0, fo)
 f = f * 10 ** (-4 / 20)                                               # her note 23 Dec: SFX a little lower, music a little higher, her voice the highest
 mix = v + f + m * g[:, None]
+if __import__('os').environ.get('VOICEOUT'): np.save(__import__('os').environ['VOICEOUT'], v.mean(1).astype(np.float32))   # her voice alone, to look for gaps
 print("levels LUFS: voice", round(lufs(v[talk]), 1), "sfx", round(lufs(f), 1), "music under speech", round(lufs((m * g[:, None])[talk]), 1), "music in gaps", round(lufs((m * g[:, None])[~talk]), 1) if (~talk).any() else None)
 e_ = int(.06 * SR); mix[-e_:] *= np.linspace(1, 0, e_, dtype=np.float32)[:, None]   # no click on the last frame
 mix *= 10 ** ((-14 - lufs(mix)) / 20); pk = np.abs(mix).max()

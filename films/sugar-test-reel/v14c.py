@@ -281,7 +281,8 @@ def frame(img, t):
     out = edit.cam_transition(edit.transition(out, t), t, base)   # her note (23 Dec): every scene change has its transition (they were never applied in v14)
     return out
 
-SFX = [('whoosh-quick', 30.9, .3), ('impact-bass-1', 31.10, .35), ('whoosh-short', 33.5, .35), ('sparkle', 34.30, .3), ('whoosh', 35.15, .3), ('sparkle', 35.85, .3),   # her note 24 Dec: wipe / swipe / wipe
+SFX = [('impact-bass-1', 31.10, .35),   # (whoosh-quick 30.9 out, her note 24 Dec)
+       ('whoosh-short', 33.5, .35), ('sparkle', 34.30, .3), ('whoosh', 35.15, .3), ('sparkle', 35.85, .3),   # her note 24 Dec: wipe / swipe / wipe
        ('pop-bubble', 37.12, .4), ('whoosh-quick', 38.2, .3), ('whoosh-short', 39.55, .35),
        ('whoosh-short', 45.1, .3), ('pop', 45.42, .3), ('whoosh-quick', 47.0, .3)]
 
