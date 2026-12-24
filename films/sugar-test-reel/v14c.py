@@ -85,22 +85,56 @@ def split_video(img, t):
     k = _split_k(t)
     if k <= 0: return img
     return cv2.warpAffine(img, np.float32([[1, 0, 0], [0, 1, H * SPLIT * k]]), (W, H), borderMode=cv2.BORDER_REPLICATE)
+# her note 24 Dec: one person at a time - Before, a slider wipe to After; a swipe to the second Before, a wipe to After
+SEQ_W1, SEQ_S, SEQ_W2, SEQ_D = 34.30, 35.15, 35.85, .30      # wipe 1 / swipe / wipe 2 start times, each .30 s
+def _photo(path):
+    """one photo, big, centred in the panel, feathered; returns (rgb, alpha) at full frame size"""
+    import themefx
+    ph_, pw_ = int(H * .315), int(W * .56); x0, y0 = (W - pw_) // 2, int(H * .118)
+    im = np.asarray(themefx._fit(path, pw_, ph_))[..., ::-1].astype(np.float32)
+    m = np.zeros((ph_, pw_), np.float32); f = 18; m[f:-f, f:-f] = 1; m = cv2.GaussianBlur(m, (0, 0), f * .5)
+    rgb = np.zeros((H, W, 3), np.float32); a = np.zeros((H, W), np.float32)
+    rgb[y0:y0 + ph_, x0:x0 + pw_] = im; a[y0:y0 + ph_, x0:x0 + pw_] = m
+    return rgb, a, (x0, y0, pw_, ph_)
+def _seq_pic(t):
+    """the panel at time t: ivory ground + the photo(s) of this moment"""
+    bg = cached('baBG', lambda: BG() * np.ones((H, W, 3), np.float32))
+    P = [cached(('baP', i), lambda i=i: _photo(SIDES[i // 2][i % 2])) for i in range(4)]   # B1, A1, B2, A2
+    def over(L, p, dx=0.):
+        rgb, a, _ = p
+        if dx: M = np.float32([[1, 0, dx], [0, 1, 0]]); rgb = cv2.warpAffine(rgb, M, (W, H)); a = cv2.warpAffine(a, M, (W, H))
+        L[:] = L * (1 - a[..., None]) + rgb * a[..., None]
+    def wipe(L, pb, pa, u):          # a slider line crosses left to right; the After is left of it
+        over(L, pb); x0, y0, pw_, ph_ = pb[2]; xl = x0 + pw_ * u
+        rgb, a, _ = pa; xs = np.arange(W, dtype=np.float32)[None, :]
+        ma = a * np.clip((xl - xs) / 2.0, 0, 1); L[:] = L * (1 - ma[..., None]) + rgb * ma[..., None]
+        if 0 < u < 1:
+            ln = np.clip(1 - np.abs(xs - xl) / 3.0, 0, 1) * (np.maximum(pb[1], pa[1]) > .5)
+            L[:] = L * (1 - ln[..., None]) + 255 * ln[..., None]
+    L = bg.copy(); e = lambda x: x * x * (3 - 2 * x)
+    if t < SEQ_W1: over(L, P[0])
+    elif t < SEQ_W1 + SEQ_D: wipe(L, P[0], P[1], e((t - SEQ_W1) / SEQ_D))
+    elif t < SEQ_S: over(L, P[1])
+    elif t < SEQ_S + SEQ_D:          # a swipe, like the next picture in a carousel
+        u = e((t - SEQ_S) / SEQ_D); over(L, P[1], -W * u); over(L, P[2], W * (1 - u))
+    elif t < SEQ_W2: over(L, P[2])
+    elif t < SEQ_W2 + SEQ_D: wipe(L, P[2], P[3], e((t - SEQ_W2) / SEQ_D))
+    else: over(L, P[3])
+    return L
 def before_after(o, t, base):
     k = _split_k(t)
     if k <= 0: return
-    pb = cached('panB2', lambda: _panel(0)); pa = cached('panA2', lambda: _panel(1))
+    pic = _seq_pic(t)
     xs = np.arange(W, dtype=np.float32); ys = np.arange(H, dtype=np.float32)[:, None]
     def wave(Y, ph_):
         return H * Y + H * .014 * np.sin(xs / W * 2 * np.pi * 1.1 + ph_) + H * .007 * np.sin(xs / W * 2 * np.pi * 2.6 - ph_ * .7)
     e1 = wave(-.05 + (PANEL_Y + .05) * k, t * 2.0)                     # the panel's curved lower edge follows the video down
-    k2 = easeOut(clamp((t - DT) / .5))                                  # on 'transform' the second person comes in, wiped down inside the panel
-    e2 = wave(-.05 + (PANEL_Y + .1) * k2, t * 2.0 + 1.7) if k2 > 0 else None
-    pic = pb if e2 is None else pb * (1 - (m2 := np.clip((e2[None, :] - ys) / 2.5, 0, 1)[..., None])) + pa * m2   # (not tied to e1: on the way out the Befores flashed back)
+    e2 = None
     pic = cv2.warpAffine(pic, np.float32([[1, 0, 0], [0, 1, -H * PANEL_Y * (1 - k)]]), (W, H))   # the panel slides down with the edge
     m = np.clip((e1[None, :] - ys) / 2.5, 0, 1)
     def draw(L):
         L[:] = L * (1 - m[..., None]) + pic * m[..., None]
-        for e in ([e1] + ([np.minimum(e2, e1)] if e2 is not None and k2 < 1 else [])):
+        for e in [e1]:
             ln = np.clip(1 - np.abs(ys - e[None, :]) / 6.0, 0, 1) * (ys < e1[None, :] + 7)
             L[:] = L * (1 - ln[..., None]) + np.float32(MID[::-1]) * ln[..., None]      # a lilac curve, so it shows on the white wall
     behind(o, base, lambda b: rvm.matte(b, t), draw)   # her head can come up over the curve, like move T1 (her rule 23 Dec: the steady RVM matte)
@@ -247,7 +281,7 @@ def frame(img, t):
     out = edit.cam_transition(edit.transition(out, t), t, base)   # her note (23 Dec): every scene change has its transition (they were never applied in v14)
     return out
 
-SFX = [('whoosh-quick', 30.9, .3), ('impact-bass-1', 31.10, .35), ('whoosh-short', 33.5, .35), ('chime', 35.58, .3),
+SFX = [('whoosh-quick', 30.9, .3), ('impact-bass-1', 31.10, .35), ('whoosh-short', 33.5, .35), ('sparkle', 34.30, .3), ('whoosh', 35.15, .3), ('sparkle', 35.85, .3),   # her note 24 Dec: wipe / swipe / wipe
        ('pop-bubble', 37.12, .4), ('whoosh-quick', 38.2, .3), ('whoosh-short', 39.55, .35),
        ('whoosh-short', 45.1, .3), ('pop', 45.42, .3), ('whoosh-quick', 47.0, .3)]
 
