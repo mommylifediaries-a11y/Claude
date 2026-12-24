@@ -40,7 +40,8 @@ TRANS = {80.10: 'glideL',   # (86.03 't3' gone: her note 23 Dec, the reel ends a
          # her pick (22 Dec): transitions 1, 2, 3 from transitions-sample.mp4 (4, 5, 6 not okay); the slow 9-frame whip is gone
          24.60: 't1', 38.30: 't3', 73.40: 't2'}
 # her picks (22 Dec): camera moves M2-M6 and the C4 cut-out, done on the finished frame (graphics move with the camera)
-CAM = {14.30: 'parallax', 47.70: 'lean', 64.73: 'tilt', 69.93: 'vertigo'}   # her note: C4 at 69.9 doubled Gagan -> moved to 51.0 (Gagan alone -> her alone)
+CAM = {14.30: 'parallax',   # (47.70 'lean' out, her note 24 Dec: Avni goes straight to Gagan now)
+       64.73: 'tilt', 69.93: 'vertigo'}   # her note: C4 at 69.9 doubled Gagan -> moved to 51.0 (Gagan alone -> her alone)
 _CST = {}
 def cam_transition(o, t, base):
     for c, kind in CAM.items():
@@ -195,6 +196,7 @@ def push(img, t):
     s = shot_of(t); k = (t - CUTS[s]) / (CUTS[s + 1] - CUTS[s]); z = (1 + .05 * ease(k)) * (v9fx.step_zoom(t) if s == 9 else 1)
     z *= 1 + sum(p for pt, p in PUNCH if pt <= t < CUTS[s + 1] and pt >= CUTS[s])   # v12: quick punch-in on a key word, held to the end of the shot
     fx, fy = FOCUS[s]; px, py = fx * W, fy * H
+    if 47.20 <= t < 47.70: z, px, py = 1.6, 0., 700.   # her note 24 Dec: the wide shot left after the award cut is on Gagan, as his close-up ('Achha' starts here)
     M = np.float32([[z, 0, px - z * px], [0, z, py - z * py]])
     out = cv2.warpAffine(img, M, (W, H), flags=cv2.INTER_LANCZOS4, borderMode=cv2.BORDER_REFLECT)
     if z > 1.04:   # her note: no soft or broken pixels when the camera comes in - a light sharpen
