@@ -82,6 +82,25 @@ do_shotcraft() {
   cd "$T/video-shotcraft/template" && npm ci --no-audit --no-fund
 }
 
+# One-continuous-shot motion films (PolyForm Noncommercial: personal videos only, not brand work), linked as a skill.
+# Its Python playwright must be the same version as the browser that comes with the cloud machine.
+has_onetake() { venv_has onetake playwright && venv_has onetake scipy && venv_has onetake cv2 && [ -e "$HOME/.claude/skills/onetake" ]; }
+do_onetake() {
+  clone https://github.com/feitangyuan/onetake.git "$T/onetake" &&
+  ln -sfn "$T/onetake" "$HOME/.claude/skills/onetake" && cd "$T/onetake" &&
+  V=$(cd "$REPO" && node -p "require('playwright/package.json').version") &&
+  uv venv -q --clear --python 3.11 .venv &&
+  uv pip install -q --python .venv/bin/python "playwright==$V" numpy scipy Pillow matplotlib opencv-python-headless fonttools brotli
+}
+
+# Paper-collage b-roll made in code with HyperFrames (MIT, no paid tools), linked as a skill.
+has_collage() { [ -d "$T/collage-skill/tools/node_modules/d3-geo" ] && [ -e "$HOME/.claude/skills/collage" ]; }
+do_collage() {
+  clone https://github.com/prakhar2603/collage-skill.git "$T/collage-skill" &&
+  ln -sfn "$T/collage-skill" "$HOME/.claude/skills/collage" &&
+  cd "$T/collage-skill/tools" && npm ci --no-audit --no-fund
+}
+
 # Speech noise remover used by tools/voice-cleaner/clean.py.
 has_voicecleaner() { command -v deep-filter >/dev/null; }
 do_voicecleaner() { ln -sf "$(sh "$REPO/tools/voice-cleaner/get-deep-filter.sh")" /usr/local/bin/deep-filter && deep-filter --version; }
@@ -98,7 +117,7 @@ do_styles() {
   ln -s "$REPO/my-styles" "$HOME/lemo-my-styles"
 }
 
-ALL="styles hyperframes plugins autoeditor gsap librosa rvm voicecleaner shotcraft transitions remotion blender mmaudio realesrgan"
+ALL="styles hyperframes plugins autoeditor gsap librosa rvm voicecleaner shotcraft onetake collage transitions remotion blender mmaudio realesrgan"
 
 if [ "$1" = --check ]; then
   bad=0
