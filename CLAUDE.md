@@ -33,6 +33,12 @@ They install by themselves in the background at every session start (`.claude/ho
 - Free b-roll: `pixabay.com` is reachable from the cloud; Pexels is not.
 - **AI video transition prompts** (`~/tools/ai-video-transition-prompts`, added 2026-12-14): a reference library of 25 transitions in 6 groups (shape/action/colour/direction match, contrast, occlusion and pass-through, eye-line, whip/speed ramp/flash/focus, cause-and-effect and metaphor), with Chinese prompts in `README.md` and example clips in `assets/videos/`. The prompts are written for AI video generators: use them only as ideas and build each transition in code (never generate video with ElevenLabs). All rights reserved by AI Yin Xiaowai; don't copy its text or clips into the repo or films.
 
+## Every reference: pick the tools yourself (her rule, 25 Dec 2026)
+
+- Whenever she sends a reference video, picture or link, check it against **all** the tools above without being asked, and use the ones that fit. She should never have to name a tool. Tell her in one short line which you chose and why.
+- Paper cut-outs, torn paper, magazine letters, old engravings, Vox look → **collage**. One continuous shot where each scene grows out of the last → **onetake** (personal videos only; for brand work build the same feel with HyperFrames, GSAP or Remotion, without onetake's code). Other looks → the tool in the list that fits, or none.
+- **Never remove a tool** from `tools/install-video-tools.sh` or this list unless she asks. If one is missing or fails, repair it yourself before starting the work.
+
 ## ElevenLabs: voice only (the user's strict rule)
 
 Use the ElevenLabs connector **only to generate voice** (voiceovers, speech). Never use it for pictures, video clips, music, sound effects, lip-sync or anything else, even if a style note, an older film or a script suggests it. Make pictures, motion, music and effects for free in code instead. Older films in this repo used ElevenLabs for images and video; do not repeat that.
