@@ -74,6 +74,10 @@ do_librosa() { mkdir -p "$T/librosa" && cd "$T/librosa" && uv venv -q --clear --
 has_rvm() { [ -s "$T/rvm/rvm_mobilenetv3_fp32.onnx" ]; }
 do_rvm() { mkdir -p "$T/rvm" && curl -fsSL -o "$T/rvm/rvm_mobilenetv3_fp32.onnx" https://github.com/PeterL1n/RobustVideoMatting/releases/download/v1.0.0/rvm_mobilenetv3_fp32.onnx; }
 
+# rembg (MIT): cuts any object out of a photo (birefnet model), for cutout collages.
+has_rembg() { venv_has rembg rembg && find "$HOME/.rembg" "$HOME/.u2net" -name 'birefnet-general-lite*' -size +100M 2>/dev/null | grep -q .; }
+do_rembg() { mkdir -p "$T/rembg" && cd "$T/rembg" && uv venv -q --clear --python 3.11 .venv && uv pip install -q --python .venv/bin/python "rembg[cpu]" && .venv/bin/python -c "from rembg import new_session; new_session('birefnet-general-lite')"; }
+
 # Remotion shot recipes (Apache-2.0), linked as a skill.
 has_shotcraft() { [ -d "$T/video-shotcraft/template/node_modules/remotion" ] && [ -e "$HOME/.claude/skills/video-shotcraft" ]; }
 do_shotcraft() {
@@ -117,7 +121,7 @@ do_styles() {
   ln -s "$REPO/my-styles" "$HOME/lemo-my-styles"
 }
 
-ALL="styles hyperframes plugins autoeditor gsap librosa rvm voicecleaner shotcraft onetake collage transitions remotion blender mmaudio realesrgan"
+ALL="styles hyperframes plugins autoeditor gsap librosa rvm rembg voicecleaner shotcraft onetake collage transitions remotion blender mmaudio realesrgan"
 
 if [ "$1" = --check ]; then
   bad=0

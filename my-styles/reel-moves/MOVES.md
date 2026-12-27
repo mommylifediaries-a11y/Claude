@@ -267,6 +267,7 @@ Two fonts only in a reel (one display font for big words, one clean sans for sma
 | E150 | Paper pile-up | Cards and bills rain down and pile up around the puppet, who opens a parasol; then the whole pile is swept off | 3 s | (to build) | R26 (9-13 s) |
 | E151 | Folder fills up | A big paper folder with tabs; a photo, a portrait and a voice card drop in one by one on their words | 0.4 s each | (to build) | R26 (26-30 s) |
 | E152 | Gold frame finish | A gold frame lands around the puppet, a crown drops on the head, thumbs-up hands and confetti | 1.5 s | (to build) | R26 (43 s) |
+| E153 | Cut-out list reel with her in a circle | Each point of a list gets its own pastel paper set; real photo cut-outs of what is being said arrive on their words, act the word out (photos fly into the bin, coins drop into the pig, dresses hang Mon to Fri), then slide off just before a hard cut. She talks as herself in one steady paper circle low in the frame; never as a paper doll (her rule, 27 Dec 2026) | 2-5 s per point | `films/cutout-reel/src/` | R26 look |
 
 - **Christmas reels (R4–R6, 2026-12-13):** the user wants this kind of cut-out and Christmas editing for her own Christmas reel: person cut-outs (T24), object cut-outs (T25, T26), falling snow (E37), stacked screens (E34), polaroid freeze (E39), spin and whip blurs, light leaks and white flashes on the beat.
 
