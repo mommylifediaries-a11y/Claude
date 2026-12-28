@@ -4,7 +4,7 @@ src=open('src/Reel.jsx').read()[lambda s:s.index('export const SC')] if 0 else o
 ev=[]; cur=0; pre=.4; din='bloom'
 K={'pop':'pop','circle':'pop','drop':'tap','slam':'tap','flip':'flick','fold':'flick','twirl':'flick','unroll':'slide'}
 for l in src.split('\n'):
-    m=re.match(r"\{s:([\d.]+),m:\{(.*?)\}",l)
+    m=re.match(r"\{s:([\d.]+),(?:me:\{.*\},)?m:\{(.*?)\}",l)
     if m:
         cur=float(m[1]); ev.append((cur,'cut')); q=re.search(r'pre:([\d.]+)',m[2]); pre=float(q[1]) if q else .4; q=re.search(r"in:'(\w+)'",m[2]); din=q[1] if q else 'bloom'; continue
     m=re.search(r'\bt=\{([\d.]+)\}',l)
@@ -21,6 +21,13 @@ for i in range(6): ev.append((54.56+i*.13,'flick'))
 for i in range(4): ev.append((58.4+i*.3,'pen'))
 for t in (60.76,61.1,61.37,61.64,62.46,62.97): ev.append((t+.5,'coin'))
 for t in (42.47,42.75,43.09,43.37,43.86,44.16): ev.append((t,'click'))
+# her cut-out: a paper sound when she arrives and a soft flick when she changes pose
+for m in re.finditer(r"\{s:([\d.]+),me:\{p:(\[.*?\]\])(.*?)\},m:",src):
+    for t in re.findall(r"',([\d.]+)",m[2]): ev.append((float(t),'flick'))
+    for t in re.findall(r"path:\[\{t:([\d.]+)",m[3]): ev.append((float(t)+.05,'slide'))
+    for t in re.findall(r"hat:\{.*?t:([\d.]+)",m[3]): ev.append((float(t)+.2,'tap'))
+    if 'from:' in m[3]: ev.append((float(m[1])+.16,'slide' if re.search("rise|left|right|swing",m[3]) else 'flick'))
+for t in (95.53,97.5): ev.append((t,'flick'))
 ev.sort(); pr={'stamp':0,'coin':0,'cut':1,'pop':2,'pen':2,'click':2,'flick':3,'tap':3,'slide':4}
 keep=[]
 for e in ev:
