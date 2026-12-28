@@ -1,14 +1,21 @@
 # every sound sits on the moment its piece arrives; never the same sound twice in a row
 import re,subprocess,glob,sys
 src=open('src/Reel.jsx').read()[lambda s:s.index('export const SC')] if 0 else open('src/Reel.jsx').read().split('export const SC=[')[1]
-ev=[]
-for m in re.finditer(r'\{s:([\d.]+),set',src): ev.append((float(m[1]),'cut'))
+ev=[]; cur=0; pre=.4; din='bloom'
+K={'pop':'pop','circle':'pop','drop':'tap','slam':'tap','flip':'flick','fold':'flick','twirl':'flick','unroll':'slide'}
 for l in src.split('\n'):
+    m=re.match(r"\{s:([\d.]+),m:\{(.*?)\}",l)
+    if m:
+        cur=float(m[1]); ev.append((cur,'cut')); q=re.search(r'pre:([\d.]+)',m[2]); pre=float(q[1]) if q else .4; q=re.search(r"in:'(\w+)'",m[2]); din=q[1] if q else 'bloom'; continue
     m=re.search(r'\bt=\{([\d.]+)\}',l)
     if not m: continue
-    t=float(m[1]); k='pop' if 'from="pop"' in l else 'pen' if '<Hand' in l or '<Draw' in l else 'tap' if 'from="b"' in l or 'from="t"' in l else 'slide'
-    if '<Stamp' in l: k='stamp'
-    ev.append((t+(.0 if k=='pop' else .05),k))
+    t=float(m[1])
+    if '<Hand' in l or '<Draw' in l: ev.append((t,'pen')); continue
+    if 'from="pop"' not in l and ' wait' not in l and t<cur+pre: continue   # already on screen, no sound
+    q=re.search(r" in='(\w+)'",l); kind=q[1] if q else 'pop' if 'from="pop"' in l else din
+    if '<Stamp' in l: ev.append((t+.15,'stamp')); continue
+    ev.append((t+{'drop':.22,'slam':.18,'pop':0}.get(kind,.05),K.get(kind,'slide')))
+for t in (33.6,33.9,34.12,34.58,34.74): ev.append((t+.05,'slide'))   # hangers on the rail
 for t in (5.42,5.67,5.96,6.22,6.7): ev.append((t+.3,'flick'))
 for i in range(6): ev.append((54.56+i*.13,'flick'))
 for i in range(4): ev.append((58.4+i*.3,'pen'))

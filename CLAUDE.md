@@ -81,4 +81,5 @@ The cloud container is wiped when a session ends; only what is pushed survives.
 - Check every shot for blur against her original. Upscale soft clips with Real-ESRGAN general-x4v3 (natural); x4plus looks plastic.
 - Check the whole video frame by frame before sending (every cut, captions, speeds, word sync, audio): she expects every mistake found, not one.
 - **Anything placed behind people** (her rule, 23 Dec 2026): use the steady RVM matte (`films/sugar-test-reel/rvm.py`, model in `~/tools/rvm`), not U2-Net. Before sending, check every frame at full size where it meets a person: no hair cut off, nothing showing through clothes or hands, no flicker coming and going between frames. If it cannot be made clean, put the picture somewhere it does not go behind anyone.
+- **Cut-out and graphic scenes** (her rule, 28 Dec 2026): never the same entrance and exit over and over. Keep most pieces already on screen and gently alive (hanging, swinging, floating), and give every scene its own kind of movement (MOVES.md E154).
 - She is impatient: give honest, conservative ready times in IST.
