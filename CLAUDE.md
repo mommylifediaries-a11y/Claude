@@ -44,6 +44,8 @@ They install by themselves in the background at every session start (`.claude/ho
 
 Use the ElevenLabs connector **only to generate voice** (voiceovers, speech). Never use it for pictures, video clips, music, sound effects, lip-sync or anything else, even if a style note, an older film or a script suggests it. Make pictures, motion, music and effects for free in code instead. Older films in this repo used ElevenLabs for images and video; do not repeat that.
 
+Exception she made herself (31 Dec 2026): she asked for ElevenLabs music for the hospital 2026 recap. Use it for music again only when she asks for it in that video.
+
 ## Reel Moves: the user's growing editing style
 
 The user's main editing style is **Reel Moves** (`my-styles/reel-moves/`). When the user gives a new reference video to copy, study its transitions and effects, then add each new one to `my-styles/reel-moves/MOVES.md` with the next number and a new reference row, and build it in code. Use the moves in the list for the user's future videos unless they ask otherwise. **Read MOVES.md before planning or editing any video**, and save the reference video itself in `my-styles/reel-moves/references/` in the same session, written up in the same commit. When the user says "like that reel", find it in the References table.
@@ -83,4 +85,9 @@ The cloud container is wiped when a session ends; only what is pushed survives.
 - **Anything placed behind people** (her rule, 23 Dec 2026): use the steady RVM matte (`films/sugar-test-reel/rvm.py`, model in `~/tools/rvm`), not U2-Net. Before sending, check every frame at full size where it meets a person: no hair cut off, nothing showing through clothes or hands, no flicker coming and going between frames. If it cannot be made clean, put the picture somewhere it does not go behind anyone.
 - **Cut-out and graphic scenes** (her rule, 28 Dec 2026): never the same entrance and exit over and over. Keep most pieces already on screen and gently alive (hanging, swinging, floating), and give every scene its own kind of movement (MOVES.md E164). **Her own photo cut-out stands in the middle of every scene and the story goes round her** (E165; 22 ready cut-out poses of her in `films/cutout-reel/public/me/`).
 - **Never crop her photos** (her rule, 30 Dec 2026): every photo shows in full, edge to edge; the card or frame takes the photo's own shape. No cover-fit, no trimming heads, hands or sides. Crop only a photo she asks to crop.
+- **Headings** (30 Dec 2026): offer her 2-3 heading options before putting a new heading on a video. No full stops at the end of headings or captions.
+- **Use the original video, not stills** (30 Dec 2026): where her source has moving footage, play that footage. Highlight or cut out a person only when she asks. Brand work stays professional: no cartoon animation.
+- **Instagram safe space on every slide** (31 Dec 2026, asked twice): keep all text and frames between about y 250 and 1570, 60 px from the sides; make frames as big as that allows, never bigger.
+- **Sound effects sparingly** (31 Dec 2026): the same kind of whoosh or pop on every slide disturbs her. A handful per film, each different, under the music.
+- **Festive endings need a real celebration**: fireworks, confetti, lights, in code.
 - She is impatient: give honest, conservative ready times in IST.
