@@ -77,7 +77,7 @@ const nf=n=>Number(n).toLocaleString("en-IN");
 const ago=s=>{const h=(Date.now()-new Date(s))/36e5;return h<1?"just now":h<24?Math.round(h)+" h ago":Math.round(h/24)+(Math.round(h/24)===1?" day ago":" days ago")};
 try{S.feed=localStorage.feed}catch{}
 let db=null,sample=null,last=null,timer;
-const ORDER=["Parenting reels","Beauty","Health","Lifestyle","Education","Astrology","Motivational","Food"],at=f=>{const i=ORDER.indexOf(f);return i<0?99:i};
+const ORDER=["Parenting reels","Beauty","Health","Lifestyle","Education","Astrology","Motivational","Food","Business Ed","India & History"],at=f=>{const i=ORDER.indexOf(f);return i<0?99:i};
 const feeds=()=>[...new Set((S.posts||[]).map(p=>p.feed))].sort((a,b)=>at(a)-at(b));
 const mine=()=>(S.posts||[]).filter(p=>p.feed===S.feed);
 const shown=()=>mine().filter(p=>!p.showFrom||p.showFrom<=today());
@@ -86,19 +86,20 @@ const byId=id=>(S.posts||[]).find(p=>p.id===id);
 const inFeed=id=>{const p=byId(id);return p&&p.feed===S.feed?p:null};
 // "Normal" = the middle number of the same creator's other posts (needs 4). Reels compare views; photo posts carry no views, so they compare likes.
 const has=(p,k)=>S.st[p.id]?.[k]!=null,key=p=>has(p,"views")?"views":"likes";
-const normal=p=>{const k=key(p),o=(S.posts||[]).filter(q=>q.account===p.account&&q.id!==p.id&&has(q,k)&&key(q)===k).map(q=>S.st[q.id][k]).sort((a,b)=>a-b);if(o.length<4)return 0;const m=o.length>>1;return o.length%2?o[m]:(o[m-1]+o[m])/2};
+const normal=p=>{const k=key(p),o=(S.posts||[]).filter(q=>q.account===p.account&&q.type===p.type&&q.id!==p.id&&has(q,k)&&key(q)===k).map(q=>S.st[q.id][k]).sort((a,b)=>a-b);if(o.length<4)return 0;const m=o.length>>1;return o.length%2?o[m]:(o[m-1]+o[m])/2};
 const score=p=>{if(!has(p,key(p)))return 0;const n=normal(p);return n?S.st[p.id][key(p)]/n:0};
 const times=p=>score(p).toFixed(1)+"× their normal "+key(p);
 const hours=p=>(Date.now()-new Date(p.date))/36e5;
 const rise=p=>{const s=S.st[p.id];return s&&s.prevViews?(s.views-s.prevViews)/s.prevViews:0};
 const hasNums=()=>mine().some(p=>normal(p));
 
+const yt=p=>p?.site==="youtube",by=p=>(yt(p)?"":"@")+p.account;
 const img=p=>p.cover===true?`<img loading="lazy" src="covers/${encodeURIComponent(p.id)}.jpg" alt="">`:`<img data-p="${esc(p.cover)}" data-i="${esc(p.id)}" src="${esc(pic(p.cover,p.id))}" alt="">`;
 function card(p,o={}){
   const s=S.st[p.id],c=S.ch[p.id],url=/^https:\/\//.test(p.url)?p.url:"#";
   const nums=s?[s.views!=null&&nf(s.views)+" views",s.likes!=null&&nf(s.likes)+" likes",s.comments!=null&&nf(s.comments)+" comments"].filter(Boolean).join(" · "):"";
-  return `<article><a class="cov" href="${esc(url)}" target="_blank" rel="noopener" aria-label="Open on Instagram">${p.cover?img(p):`<span>Tap to see it on Instagram</span>`}</a>
-  <div><p class="meta">@${esc(p.account)} · ${esc(ago(p.date))}${p.type?" · "+esc(p.type):""}</p><h3>${esc(p.hook||p.gist)}</h3>${p.hook?`<p>${esc(p.gist)}</p>`:""}
+  return `<article><a class="cov" href="${esc(url)}" target="_blank" rel="noopener" aria-label="Open on ${yt(p)?"YouTube":"Instagram"}">${p.cover?img(p):`<span>Tap to see it</span>`}</a>
+  <div><p class="meta">${esc(by(p))} · ${esc(ago(p.date))}${p.type?" · "+esc(p.type):""}</p><h3>${esc(p.hook||p.gist)}</h3>${p.hook?`<p>${esc(p.gist)}</p>`:""}
   ${nums?`<p class="meta">${nums}</p>`:""}${o.num?`<p class="num">${esc(o.num)}</p>`:""}
   ${o.why&&(p.why||[]).length?`<ul class="why">${p.why.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}
   ${o.reason?`<p class="idea">${esc(o.reason)}</p>`:""}
@@ -129,7 +130,7 @@ feed(){
   if(S.who&&!who.includes(S.who))S.who="";
   const l=all.filter(p=>!S.who||p.account===S.who);
   return head("Your feed",`${all.length} reels waiting for your answer. Once you answer, a reel leaves the feed.`)+
-  (who.length>1?`<div class="chips"><button data-who="" aria-pressed="${!S.who}">Everyone</button>${who.map(w=>`<button data-who="${esc(w)}" aria-pressed="${S.who===w}">@${esc(w)}</button>`).join("")}</div>`:"")+
+  (who.length>1?`<div class="chips"><button data-who="" aria-pressed="${!S.who}">Everyone</button>${who.map(w=>`<button data-who="${esc(w)}" aria-pressed="${S.who===w}">${esc(by(all.find(p=>p.account===w)))}</button>`).join("")}</div>`:"")+
   (l.length?l.slice(0,S.n).map(p=>card(p)).join("")+(l.length>S.n?`<button id="more">Show more</button>`:""):empty("All done","New reels come in at about 10 am and 7 pm, or when you tap Refresh."));
 },
 top(){
@@ -161,9 +162,9 @@ profiles(){
   const m={};mine().forEach(p=>(m[p.account]=m[p.account]||[]).push(p));
   const l=Object.entries(m).sort((a,b)=>b[1][0].date.localeCompare(a[1][0].date));
   return head("Profiles",`${l.length} ${l.length===1?"creator":"creators"} in ${esc(S.feed.replace(" reels",""))}. Someone you just followed shows here after their first new post.`)+
-  l.map(([a,ps])=>{const c=ps.find(p=>p.cover),ok=/^[\w.]+$/.test(a);
-    return `<div class="prof"><div>${c?img(c):""}</div><div><h3>@${esc(a)}</h3><p class="meta">${ps.length} ${ps.length===1?"post":"posts"} here · last one ${esc(ago(ps[0].date))}</p>
-    <div class="flow">${ok?`<a class="b" href="https://www.instagram.com/${esc(a)}/" target="_blank" rel="noopener">Open Instagram</a>`:""}<button data-see="${esc(a)}">See their reels</button></div></div></div>`}).join("");
+  l.map(([a,ps])=>{const c=ps.find(p=>p.cover),u=yt(ps[0])?(/^https:\/\/www\.youtube\.com\/channel\/[\w-]+$/.test(ps[0].channel)?ps[0].channel:""):/^[\w.]+$/.test(a)?`https://www.instagram.com/${a}/`:"";
+    return `<div class="prof"><div>${c?img(c):""}</div><div><h3>${esc(by(ps[0]))}</h3><p class="meta">${ps.length} ${ps.length===1?"post":"posts"} here · last one ${esc(ago(ps[0].date))}</p>
+    <div class="flow">${u?`<a class="b" href="${esc(u)}" target="_blank" rel="noopener">Open ${yt(ps[0])?"YouTube":"Instagram"}</a>`:""}<button data-see="${esc(a)}">See their ${yt(ps[0])?"videos":"reels"}</button></div></div></div>`}).join("");
 },
 later(){
   const l=mine().filter(p=>S.ch[p.id]?.v==="later");
@@ -298,7 +299,7 @@ document.addEventListener("click",async e=>{
     else if(d.read)read(byId(d.read));
   }catch{}
 });
-document.addEventListener("error",e=>{if(e.target.tagName==="IMG"){const s=document.createElement("span");s.textContent="Tap to see it on Instagram";e.target.replaceWith(s)}},true);
+document.addEventListener("error",e=>{if(e.target.tagName==="IMG"){const s=document.createElement("span");s.textContent="Tap to see it";e.target.replaceWith(s)}},true);
 addEventListener("hashchange",()=>go(location.hash.slice(1)));
 go(location.hash.slice(1));
 (async()=>{
