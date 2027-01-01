@@ -1,40 +1,47 @@
-[
- {
-  "name": "Parenting reels",
-  "url": "https://rss.narro.info/ae0f522e-87dc-4ea7-b3e4-953cdaf4c988",
-  "also": []
- },
- {
-  "name": "Beauty",
-  "url": "https://rss.narro.info/5ca78670-48dd-4840-83dd-1cf5c463fe60",
-  "also": [
-   "_bhavnajain",
-   "thegameofmakeup22",
-   "sungjemish"
-  ]
- },
- {
-  "name": "Beauty",
-  "url": "https://rss.narro.info/1a4883e8-5e62-46d9-8e9c-cb2ee8b45a09",
-  "also": []
- },
- {
-  "name": "Health",
-  "url": "https://rss.narro.info/5ba3f614-f772-4b5d-ad0f-dd65bf237dec",
-  "also": [
-   "jaybatayega"
-  ]
- },
- {
-  "name": "Lifestyle",
-  "url": null,
-  "also": [
-   "hack_it_with_megha"
-  ]
- },
- {
-  "name": "Astrology",
-  "url": "https://rss.narro.info/ff09d71b-f558-48e9-a086-fa4abb3c521b",
-  "also": []
+{
+ "feeds": [
+  {
+   "name": "Parenting reels",
+   "url": "https://rss.narro.info/ae0f522e-87dc-4ea7-b3e4-953cdaf4c988"
+  },
+  {
+   "name": "Beauty",
+   "url": "https://rss.narro.info/5ca78670-48dd-4840-83dd-1cf5c463fe60"
+  },
+  {
+   "name": "Beauty",
+   "url": "https://rss.narro.info/1a4883e8-5e62-46d9-8e9c-cb2ee8b45a09"
+  },
+  {
+   "name": "Health",
+   "url": "https://rss.narro.info/5ba3f614-f772-4b5d-ad0f-dd65bf237dec"
+  },
+  {
+   "name": "Health",
+   "url": "https://rss.narro.info/7d9ba8e9-bb73-4033-a527-f9e3448e0067"
+  },
+  {
+   "name": "Astrology",
+   "url": "https://rss.narro.info/ff09d71b-f558-48e9-a086-fa4abb3c521b"
+  },
+  {
+   "name": "Education",
+   "url": "https://rss.narro.info/5f013b2a-59fb-41ab-b4ff-5ab2912970d5"
+  },
+  {
+   "name": "Motivational",
+   "url": "https://rss.narro.info/7e712a6c-3040-4983-8f84-fb811e5f4717"
+  },
+  {
+   "name": "Lifestyle",
+   "url": "https://rss.narro.info/39a594ec-1030-4a2b-a583-93db0feb02f5"
+  },
+  {
+   "name": "Food",
+   "url": "https://rss.narro.info/a679e517-5396-43ca-a880-7f06d0484c26"
+  }
+ ],
+ "account_category": {
+  "hack_it_with_megha": "Lifestyle"
  }
-]
+}

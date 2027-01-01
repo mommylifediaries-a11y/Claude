@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Reel Radar</title>
-<meta name="claude:search" content="A phone app for a video creator: reels from creators she follows on Instagram, with cover, opening line and a short summary, and the question Recreate this? Yes, Later or No. Switchable feeds for parenting, beauty and health. Separate tabs show the top five today, outliers, fast risers, why a reel worked and topics several creators share. Yes puts a reel on a to-make list where Claude writes a script. Like a content planner or swipe file.">
+<meta name="claude:search" content="A phone app for a video creator: reels from creators she follows on Instagram, with cover, opening line and a short summary, and the question Recreate this? Yes, Later or No. Switchable feeds for parenting, beauty, health, lifestyle, education, astrology, motivational and food. Separate tabs show the top five today, outliers, fast risers, why a reel worked and topics several creators share. Yes puts a reel on a to-make list where Claude writes a script. Like a content planner or swipe file.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Anek+Devanagari:wght@400;500;600;800&display=swap" rel="stylesheet">
@@ -15,7 +15,7 @@ h1,h2,h3,p{margin:0}
 header{background:var(--sun);color:#1b1a38;padding:calc(env(safe-area-inset-top,0px) + 18px) 0 12px}
 h1{font-size:36px;font-weight:800;line-height:1}
 header p{font-size:15px;margin-top:4px}
-#feeds{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}#feeds button{background:transparent;color:#1b1a38;border:2px solid #1b1a38;border-radius:99px;font-size:17px;padding:8px 18px}#feeds [aria-pressed=true]{background:#1b1a38;color:#fff}
+#feeds{display:flex;flex-wrap:wrap;gap:6px 5px;margin-top:12px}#feeds button{background:transparent;color:#1b1a38;border:2px solid #1b1a38;border-radius:99px;font-size:15px;min-height:44px;padding:6px 10px}#feeds [aria-pressed=true]{background:#1b1a38;color:#fff}
 nav{background:var(--sun);position:sticky;top:0;z-index:4;padding:env(safe-area-inset-top,0px) 0 10px}
 nav div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 button,a.b{font:600 15px/1.15 "Anek Devanagari",system-ui,sans-serif;color:var(--ink);background:var(--soft);border:0;border-radius:10px;min-height:44px;padding:8px 14px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
@@ -72,7 +72,7 @@ const nf=n=>Number(n).toLocaleString("en-IN");
 const ago=s=>{const h=(Date.now()-new Date(s))/36e5;return h<1?"just now":h<24?Math.round(h)+" h ago":Math.round(h/24)+(Math.round(h/24)===1?" day ago":" days ago")};
 try{S.feed=localStorage.feed}catch{}
 let db=null,sample=null,last=null,timer;
-const ORDER=["Parenting reels","Beauty","Health"],at=f=>(ORDER.indexOf(f)+99)%99||(f===ORDER[0]?0:98);
+const ORDER=["Parenting reels","Beauty","Health","Lifestyle","Education","Astrology","Motivational","Food"],at=f=>{const i=ORDER.indexOf(f);return i<0?99:i};
 const feeds=()=>[...new Set((S.posts||[]).map(p=>p.feed))].sort((a,b)=>at(a)-at(b));
 const mine=()=>(S.posts||[]).filter(p=>p.feed===S.feed);
 const shown=()=>mine().filter(p=>!p.showFrom||p.showFrom<=today());
@@ -150,7 +150,7 @@ function draw(){
   const waiting=open().length;
   $("nav").innerHTML=TABS.map(([k,n])=>`<button data-t="${k}" aria-current="${S.tab===k}">${n}</button>`).join("");
   if(!S.posts)return;
-  $("feeds").innerHTML=fs.map(f=>`<button data-f="${esc(f)}" aria-pressed="${f===S.feed}">${esc(f)}</button>`).join("");
+  $("feeds").innerHTML=fs.map(f=>`<button data-f="${esc(f)}" aria-pressed="${f===S.feed}">${esc(f.replace(" reels",""))}</button>`).join("");
   const was=[...document.querySelectorAll("details")].map(d=>d.open);
   $("v").innerHTML=V[S.tab]();
   if(draw.t===S.tab+S.feed)document.querySelectorAll("details").forEach((d,i)=>d.open=!!was[i]);
@@ -210,7 +210,10 @@ go(location.hash.slice(1));
   on(db.collection("choices"),l=>S.ch=map(l));
   on(db.collection("stats"),l=>S.st=map(l));
   on(db.collection("insights").orderBy("date","desc").limit(1),l=>S.ins=l[0]||null);
-  on(db.collection("posts").orderBy("date","desc").limit(1000),l=>{clearTimeout(t);S.posts=l});
+  // Reels live in posts/<id> (first load) and days/<date>-<category> {items:{id:reel}} (everything since).
+  let one=null,many=null;const join=()=>{if(!one||!many)return;clearTimeout(t);const m={};[...one,...many].forEach(p=>m[p.id]=p);S.posts=Object.values(m).sort((a,b)=>b.date.localeCompare(a.date))};
+  on(db.collection("posts").orderBy("date","desc").limit(1000),l=>{one=l;join()});
+  on(db.collection("days").orderBy("date","desc").limit(400),l=>{many=l.flatMap(d=>Object.entries(d.items||{}).map(([id,p])=>({...p,id})));join()});
   sample=await window.claude.use("sample");draw();
 })();
 }

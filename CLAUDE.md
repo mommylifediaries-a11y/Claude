@@ -50,6 +50,13 @@ Exception she made herself (31 Dec 2026): she asked for ElevenLabs music for the
 
 The user's main editing style is **Reel Moves** (`my-styles/reel-moves/`). When the user gives a new reference video to copy, study its transitions and effects, then add each new one to `my-styles/reel-moves/MOVES.md` with the next number and a new reference row, and build it in code. Use the moves in the list for the user's future videos unless they ask otherwise. **Read MOVES.md before planning or editing any video**, and save the reference video itself in `my-styles/reel-moves/references/` in the same session, written up in the same commit. When the user says "like that reel", find it in the References table.
 
+## Reel Radar: her app for finding reels to recreate (1 Jan 2027)
+
+- Private page https://claude.ai/artifact/MCe4YvLwWecCH5gusBTPRc (slug `a396cb61-509d-4397-b56a-2a5af668a11b`), source in `apps/reel-radar/`. It replaces Reel Saathi.
+- **New Narro feed or category**: add it to the artifact database document `config/feeds` (what the daily task reads) and to `apps/reel-radar/feeds.json`, then load its reels the same way as `days/<date>-<category>` and `packs/`. A new category also goes in `ORDER` in `index.html`.
+- The scheduled task "Reel Radar daily refresh" (6:47 am IST) adds the new reels. Never touch the `choices` collection: those are her own answers.
+- Narro gives no views or likes, so Outliers and Rising fast stay empty until a paid source (Apify) is connected; ask her before any cost.
+
 ## Keep every film in the repo
 
 The cloud container is wiped when a session ends; only what is pushed survives.
