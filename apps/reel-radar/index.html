@@ -18,9 +18,9 @@ header p{font-size:15px;margin-top:4px}
 #hd{display:flex;justify-content:space-between;align-items:center;gap:12px}#refresh{background:#1b1a38;color:#fff;border-radius:99px;font-size:15px;font-weight:700;min-height:44px;padding:6px 18px}#refresh:disabled{opacity:.55}#rs{font-weight:600}
 #feeds{display:flex;flex-wrap:wrap;gap:6px 5px;margin-top:12px}#feeds button{background:transparent;color:#1b1a38;border:2px solid #1b1a38;border-radius:99px;font-size:15px;min-height:44px;padding:6px 10px}#feeds [aria-pressed=true]{background:#1b1a38;color:#fff}
 nav{background:var(--sun);position:sticky;top:0;z-index:4;padding:env(safe-area-inset-top,0px) 0 10px}
-nav div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+nav div{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
 button,a.b{font:600 15px/1.15 "Anek Devanagari",system-ui,sans-serif;color:var(--ink);background:var(--soft);border:0;border-radius:10px;min-height:44px;padding:8px 14px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
-nav button{background:#ffe588;color:#1b1a38;padding:6px 4px;font-size:14px;text-align:center}
+nav button{background:#ffe588;color:#1b1a38;padding:6px 2px;font-size:14px;text-align:center}
 nav button[aria-current=true]{background:#1b1a38;color:#fff}
 :focus-visible{outline:3px solid var(--red);outline-offset:2px}
 h2{font-size:26px;font-weight:800;line-height:1.1;margin:22px 0 4px}
@@ -48,6 +48,7 @@ h3{font-size:20px;font-weight:800;line-height:1.15;margin:4px 0 6px;overflow-wra
 .empty{background:var(--soft);border-radius:14px;padding:24px 18px;margin-top:8px}
 .out h4{margin:12px 0 2px;color:var(--red)}.out p{white-space:pre-wrap}
 .err{color:var(--red)}
+.prof{display:grid;grid-template-columns:64px minmax(0,1fr);gap:4px 14px;padding:14px 0;border-top:1px solid var(--line)}.prof img{width:64px;height:auto;max-height:114px;object-fit:contain;border-radius:8px}.prof h3{margin:0 0 2px}
 .hooks{display:grid;gap:8px;margin:6px 0 10px}.hooks button{display:block;text-align:left;padding:10px 12px;font-size:17px;line-height:1.3}.hooks small{display:block;font-weight:500;font-size:14px;color:var(--mute);margin-top:3px}.hooks [aria-pressed=true]{background:var(--sun);color:#1b1a38}.hooks [aria-pressed=true] small{color:#1b1a38}
 textarea{width:100%;box-sizing:border-box;min-height:120px;font:16px/1.45 "Anek Devanagari",system-ui,sans-serif;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:10px}
 summary{min-height:44px;padding:10px 0;font-weight:600;cursor:pointer;box-sizing:border-box}.said h4{margin:12px 0 2px;color:var(--red)}.said .txt{white-space:pre-wrap}.said ul{margin:0;padding-left:18px}
@@ -60,7 +61,7 @@ summary{min-height:44px;padding:10px 0;font-weight:600;cursor:pointer;box-sizing
 <div id="toast" role="status" hidden><span></span><button id="undo">Undo</button></div>
 <script>
 {
-const TABS=[["feed","Feed"],["top","Top 5 today"],["outliers","Outliers"],["rising","Rising fast"],["why","Why it worked"],["topics","Same topic"],["later","Later"],["make","To make"]];
+const TABS=[["feed","Feed"],["top","Top 5 today"],["outliers","Outliers"],["rising","Rising fast"],["why","Why it worked"],["topics","Same topic"],["later","Later"],["make","To make"],["profiles","Profiles"]];
 const LANG={hi:"Hindi",en:"English",pa:"Punjabi"};
 const S={tab:"feed",who:"",posts:null,ch:{},st:{},ins:null,words:{},draft:{},busy:{},err:{},n:30};
 const $=i=>document.getElementById(i);
@@ -92,10 +93,11 @@ const hours=p=>(Date.now()-new Date(p.date))/36e5;
 const rise=p=>{const s=S.st[p.id];return s&&s.prevViews?(s.views-s.prevViews)/s.prevViews:0};
 const hasNums=()=>mine().some(p=>normal(p));
 
+const img=p=>p.cover===true?`<img loading="lazy" src="covers/${encodeURIComponent(p.id)}.jpg" alt="">`:`<img data-p="${esc(p.cover)}" data-i="${esc(p.id)}" src="${esc(pic(p.cover,p.id))}" alt="">`;
 function card(p,o={}){
   const s=S.st[p.id],c=S.ch[p.id],url=/^https:\/\//.test(p.url)?p.url:"#";
   const nums=s?[s.views!=null&&nf(s.views)+" views",s.likes!=null&&nf(s.likes)+" likes",s.comments!=null&&nf(s.comments)+" comments"].filter(Boolean).join(" · "):"";
-  return `<article><a class="cov" href="${esc(url)}" target="_blank" rel="noopener" aria-label="Open on Instagram">${p.cover?(p.cover===true?`<img loading="lazy" src="covers/${encodeURIComponent(p.id)}.jpg" alt="">`:`<img data-p="${esc(p.cover)}" data-i="${esc(p.id)}" src="${esc(pic(p.cover,p.id))}" alt="">`):`<span>Tap to see it on Instagram</span>`}</a>
+  return `<article><a class="cov" href="${esc(url)}" target="_blank" rel="noopener" aria-label="Open on Instagram">${p.cover?img(p):`<span>Tap to see it on Instagram</span>`}</a>
   <div><p class="meta">@${esc(p.account)} · ${esc(ago(p.date))}${p.type?" · "+esc(p.type):""}</p><h3>${esc(p.hook||p.gist)}</h3>${p.hook?`<p>${esc(p.gist)}</p>`:""}
   ${nums?`<p class="meta">${nums}</p>`:""}${o.num?`<p class="num">${esc(o.num)}</p>`:""}
   ${o.why&&(p.why||[]).length?`<ul class="why">${p.why.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}
@@ -154,6 +156,14 @@ topics(){
   const l=(S.ins?.topics||[]).map(t=>({...t,ps:(t.ids||[]).map(inFeed).filter(Boolean)})).map(t=>({...t,n:new Set(t.ps.map(p=>p.account)).size})).filter(t=>t.n>1).sort((a,b)=>b.n-a.n);
   return head("Same topic, many creators","When several creators post on one topic, people want it.")+
   (l.length?l.map(t=>`<section class="topic"><h3>${esc(t.title)}</h3><p class="meta">${t.n} creators · ${t.ps.length} posts</p><p>${esc(t.note)}</p>${t.idea?`<p class="idea"><b>Your version:</b> ${esc(t.idea)}</p>`:""}<details><summary style="min-height:44px;padding:10px 0;font-weight:600;cursor:pointer">See the ${t.ps.length} posts</summary>${t.ps.map(p=>card(p)).join("")}</details></section>`).join(""):empty("No shared topics today","They'll show here when two or more creators cover the same thing."));
+},
+profiles(){
+  const m={};mine().forEach(p=>(m[p.account]=m[p.account]||[]).push(p));
+  const l=Object.entries(m).sort((a,b)=>b[1][0].date.localeCompare(a[1][0].date));
+  return head("Profiles",`${l.length} ${l.length===1?"creator":"creators"} in ${esc(S.feed.replace(" reels",""))}. Someone you just followed shows here after their first new post.`)+
+  l.map(([a,ps])=>{const c=ps.find(p=>p.cover),ok=/^[\w.]+$/.test(a);
+    return `<div class="prof"><div>${c?img(c):""}</div><div><h3>@${esc(a)}</h3><p class="meta">${ps.length} ${ps.length===1?"post":"posts"} here · last one ${esc(ago(ps[0].date))}</p>
+    <div class="flow">${ok?`<a class="b" href="https://www.instagram.com/${esc(a)}/" target="_blank" rel="noopener">Open Instagram</a>`:""}<button data-see="${esc(a)}">See their reels</button></div></div></div>`}).join("");
 },
 later(){
   const l=mine().filter(p=>S.ch[p.id]?.v==="later");
@@ -273,6 +283,7 @@ document.addEventListener("click",async e=>{
   const b=e.target.closest("button");if(!b)return;if(b.id==="refresh")return refresh();const d=b.dataset;
   if(d.t){if(location.hash.slice(1)===d.t)go(d.t);else location.hash=d.t;return}
   if(d.f){S.feed=d.f;S.who="";S.n=30;try{localStorage.feed=d.f}catch{}draw();return}
+  if(d.see){S.who=d.see;S.n=30;if(location.hash==="#feed")go("feed");else location.hash="feed";return}
   if("who" in d){S.who=d.who;S.n=30;draw();return}
   if(b.id==="more"){S.n+=30;draw();return}
   if(!db)return;
