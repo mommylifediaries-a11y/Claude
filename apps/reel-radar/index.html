@@ -79,9 +79,14 @@ const shown=()=>mine().filter(p=>!p.showFrom||p.showFrom<=today());
 const open=()=>shown().filter(p=>!S.ch[p.id]);
 const byId=id=>(S.posts||[]).find(p=>p.id===id);
 const inFeed=id=>{const p=byId(id);return p&&p.feed===S.feed?p:null};
-const score=p=>{const s=S.st[p.id];return s&&s.views&&s.normal?s.views/s.normal:0};
+// "Normal" = the middle number of the same creator's other posts (needs 4). Reels compare views; photo posts carry no views, so they compare likes.
+const has=(p,k)=>S.st[p.id]?.[k]!=null,key=p=>has(p,"views")?"views":"likes";
+const normal=p=>{const k=key(p),o=(S.posts||[]).filter(q=>q.account===p.account&&q.id!==p.id&&has(q,k)&&key(q)===k).map(q=>S.st[q.id][k]).sort((a,b)=>a-b);if(o.length<4)return 0;const m=o.length>>1;return o.length%2?o[m]:(o[m-1]+o[m])/2};
+const score=p=>{if(!has(p,key(p)))return 0;const n=normal(p);return n?S.st[p.id][key(p)]/n:0};
+const times=p=>score(p).toFixed(1)+"× their normal "+key(p);
+const hours=p=>(Date.now()-new Date(p.date))/36e5;
 const rise=p=>{const s=S.st[p.id];return s&&s.prevViews?(s.views-s.prevViews)/s.prevViews:0};
-const hasNums=()=>mine().some(p=>S.st[p.id]);
+const hasNums=()=>mine().some(p=>normal(p));
 
 function card(p,o={}){
   const s=S.st[p.id],c=S.ch[p.id],url=/^https:\/\//.test(p.url)?p.url:"#";
@@ -97,7 +102,7 @@ function card(p,o={}){
 const ask=(id,c)=>`<b>Recreate this?</b><div class="row"><button class="yes" data-c="yes" data-id="${esc(id)}">Yes</button>${c?"":`<button data-c="later" data-id="${esc(id)}">Later</button>`}<button data-c="no" data-id="${esc(id)}">No</button></div>`;
 const head=(t,n)=>`<h2>${t}</h2><p class="note">${n}</p>`;
 const empty=(t,n)=>`<div class="empty"><h3>${t}</h3><p>${n}</p></div>`;
-const noNums=empty("View counts aren't connected yet","This tab fills itself as soon as views and likes come in. Ask Claude to connect them.");
+const noNums=empty("Not enough view counts yet","This tab needs views for at least five reels by the same creator. Ask Claude to connect a views source.");
 
 const V={
 feed(){
@@ -110,18 +115,19 @@ feed(){
 },
 top(){
   const t=(S.ins?.top||[]).map(x=>[inFeed(x.id),x]).filter(x=>x[0]).slice(0,5);
-  return head("Top 5 today",S.ins?.topBy==="views"?"The five best to recreate, by views against each creator's normal.":"The five best to recreate, picked by topic and opening line. View counts aren't part of this yet.")+
+  return head("Top 5 today",S.ins?.topBy==="views"?"The five best to recreate, by views against each creator's normal.":"The five best to recreate, picked by topic and opening line.")+
   (t.length?t.map(([p,x])=>card(p,{reason:x.reason})).join(""):empty("Not ready yet","The five picks arrive every morning."));
 },
 outliers(){
   const l=shown().filter(p=>score(p)>=2).sort((a,b)=>score(b)-score(a)).slice(0,40);
-  return head("Outliers","Reels that got at least twice what that creator normally gets.")+
-  (!hasNums()?noNums:l.length?l.map(p=>card(p,{num:score(p).toFixed(1)+"× their normal views"})).join(""):empty("No outliers right now","Nothing is at twice the normal views yet."));
+  return head("Outliers","At least twice what that creator normally gets. Photo posts show no views, so they go by likes.")+
+  (!hasNums()?noNums:l.length?l.map(p=>card(p,{num:times(p)})).join(""):empty("No outliers right now","Nothing is at twice the normal views yet."));
 },
 rising(){
-  const l=shown().filter(p=>rise(p)>=.2&&S.st[p.id].views-S.st[p.id].prevViews>=500).sort((a,b)=>rise(b)-rise(a)).slice(0,40);
-  return head("Rising fast","Reels whose views jumped since the last check.")+
-  (!hasNums()?noNums:l.length?l.map(p=>card(p,{num:"+"+nf(S.st[p.id].views-S.st[p.id].prevViews)+" views since last check"})).join(""):empty("Nothing jumping yet","This needs two checks on different days to compare."));
+  const jump=p=>rise(p)>=.2&&S.st[p.id].views-S.st[p.id].prevViews>=500,early=p=>hours(p)<48&&key(p)==="views"&&S.st[p.id]?.views>=1000&&score(p)>=1;
+  const l=shown().filter(p=>jump(p)||early(p)).sort((a,b)=>rise(b)-rise(a)||score(b)-score(a)).slice(0,40);
+  return head("Rising fast","Reels whose views jumped since the last check, and new reels that beat the creator's normal within two days.")+
+  (!hasNums()?noNums:l.length?l.map(p=>card(p,{num:jump(p)?"+"+nf(S.st[p.id].views-S.st[p.id].prevViews)+" views since last check":times(p)+" in "+Math.max(1,Math.round(hours(p)))+" hours"})).join(""):empty("Nothing jumping right now","Views are checked every morning."));
 },
 why(){
   const l=shown().filter(p=>(p.why||[]).length&&S.ch[p.id]?.v!=="no").sort((a,b)=>score(b)-score(a));
@@ -208,7 +214,7 @@ go(location.hash.slice(1));
   const on=(q,f)=>q.onSnapshot(s=>{f(s.docs.map(d=>({...d.data(),id:d.id})));draw()},()=>{clearTimeout(t);fail()});
   const map=l=>Object.fromEntries(l.map(x=>[x.id,x]));
   on(db.collection("choices"),l=>S.ch=map(l));
-  on(db.collection("stats"),l=>S.st=map(l));
+  on(db.collection("stats"),l=>S.st=Object.assign({},...l.map(d=>d.items||{})));
   on(db.collection("insights").orderBy("date","desc").limit(1),l=>S.ins=l[0]||null);
   // Reels live in posts/<id> (first load) and days/<date>-<category> {items:{id:reel}} (everything since).
   let one=null,many=null;const join=()=>{if(!one||!many)return;clearTimeout(t);const m={};[...one,...many].forEach(p=>m[p.id]=p);S.posts=Object.values(m).sort((a,b)=>b.date.localeCompare(a.date))};
