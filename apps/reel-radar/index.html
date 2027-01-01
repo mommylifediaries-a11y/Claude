@@ -15,6 +15,7 @@ h1,h2,h3,p{margin:0}
 header{background:var(--sun);color:#1b1a38;padding:calc(env(safe-area-inset-top,0px) + 18px) 0 12px}
 h1{font-size:36px;font-weight:800;line-height:1}
 header p{font-size:15px;margin-top:4px}
+#hd{display:flex;justify-content:space-between;align-items:center;gap:12px}#refresh{background:#1b1a38;color:#fff;border-radius:99px;font-size:15px;font-weight:700;min-height:44px;padding:6px 18px}#refresh:disabled{opacity:.55}#rs{font-weight:600}
 #feeds{display:flex;flex-wrap:wrap;gap:6px 5px;margin-top:12px}#feeds button{background:transparent;color:#1b1a38;border:2px solid #1b1a38;border-radius:99px;font-size:15px;min-height:44px;padding:6px 10px}#feeds [aria-pressed=true]{background:#1b1a38;color:#fff}
 nav{background:var(--sun);position:sticky;top:0;z-index:4;padding:env(safe-area-inset-top,0px) 0 10px}
 nav div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
@@ -50,7 +51,7 @@ h3{font-size:20px;font-weight:800;line-height:1.15;margin:4px 0 6px;overflow-wra
 #toast{position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:420px;margin:auto;background:var(--ink);color:var(--bg);border-radius:12px;padding:8px 8px 8px 16px;display:flex;justify-content:space-between;align-items:center;z-index:9}
 [hidden]{display:none!important}
 </style></head><body>
-<header><div class="w"><h1>Reel Radar</h1><p id="sub">Your creators, every morning</p><div id="feeds"></div></div></header>
+<header><div class="w"><div id="hd"><h1>Reel Radar</h1><button id="refresh">Refresh</button></div><p id="sub">Your creators, twice a day</p><p id="rs" role="status" hidden></p><div id="feeds"></div></div></header>
 <nav aria-label="Tabs"><div class="w" id="nav"></div></nav>
 <main class="w" id="v"><p class="note" style="margin-top:22px">Loading…</p></main>
 <div id="toast" role="status" hidden><span></span><button id="undo">Undo</button></div>
@@ -111,7 +112,7 @@ feed(){
   const l=all.filter(p=>!S.who||p.account===S.who);
   return head("Your feed",`${all.length} reels waiting for your answer. Once you answer, a reel leaves the feed.`)+
   (who.length>1?`<div class="chips"><button data-who="" aria-pressed="${!S.who}">Everyone</button>${who.map(w=>`<button data-who="${esc(w)}" aria-pressed="${S.who===w}">@${esc(w)}</button>`).join("")}</div>`:"")+
-  (l.length?l.slice(0,S.n).map(p=>card(p)).join("")+(l.length>S.n?`<button id="more">Show more</button>`:""):empty("All done","New reels come in every morning."));
+  (l.length?l.slice(0,S.n).map(p=>card(p)).join("")+(l.length>S.n?`<button id="more">Show more</button>`:""):empty("All done","New reels come in at about 10 am and 7 pm, or when you tap Refresh."));
 },
 top(){
   const t=(S.ins?.top||[]).map(x=>[inFeed(x.id),x]).filter(x=>x[0]).slice(0,5);
@@ -164,6 +165,31 @@ function draw(){
   const nw=shown().filter(p=>Date.now()-new Date(p.date)<864e5).length;
   $("sub").textContent=`${nw} new in the last day · ${waiting} to answer`;
 }
+// Refresh starts the same scheduled task that runs twice a day; the task reports back in refresh/status.
+const TASK="trig_018R7H8LWoq1HNLGf6pSTiDg",CCR="Claude Code Remote";
+let asking=false,wasBusy=false;
+const age=t=>t?(Date.now()-new Date(t))/6e4:1e9;
+const busy=()=>{const r=S.rf;return !!r&&(r.state==="asked"&&age(r.askedAt)<10||r.state==="running"&&age(r.startedAt)<25)};
+function status(m){
+  const r=S.rf,b=busy();$("refresh").disabled=asking||b;$("refresh").textContent=b||asking?"Refreshing":"Refresh";
+  if(wasBusy&&!b&&r?.state==="done")toast(r.added?r.added+" new reels added":"No new reels since the last check");
+  wasBusy=b;
+  const t=m||(b?"Getting the newest reels. This takes a few minutes, and you can keep using the app.":r&&r.state!=="done"?"The last refresh didn't finish. Tap Refresh to try again.":r?.doneAt?"Last checked "+ago(r.doneAt)+(r.note?". "+r.note:""):"");
+  $("rs").textContent=t;$("rs").hidden=!t;
+}
+setInterval(()=>status(),30000);
+async function refresh(){
+  if(asking||busy())return;asking=true;status("Starting…");let m="";
+  try{
+    const mcp=await window.claude?.use("mcp");if(!mcp)throw {code:"none"};
+    await mcp.callTool(CCR,"fire_trigger",{trigger_id:TASK});
+    const r={state:"asked",askedAt:new Date().toISOString()};S.rf=r;
+    try{await db.doc("refresh/status").set(r)}catch{}
+  }catch(e){
+    m=["not_granted","consent_required"].includes(e?.code)?"Refresh needs your permission. Tap it again and choose Allow.":"Refresh couldn't start here. New reels still come at about 10 am and 7 pm.";
+  }
+  asking=false;status(m);
+}
 function go(t){S.tab=TABS.some(x=>x[0]===t)?t:"feed";S.n=30;draw();scrollTo(0,0)}
 function toast(m,undo){const t=$("toast");t.firstElementChild.textContent=m;$("undo").hidden=!undo;t.hidden=false;clearTimeout(timer);timer=setTimeout(()=>t.hidden=true,5000)}
 async function save(id,v){
@@ -189,7 +215,7 @@ Return JSON only: {"hook":"first 3 seconds","script":"spoken lines with line bre
   delete S.busy[p.id];draw();
 }
 document.addEventListener("click",async e=>{
-  const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+  const b=e.target.closest("button");if(!b)return;if(b.id==="refresh")return refresh();const d=b.dataset;
   if(d.t){if(location.hash.slice(1)===d.t)go(d.t);else location.hash=d.t;return}
   if(d.f){S.feed=d.f;S.who="";S.n=30;try{localStorage.feed=d.f}catch{}draw();return}
   if("who" in d){S.who=d.who;S.n=30;draw();return}
@@ -214,6 +240,7 @@ go(location.hash.slice(1));
   const on=(q,f)=>q.onSnapshot(s=>{f(s.docs.map(d=>({...d.data(),id:d.id})));draw()},()=>{clearTimeout(t);fail()});
   const map=l=>Object.fromEntries(l.map(x=>[x.id,x]));
   on(db.collection("choices"),l=>S.ch=map(l));
+  on(db.collection("refresh"),l=>{S.rf=l.find(x=>x.id==="status")||null;status()});
   on(db.collection("stats"),l=>S.st=Object.assign({},...l.map(d=>d.items||{})));
   on(db.collection("insights").orderBy("date","desc").limit(1),l=>S.ins=l[0]||null);
   // Reels live in posts/<id> (first load) and days/<date>-<category> {items:{id:reel}} (everything since).
