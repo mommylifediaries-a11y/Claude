@@ -2,6 +2,8 @@
 
 This repo holds the user's video work: storyboards and reels (`storyboards/`) and films made with the lemo-opuscar plugin (`films/`). The user is not technical: keep replies short and plain, and never ask them to install or save anything themselves.
 
+**She does not read Hindi script fluently** (her words, 2 Jan 2027). Write scripts, hooks, options and replies to her in English letters: simple English, or spoken Hindi typed the WhatsApp way ("Bacche ne remote kyun uthaya"), never Devanagari, even when her own message arrives in Devanagari. Text inside a finished video keeps whatever script that video asks for.
+
 ## Tools are installed by the cloud environment
 
 The Default environment's setup script installs ffmpeg 7 (`/usr/local/bin`), the `lemo-opuscar@lemolab` plugin, its style library in `~/lemo-opuscar`, and the core and music packages. If any of it is missing, install it yourself without asking:
